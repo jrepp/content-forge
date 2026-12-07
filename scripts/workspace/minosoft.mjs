@@ -47,11 +47,23 @@ export async function captureCandidate(workflow, candidateId, {consumerRoot = lo
     files.set('stack.json', readFileSync(manifestPath));
     files.set('composition.json', Buffer.from(JSON.stringify(composition)));
     files.set('composition-provenance.json', readFileSync(join(composition.path, 'provenance.json')));
-    for (const member of saved.family.members) {
-        const imagePath = `${member.group}.png`, metadataPath = `${member.group}.json`;
-        const response = await command(['content', 'preview', member.target, '--manifest', manifestPath, '--output', join(root, imagePath), '--settle', '30000', '--strict', '--json'], `preview-${member.group}`);
-        if (response.contentFingerprint !== composition.fingerprint || response.target !== member.target || response.asset !== member.id) throw new Error('Consumer capture does not match the selected content stack and item');
-        files.set(imagePath, readFileSync(join(root, imagePath))); files.set(metadataPath, Buffer.from(JSON.stringify(response)));
+    const members = saved.family.members;
+    if (!members.length || members.length > 64) throw new Error('Minosoft item batch requires 1–64 members');
+    const batchOutput = join(root, 'preview-batch.png');
+    const args = ['content', 'preview', members[0].target];
+    for (const member of members.slice(1)) args.push('--also', member.target);
+    args.push('--manifest', manifestPath, '--output', batchOutput, '--settle', '30000', '--strict', '--json');
+    const response = await command(args, 'preview-batch');
+    if (response.contentFingerprint !== composition.fingerprint || response.captures?.length !== members.length) throw new Error('Consumer batch does not match the selected content stack or member count');
+    for (const [i, member] of members.entries()) {
+        const imagePath = `${member.group}.png`, metadataPath = `${member.group}.json`, capture = response.captures[i];
+        if (capture.asset !== member.id || capture.target !== member.target) throw new Error('Consumer capture does not match the selected item');
+        const expectedOutput = members.length === 1 ? batchOutput : join(root, `preview-batch-${i + 1}.png`);
+        if (capture.output !== expectedOutput) throw new Error('Consumer capture output path does not match the requested batch');
+        const image = readFileSync(expectedOutput);
+        if (sha256(image) !== capture.sha256) throw new Error('Consumer capture image hash does not match its metadata');
+        const metadata = {...response, asset: member.id, target: member.target, output: expectedOutput, captures: [capture]};
+        files.set(imagePath, image); files.set(metadataPath, Buffer.from(JSON.stringify(metadata)));
         captures.push({member: member.id, target: member.target, image: imagePath, metadata: metadataPath});
     }
     const after = await command(['status', '--json'], 'status-after');

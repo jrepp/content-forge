@@ -14,24 +14,37 @@ const send=(method,params={})=>new Promise((resolve,reject)=>{const id=++sequenc
 const evaluate=async expression=>{const r=await send('Runtime.evaluate',{expression,awaitPromise:true,returnByValue:true});if(r.exceptionDetails)throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);return r.result.value;};
 try {
     await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1200,deviceScaleFactor:1,mobile:false});
-    for(const name of ['survival-stone','survival-plants','items-ingots']) {
+    for(const name of ['survival-stone','survival-plants','items-ingots','camera-breadth']) {
         await send('Page.navigate',{url:`${base}/${name}.html`});
         let ready=false;for(let i=0;i<100;i++){ready=await evaluate('document.body?.dataset.ready === "true"');if(ready)break;await new Promise(r=>setTimeout(r,100));}assert.ok(ready,name+' ready');
         const counts=await evaluate('({cards:document.querySelectorAll(".card").length,rendered:document.querySelectorAll(".card[data-rendered=true]").length,errors:[...document.querySelectorAll(".error")].map(e=>e.textContent)})');
-        assert.equal(counts.cards,name==='items-ingots'?2:6);assert.equal(counts.rendered,counts.cards,JSON.stringify(counts.errors));
+        assert.equal(counts.cards,name==='items-ingots'?2:name==='camera-breadth'?12:6);assert.equal(counts.rendered,counts.cards,JSON.stringify(counts.errors));
+        const savedView=await evaluate(`(()=>{let image;const click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){image={href:this.href,name:this.download};};try{document.querySelector('.save-image').click();return image;}finally{HTMLAnchorElement.prototype.click=click;}})()`);
+        assert.ok(savedView.href.startsWith('data:image/png;base64,') && savedView.name.endsWith('.png'),'save view exports a PNG');
+        if(name==='camera-breadth') {
+            const exports=await evaluate(`(()=>{const images=[],click=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){images.push({href:this.href,name:this.download});};try{document.querySelectorAll('.save-image').forEach(button=>button.click());return images.map(image=>({name:image.name,png:image.href.startsWith('data:image/png;base64,'),bytes:image.href.length}));}finally{HTMLAnchorElement.prototype.click=click;}})()`);
+            assert.equal(exports.length,12);assert.ok(exports.every(image=>image.png && image.bytes>1000 && image.name.endsWith('.png')),'all diagnostic models export nonempty PNGs');
+            for(const value of ['front','back','side','top','iso'])await evaluate(`document.querySelector('#view button[data-value="${value}"]').click()`);
+            for(const value of ['gui','firstperson_righthand','thirdperson_righthand','studio'])await evaluate(`document.querySelector('#display button[data-value="${value}"]').click()`);
+            assert.equal(await evaluate('document.querySelectorAll(".card[data-rendered=failed]").length'),0,'all views and transforms render');
+        }
         const before=await evaluate('document.querySelector("canvas").toDataURL()');
-        await evaluate('document.querySelector("#view").value="back";document.querySelector("#view").dispatchEvent(new Event("change"));');
+        await evaluate(`document.querySelector('#view button[data-value="back"]').click();`);
         assert.notEqual(await evaluate('document.querySelector("canvas").toDataURL()'),before,'camera changes rendered pixels');
-        await evaluate('document.querySelector("#view").value="iso";document.querySelector("#view").dispatchEvent(new Event("change"));document.querySelector(".swatch").click();');
-        assert.equal(await evaluate('document.querySelector("dialog").open'),true);await evaluate('document.querySelector("dialog").close()');
-        await evaluate('const state=document.querySelector(".decision select");state.value="needs-work";state.dispatchEvent(new Event("change"));');
+        await evaluate(`document.querySelector('#view button[data-value="iso"]').click();`);
+        assert.ok(await evaluate('document.querySelector(".swatch-tile") !== null'),"texture tiling is visible");
+        await evaluate(`document.querySelector('.decision button[data-value="needs-work"]').click();`);
         assert.equal(await evaluate('document.querySelector(".card").dataset.decision'),'needs-work');
+        await evaluate(`document.querySelectorAll('.select-asset')[0].click();document.querySelectorAll('.select-asset')[1].click();document.querySelector('#compare').click();document.querySelector('#bulk-status button[data-value="in-game-check"]').click();document.querySelector('.ratings input[value="4"]').click();`);
+        assert.equal(await evaluate('document.querySelectorAll(".card:not([hidden])").length'),2,'comparison shows selected assets');
+        assert.equal(await evaluate('document.querySelectorAll(".card[data-decision=in-game-check]").length'),2,'bulk decision applies to selection');
+        await evaluate(`document.querySelector('#compare').click();document.querySelector('.decision button[data-value="needs-work"]').click();`);
         const notes=await evaluate(`(async()=>{let blob;const create=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;URL.createObjectURL=b=>{blob=b;return create(b);};HTMLAnchorElement.prototype.click=()=>{};try{document.querySelector('#export').click();return JSON.parse(await blob.text());}finally{URL.createObjectURL=create;HTMLAnchorElement.prototype.click=click;}})()`);
-        assert.equal(notes.entries[0].status,'needs-work');assert.ok(notes.renderer.bundleSha256);assert.ok(notes.entries.every(e=>e.snapshot && e.dependencies.length));
-        if(name==='items-ingots')assert.equal(await evaluate('document.querySelectorAll("details a[download]").length'),2,'editable source download for both items');
-        const stateChanged=await evaluate(`(()=>{const select=[...document.querySelectorAll('select.state')].find(s=>s.options.length>1);if(!select)return null;const canvas=select.closest('.card').querySelector('canvas'),before=canvas.toDataURL();select.selectedIndex=1;select.dispatchEvent(new Event('change'));const changed=before!==canvas.toDataURL();select.selectedIndex=0;select.dispatchEvent(new Event('change'));return changed;})()`);
+        assert.equal(notes.entries[0].status,'needs-work');assert.equal(notes.entries[0].rating,4);assert.equal(notes.entries[1].status,'in-game-check');assert.ok(notes.renderer.bundleSha256);assert.ok(notes.entries.every(e=>e.snapshot && e.dependencies.length));
+        if(name==='items-ingots')assert.equal(await evaluate('document.querySelectorAll(".source-validation a[download]").length'),2,'editable source download for both items');
+        const stateChanged=await evaluate(`(()=>{const group=[...document.querySelectorAll('.state')].find(s=>s.querySelectorAll('button').length>1);if(!group)return null;const canvas=group.closest('.card').querySelector('canvas'),before=canvas.toDataURL();group.querySelectorAll('button')[1].click();const changed=before!==canvas.toDataURL();group.querySelector('button').click();return changed;})()`);
         if(name!=='items-ingots')assert.equal(stateChanged,true,'block state changes rendered pixels');
-        await evaluate('const decision=document.querySelector(".decision select");decision.value="unreviewed";decision.dispatchEvent(new Event("change"));');
+        await evaluate(`document.querySelector('.decision button[data-value="unreviewed"]').click();`);
         mkdirSync('work/reviews',{recursive:true});const shot=await send('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});writeFileSync(join('work/reviews',name+'.png'),Buffer.from(shot.data,'base64'));
         console.log(`${name}: ${counts.cards} models rendered, camera / states / texture inspector / review export pass`);
     }

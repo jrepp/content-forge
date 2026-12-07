@@ -36,6 +36,8 @@ out-survival.previous-*/
 
 # Content review sheets and immutable item-family candidate exports
 work/reviews/
+work/review-app/
+work/camera-fixtures/
 work/item-families/
 work/item-family-retention/
 work/hosting/

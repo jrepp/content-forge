@@ -8,7 +8,9 @@ engine repo.
 
 The [gray wizard source](entities/wizard/README.md) is retained with exact embedded
 texture hashes and animation/material metadata. Its animated `free` format needs
-an adapter beyond the implemented `java_block` item-family workspace.
+an adapter beyond the implemented `java_block` item-family workspace. The
+[character exporter](../../docs/character-export.md) supplies a bounded Minosoft
+development path independently of item-family publication.
 
 Planned entry point:
 

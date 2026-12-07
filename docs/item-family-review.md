@@ -97,8 +97,19 @@ npm run review:cohort -- --family ingots
 Open the resulting HTML directly, or serve the review directory locally:
 
 ```sh
-python3 -m http.server 8766 --bind 127.0.0.1 --directory work/reviews
+npm run review:serve
 ```
+
+To exercise camera framing and PNG export across several model shapes, run
+`npm run review:camera` after the ingot export and survival overlay are available.
+The generated `camera-breadth` sheet combines nine existing candidate assets
+with three synthetic tall, wide, and off-center geometry probes. The probes live
+under `work/camera-fixtures/` and are not production assets. The browser check
+includes this sheet and verifies PNG exports for all twelve previews.
+
+The local review studio at http://127.0.0.1:8766/ discovers generated sheets
+and verifies each sheet against its evidence. Refresh the index after generating
+a new sheet. The server is local; it does not share browser notes with other users.
 
 A custom cohort has schema 1, a lowercase `id`, title/description, and 1–12
 entries with `id`, `kind` (`block`, `item`, `texture`), and a review `focus`.
@@ -108,12 +119,39 @@ Repeated `--pack PATH` inputs resolve assets in order, with the last layer winni
 use actual composed inputs when reviewing the consumer's selected assets.
 
 Each portable HTML sheet embeds its model/texture snapshot and rendering code.
-It offers model rotation, named views, state selection, saved PNG views, texture
-inspection at native/enlarged/repeated scales, dependency hashes, available
+The studio camera fits the current model bounds after state, view, display, or
+rotation changes. Neutral blocks provide illustrative scale and are not game
+assets or consumer evidence. Historical Minosoft captures keep their original
+camera and must not be mistaken for the studio view.
+It offers one-click named views, state and decision buttons, model rotation, saved
+PNG views, visible texture and repeated-surface samples, dependency hashes, available
 `.bbmodel` downloads, and per-item decisions/notes. `Export review notes` downloads
 a JSON record bound to the cohort, each item's source/asset hashes, and the
-renderer build. Notes stay in the current page until exported; they are not
-written into approval records automatically.
+renderer build. Select assets to compare them side by side or apply a decision to the selection.
+Each asset also has an optional 1–5 quick rating and a note. Decisions, ratings,
+and notes are saved in this browser for this exact cohort snapshot when local
+storage is available; export the JSON to share or retain them. A changed snapshot
+starts a separate review. These notes are not written into approval records
+automatically, and ratings do not grant release approval.
+
+Each card's **Design properties** records reusable silhouette, material, palette,
+rendering behavior, references, and generation guidance. The local review server
+saves these in `db/design-properties.json`, keyed by asset kind and resource ID,
+with prior revisions retained and stale writes rejected. These properties are
+separate from snapshot-specific feedback and release approval. Export a current
+brief for authoring or generation with:
+
+```sh
+npm run design:brief -- item minecraft:gold_ingot
+```
+
+`npm run items:plan` also embeds the current design revision and properties in
+each matching item plan. This presents the guidance to authors; it does not claim
+a producer followed it.
+
+The brief is an explicit input for a human or a generation tool; existing raster
+and model producers do not yet automatically interpret its free-text fields.
+Portable sheets opened without the local server cannot edit the shared records.
 
 The renderer uses the Three.js dependency already installed with the configured
 Blockbench checkout. The generated HTML embeds its MIT notice, version, and

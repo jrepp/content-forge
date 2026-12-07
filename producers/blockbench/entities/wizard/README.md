@@ -30,4 +30,6 @@ It supports hosted editing, immutable saves, and automated [APNG review builds](
 for all five animations. The review includes the exact saved source and a pinned
 build manifest. Texture flipbooks currently use Blockbench frame stepping;
 smooth interpolation remains a consumer fidelity check. This family has no
-Minecraft item target. Consumer export and artistic review are still pending.
+Minecraft item target. A separate [development character exporter](../../../../docs/character-export.md)
+now targets Minosoft's server-owned display rigs. Artistic approval and hosted
+workspace consumer export remain separate from that test path.

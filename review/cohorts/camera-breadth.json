@@ -1,0 +1,117 @@
+{
+  "schema": 1,
+  "id": "camera-breadth",
+  "title": "Camera and export \u00b7 Shape coverage",
+  "description": "Diagnostic set for framing and export across real candidate shapes and generated synthetic camera probes. None are approved references.",
+  "entries": [
+    {
+      "id": "minecraft:stone",
+      "kind": "block",
+      "focus": "Full cube; check corners remain visible in all camera views."
+    },
+    {
+      "id": "minecraft:spruce_log",
+      "kind": "block",
+      "focus": "Rotated cube; check axis states and end-grain views."
+    },
+    {
+      "id": "minecraft:fern",
+      "kind": "block",
+      "focus": "Crossed, thin planes; check the silhouette and rotating view."
+    },
+    {
+      "id": "minecraft:large_fern",
+      "kind": "block",
+      "focus": "Tall plant halves; check framing across upper and lower states."
+    },
+    {
+      "id": "minecraft:brown_mushroom",
+      "kind": "block",
+      "focus": "Small asymmetric shape; check close framing."
+    },
+    {
+      "id": "minecraft:acacia_slab",
+      "kind": "block",
+      "focus": "Half-height model; compare bottom, top, and double states.",
+      "states": [
+        {
+          "label": "Bottom",
+          "properties": {
+            "type": "bottom"
+          }
+        },
+        {
+          "label": "Top",
+          "properties": {
+            "type": "top"
+          }
+        },
+        {
+          "label": "Double",
+          "properties": {
+            "type": "double"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:oak_fence",
+      "kind": "block",
+      "focus": "Multipart post and connected shapes; check bounds after switching states.",
+      "states": [
+        {
+          "label": "Post",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false"
+          }
+        },
+        {
+          "label": "North connection",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "false"
+          }
+        },
+        {
+          "label": "Cross",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:iron_ingot",
+      "kind": "item",
+      "focus": "Small flat item; inspect studio, inventory, and held transforms."
+    },
+    {
+      "id": "minecraft:gold_ingot",
+      "kind": "item",
+      "focus": "Small flat item with different material; compare and export."
+    },
+    {
+      "id": "camera_probe:tall_column",
+      "kind": "item",
+      "focus": "Synthetic tall column: check vertical fit."
+    },
+    {
+      "id": "camera_probe:wide_panel",
+      "kind": "item",
+      "focus": "Synthetic wide panel: check horizontal fit."
+    },
+    {
+      "id": "camera_probe:offset_shape",
+      "kind": "item",
+      "focus": "Synthetic offset geometry: check centering away from the model origin."
+    }
+  ]
+}

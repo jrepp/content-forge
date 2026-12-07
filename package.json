@@ -43,9 +43,24 @@
     "workspace:editor-build": "node scripts/workspace/editor-build.mjs",
     "workspace:editor-check": "node scripts/workspace/editor-check.mjs",
     "workspace:animation-review": "node scripts/workspace/animation-review.mjs",
-    "workspace:wizard-check": "node scripts/workspace/wizard-check.mjs"
+    "workspace:wizard-check": "node scripts/workspace/wizard-check.mjs",
+    "review:serve": "vite",
+    "review:build": "vite build",
+    "review:preview": "vite preview",
+    "design:brief": "node scripts/design-brief.mjs",
+    "review:camera": "node scripts/review/camera-cohort.mjs",
+    "acceptance:gecko:fixture": "node scripts/acceptance/gecko-fixture.mjs",
+    "acceptance:gecko:mirror-check": "node scripts/acceptance/gecko-mirror-export-check.mjs",
+    "acceptance:gecko": "node scripts/acceptance/gecko-run.mjs",
+    "acceptance:gecko:verify": "node scripts/acceptance/gecko-verify.mjs",
+    "acceptance:gecko:live": "node scripts/acceptance/gecko-live-run.mjs",
+    "acceptance:gecko:facing": "node scripts/acceptance/gecko-live-run.mjs --facing-ladder",
+    "acceptance:gecko:candidate": "node scripts/acceptance/gecko-live-run.mjs --candidate-reference"
   },
   "devDependencies": {
-    "@turbo-ogre/sdk": "https://codeload.github.com/turbo-ogre/sdk/tar.gz/a25ff79cf99f9671bf1b5e15ae26dd399eb6dc6c"
+    "@tailwindcss/vite": "^4.3.5",
+    "@turbo-ogre/sdk": "https://codeload.github.com/turbo-ogre/sdk/tar.gz/a25ff79cf99f9671bf1b5e15ae26dd399eb6dc6c",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1"
   }
 }

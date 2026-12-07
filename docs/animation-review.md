@@ -73,8 +73,8 @@ PRs and main pushes. The edited test project and its receipts are uploaded as
 
 These images show Blockbench rendering. Texture flipbooks are sampled with its
 frame-stepping API; smooth interpolation is not simulated. The source's interpolation,
-additive and emissive settings remain intact for the future consumer adapter.
+additive and emissive settings remain intact for the [development character exporter](character-export.md).
 APNG creation does not constitute Minosoft validation or artistic approval and
 does not add the wizard to an approved resource pack. The next slice is an
-explicit animated-entity export contract and consumer checks for rig motion,
+extended animated-entity export support and consumer checks for rig motion,
 texture timing, transparency, emissive materials and frame interpolation.

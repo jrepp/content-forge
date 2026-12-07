@@ -6,7 +6,8 @@ immutable source revisions, candidate exports, shared review records, Minosoft
 capture, and approved resource-pack builds. The first compatibility profile is
 Minosoft with Minecraft 1.20.4 and the configured standalone content stack.
 Animated entities also support source editing and [APNG review builds](animation-review.md).
-The wizard's consumer exporter remains pending.
+The wizard's hosted consumer-export action remains pending. A separate
+[development exporter](character-export.md) supports Minosoft character tests.
 
 ## Start and sign in
 
@@ -86,7 +87,7 @@ The review sheet's own downloadable notes remain a separate portable mechanism.
 **Validate in Minosoft** starts a tracked capture job. It materializes the selected
 candidate as the last content layer, composes the stack, verifies that every
 candidate output is selected, refreshes consumer demand, and launches isolated
-local item previews. The consumer's content fingerprint and screenshot hashes
+local item previews in one bounded same-composition engine session. The consumer's content fingerprint and screenshot hashes
 must match the captured files. Every family member needs an image. The runner
 checks for existing clients before launch and verifies cleanup after capture.
 It uses Minosoft's Java 25 launcher and supported preview commands.
