@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {uvCommand,uvPython} from './python.mjs';
 import {readFileSync,writeFileSync,mkdirSync,mkdtempSync,rmSync,renameSync,realpathSync} from 'node:fs';
 import {join,resolve,relative,isAbsolute} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -39,7 +40,7 @@ export function bundleReviews({sitePath=join(repoRoot,'review/site.json'), input
         for(const [path,bytes] of files)writeFileSync(join(stage,path),bytes);
         // Python's standard archive library normalizes metadata on macOS/Linux.
         // Only the explicit staged files are included; no repository traversal.
-        execFileSync('python3',['-c',`
+        execFileSync(uvCommand,[...uvPython,'-c',`
 import gzip, io, pathlib, sys, tarfile
 root = pathlib.Path(sys.argv[1])
 with open(sys.argv[2], 'wb') as raw:

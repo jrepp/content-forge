@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "construction-logs-composed",
+  "title": "Composed logs · geometry repair and retained stack textures",
+  "description": "Offline composition snapshot. A two-file oak state/model repair follows the whole-scene-materials fixture, whose catch-all upright state breaks horizontal logs. All four diffuse log textures remain supplied by higher-priority stack layers. Six axis checks pass; native/Bliss gameplay and human approval remain open.",
+  "entries": [
+    {
+      "id": "minecraft:oak_log",
+      "kind": "block",
+      "focus": "Cut faces follow the column axis; bark stays longitudinal. Upright inventory model inherits the same materials.",
+      "states": [
+        {
+          "label": "Axis X",
+          "properties": {
+            "axis": "x"
+          }
+        },
+        {
+          "label": "Axis Y",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        {
+          "label": "Axis Z",
+          "properties": {
+            "axis": "z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:acacia_log",
+      "kind": "block",
+      "focus": "Cut faces follow the column axis; bark stays longitudinal. Upright inventory model inherits the same materials.",
+      "states": [
+        {
+          "label": "Axis X",
+          "properties": {
+            "axis": "x"
+          }
+        },
+        {
+          "label": "Axis Y",
+          "properties": {
+            "axis": "y"
+          }
+        },
+        {
+          "label": "Axis Z",
+          "properties": {
+            "axis": "z"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "font-sizes": ["10px", "11px", "12px", "14px", "16px", "18px", "26px", "32px", ".75rem", ".8rem", ".85rem", ".9rem", "1rem", "2rem", "2.4rem", ".85em"],
+  "font-weights": [400, 600, 700],
+  "spacing-unit": "2px",
+  "spacing-allow": ["1px"],
+  "border-radii": ["4px", "6px", "8px", "10px", "12px"],
+  "grid-ratios": [1, 2],
+  "color-palette": ["#fff", "#ffffff", "white", "transparent", "currentcolor", "inherit"],
+  "exclude": [".ci", ".forge-workspace", ".overtruss", ".venv", "node_modules", "out", "out-survival", "work", "renders", "packs/veilstone/build", "packs/seven-kettles/build", "packs/lantern-road/build", "platform/kit/build", "clusters-review.html", "organic-review.html", "stone-review.html", "tools-review.html"]
+}

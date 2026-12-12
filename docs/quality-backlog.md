@@ -7,6 +7,12 @@ Minecraft quality or better in the same style, as requested on 2026-09-08.
 Follow [the asset standard](asset-style-standards.md). Completion requires both
 consumer coverage and reviewed fidelity; placeholders do not close quality work.
 
+## Planned opt-in modpacks
+
+- [Seven Kettles](seven-kettles.md) adds seven GeckoLib witch tiers, denser
+  swamp encounters and crafted counters leading to Mother of Midnight.
+  Design only. Track separately from standalone coverage and release evidence.
+
 ## Current evidence — 2026-09-08
 
 Refreshed with Java 25 using Minosoft's
@@ -98,3 +104,16 @@ local assets need approval. Deterministic outputs no longer auto-approve.
 A held release does not replace the existing manifest. Publishing a development
 candidate still does not constitute acceptance, and the running game was not
 reloaded or altered for these checks.
+
+
+## Construction queue update — 2026-12-09
+
+The [property-guided construction workflow](construction-workflow.md) supersedes
+static routing estimates for the wood-construction subset. It records present-
+but-incorrect geometry, shared dependencies, producer/material-role blockers,
+review work and staged candidates separately. Current execution: 93 logical
+assets, 27 ready, 60 blocked and six awaiting review across live/staged cohorts.
+The eleven plank palettes are specified; 38 bark/foliage/panel role profiles still
+need work. Counts derive from a truncated audit and do not establish full core
+coverage. Finish the slab state/visual review, then implement one complete
+blocked family/role method before expanding through compatible materials.

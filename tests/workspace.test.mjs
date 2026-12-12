@@ -23,7 +23,7 @@ function fixture(t) {
     mkdirSync(familyDir, {recursive: true});
     cpSync(join(repoRoot, 'producers/blockbench/items/ingots'), familyDir, {recursive: true});
     execFileSync('git', ['init', '-q', root]);
-    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--allow-empty', '-qm', 'fixture'], {cwd: root});
+    execFileSync('git', ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '--no-gpg-sign', '--allow-empty', '-qm', 'fixture'], {cwd: root});
     let store = new WorkspaceStore({repoRoot: root});
     store.initialize({author: 'Importer'});
     const base = store.head('ingots'), original = store.revision('ingots', base).source;

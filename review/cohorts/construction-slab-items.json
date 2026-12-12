@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "id": "construction-slab-items",
+  "title": "Shared construction · Slab block items",
+  "description": "Block items inherit their placed bottom-slab model and its display transforms. Actual consumer inventory/held acceptance remains open.",
+  "entries": [
+    {"id":"minecraft:oak_slab","kind":"item","focus":"Half-height inventory silhouette, inherited material and display transforms."},
+    {"id":"minecraft:spruce_slab","kind":"item","focus":"Reuse spruce boards; no separate sprite or slab-specific texture generation."},
+    {"id":"minecraft:oak_planks","kind":"item","focus":"Derive the missing block item from the material cube already needed for double slabs; no new art generation."}
+  ]
+}

@@ -1,0 +1,662 @@
+{
+  "schema": 1,
+  "id": "construction-fences",
+  "title": "Shared construction \u00b7 Oak and spruce fences",
+  "description": "Unapproved studio candidate. Water, collision, placement, lighting and held/inventory rendering require consumer evidence.",
+  "entries": [
+    {
+      "id": "minecraft:oak_fence",
+      "kind": "block",
+      "focus": "Verify connected rails, post silhouette and dry/wet geometry parity.",
+      "states": [
+        {
+          "label": "Post only \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "Post only \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "south \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+south \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+south \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+south \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+south \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+south \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+south \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "south+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+south+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+south+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+south+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+south+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+south+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+south+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_fence",
+      "kind": "block",
+      "focus": "Verify connected rails, post silhouette and dry/wet geometry parity.",
+      "states": [
+        {
+          "label": "Post only \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "Post only \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "south \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+south \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+south \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+south \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+south \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+south \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+south \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "false",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "false",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "south+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+south+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+south+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "false",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "east+south+west \u00b7 dry",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east+south+west \u00b7 wet",
+          "properties": {
+            "north": "false",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north+east+south+west \u00b7 dry",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north+east+south+west \u00b7 wet",
+          "properties": {
+            "north": "true",
+            "east": "true",
+            "south": "true",
+            "west": "true",
+            "waterlogged": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

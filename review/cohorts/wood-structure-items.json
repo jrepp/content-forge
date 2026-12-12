@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "id": "wood-structure-items",
+  "title": "Wood structure · items",
+  "description": "Unapproved candidate. Consumer inventory/held and shader recaptures remain separate gates.",
+  "entries": [
+    {
+      "id": "minecraft:spruce_planks",
+      "kind": "item",
+      "focus": "Block-item geometry and material binding; inspect held/inventory in Minosoft."
+    },
+    {
+      "id": "minecraft:oak_stairs",
+      "kind": "item",
+      "focus": "Block-item geometry and material binding; inspect held/inventory in Minosoft."
+    },
+    {
+      "id": "minecraft:spruce_stairs",
+      "kind": "item",
+      "focus": "Block-item geometry and material binding; inspect held/inventory in Minosoft."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "rdflow": {
+    "python": "../lm-based/artifacts/texture-validation/rdflow-venv/bin/python",
+    "runtime": "../lm-based/artifacts/rd-flow-64-runtime",
+    "weights": "../lm-based/artifacts/texture-validation/rdflow-weights",
+    "manifest": "../lm-based/artifacts/texture-validation/rdflow-weights-manifest.json",
+    "environment": "../lm-based/artifacts/texture-validation/rdflow-environment.json",
+    "textDevice": "mps"
+  },
+  "qwen": {
+    "python": "../lm-based/artifacts/texture-validation/qwen-vlm-venv/bin/python",
+    "model": "../lm-based/artifacts/texture-validation/qwen-vlm-weights",
+    "manifest": "../lm-based/artifacts/texture-validation/qwen-vlm-weights-manifest.json",
+    "environment": "../lm-based/artifacts/texture-validation/qwen-environment.json"
+  }
+}

@@ -1,3 +1,9 @@
 @import "tailwindcss";
+
+:root {
+  --review-bg: #f6f7f2;
+  --review-text: #292524;
+}
+
 @theme { --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-body { background: #f6f7f2; color: #292524; }
+body { background: var(--review-bg); color: var(--review-text); }

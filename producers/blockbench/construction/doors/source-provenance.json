@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "status": "unapproved",
+  "blockbenchVersion": "5.1.6",
+  "blockbenchCommit": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+  "rendererBundleSha256": "087b732eeb78046e1f240709184f9d972ed773d770bb24794019b4177e4f235e",
+  "source": "producers/blockbench/construction/doors/source.bbmodel",
+  "sourceSha256": "6743d2be333733cf37c9bf96352ecd202cd15d0775c7e0b0961e317f45d2b930",
+  "recipe": "producers/blockbench/construction/doors/designs.json",
+  "recipeSha256": "00fba5cf6d1c41f1a28f0b79370a865c301b5918f33fc7b6046f6e8c592d75d5",
+  "authorScriptSha256": "e52a1802144133d6bb5f6cc480a6a4aa4ff77add6f57f4792045216565d9a078",
+  "before": {
+    "version": "5.1.6",
+    "project": {
+      "uuid": "e9d54595-78a0-4e9c-01c1-87f28b7bed94",
+      "name": "doors"
+    }
+  },
+  "resumeProject": "e9d54595-78a0-4e9c-01c1-87f28b7bed94",
+  "beforeResumeSha256": "05c2a9a19536f754dbedbce48804e85f7b4fd83a566ba1ea51312beb42c55a0f",
+  "seeds": [
+    {
+      "path": "work/construction/candidates/2f6eab2109229d5c2773226357b6a2c6c72df4579cacf0eae52a5ace3c8f4d3c/assets/minecraft/textures/block/oak_planks.png",
+      "sha256": "276b16ad8ca1a5fda86baf1c9c877e618e610928c6160384ee26dd0b216d6d83"
+    }
+  ],
+  "exports": [
+    {
+      "group": "solid_upper",
+      "path": "producers/blockbench/construction/doors/solid_upper.json",
+      "sha256": "c6c4f8625f94e7252dd66d319a077e527a0f8b3f06f0809c4bea5f305957bf42"
+    },
+    {
+      "group": "window_upper",
+      "path": "producers/blockbench/construction/doors/window_upper.json",
+      "sha256": "a054f587bcd84672f6c0a50b4d4bd47f5a8a909ddb26e777e606ae1d8c676958"
+    },
+    {
+      "group": "quartered_upper",
+      "path": "producers/blockbench/construction/doors/quartered_upper.json",
+      "sha256": "42000fa40a9bf845cc561e76a397e9abf5b814b9e5ff4eb215e40b3c7baed6f5"
+    },
+    {
+      "group": "slats_upper",
+      "path": "producers/blockbench/construction/doors/slats_upper.json",
+      "sha256": "c58cb3ecc07628d1a29a657e9217f3c80d708db5d44afe11a8a2ea729d1e8759"
+    },
+    {
+      "group": "woven_upper",
+      "path": "producers/blockbench/construction/doors/woven_upper.json",
+      "sha256": "f8baf1cccc7b8cdafde0a901f135588204dc533bdaa57d53b78be925a8b1b6b4"
+    },
+    {
+      "group": "shoji_upper",
+      "path": "producers/blockbench/construction/doors/shoji_upper.json",
+      "sha256": "031219b02b62db7cef251dd89035939f362e9f64ec208ee0470749aa57b8c76a"
+    },
+    {
+      "group": "round_upper",
+      "path": "producers/blockbench/construction/doors/round_upper.json",
+      "sha256": "6c666bc90744f2dfd217445ca17ef09f61b322b65dc6fda6954cf0fd1ad568e2"
+    },
+    {
+      "group": "narrow_upper",
+      "path": "producers/blockbench/construction/doors/narrow_upper.json",
+      "sha256": "f00e7f84dd239a08c4ae0846d5ee174b0adabf9346e339932fe566e53bb15c5a"
+    },
+    {
+      "group": "solid_lower",
+      "path": "producers/blockbench/construction/doors/solid_lower.json",
+      "sha256": "ea40513295375d3713791f8e08d940cb96aad9b8bb46e0e369d55bda4df0033a"
+    },
+    {
+      "group": "slats_lower",
+      "path": "producers/blockbench/construction/doors/slats_lower.json",
+      "sha256": "39947232deb1189d9b8c345c23610a524bef52c5a079e9b33a4084c67876f10d"
+    },
+    {
+      "group": "woven_lower",
+      "path": "producers/blockbench/construction/doors/woven_lower.json",
+      "sha256": "3925ad983056b3cd85d753d3b38493142c9d81ce777ff94724c0190b29a9428b"
+    },
+    {
+      "group": "shoji_lower",
+      "path": "producers/blockbench/construction/doors/shoji_lower.json",
+      "sha256": "d4b5dd082d98d62eb6fbf3a6e91ed29172bd7938cf3d26314388e164b0c680e3"
+    }
+  ],
+  "scope": "Editable custom geometry and host export; not consumer or human approval"
+}

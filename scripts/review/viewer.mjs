@@ -61,8 +61,8 @@ function geometry(el,dir,face) {
         east:[[X,y,z],[X,Y,z],[X,Y,Z],[X,y,Z]],west:[[x,y,Z],[x,Y,Z],[x,Y,z],[x,y,z]],
         up:[[x,Y,z],[x,Y,Z],[X,Y,Z],[X,Y,z]],down:[[x,y,Z],[x,y,z],[X,y,z],[X,y,Z]]}[dir];
     const [u,v,U,V]=face.uv || defaultUV(el,dir);
-    const uv=(dir==='up'||dir==='down')?[[u/16,1-v/16],[u/16,1-V/16],[U/16,1-V/16],[U/16,1-v/16]]:[[U/16,1-V/16],[U/16,1-v/16],[u/16,1-v/16],[u/16,1-V/16]];
-    const shift=(face.rotation || 0)/90;
+    const uv=face.uvLockCorners?face.uvLockCorners.map(([u,v])=>[u/16,1-v/16]):(dir==='up'||dir==='down')?[[u/16,1-v/16],[u/16,1-V/16],[U/16,1-V/16],[U/16,1-v/16]]:[[U/16,1-V/16],[U/16,1-v/16],[u/16,1-v/16],[u/16,1-V/16]];
+    const shift=face.uvLockCorners?0:(face.rotation || 0)/90;
     const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(corners.flat(),3));
     g.setAttribute('uv',new THREE.Float32BufferAttribute(uv.map((_,i)=>uv[(i+shift)%4]).flat(),2));g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();return g;
 }
@@ -72,6 +72,7 @@ function modelGroup(model,maps) {
         const element=new THREE.Group();
         for (const [dir,face] of Object.entries(el.faces)) {
             const material=new THREE.MeshLambertMaterial({map:maps.get(face.texture),alphaTest:0.1,side:THREE.FrontSide});
+            if(face.tintindex!==undefined&&model.previewTint)material.color.setRGB(...model.previewTint.map(v=>v/255));
             if (el.shade===false) {material.emissive.set(0xffffff);material.emissiveMap=maps.get(face.texture);material.color.set(0x000000);}
             element.add(new THREE.Mesh(geometry(el,dir,face),material));
         }

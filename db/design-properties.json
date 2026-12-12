@@ -1,4 +1,1682 @@
 {
   "schema": 1,
-  "assets": {}
+  "assets": {
+    "block:minecraft:oak_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.933Z",
+      "properties": {
+        "silhouette": "Half-block base with straight, inner or outer step; top forms mirror height, not facing.",
+        "material": "Bind oak_planks through the shared stairs family; all slots.",
+        "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+        "behavior": "Visual states {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual states {\"waterlogged\":[\"false\",\"true\"]}. Collision/placement and water geometry belong to the consumer.",
+        "references": "recipes/construction.json; docs/wood-structure-coverage.md; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Reuse canonical geometry and existing material inputs. all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Structural generation is not visual approval."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.937Z",
+      "properties": {
+        "silhouette": "Half-block base with straight, inner or outer step; top forms mirror height, not facing.",
+        "material": "Bind spruce_planks through the shared stairs family; all slots.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "Visual states {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual states {\"waterlogged\":[\"false\",\"true\"]}. Collision/placement and water geometry belong to the consumer.",
+        "references": "recipes/construction.json; docs/wood-structure-coverage.md; producers/raster/exemplars/spruce_planks.png; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Reuse canonical geometry and existing material inputs. all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Structural generation is not visual approval."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.937Z",
+      "properties": {
+        "silhouette": "One complete 16-unit cube.",
+        "material": "Bind spruce_planks through the shared cube family; all slots.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "Visual states {}. Non-visual states {}. Collision/placement and water geometry belong to the consumer.",
+        "references": "recipes/construction.json; docs/wood-structure-coverage.md; producers/raster/exemplars/spruce_planks.png; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Reuse canonical geometry and existing material inputs. native tile; repeated boards; inventory and held; native and shader. Structural generation is not visual approval."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.937Z",
+      "properties": {
+        "silhouette": "Eight-unit bottom/top slab; double reuses the full material cube.",
+        "material": "Bind oak_planks through the shared slab family; all slots.",
+        "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+        "behavior": "Visual states {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual states {\"waterlogged\":[\"false\",\"true\"]}. Collision/placement and water geometry belong to the consumer.",
+        "references": "recipes/construction.json; docs/wood-structure-coverage.md; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Reuse canonical geometry and existing material inputs. bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Structural generation is not visual approval."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.938Z",
+      "properties": {
+        "silhouette": "Eight-unit bottom/top slab; double reuses the full material cube.",
+        "material": "Bind spruce_planks through the shared slab family; all slots.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "Visual states {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual states {\"waterlogged\":[\"false\",\"true\"]}. Collision/placement and water geometry belong to the consumer.",
+        "references": "recipes/construction.json; docs/wood-structure-coverage.md; producers/raster/exemplars/spruce_planks.png; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Reuse canonical geometry and existing material inputs. bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Structural generation is not visual approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/oak_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.938Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+        "material": "Opaque wood boards shared by compatible planks, stairs and slabs.",
+        "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+        "behavior": "16×16 diffuse plus coordinated neutral normal/specular maps; no emission. Geometry helpers must not create new texture identities.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels and repeated surfaces, then shade with native rendering and Bliss. Palette relationships do not justify reusing a solid panel for a cutout trapdoor."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/spruce_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T07:59:21.938Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+        "material": "Opaque wood boards shared by compatible planks, stairs and slabs.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "16×16 diffuse plus coordinated neutral normal/specular maps; no emission. Geometry helpers must not create new texture identities.",
+        "references": "producers/raster/exemplars/spruce_planks.png; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels and repeated surfaces, then shade with native rendering and Bliss. Palette relationships do not justify reusing a solid panel for a cutout trapdoor."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.906Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "oak_log bark on four longitudinal faces, oak_log_top end grain on the two cut faces. One axial model shared across species.",
+        "palette": "Retained WOODS.oak palette 171, 137, 93; compare vertical trunks and horizontal beams in shade.",
+        "behavior": "axis=x/y/z rotates the whole column, including face textures and cull directions. Item inherits the upright model. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Review end-grain direction on all three axes, stacked bark tiling, seams, native and Bliss rendering, inventory and held views. Unapproved."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/oak_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.912Z",
+      "properties": {
+        "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+        "material": "bark role, wood recipe; one texture reused by all compatible column orientations.",
+        "palette": "Retained species palette: 171, 137, 93.",
+        "behavior": "Opaque 16px diffuse; neutral normal/specular maps; no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect repeated tiles and the bark-to-cut-face edge. Current-byte visual approval required; generator provenance is not artistic approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/oak_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.913Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "end_grain role, log_top recipe; one texture reused by all compatible column orientations.",
+        "palette": "Retained species palette: 171, 137, 93.",
+        "behavior": "Opaque 16px diffuse; neutral normal/specular maps; no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect repeated tiles and the bark-to-cut-face edge. Current-byte visual approval required; generator provenance is not artistic approval."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.915Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "acacia_log bark on four longitudinal faces, acacia_log_top end grain on the two cut faces. One axial model shared across species.",
+        "palette": "Retained WOODS.acacia palette 162, 88, 44; compare vertical trunks and horizontal beams in shade.",
+        "behavior": "axis=x/y/z rotates the whole column, including face textures and cull directions. Item inherits the upright model. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Review end-grain direction on all three axes, stacked bark tiling, seams, native and Bliss rendering, inventory and held views. Unapproved."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/acacia_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.915Z",
+      "properties": {
+        "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+        "material": "bark role, wood recipe; one texture reused by all compatible column orientations.",
+        "palette": "Retained species palette: 162, 88, 44.",
+        "behavior": "Opaque 16px diffuse; neutral normal/specular maps; no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect repeated tiles and the bark-to-cut-face edge. Current-byte visual approval required; generator provenance is not artistic approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/acacia_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:14:33.916Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "end_grain role, log_top recipe; one texture reused by all compatible column orientations.",
+        "palette": "Retained species palette: 162, 88, 44.",
+        "behavior": "Opaque 16px diffuse; neutral normal/specular maps; no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect repeated tiles and the bark-to-cut-face edge. Current-byte visual approval required; generator provenance is not artistic approval."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:26:01.965Z",
+      "properties": {
+        "silhouette": "Three-unit perimeter frame and cross bars with four geometric openings.",
+        "material": "Existing oak_planks on frame/panel surfaces, with explicit panel-role bindings. No new raster generation or plank substitution for the panel geometry.",
+        "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+        "behavior": "Four facings, top/bottom halves and open/closed presentation. Powered and waterlogged flags retain solid geometry; fluids, collision and placement belong to the consumer.",
+        "references": "producers/blockbench/construction/trapdoors/source.bbmodel; recipes/construction.json",
+        "guidance": "Review every visible state, real holes versus solid inset, hinges against a wall, adjacent blocks, water boundaries, inventory and held transforms. Native and Bliss acceptance plus explicit current-byte visual approval remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:26:01.972Z",
+      "properties": {
+        "silhouette": "Three-unit perimeter frame surrounding a two-unit solid inset panel.",
+        "material": "Existing spruce_planks on frame/panel surfaces, with explicit panel-role bindings. No new raster generation or plank substitution for the panel geometry.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "Four facings, top/bottom halves and open/closed presentation. Powered and waterlogged flags retain solid geometry; fluids, collision and placement belong to the consumer.",
+        "references": "producers/blockbench/construction/trapdoors/source.bbmodel; recipes/construction.json",
+        "guidance": "Review every visible state, real holes versus solid inset, hinges against a wall, adjacent blocks, water boundaries, inventory and held transforms. Native and Bliss acceptance plus explicit current-byte visual approval remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.341Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit acacia_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.345Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit bamboo_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.347Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit birch_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.347Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit cherry_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.cherry recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.348Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit crimson_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.348Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit dark_oak_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.349Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit jungle_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.350Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit mangrove_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.351Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit oak_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.352Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit spruce_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_fence_gate": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.353Z",
+      "properties": {
+        "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+        "material": "Explicit warped_planks binding on shared authored gate posts and swinging leaves.",
+        "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+        "behavior": "Four facings, open/closed leaves, in-wall lowering by three units, powered parity. Collision and placement belong to the consumer.",
+        "references": "recipes/construction.json; producers/blockbench/construction/gates/source.bbmodel; work/construction/reference/sources.json",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.354Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: birch_log: construction-bark-v1; birch_log_top: log_top.",
+        "palette": "Declared bark 218, 216, 204 and cut wood 195, 177, 125.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/raster/construction-materials.mjs",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.355Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: cherry_log: construction-bark-v1; cherry_log_top: log_top.",
+        "palette": "Declared bark 89, 57, 54 and cut wood 222, 173, 172.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/raster/construction-materials.mjs",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.355Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: dark_oak_log: construction-bark-v1; dark_oak_log_top: log_top.",
+        "palette": "Declared bark 67, 51, 37 and cut wood 66, 48, 32.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/raster/construction-materials.mjs",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.356Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: jungle_log: construction-bark-v1; jungle_log_top: log_top.",
+        "palette": "Declared bark 110, 87, 62 and cut wood 142, 107, 71.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/raster/construction-materials.mjs",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.357Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: mangrove_log: construction-bark-v1; mangrove_log_top: log_top.",
+        "palette": "Declared bark 80, 69, 57 and cut wood 105, 52, 40.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/raster/construction-materials.mjs",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T11:48:28.358Z",
+      "properties": {
+        "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+        "material": "Separate bark/end-grain slots: spruce_log: wood; spruce_log_top: log_top.",
+        "palette": "Declared bark 101, 78, 54 and cut wood 101, 78, 54.",
+        "behavior": "Column geometry and textures rotate together for axis=x/y/z. The item inherits the upright model.",
+        "references": "recipes/construction.json; producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Production candidate only. Review native and Bliss, neighbor continuity, inventory/held silhouette and current-byte human art acceptance."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.937Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "Explicit foliage role; foliage=oak_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for oak.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.940Z",
+      "properties": {
+        "silhouette": "Layered needle sprays with narrow, deliberate alpha gaps.",
+        "material": "Explicit foliage role; foliage=spruce_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for spruce.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.940Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.940Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.941Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.941Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=cherry_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.941Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.942Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.942Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.942Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_slab": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.943Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {\"type\":[\"bottom\",\"top\",\"double\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "bottom/top/double occupancy; waterlogged boundaries; no stretched edge UVs; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.943Z",
+      "properties": {
+        "silhouette": "slats three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=acacia_planks (planks); panel=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.943Z",
+      "properties": {
+        "silhouette": "woven three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=bamboo_planks (planks); panel=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.943Z",
+      "properties": {
+        "silhouette": "quartered three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=birch_planks (planks); panel=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.944Z",
+      "properties": {
+        "silhouette": "shoji three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=cherry_planks (planks); panel=cherry_paper_panel (construction-paper-v1).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.944Z",
+      "properties": {
+        "silhouette": "round three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=crimson_planks (planks); panel=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.944Z",
+      "properties": {
+        "silhouette": "solid three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=dark_oak_planks (planks); panel=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.945Z",
+      "properties": {
+        "silhouette": "round three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=jungle_planks (planks); panel=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.945Z",
+      "properties": {
+        "silhouette": "narrow three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=mangrove_planks (planks); panel=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_trapdoor": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.945Z",
+      "properties": {
+        "silhouette": "narrow three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "material": "Explicit trapdoor-panels role; frame=warped_planks (planks); panel=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "open/closed and hinge wall; both halves; intentional cutouts; waterlogged boundaries. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.945Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.946Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.946Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.946Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=cherry_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.947Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.947Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.947Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.948Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_stairs": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.948Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"bottom\",\"top\"],\"shape\":[\"straight\",\"inner_left\",\"inner_right\",\"outer_left\",\"outer_right\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "all facing/half/corner states; waterlogged boundaries; coordinate UV scale; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.948Z",
+      "properties": {
+        "silhouette": "slats door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=acacia_planks (planks); panel=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.949Z",
+      "properties": {
+        "silhouette": "woven door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=bamboo_planks (planks); panel=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.949Z",
+      "properties": {
+        "silhouette": "quartered door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=birch_planks (planks); panel=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.949Z",
+      "properties": {
+        "silhouette": "shoji door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=cherry_planks (planks); panel=cherry_paper_panel (construction-paper-v1).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.950Z",
+      "properties": {
+        "silhouette": "round door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=crimson_planks (planks); panel=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.950Z",
+      "properties": {
+        "silhouette": "solid door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=dark_oak_planks (planks); panel=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.951Z",
+      "properties": {
+        "silhouette": "round door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=jungle_planks (planks); panel=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.951Z",
+      "properties": {
+        "silhouette": "narrow door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=mangrove_planks (planks); panel=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.951Z",
+      "properties": {
+        "silhouette": "window door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=oak_planks (planks); panel=oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for oak.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.952Z",
+      "properties": {
+        "silhouette": "solid door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=spruce_planks (planks); panel=spruce_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for spruce.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_door": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.952Z",
+      "properties": {
+        "silhouette": "narrow door joinery with paired lower/upper halves.",
+        "material": "Explicit door-panels role; frame=warped_planks (planks); panel=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {\"facing\":[\"north\",\"east\",\"south\",\"west\"],\"half\":[\"lower\",\"upper\"],\"hinge\":[\"left\",\"right\"],\"open\":[\"false\",\"true\"]}. Non-visual properties {\"powered\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "paired halves; open/closed and both hinges; facing; intentional openings; inventory and held. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.953Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.953Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.954Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.954Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=cherry_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.954Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.955Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.955Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.955Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.956Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.956Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+        "material": "Explicit planks role; all=oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for oak.",
+        "behavior": "Visual properties {}. Non-visual properties {}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "native tile; repeated boards; inventory and held; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.957Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=acacia_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:bamboo_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.958Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=bamboo_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for bamboo.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.958Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=birch_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.958Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=cherry_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:crimson_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.959Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=crimson_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for crimson.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.959Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=dark_oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.960Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=jungle_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.960Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=mangrove_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:oak_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.960Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+        "material": "Explicit planks role; all=oak_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for oak.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:spruce_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.961Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+        "material": "Explicit planks role; all=spruce_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for spruce.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:warped_fence": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.961Z",
+      "properties": {
+        "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+        "material": "Explicit planks role; all=warped_planks (planks).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for warped.",
+        "behavior": "Visual properties {\"north\":[\"false\",\"true\"],\"east\":[\"false\",\"true\"],\"south\":[\"false\",\"true\"],\"west\":[\"false\",\"true\"]}. Non-visual properties {\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "connection matrix; neighbor continuity; inventory silhouette. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:acacia_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.961Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "Explicit foliage role; foliage=acacia_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for acacia.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:birch_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.962Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "Explicit foliage role; foliage=birch_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for birch.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:cherry_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.962Z",
+      "properties": {
+        "silhouette": "Pink and pale blossom clusters over sparse twigs, with real alpha gaps.",
+        "material": "Explicit foliage role; foliage=cherry_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for cherry.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:dark_oak_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.963Z",
+      "properties": {
+        "silhouette": "Dense overlapping broad-leaf clusters with small irregular gaps.",
+        "material": "Explicit foliage role; foliage=dark_oak_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for dark_oak.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:jungle_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.963Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "Explicit foliage role; foliage=jungle_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for jungle.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "block:minecraft:mangrove_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.964Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "Explicit foliage role; foliage=mangrove_leaves (leaves).",
+        "palette": "Declared species palette and role-specific RGB values in recipes/construction.json for mangrove.",
+        "behavior": "Visual properties {}. Non-visual properties {\"distance\":[\"1\",\"2\",\"3\",\"4\",\"5\",\"6\",\"7\"],\"persistent\":[\"false\",\"true\"],\"waterlogged\":[\"false\",\"true\"]}. Simulation and placement belong to the consumer.",
+        "references": "recipes/construction.json; docs/construction-workflow.md",
+        "guidance": "cutouts; biome tint ownership; transmission and emission; native and shader. Current-byte human review and native/Bliss acceptance remain required."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/acacia_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.964Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 162, 88, 44.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/bamboo_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.965Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 210, 198, 118.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/birch_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.965Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 195, 177, 125.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/cherry_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.966Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 222, 173, 172.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/crimson_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.966Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 111, 43, 50.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/dark_oak_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.967Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 66, 48, 32.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/jungle_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.967Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 142, 107, 71.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/mangrove_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.968Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 105, 52, 40.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/warped_planks": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.968Z",
+      "properties": {
+        "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+        "material": "planks; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 46, 104, 105.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/spruce_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.969Z",
+      "properties": {
+        "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+        "material": "wood; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 101, 78, 54.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/spruce_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.969Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 101, 78, 54.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/birch_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.970Z",
+      "properties": {
+        "silhouette": "Pale continuous bark with staggered dark horizontal lenticel clusters.",
+        "material": "construction-bark-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 218, 216, 204.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/birch_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.970Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 195, 177, 125.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/cherry_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.971Z",
+      "properties": {
+        "silhouette": "Dark reddish bark with horizontal light scars and bands.",
+        "material": "construction-bark-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 89, 57, 54.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/cherry_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.971Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 222, 173, 172.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/jungle_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.971Z",
+      "properties": {
+        "silhouette": "Offset scale-shaped bark clusters with broken dark seams.",
+        "material": "construction-bark-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 110, 87, 62.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/jungle_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.972Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 142, 107, 71.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/mangrove_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.972Z",
+      "properties": {
+        "silhouette": "Dark fibrous bark with interrupted transverse scars.",
+        "material": "construction-bark-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 80, 69, 57.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/mangrove_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.973Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 105, 52, 40.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/dark_oak_log": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.973Z",
+      "properties": {
+        "silhouette": "Deep longitudinal furrows with restrained warm raised ridges.",
+        "material": "construction-bark-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 67, 51, 37.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/dark_oak_log_top": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.974Z",
+      "properties": {
+        "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+        "material": "log_top; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 66, 48, 32.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/cherry_paper_panel": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.974Z",
+      "properties": {
+        "silhouette": "Opaque pale paper fibres behind the cherry shoji frame.",
+        "material": "construction-paper-v1; opaque; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 232, 221, 201.",
+        "behavior": "Opaque surface, neutral normal/specular maps and no emission.",
+        "references": "producers/raster/construction-materials.mjs",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/acacia_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.975Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 86, 125, 32.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/birch_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.975Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 110, 150, 60.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/cherry_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.976Z",
+      "properties": {
+        "silhouette": "Pink and pale blossom clusters over sparse twigs, with real alpha gaps.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 226, 166, 205.",
+        "behavior": "Authored-color cutout with binary alpha.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/dark_oak_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.976Z",
+      "properties": {
+        "silhouette": "Dense overlapping broad-leaf clusters with small irregular gaps.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 54, 92, 31.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/jungle_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.977Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 47, 111, 24.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/mangrove_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.977Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 70, 124, 42.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/oak_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.978Z",
+      "properties": {
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 60, 110, 40.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    },
+    "texture:minecraft:block/spruce_leaves": {
+      "version": 1,
+      "updatedAt": "2026-12-09T12:07:08.978Z",
+      "properties": {
+        "silhouette": "Layered needle sprays with narrow, deliberate alpha gaps.",
+        "material": "leaves; cutout; one cached material set reused across compatible shapes and states.",
+        "palette": "Declared RGB 53, 82, 56.",
+        "behavior": "Grayscale carrier; consumer tintindex=0 provides foliage color. Alpha gaps are binary.",
+        "references": "producers/vendor/blockbench/texture_gen.js",
+        "guidance": "Inspect native pixels, repeated tiling, adjacent roles, native and Bliss. This profile is not human art approval."
+      },
+      "history": []
+    }
+  }
 }

@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "status": "unapproved",
+  "scope": "Original authored geometry and host exports; no consumer evidence or visual approval",
+  "version": "5.1.6",
+  "project": "0149a00c-c8dd-b78f-18f0-5adaf3bded52",
+  "port": 9334,
+  "blockbenchCommit": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+  "rendererSha256": "087b732eeb78046e1f240709184f9d972ed773d770bb24794019b4177e4f235e",
+  "driverSha256": "7f6e1ee0bc8c57ee18a87acfe3fcb2a2df8cb325869a37eb2b131eee7de02291",
+  "source": "producers/blockbench/torch-templates-v2/source.bbmodel",
+  "sourceSha256": "d8415a659c5c3e5573a0f63bbcea595bafc55ef067cb5d4285b0ee4bc0599dad",
+  "texture": "/Users/jrepp/d/content-forge/out/assets/minecraft/textures/block/forge_torch_v1.png",
+  "textureSha256": "e6705259a0c5bee1462346dad76b3f21cdd43b2f7b938297b9e5b7eef8ad09de",
+  "exports": [
+    {
+      "path": "producers/blockbench/torch-templates-v2/template_torch.json",
+      "sha256": "ec5200ff0c64f31d3de5594f7f2c783da408b25a3c7d09ab4935753671a255b4"
+    },
+    {
+      "path": "producers/blockbench/torch-templates-v2/template_torch_wall.json",
+      "sha256": "99afa7086b1c79d338e1e594e413b4185ef6f53cac6a45dcb0a1e4023695080f"
+    }
+  ]
+}

@@ -1,0 +1,2269 @@
+{
+  "schema": 1,
+  "id": "core-construction-v1",
+  "scope": "Minecraft 1.20.4 wood construction; consumer demand remains authoritative",
+  "ownership": {
+    "visualGeometry": "content-forge",
+    "collisionAndPlacement": "consumer",
+    "fluidSimulationAndGeometry": "consumer",
+    "visualApproval": "explicit current-byte review"
+  },
+  "woods": [
+    "acacia",
+    "bamboo",
+    "birch",
+    "cherry",
+    "crimson",
+    "dark_oak",
+    "jungle",
+    "mangrove",
+    "oak",
+    "spruce",
+    "warped"
+  ],
+  "materials": {
+    "oak": {
+      "profile": "structural-candidate",
+      "recipe": "planks",
+      "texture": "oak_planks",
+      "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+      "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+      "references": [
+        "producers/vendor/blockbench/texture_gen.js"
+      ],
+      "review": "unapproved",
+      "paletteRgb": [
+        171,
+        137,
+        93
+      ]
+    },
+    "spruce": {
+      "profile": "structural-candidate",
+      "recipe": "planks",
+      "texture": "spruce_planks",
+      "silhouette": "Continuous opaque board material shared by planks, stairs and slabs.",
+      "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+      "references": [
+        "producers/raster/exemplars/spruce_planks.png",
+        "producers/vendor/blockbench/texture_gen.js"
+      ],
+      "review": "unapproved",
+      "paletteRgb": [
+        101,
+        78,
+        54
+      ]
+    },
+    "acacia": {
+      "texture": "acacia_planks",
+      "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+      "paletteRgb": [
+        162,
+        88,
+        44
+      ]
+    },
+    "bamboo": {
+      "texture": "bamboo_planks",
+      "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+      "paletteRgb": [
+        210,
+        198,
+        118
+      ]
+    },
+    "birch": {
+      "texture": "birch_planks",
+      "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+      "paletteRgb": [
+        195,
+        177,
+        125
+      ]
+    },
+    "cherry": {
+      "texture": "cherry_planks",
+      "palette": "Use the retained WOODS.cherry recipe palette; visual review remains required.",
+      "paletteRgb": [
+        222,
+        173,
+        172
+      ]
+    },
+    "crimson": {
+      "texture": "crimson_planks",
+      "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+      "paletteRgb": [
+        111,
+        43,
+        50
+      ]
+    },
+    "dark_oak": {
+      "texture": "dark_oak_planks",
+      "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+      "paletteRgb": [
+        66,
+        48,
+        32
+      ]
+    },
+    "jungle": {
+      "texture": "jungle_planks",
+      "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+      "paletteRgb": [
+        142,
+        107,
+        71
+      ]
+    },
+    "mangrove": {
+      "texture": "mangrove_planks",
+      "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+      "paletteRgb": [
+        105,
+        52,
+        40
+      ]
+    },
+    "warped": {
+      "texture": "warped_planks",
+      "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+      "paletteRgb": [
+        46,
+        104,
+        105
+      ]
+    }
+  },
+  "materialPolicy": {
+    "size": 16,
+    "opacity": "opaque",
+    "normal": [
+      128,
+      128,
+      255,
+      255
+    ],
+    "specular": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "emission": "none",
+    "channels": [
+      "diffuse",
+      "normal",
+      "specular"
+    ],
+    "generationKey": "Functional recipe/texture/palette + core/encoder/toolchain + channel parameters; review guidance is recorded separately.",
+    "reuse": "One material set per wood profile, shared by compatible shapes; never derive a new texture from a helper model name."
+  },
+  "families": {
+    "planks": {
+      "implemented": true,
+      "geometry": "cube",
+      "tool": "standard-template",
+      "visualProperties": {},
+      "nonVisualProperties": {},
+      "invalidWhen": [],
+      "geometryUnits": 1,
+      "materialSlots": [
+        "all"
+      ],
+      "item": "inherit-block",
+      "silhouette": "One complete 16-unit cube.",
+      "priority": 70,
+      "review": [
+        "native tile",
+        "repeated boards",
+        "inventory and held",
+        "native and shader"
+      ],
+      "materialRole": "planks"
+    },
+    "stairs": {
+      "implemented": true,
+      "geometry": "stairs",
+      "tool": "standard-template",
+      "visualProperties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "bottom",
+          "top"
+        ],
+        "shape": [
+          "straight",
+          "inner_left",
+          "inner_right",
+          "outer_left",
+          "outer_right"
+        ]
+      },
+      "nonVisualProperties": {
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 6,
+      "materialSlots": [
+        "all"
+      ],
+      "item": "inherit-block",
+      "silhouette": "Half-block base with straight, inner or outer step; top forms mirror height, not facing.",
+      "priority": 85,
+      "review": [
+        "all facing/half/corner states",
+        "waterlogged boundaries",
+        "coordinate UV scale",
+        "native and shader"
+      ],
+      "materialRole": "planks"
+    },
+    "slab": {
+      "implemented": true,
+      "geometry": "slab",
+      "tool": "standard-template",
+      "visualProperties": {
+        "type": [
+          "bottom",
+          "top",
+          "double"
+        ]
+      },
+      "nonVisualProperties": {
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 2,
+      "materialSlots": [
+        "all"
+      ],
+      "item": "inherit-block",
+      "silhouette": "Eight-unit bottom/top slab; double reuses the full material cube.",
+      "priority": 100,
+      "review": [
+        "bottom/top/double occupancy",
+        "waterlogged boundaries",
+        "no stretched edge UVs",
+        "native and shader"
+      ],
+      "materialRole": "planks"
+    },
+    "trapdoor": {
+      "implemented": true,
+      "geometry": "trapdoor-design",
+      "tool": "blockbench-family",
+      "visualProperties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "bottom",
+          "top"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      },
+      "nonVisualProperties": {
+        "powered": [
+          "false",
+          "true"
+        ],
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 8,
+      "materialSlots": [
+        "frame",
+        "panel"
+      ],
+      "item": "inherit-block",
+      "silhouette": "Three-unit hinged panel: oak has four geometric openings; spruce has a solid inset inside a raised frame. Closed top/bottom and open-facing states retain the same design.",
+      "priority": 95,
+      "review": [
+        "open/closed and hinge wall",
+        "both halves",
+        "intentional cutouts",
+        "waterlogged boundaries"
+      ],
+      "materialRole": "trapdoor-panels",
+      "designsByWood": {
+        "oak": "oak_lattice",
+        "spruce": "spruce_panel",
+        "acacia": "slats",
+        "bamboo": "woven",
+        "birch": "quartered",
+        "cherry": "shoji",
+        "crimson": "round",
+        "dark_oak": "spruce_panel",
+        "jungle": "round",
+        "mangrove": "narrow",
+        "warped": "narrow"
+      },
+      "designContracts": {
+        "slats": "slats",
+        "woven": "woven",
+        "quartered": "quartered",
+        "shoji": "shoji",
+        "round": "round",
+        "spruce_panel": "solid",
+        "narrow": "narrow",
+        "oak_lattice": "lattice"
+      }
+    },
+    "fence": {
+      "implemented": true,
+      "geometry": "post-and-rails",
+      "tool": "parameterized-family",
+      "visualProperties": {
+        "north": [
+          "false",
+          "true"
+        ],
+        "east": [
+          "false",
+          "true"
+        ],
+        "south": [
+          "false",
+          "true"
+        ],
+        "west": [
+          "false",
+          "true"
+        ]
+      },
+      "nonVisualProperties": {
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 3,
+      "materialSlots": [
+        "all"
+      ],
+      "item": "dedicated-post-and-rails",
+      "silhouette": "Post with connected rails; inventory has its own rail context.",
+      "priority": 60,
+      "review": [
+        "connection matrix",
+        "neighbor continuity",
+        "inventory silhouette"
+      ],
+      "materialRole": "planks"
+    },
+    "fence_gate": {
+      "implemented": true,
+      "geometry": "hinged-gate",
+      "tool": "blockbench-family",
+      "visualProperties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "open": [
+          "false",
+          "true"
+        ],
+        "in_wall": [
+          "false",
+          "true"
+        ]
+      },
+      "nonVisualProperties": {
+        "powered": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 4,
+      "materialSlots": [
+        "all"
+      ],
+      "item": "inherit-closed-gate",
+      "silhouette": "Two swinging leaves between side posts; open leaves fold to the sides, and in-wall forms lower the complete gate by three units.",
+      "priority": 65,
+      "review": [
+        "open/closed",
+        "in-wall height",
+        "facing",
+        "inventory"
+      ],
+      "materialRole": "planks"
+    },
+    "log": {
+      "implemented": true,
+      "geometry": "axis-column",
+      "tool": "parameterized-family",
+      "visualProperties": {
+        "axis": [
+          "x",
+          "y",
+          "z"
+        ]
+      },
+      "nonVisualProperties": {},
+      "invalidWhen": [],
+      "geometryUnits": 1,
+      "materialSlots": [
+        "bark",
+        "end_grain"
+      ],
+      "item": "inherit-block",
+      "silhouette": "Column with bark sides and oriented end grain; plank material is not a substitute.",
+      "priority": 75,
+      "review": [
+        "three axes",
+        "end grain orientation",
+        "native and shader"
+      ],
+      "materialRole": "bark-endgrain"
+    },
+    "leaves": {
+      "implemented": true,
+      "geometry": "foliage-volume",
+      "tool": "material-and-cutout-family",
+      "visualProperties": {},
+      "nonVisualProperties": {
+        "distance": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7"
+        ],
+        "persistent": [
+          "false",
+          "true"
+        ],
+        "waterlogged": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 2,
+      "materialSlots": [
+        "foliage"
+      ],
+      "item": "inherit-block",
+      "silhouette": "Species-specific needle/leaf masses and intentional alpha gaps; does not share the opaque plank recipe.",
+      "priority": 55,
+      "review": [
+        "cutouts",
+        "biome tint ownership",
+        "transmission and emission",
+        "native and shader"
+      ],
+      "materialRole": "foliage",
+      "tintByWood": {
+        "acacia": "consumer-foliage",
+        "birch": "consumer-foliage",
+        "cherry": "authored-palette",
+        "dark_oak": "consumer-foliage",
+        "jungle": "consumer-foliage",
+        "mangrove": "consumer-foliage",
+        "oak": "consumer-foliage",
+        "spruce": "consumer-foliage"
+      }
+    },
+    "door": {
+      "implemented": true,
+      "geometry": "two-part-hinged-door",
+      "tool": "blockbench-family",
+      "visualProperties": {
+        "facing": [
+          "north",
+          "east",
+          "south",
+          "west"
+        ],
+        "half": [
+          "lower",
+          "upper"
+        ],
+        "hinge": [
+          "left",
+          "right"
+        ],
+        "open": [
+          "false",
+          "true"
+        ]
+      },
+      "nonVisualProperties": {
+        "powered": [
+          "false",
+          "true"
+        ]
+      },
+      "invalidWhen": [],
+      "geometryUnits": 32,
+      "materialSlots": [
+        "frame",
+        "panel"
+      ],
+      "materialRole": "door-panels",
+      "item": "dedicated-door-item",
+      "silhouette": "Two coordinated three-unit-thick halves, with shared frame/panel joinery, explicit hinges, open-state transforms and a complete two-half inventory model.",
+      "priority": 80,
+      "review": [
+        "paired halves",
+        "open/closed and both hinges",
+        "facing",
+        "intentional openings",
+        "inventory and held"
+      ],
+      "designsByWood": {
+        "oak": "window",
+        "spruce": "solid",
+        "dark_oak": "solid",
+        "acacia": "slats",
+        "bamboo": "woven",
+        "birch": "quartered",
+        "cherry": "shoji",
+        "jungle": "round",
+        "mangrove": "narrow",
+        "crimson": "round",
+        "warped": "narrow"
+      }
+    }
+  },
+  "materialDefaults": {
+    "profile": "property-defined-unreviewed",
+    "recipe": "planks",
+    "silhouette": "Continuous opaque board material shared by compatible planks, stairs and slabs.",
+    "references": [
+      "producers/vendor/blockbench/texture_gen.js"
+    ],
+    "review": "unapproved",
+    "compatibleFamilies": [
+      "planks",
+      "stairs",
+      "slab",
+      "fence",
+      "fence_gate"
+    ]
+  },
+  "materialRoles": {
+    "bark-endgrain": {
+      "oak": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "oak_log",
+            "recipe": "wood",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          },
+          "end_grain": {
+            "texture": "oak_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "spruce": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "spruce_log",
+            "recipe": "wood",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          },
+          "end_grain": {
+            "texture": "spruce_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "acacia": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "acacia_log",
+            "recipe": "wood",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Irregular longitudinal bark ridges and broken crevices.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          },
+          "end_grain": {
+            "texture": "acacia_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "birch": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "birch_log",
+            "recipe": "construction-bark-v1",
+            "paletteRgb": [
+              218,
+              216,
+              204
+            ],
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "silhouette": "Pale continuous bark with staggered dark horizontal lenticel clusters.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed",
+            "surface": {
+              "pattern": "birch_lenticels"
+            }
+          },
+          "end_grain": {
+            "texture": "birch_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              195,
+              177,
+              125
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "cherry": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "cherry_log",
+            "recipe": "construction-bark-v1",
+            "paletteRgb": [
+              89,
+              57,
+              54
+            ],
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "silhouette": "Dark reddish bark with horizontal light scars and bands.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed",
+            "surface": {
+              "pattern": "cherry_bands"
+            }
+          },
+          "end_grain": {
+            "texture": "cherry_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              222,
+              173,
+              172
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "jungle": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "jungle_log",
+            "recipe": "construction-bark-v1",
+            "paletteRgb": [
+              110,
+              87,
+              62
+            ],
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "silhouette": "Offset scale-shaped bark clusters with broken dark seams.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed",
+            "surface": {
+              "pattern": "jungle_scales"
+            }
+          },
+          "end_grain": {
+            "texture": "jungle_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              142,
+              107,
+              71
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "mangrove": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "mangrove_log",
+            "recipe": "construction-bark-v1",
+            "paletteRgb": [
+              80,
+              69,
+              57
+            ],
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "silhouette": "Dark fibrous bark with interrupted transverse scars.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed",
+            "surface": {
+              "pattern": "mangrove_fibres"
+            }
+          },
+          "end_grain": {
+            "texture": "mangrove_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              105,
+              52,
+              40
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      },
+      "dark_oak": {
+        "compatibleFamilies": [
+          "log"
+        ],
+        "silhouette": "Continuous axial bark with distinct cut end grain; never substitute plank boards.",
+        "review": "unapproved",
+        "slots": {
+          "bark": {
+            "texture": "dark_oak_log",
+            "recipe": "construction-bark-v1",
+            "paletteRgb": [
+              67,
+              51,
+              37
+            ],
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "silhouette": "Deep longitudinal furrows with restrained warm raised ridges.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed",
+            "surface": {
+              "pattern": "dark_oak_furrows"
+            }
+          },
+          "end_grain": {
+            "texture": "dark_oak_log_top",
+            "recipe": "log_top",
+            "paletteRgb": [
+              66,
+              48,
+              32
+            ],
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Concentric species-colored growth rings with a distinct cut-face silhouette.",
+            "review": "unapproved",
+            "profile": "property-defined-unreviewed"
+          }
+        }
+      }
+    },
+    "trapdoor-panels": {
+      "oak": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "oak_lattice",
+        "silhouette": "Three-unit hinged panel: oak has four geometric openings; spruce has a solid inset inside a raised frame. Closed top/bottom and open-facing states retain the same design.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame/panel surfaces; holes are geometry, not painted transparency.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "trapdoor"
+            ],
+            "texture": "oak_planks",
+            "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ]
+          },
+          "panel": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame/panel surfaces; holes are geometry, not painted transparency.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "trapdoor"
+            ],
+            "texture": "oak_planks",
+            "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ]
+          }
+        },
+        "sourceFamily": "trapdoors",
+        "sourceExport": "oak_lattice",
+        "morphology": "lattice"
+      },
+      "spruce": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "spruce_panel",
+        "silhouette": "Three-unit hinged panel: oak has four geometric openings; spruce has a solid inset inside a raised frame. Closed top/bottom and open-facing states retain the same design.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame/panel surfaces; holes are geometry, not painted transparency.",
+            "references": [
+              "producers/raster/exemplars/spruce_planks.png",
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "trapdoor"
+            ],
+            "texture": "spruce_planks",
+            "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ]
+          },
+          "panel": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame/panel surfaces; holes are geometry, not painted transparency.",
+            "references": [
+              "producers/raster/exemplars/spruce_planks.png",
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "trapdoor"
+            ],
+            "texture": "spruce_planks",
+            "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ]
+          }
+        },
+        "sourceFamily": "trapdoors",
+        "sourceExport": "spruce_panel",
+        "morphology": "solid"
+      },
+      "acacia": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "slats",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "slats",
+        "morphology": "slats",
+        "silhouette": "slats three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "acacia_planks",
+            "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "acacia_planks",
+            "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ]
+          }
+        }
+      },
+      "bamboo": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "woven",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "woven",
+        "morphology": "woven",
+        "silhouette": "woven three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "bamboo_planks",
+            "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+            "paletteRgb": [
+              210,
+              198,
+              118
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "bamboo_planks",
+            "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+            "paletteRgb": [
+              210,
+              198,
+              118
+            ]
+          }
+        }
+      },
+      "birch": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "quartered",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "quartered",
+        "morphology": "quartered",
+        "silhouette": "quartered three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "birch_planks",
+            "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+            "paletteRgb": [
+              195,
+              177,
+              125
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "birch_planks",
+            "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+            "paletteRgb": [
+              195,
+              177,
+              125
+            ]
+          }
+        }
+      },
+      "cherry": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "shoji",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "shoji",
+        "morphology": "shoji",
+        "silhouette": "shoji three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "cherry_planks",
+            "palette": "Use the retained WOODS.cherry recipe palette; visual review remains required.",
+            "paletteRgb": [
+              222,
+              173,
+              172
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "construction-paper-v1",
+            "texture": "cherry_paper_panel",
+            "paletteRgb": [
+              232,
+              221,
+              201
+            ],
+            "surface": {
+              "pattern": "paper_fibres"
+            },
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "review": "unapproved",
+            "silhouette": "Opaque pale paper fibres behind the cherry shoji frame."
+          }
+        }
+      },
+      "crimson": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "round",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "round",
+        "morphology": "round",
+        "silhouette": "round three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "crimson_planks",
+            "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+            "paletteRgb": [
+              111,
+              43,
+              50
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "crimson_planks",
+            "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+            "paletteRgb": [
+              111,
+              43,
+              50
+            ]
+          }
+        }
+      },
+      "dark_oak": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "spruce_panel",
+        "sourceFamily": "trapdoors",
+        "sourceExport": "spruce_panel",
+        "morphology": "solid",
+        "silhouette": "solid three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "dark_oak_planks",
+            "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+            "paletteRgb": [
+              66,
+              48,
+              32
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "dark_oak_planks",
+            "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+            "paletteRgb": [
+              66,
+              48,
+              32
+            ]
+          }
+        }
+      },
+      "jungle": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "round",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "round",
+        "morphology": "round",
+        "silhouette": "round three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "jungle_planks",
+            "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+            "paletteRgb": [
+              142,
+              107,
+              71
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "jungle_planks",
+            "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+            "paletteRgb": [
+              142,
+              107,
+              71
+            ]
+          }
+        }
+      },
+      "mangrove": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "narrow",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "narrow",
+        "morphology": "narrow",
+        "silhouette": "narrow three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "mangrove_planks",
+            "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+            "paletteRgb": [
+              105,
+              52,
+              40
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "mangrove_planks",
+            "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+            "paletteRgb": [
+              105,
+              52,
+              40
+            ]
+          }
+        }
+      },
+      "warped": {
+        "compatibleFamilies": [
+          "trapdoor"
+        ],
+        "geometryDesign": "narrow",
+        "sourceFamily": "trapdoors_extended",
+        "sourceExport": "narrow",
+        "morphology": "narrow",
+        "silhouette": "narrow three-unit hinged hatch with explicit geometric openings or inset backing.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "warped_planks",
+            "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+            "paletteRgb": [
+              46,
+              104,
+              105
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "warped_planks",
+            "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+            "paletteRgb": [
+              46,
+              104,
+              105
+            ]
+          }
+        }
+      }
+    },
+    "door-panels": {
+      "acacia": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "slats",
+        "sourceFamily": "doors",
+        "silhouette": "slats door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "acacia_planks",
+            "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "acacia_planks",
+            "palette": "Use the retained WOODS.acacia recipe palette; visual review remains required.",
+            "paletteRgb": [
+              162,
+              88,
+              44
+            ]
+          }
+        }
+      },
+      "bamboo": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "woven",
+        "sourceFamily": "doors",
+        "silhouette": "woven door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "bamboo_planks",
+            "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+            "paletteRgb": [
+              210,
+              198,
+              118
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "bamboo_planks",
+            "palette": "Use the retained WOODS.bamboo recipe palette; visual review remains required.",
+            "paletteRgb": [
+              210,
+              198,
+              118
+            ]
+          }
+        }
+      },
+      "birch": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "quartered",
+        "sourceFamily": "doors",
+        "silhouette": "quartered door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "birch_planks",
+            "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+            "paletteRgb": [
+              195,
+              177,
+              125
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "birch_planks",
+            "palette": "Use the retained WOODS.birch recipe palette; visual review remains required.",
+            "paletteRgb": [
+              195,
+              177,
+              125
+            ]
+          }
+        }
+      },
+      "cherry": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "shoji",
+        "sourceFamily": "doors",
+        "silhouette": "shoji door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "cherry_planks",
+            "palette": "Use the retained WOODS.cherry recipe palette; visual review remains required.",
+            "paletteRgb": [
+              222,
+              173,
+              172
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "construction-paper-v1",
+            "texture": "cherry_paper_panel",
+            "paletteRgb": [
+              232,
+              221,
+              201
+            ],
+            "surface": {
+              "pattern": "paper_fibres"
+            },
+            "references": [
+              "producers/raster/construction-materials.mjs"
+            ],
+            "review": "unapproved",
+            "silhouette": "Opaque pale paper fibres behind the cherry shoji frame."
+          }
+        }
+      },
+      "crimson": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "round",
+        "sourceFamily": "doors",
+        "silhouette": "round door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "crimson_planks",
+            "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+            "paletteRgb": [
+              111,
+              43,
+              50
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "crimson_planks",
+            "palette": "Use the retained WOODS.crimson recipe palette; visual review remains required.",
+            "paletteRgb": [
+              111,
+              43,
+              50
+            ]
+          }
+        }
+      },
+      "dark_oak": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "solid",
+        "sourceFamily": "doors",
+        "silhouette": "solid door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "dark_oak_planks",
+            "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+            "paletteRgb": [
+              66,
+              48,
+              32
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "dark_oak_planks",
+            "palette": "Use the retained WOODS.dark_oak recipe palette; visual review remains required.",
+            "paletteRgb": [
+              66,
+              48,
+              32
+            ]
+          }
+        }
+      },
+      "jungle": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "round",
+        "sourceFamily": "doors",
+        "silhouette": "round door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "jungle_planks",
+            "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+            "paletteRgb": [
+              142,
+              107,
+              71
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "jungle_planks",
+            "palette": "Use the retained WOODS.jungle recipe palette; visual review remains required.",
+            "paletteRgb": [
+              142,
+              107,
+              71
+            ]
+          }
+        }
+      },
+      "mangrove": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "narrow",
+        "sourceFamily": "doors",
+        "silhouette": "narrow door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "mangrove_planks",
+            "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+            "paletteRgb": [
+              105,
+              52,
+              40
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "mangrove_planks",
+            "palette": "Use the retained WOODS.mangrove recipe palette; visual review remains required.",
+            "paletteRgb": [
+              105,
+              52,
+              40
+            ]
+          }
+        }
+      },
+      "oak": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "window",
+        "sourceFamily": "doors",
+        "silhouette": "window door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "oak_planks",
+            "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ]
+          },
+          "panel": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "oak_planks",
+            "palette": "Use the retained generator's oak palette; compare with adjacent oak assets.",
+            "paletteRgb": [
+              171,
+              137,
+              93
+            ]
+          }
+        }
+      },
+      "spruce": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "solid",
+        "sourceFamily": "doors",
+        "silhouette": "solid door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/raster/exemplars/spruce_planks.png",
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "spruce_planks",
+            "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ]
+          },
+          "panel": {
+            "profile": "structural-candidate",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/raster/exemplars/spruce_planks.png",
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "spruce_planks",
+            "palette": "Use the retained generator's spruce palette; preserve dark board structure in shade.",
+            "paletteRgb": [
+              101,
+              78,
+              54
+            ]
+          }
+        }
+      },
+      "warped": {
+        "compatibleFamilies": [
+          "door"
+        ],
+        "geometryDesign": "narrow",
+        "sourceFamily": "doors",
+        "silhouette": "narrow door joinery with paired lower/upper halves.",
+        "review": "unapproved",
+        "slots": {
+          "frame": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "warped_planks",
+            "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+            "paletteRgb": [
+              46,
+              104,
+              105
+            ]
+          },
+          "panel": {
+            "profile": "property-defined-unreviewed",
+            "recipe": "planks",
+            "silhouette": "Existing species board material on explicitly authored frame and panel joinery.",
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "review": "unapproved",
+            "compatibleFamilies": [
+              "door",
+              "trapdoor"
+            ],
+            "texture": "warped_planks",
+            "palette": "Use the retained WOODS.warped recipe palette; visual review remains required.",
+            "paletteRgb": [
+              46,
+              104,
+              105
+            ]
+          }
+        }
+      }
+    },
+    "foliage": {
+      "acacia": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "acacia_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              86,
+              125,
+              32
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "birch": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "birch_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              110,
+              150,
+              60
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "cherry": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Pink and pale blossom clusters over sparse twigs, with real alpha gaps.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "cherry_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              226,
+              166,
+              205
+            ],
+            "opacity": "cutout",
+            "tint": "authored-palette",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Pink and pale blossom clusters over sparse twigs, with real alpha gaps.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "dark_oak": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Dense overlapping broad-leaf clusters with small irregular gaps.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "dark_oak_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              54,
+              92,
+              31
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Dense overlapping broad-leaf clusters with small irregular gaps.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "jungle": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "jungle_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              47,
+              111,
+              24
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "mangrove": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "mangrove_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              70,
+              124,
+              42
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "oak": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "oak_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              60,
+              110,
+              40
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Overlapping broad-leaf clusters with bounded irregular gaps and darker internal pockets.",
+            "review": "unapproved"
+          }
+        }
+      },
+      "spruce": {
+        "compatibleFamilies": [
+          "leaves"
+        ],
+        "silhouette": "Layered needle sprays with narrow, deliberate alpha gaps.",
+        "review": "unapproved",
+        "slots": {
+          "foliage": {
+            "profile": "property-defined-unreviewed",
+            "texture": "spruce_leaves",
+            "recipe": "leaves",
+            "paletteRgb": [
+              53,
+              82,
+              56
+            ],
+            "opacity": "cutout",
+            "tint": "consumer-foliage",
+            "neutralBase": 180,
+            "references": [
+              "producers/vendor/blockbench/texture_gen.js"
+            ],
+            "silhouette": "Layered needle sprays with narrow, deliberate alpha gaps.",
+            "review": "unapproved"
+          }
+        }
+      }
+    }
+  }
+}

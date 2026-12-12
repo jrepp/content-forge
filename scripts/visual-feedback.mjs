@@ -15,11 +15,11 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
-import { repoRoot } from './config.mjs';
+import { repoRoot, loadConfig } from './config.mjs';
 import { decodePNG } from '../producers/raster/png.mjs';
 
 const STORE = join(repoRoot, 'db', 'visual-feedback.json');
-const OUTPUT = join(repoRoot, 'out');
+const OUTPUT = loadConfig().outDir;
 const VALID_STATES = new Set(['open', 'candidate', 'verified', 'dismissed']);
 const VALID_SEVERITIES = new Set(['low', 'medium', 'high']);
 const now = () => new Date().toISOString();
@@ -220,7 +220,7 @@ function ingest(args) {
 		history: [{ state: 'open', by, at, note: 'Imported Minosoft visual evidence.' }],
 	});
 	saveStore(store);
-	console.log(`ingested feedback ${id}: ${targets.length} texture target(s), ${issues.join(', ')}`);
+	console.log(`ingested feedback ${id}: ${targets.length} asset target(s), ${issues.join(', ')}`);
 }
 
 function inspect(args) {

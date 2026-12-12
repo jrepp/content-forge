@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "status": "unapproved",
+  "blockbenchVersion": "5.1.6",
+  "blockbenchCommit": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+  "rendererBundleSha256": "087b732eeb78046e1f240709184f9d972ed773d770bb24794019b4177e4f235e",
+  "source": "producers/blockbench/construction/trapdoors_extended/source.bbmodel",
+  "sourceSha256": "f55e6a254eef93b610c929164950c55b8496fa61d1029f1f2d78480cd2de7164",
+  "recipe": "producers/blockbench/construction/trapdoors_extended/designs.json",
+  "recipeSha256": "de8b2c866339d35390a41256b1bd6a94a76a1c4ba8a993b59f9c347b38f3955f",
+  "authorScriptSha256": "4a8ae2a42225fed84d3d2bbc60e96d18d70458516fd687eee5d9613a4cf4460b",
+  "before": {
+    "version": "5.1.6",
+    "project": null
+  },
+  "seeds": [
+    {
+      "path": "work/construction/candidates/2f6eab2109229d5c2773226357b6a2c6c72df4579cacf0eae52a5ace3c8f4d3c/assets/minecraft/textures/block/oak_planks.png",
+      "sha256": "276b16ad8ca1a5fda86baf1c9c877e618e610928c6160384ee26dd0b216d6d83"
+    }
+  ],
+  "exports": [
+    {
+      "group": "slats",
+      "path": "producers/blockbench/construction/trapdoors_extended/slats.json",
+      "sha256": "5483a43376894f5719221c97b1cdcb711c41562e8fd0f691872bbc3abefdcd9d"
+    },
+    {
+      "group": "woven",
+      "path": "producers/blockbench/construction/trapdoors_extended/woven.json",
+      "sha256": "3f74f4dd296f07bd26fe5d2e7ec6e94187004e74d21b0530f32e4bcff05a8e6a"
+    },
+    {
+      "group": "quartered",
+      "path": "producers/blockbench/construction/trapdoors_extended/quartered.json",
+      "sha256": "9df4857447a30ea8f3c85cc98270b7e47d5c8b063e0af7be75e36e8bc41d82a2"
+    },
+    {
+      "group": "shoji",
+      "path": "producers/blockbench/construction/trapdoors_extended/shoji.json",
+      "sha256": "f697ea7d7d8b7004b8abbd33634a362a3530bdd3ea77572858d755fab2592982"
+    },
+    {
+      "group": "round",
+      "path": "producers/blockbench/construction/trapdoors_extended/round.json",
+      "sha256": "26efcb35576bb5cdd1d89dcecfb557df20b85102e967dfb0779b79eeda158b80"
+    },
+    {
+      "group": "narrow",
+      "path": "producers/blockbench/construction/trapdoors_extended/narrow.json",
+      "sha256": "453c14c58dbd6c98dff5067549fdd14ea57f4395ff1f969c46045eead65f008b"
+    }
+  ],
+  "scope": "Editable custom geometry and host export; not consumer or human approval"
+}

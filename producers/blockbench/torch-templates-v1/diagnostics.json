@@ -1,0 +1,5 @@
+{
+  "status": "superseded",
+  "reason": "First export retained missing texture slots on zero-area flame faces. Not promoted. Corrected by host authoring in v2.",
+  "replacement": "producers/blockbench/torch-templates-v2/source.bbmodel"
+}

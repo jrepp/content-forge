@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {lockedFaceUV} from './uv-lock.mjs';
 import {readFileSync, existsSync} from 'node:fs';
 import {join} from 'node:path';
 import {sha256, containedPath} from '../asset-files.mjs';
@@ -61,7 +62,7 @@ export function resolveCohort(manifest, roots, {reviews={}, feedback=[]}={}) {
         };
         const resolveModel = apply => {
             const model=inherit(apply.model);
-            if (apply.uvlock && (apply.x || apply.y)) throw new Error('Rotated UV-locked model requires a Minosoft capture');
+
             if (model.overrides?.length) warnings.push('Item predicates are not evaluated in this studio preview');
             const bind = ref => {
                 const seen=new Set();
@@ -85,13 +86,14 @@ export function resolveCohort(manifest, roots, {reviews={}, feedback=[]}={}) {
                     if (face.uv && (!Array.isArray(face.uv)||face.uv.length!==4||face.uv.some(v=>!Number.isFinite(v)))) throw new Error('Invalid UV');
                     if (face.rotation && ![90,180,270].includes(face.rotation)) throw new Error('Invalid face rotation');
                     if (face.tintindex !== undefined) warnings.push('Biome/item tint requires an in-game check');
-                    return [direction,{...face,texture:bind(face.texture)}];
+                    return [direction,{...face,texture:bind(face.texture),...(apply.uvlock&&(apply.x||apply.y)?{uvLockCorners:lockedFaceUV(el,direction,face,apply)}:{})}];
                 }));
                 return {...el,faces};
             });
             const layers=model.builtin==='generated' ? Object.keys(model.textures).filter(k=>/^layer\d+$/.test(k)).sort().map(k=>bind(model.textures[k])) : [];
             if (layers.length) warnings.push('Generated item preview is flat; edge extrusion needs an in-game check');
-            return {...apply,elements,layers,display:model.display};
+            if(spec.previewTint&&(!Array.isArray(spec.previewTint)||spec.previewTint.length!==3||spec.previewTint.some(v=>!Number.isInteger(v)||v<0||v>255)))throw new Error('Invalid illustrative preview tint');
+            return {...apply,elements,layers,display:model.display,previewTint:spec.previewTint||null};
         };
         let views=[];
         const modelSet=(apply,label)=>{

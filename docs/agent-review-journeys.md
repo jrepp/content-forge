@@ -1,6 +1,9 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Agent-assisted asset review: proposed journeys
 
+For implemented CLI, workspace, and grading interfaces, use the
+[agent user guide](agent-user-guide.md).
+
 Status: design, not implemented. This supports FORGE-11 (whole-content view),
 FORGE-12 (Minosoft preview results), and FORGE-4 (accepted preview baselines)
 in Minosoft's `doc/agents/program/workstreams.md`. The intent is a consistent

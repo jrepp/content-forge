@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "mode": "built-in-imagegen",
+  "importerSha256": "874cc845087e71c99ad5c183f8918e9f9a494656198ea9dc586b46c70f3ef91a",
+  "pngCodecSha256": "e33f1fef2274868a2f5d27be4bb4efd84abfb99592a684d49e78e76eb5ca1129",
+  "scope": "Generated artwork candidates; sampling is mechanical, no consumer or visual approval",
+  "counts": {
+    "imported": 1
+  },
+  "entries": [
+    {
+      "name": "forge_torch_v1",
+      "kind": "sprite",
+      "target": "assets/minecraft/textures/block/forge_torch_v1.png",
+      "status": "imported",
+      "source": "/Users/jrepp/d/content-forge/producers/raster/artwork/torch-20261209/originals/forge_torch_v1.png",
+      "sourceSha256": "e235dc9d304c33aa67a220512684594b1a1b39ae35861e60c6de755bf802f470",
+      "sha256": "e6705259a0c5bee1462346dad76b3f21cdd43b2f7b938297b9e5b7eef8ad09de",
+      "prompt": "Use case: stylized-concept. Asset type: original voxel-game torch texture sprite. Create one upright wooden flaming torch, straight-on orthographic front view, on a genuinely transparent square canvas. Strict 16 by 16 logical pixel art, enlarged with hard nearest-neighbor pixel edges; every logical square is uniform color. The vertical dark warm-brown wooden shaft is precisely two logical pixels wide centered horizontally, from logical row 6 down through row 14. A small readable amber orange and pale-yellow flame occupies rows 1 through 6, four logical pixels wide at most. One logical pixel transparent margin top and bottom. Restrained deliberate clusters, no smooth gradients, no antialiasing, no glow outside silhouette, no scene, no text, no border, no watermark, no checkerboard. Original artwork created from scratch; do not reproduce a game's existing sprite.",
+      "mode": "built-in-imagegen",
+      "sourceDimensions": [
+        1254,
+        1254
+      ],
+      "size": [
+        16,
+        16
+      ],
+      "sampling": "alpha-bound crop; centered nearest-neighbor 14px fit; binary alpha threshold 128",
+      "bounds": [
+        473,
+        94,
+        781,
+        1160
+      ],
+      "scope": "Original torch artwork for authored standing and wall template previews; no in-game approval",
+      "companions": [
+        {
+          "target": "assets/minecraft/textures/block/forge_torch_v1_n.png",
+          "sha256": "65953e130ea2d120f2279619c1f1abc2e9265e1848d199acae4ec5250bd97aa5",
+          "channel": "normal"
+        },
+        {
+          "target": "assets/minecraft/textures/block/forge_torch_v1_s.png",
+          "sha256": "70751848c31c238a3436f721ae747317af91c4b4e2feff44377967ade9c68eb8",
+          "channel": "specular"
+        }
+      ]
+    }
+  ]
+}

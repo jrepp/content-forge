@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "status": "unapproved",
+  "blockbenchVersion": "5.1.6",
+  "blockbenchCommit": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+  "rendererBundleSha256": "087b732eeb78046e1f240709184f9d972ed773d770bb24794019b4177e4f235e",
+  "source": "producers/blockbench/construction/trapdoors/source.bbmodel",
+  "sourceSha256": "5fe3190f9e9ab56917a9f410320112cf2020dadf1fd5ea2fa6d552a028269a93",
+  "authorScriptSha256": "7274f102cc9eda708a2b3beac4f24918a3c47a69c1585d6f14013bfc5a8bd3a2",
+  "before": {
+    "version": "5.1.6",
+    "project": null
+  },
+  "seeds": [
+    {
+      "path": "work/construction/candidates/f4bace86c4517e88a391252ccdaf370f362cbe911187f7b589ec9bfee8622b98/assets/minecraft/textures/block/oak_planks.png",
+      "sha256": "276b16ad8ca1a5fda86baf1c9c877e618e610928c6160384ee26dd0b216d6d83"
+    },
+    {
+      "path": "work/construction/candidates/f4bace86c4517e88a391252ccdaf370f362cbe911187f7b589ec9bfee8622b98/assets/minecraft/textures/block/spruce_planks.png",
+      "sha256": "b0cb8785ce85db7316174d8941ab54a80c244ec8889110228152a10430c72d1c"
+    }
+  ],
+  "exports": [
+    {
+      "group": "oak_lattice",
+      "path": "/Users/jrepp/d/content-forge/producers/blockbench/construction/trapdoors/oak_lattice.json",
+      "sha256": "f1d8e12c191ba4e7e13795e095bd2345de8619273b4fad38ed55267b2401356f"
+    },
+    {
+      "group": "spruce_panel",
+      "path": "/Users/jrepp/d/content-forge/producers/blockbench/construction/trapdoors/spruce_panel.json",
+      "sha256": "d14998b0bfbbbf6727c67b7f1174893851ca037673fc829411602a95b5dbfebf"
+    }
+  ],
+  "scope": "Editable Blockbench geometry and host export only; not consumer evidence or art approval"
+}

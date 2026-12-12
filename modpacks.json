@@ -1,0 +1,114 @@
+{
+  "schema": 1,
+  "minecraft": "1.20.4",
+  "loader": "0.15.11",
+  "java": "21",
+  "sources": {
+    "minecraft": {
+      "kind": "core",
+      "path": "~/.gradle/caches/fabric-loom/1.20.4/minecraft-client.jar"
+    },
+    "fabric": {
+      "kind": "mod",
+      "path": "work/seven-kettles-creative/dependencies/fabric-api-0.97.3+1.20.4.jar"
+    },
+    "geckolib": {
+      "kind": "mod",
+      "path": "work/seven-kettles-creative/dependencies/geckolib-fabric-1.20.4-4.4.4.jar"
+    },
+    "creative_mods": {
+      "kind": "directory",
+      "path": "work/seven-kettles-creative/server/mods"
+    },
+    "veilstone_bundle": {
+      "kind": "mrpack",
+      "path": "packs/veilstone/build/libs/veilstone-0.1.0.mrpack"
+    },
+    "sodium": {
+      "kind": "mod",
+      "path": "work/seven-kettles-creative/dependencies/sodium-fabric-0.5.8+mc1.20.4.jar"
+    },
+    "iris": {
+      "kind": "mod",
+      "path": "work/seven-kettles-creative/dependencies/iris-1.7.2+mc1.20.4.jar"
+    }
+  },
+  "packs": [
+    {
+      "id": "generated",
+      "sources": [
+        "core"
+      ]
+    },
+    {
+      "id": "forge",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "*"
+      ]
+    },
+    {
+      "id": "veilstone",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "veilstone"
+      ]
+    },
+    {
+      "id": "seven_kettles",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "seven_kettles"
+      ]
+    },
+    {
+      "id": "creative",
+      "sources": [
+        "minecraft",
+        "creative_mods"
+      ]
+    },
+    {
+      "id": "veilstone_distribution",
+      "sources": [
+        "minecraft",
+        "veilstone_bundle"
+      ]
+    },
+    {
+      "id": "seven_kettles_shaders",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "seven_kettles",
+        "iris",
+        "sodium"
+      ]
+    },
+    {
+      "id": "lantern_road",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "lantern_road"
+      ]
+    },
+    {
+      "id": "lantern_and_kettles",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "lantern_road",
+        "seven_kettles"
+      ]
+    }
+  ]
+}

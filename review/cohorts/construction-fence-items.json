@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "construction-fence-items",
+  "title": "Shared construction \u00b7 Fence items",
+  "description": "Unapproved studio candidate. Water, collision, placement, lighting and held/inventory rendering require consumer evidence.",
+  "entries": [
+    {
+      "id": "minecraft:oak_fence",
+      "kind": "item",
+      "focus": "Shared plank material; dedicated two-post inventory geometry."
+    },
+    {
+      "id": "minecraft:spruce_fence",
+      "kind": "item",
+      "focus": "Shared plank material; dedicated two-post inventory geometry."
+    }
+  ]
+}

@@ -23,6 +23,11 @@
     "author-tree": "node producers/blockbench/author-tree.mjs",
     "instantiate": "node producers/model/instantiate.mjs",
     "audit": "node scripts/audit.mjs",
+    "coverage:wood": "node scripts/wood-structure-pack.mjs",
+    "construction:plan": "node scripts/construction.mjs plan",
+    "construction:build": "node scripts/construction.mjs build",
+    "construction:compose": "node scripts/construction-compose.mjs",
+    "construction:status": "node scripts/construction.mjs status",
     "test": "node --test tests/*.test.mjs",
     "review:cohort": "node scripts/review-sheet.mjs",
     "review:browser-check": "node scripts/review/browser-check.mjs",
@@ -37,6 +42,8 @@
     "hosting:plan": "turbo-ogre onboard --dry-run",
     "hosting:onboard": "turbo-ogre onboard",
     "workspace:init": "node scripts/workspace.mjs init",
+    "catalog": "node scripts/catalog.mjs",
+    "texture:validate": "node scripts/texture-validation.mjs",
     "workspace:catalog": "node scripts/workspace.mjs catalog",
     "workspace": "node scripts/workspace.mjs serve",
     "workspace:browser-check": "node scripts/workspace/browser-check.mjs",
@@ -55,12 +62,30 @@
     "acceptance:gecko:verify": "node scripts/acceptance/gecko-verify.mjs",
     "acceptance:gecko:live": "node scripts/acceptance/gecko-live-run.mjs",
     "acceptance:gecko:facing": "node scripts/acceptance/gecko-live-run.mjs --facing-ladder",
-    "acceptance:gecko:candidate": "node scripts/acceptance/gecko-live-run.mjs --candidate-reference"
+    "acceptance:gecko:candidate": "node scripts/acceptance/gecko-live-run.mjs --candidate-reference",
+    "construction:batch": "node scripts/construction-batch.mjs",
+    "construction:assemble": "node scripts/construction-assemble.mjs",
+    "construction:coverage": "node scripts/construction-coverage.mjs",
+    "construction:verify": "node scripts/construction-verify.mjs",
+    "packs": "node scripts/packs.mjs",
+    "registry": "node scripts/registry.mjs",
+    "mod-audit": "node scripts/mod-audit.mjs",
+    "witches:trace": "uv run --locked python packs/seven-kettles/tools/validate-behavior.py",
+    "witches:test": "uv run --locked python -m unittest discover -s packs/seven-kettles/tools -p 'test_*.py'",
+    "registry:test": "uv run --locked python -m unittest discover -s tests -p test_modpack_registry.py",
+    "structure": "node scripts/structure.mjs && node scripts/web-constraints.mjs",
+    "structure:map": "overtruss-web map . && overtruss map --bundle .overtruss/map.json"
   },
   "devDependencies": {
-    "@tailwindcss/vite": "^4.3.5",
-    "@turbo-ogre/sdk": "https://codeload.github.com/turbo-ogre/sdk/tar.gz/a25ff79cf99f9671bf1b5e15ae26dd399eb6dc6c",
-    "tailwindcss": "^4.3.5",
-    "vite": "^8.4.1"
-  }
+    "@tailwindcss/vite": "4.3.5",
+    "@turbo-ogre/sdk": "https://codeload.github.com/turbo-ogre/sdk/tar.gz/e87ccd88365f94ec829ab38a27e232c709cd6b39",
+    "es-module-lexer": "3.0.5",
+    "tailwindcss": "4.3.5",
+    "vite": "8.4.2"
+  },
+  "engines": {
+    "node": "26.15.0",
+    "npm": "12.2.3"
+  },
+  "packageManager": "npm@12.2.3"
 }

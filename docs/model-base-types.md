@@ -1,5 +1,9 @@
 # Model base types — the content tree
 
+For current construction work, use the [property-guided planner](construction-workflow.md).
+It retains state/material contracts and unresolved roles; the historical counts
+and broad routing estimates below do not establish current demand or approval.
+
 Generated view: `npm run taxonomy` (writes `work/custom-models.csv`, prints this
 tree). This is the build spec for the model synthesis engine: build the small set
 of **base shapes** below and most of the "custom" tail derives from them.

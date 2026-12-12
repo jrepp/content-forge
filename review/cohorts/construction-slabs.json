@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "id": "construction-slabs",
+  "title": "Shared construction · Oak and spruce slabs",
+  "description": "Unapproved property-driven cohort. Both woods share canonical slab/cube geometry and cached plank materials. Review all slab types with both waterlogging flags; fluid rendering and inventory/held views require consumer captures.",
+  "entries": [
+    {"id":"minecraft:oak_slab","kind":"block","focus":"Replace the mounted full-cube placeholder with correct half-height and double states.","states":[
+      {"label":"Bottom · dry","properties":{"type":"bottom","waterlogged":"false"}},
+      {"label":"Bottom · waterlogged","properties":{"type":"bottom","waterlogged":"true"}},
+      {"label":"Top · dry","properties":{"type":"top","waterlogged":"false"}},
+      {"label":"Top · waterlogged","properties":{"type":"top","waterlogged":"true"}},
+      {"label":"Double · dry","properties":{"type":"double","waterlogged":"false"}},
+      {"label":"Double · alternate waterlogging flag","properties":{"type":"double","waterlogged":"true"}}
+    ]},
+    {"id":"minecraft:spruce_slab","kind":"block","focus":"Same structural contract, with the existing spruce material profile rather than a new slab texture.","states":[
+      {"label":"Bottom · dry","properties":{"type":"bottom","waterlogged":"false"}},
+      {"label":"Bottom · waterlogged","properties":{"type":"bottom","waterlogged":"true"}},
+      {"label":"Top · dry","properties":{"type":"top","waterlogged":"false"}},
+      {"label":"Top · waterlogged","properties":{"type":"top","waterlogged":"true"}},
+      {"label":"Double · dry","properties":{"type":"double","waterlogged":"false"}},
+      {"label":"Double · alternate waterlogging flag","properties":{"type":"double","waterlogged":"true"}}
+    ]}
+  ]
+}

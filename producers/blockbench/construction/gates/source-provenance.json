@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "status": "unapproved",
+  "blockbenchVersion": "5.1.6",
+  "blockbenchCommit": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+  "rendererBundleSha256": "087b732eeb78046e1f240709184f9d972ed773d770bb24794019b4177e4f235e",
+  "source": "producers/blockbench/construction/gates/source.bbmodel",
+  "sourceSha256": "71706ebae7c6ea6e3de0b9c82154366608f058ad3b1e053898f7c59efd997ed7",
+  "recipe": "producers/blockbench/construction/gates/designs.json",
+  "recipeSha256": "d4dfc981cf6e16c254b10d6c43945d4bbf2498167b507f337d99958231386c26",
+  "authorScriptSha256": "4a8ae2a42225fed84d3d2bbc60e96d18d70458516fd687eee5d9613a4cf4460b",
+  "before": {
+    "version": "5.1.6",
+    "project": null
+  },
+  "seeds": [
+    {
+      "path": "work/construction/candidates/2f6eab2109229d5c2773226357b6a2c6c72df4579cacf0eae52a5ace3c8f4d3c/assets/minecraft/textures/block/oak_planks.png",
+      "sha256": "276b16ad8ca1a5fda86baf1c9c877e618e610928c6160384ee26dd0b216d6d83"
+    }
+  ],
+  "exports": [
+    {
+      "group": "closed",
+      "path": "producers/blockbench/construction/gates/closed.json",
+      "sha256": "0b2f3c1627b9122b261c22c1ee0dc5fed5c2396a1ffd39d57c54b6cf07b5b43b"
+    },
+    {
+      "group": "open",
+      "path": "producers/blockbench/construction/gates/open.json",
+      "sha256": "692d234a2825fda1f897e12c6ad4b0d1e818eae40b9f3f810a4722c7cae6d082"
+    },
+    {
+      "group": "wall_closed",
+      "path": "producers/blockbench/construction/gates/wall_closed.json",
+      "sha256": "0e9ac28e9a78a7815d8817e0e305c7a98a18114c95e2c0cbb467240fae66a332"
+    },
+    {
+      "group": "wall_open",
+      "path": "producers/blockbench/construction/gates/wall_open.json",
+      "sha256": "cbc751fdb59354d81d9f0b36ab88fd66b16fd67a3d7b054fcd09baab75c3782a"
+    }
+  ],
+  "scope": "Editable custom geometry and host export; not consumer or human approval"
+}

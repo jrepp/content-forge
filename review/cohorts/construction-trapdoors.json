@@ -1,0 +1,342 @@
+{
+  "schema": 1,
+  "id": "construction-trapdoors",
+  "title": "Authored construction \u00b7 Oak and spruce trapdoors",
+  "description": "Unapproved Blockbench-authored panel cohort. Oak openings and spruce inset are geometry; both reuse cached species board textures. The studio shows 16 visual states per wood; independent checks cover all 64 including powered/waterlogged flags. Native/Bliss, wall/hinge alignment and water boundaries remain consumer gates.",
+  "entries": [
+    {
+      "id": "minecraft:oak_trapdoor",
+      "kind": "block",
+      "focus": "Four real geometric openings; verify the thin frame and cross bars.",
+      "states": [
+        {
+          "label": "north \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "east",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "east",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "south",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "south",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "south",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "south",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "west",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "west",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "west",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "west",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_trapdoor",
+      "kind": "block",
+      "focus": "Solid inset panel inside the raised frame; verify recess thickness.",
+      "states": [
+        {
+          "label": "north \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "north \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "east",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "east \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "east",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "south",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "south",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "south",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "south \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "south",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 bottom \u00b7 closed",
+          "properties": {
+            "facing": "west",
+            "half": "bottom",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 bottom \u00b7 open",
+          "properties": {
+            "facing": "west",
+            "half": "bottom",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 top \u00b7 closed",
+          "properties": {
+            "facing": "west",
+            "half": "top",
+            "open": "false",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        },
+        {
+          "label": "west \u00b7 top \u00b7 open",
+          "properties": {
+            "facing": "west",
+            "half": "top",
+            "open": "true",
+            "powered": "false",
+            "waterlogged": "false"
+          }
+        }
+      ]
+    }
+  ]
+}

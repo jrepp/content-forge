@@ -1,0 +1,165 @@
+{
+	"format_version": "1.21.11",
+	"credit": "Made with Blockbench",
+	"textures": {
+		"0": "block/oak_planks"
+	},
+	"elements": [
+		{
+			"name": "wall_open_row_0",
+			"from": [0, 2, 7],
+			"to": [2, 13, 9],
+			"faces": {
+				"north": {"uv": [14, 3, 16, 14], "texture": "#0"},
+				"east": {"uv": [7, 3, 9, 14], "texture": "#0"},
+				"south": {"uv": [0, 3, 2, 14], "texture": "#0"},
+				"west": {"uv": [7, 3, 9, 14], "texture": "#0"},
+				"up": {"uv": [0, 7, 2, 9], "texture": "#0"},
+				"down": {"uv": [0, 7, 2, 9], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_1",
+			"from": [14, 2, 7],
+			"to": [16, 13, 9],
+			"faces": {
+				"north": {"uv": [0, 3, 2, 14], "texture": "#0"},
+				"east": {"uv": [7, 3, 9, 14], "texture": "#0"},
+				"south": {"uv": [14, 3, 16, 14], "texture": "#0"},
+				"west": {"uv": [7, 3, 9, 14], "texture": "#0"},
+				"up": {"uv": [14, 7, 16, 9], "texture": "#0"},
+				"down": {"uv": [14, 7, 16, 9], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_2",
+			"from": [0, 3, 13],
+			"to": [2, 12, 15],
+			"faces": {
+				"north": {"uv": [14, 4, 16, 13], "texture": "#0"},
+				"east": {"uv": [1, 4, 3, 13], "texture": "#0"},
+				"south": {"uv": [0, 4, 2, 13], "texture": "#0"},
+				"west": {"uv": [13, 4, 15, 13], "texture": "#0"},
+				"up": {"uv": [0, 13, 2, 15], "texture": "#0"},
+				"down": {"uv": [0, 1, 2, 3], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_3",
+			"from": [14, 3, 13],
+			"to": [16, 12, 15],
+			"faces": {
+				"north": {"uv": [0, 4, 2, 13], "texture": "#0"},
+				"east": {"uv": [1, 4, 3, 13], "texture": "#0"},
+				"south": {"uv": [14, 4, 16, 13], "texture": "#0"},
+				"west": {"uv": [13, 4, 15, 13], "texture": "#0"},
+				"up": {"uv": [14, 13, 16, 15], "texture": "#0"},
+				"down": {"uv": [14, 1, 16, 3], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_4",
+			"from": [0, 3, 9],
+			"to": [2, 6, 13],
+			"faces": {
+				"north": {"uv": [14, 10, 16, 13], "texture": "#0"},
+				"east": {"uv": [3, 10, 7, 13], "texture": "#0"},
+				"south": {"uv": [0, 10, 2, 13], "texture": "#0"},
+				"west": {"uv": [9, 10, 13, 13], "texture": "#0"},
+				"up": {"uv": [0, 9, 2, 13], "texture": "#0"},
+				"down": {"uv": [0, 3, 2, 7], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_5",
+			"from": [0, 9, 9],
+			"to": [2, 12, 13],
+			"faces": {
+				"north": {"uv": [14, 4, 16, 7], "texture": "#0"},
+				"east": {"uv": [3, 4, 7, 7], "texture": "#0"},
+				"south": {"uv": [0, 4, 2, 7], "texture": "#0"},
+				"west": {"uv": [9, 4, 13, 7], "texture": "#0"},
+				"up": {"uv": [0, 9, 2, 13], "texture": "#0"},
+				"down": {"uv": [0, 3, 2, 7], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_6",
+			"from": [14, 3, 9],
+			"to": [16, 6, 13],
+			"faces": {
+				"north": {"uv": [0, 10, 2, 13], "texture": "#0"},
+				"east": {"uv": [3, 10, 7, 13], "texture": "#0"},
+				"south": {"uv": [14, 10, 16, 13], "texture": "#0"},
+				"west": {"uv": [9, 10, 13, 13], "texture": "#0"},
+				"up": {"uv": [14, 9, 16, 13], "texture": "#0"},
+				"down": {"uv": [14, 3, 16, 7], "texture": "#0"}
+			}
+		},
+		{
+			"name": "wall_open_row_7",
+			"from": [14, 9, 9],
+			"to": [16, 12, 13],
+			"faces": {
+				"north": {"uv": [0, 4, 2, 7], "texture": "#0"},
+				"east": {"uv": [3, 4, 7, 7], "texture": "#0"},
+				"south": {"uv": [14, 4, 16, 7], "texture": "#0"},
+				"west": {"uv": [9, 4, 13, 7], "texture": "#0"},
+				"up": {"uv": [14, 9, 16, 13], "texture": "#0"},
+				"down": {"uv": [14, 3, 16, 7], "texture": "#0"}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [75, 45, 0],
+			"translation": [0, 2.5, 0],
+			"scale": [0.375, 0.375, 0.375]
+		},
+		"firstperson_righthand": {
+			"rotation": [0, 45, 0],
+			"scale": [0.4, 0.4, 0.4]
+		},
+		"ground": {
+			"translation": [0, 3, 0],
+			"scale": [0.25, 0.25, 0.25]
+		},
+		"gui": {
+			"rotation": [30, -135, 0],
+			"scale": [0.625, 0.625, 0.625]
+		},
+		"fixed": {
+			"scale": [0.5, 0.5, 0.5]
+		}
+	},
+	"groups": [
+		{
+			"name": "closed",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "open",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "wall_closed",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": []
+		},
+		{
+			"name": "wall_open",
+			"origin": [8, 8, 8],
+			"scope": 0,
+			"color": 0,
+			"children": [0, 1, 2, 3, 4, 5, 6, 7]
+		}
+	]
+}

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "assets": [
+    {
+      "id": "oak-planks",
+      "role": "opaque-tile",
+      "target": "assets/minecraft/textures/block/oak_planks.png",
+      "seed": 4400,
+      "brief": "Warm oak boards viewed straight on, horizontal joinery, readable long grain, restrained contrast, seamless repetition. Fill the entire tile. This is a material surface rather than a picture of a wooden object.",
+      "caption": "A flat surface of warm golden brown oak boards fills the whole square from edge to edge. Three broad horizontal boards sit one above the other, their long edges running straight across the surface. Narrow dark brown joints separate the boards, with short staggered vertical joints placed far apart. Each board has a few long gently bending grain marks in medium brown, following its horizontal length. Small lighter patches show the smoother raised grain, while the joints stay dark and narrow. The view looks directly at the boards from the front, with the surface parallel to the viewer. The wood continues beyond every side of the square with matching grain and joint patterns. Broad simple color clusters give the wood a clear structure. The shading is restrained, using honey brown, warm tan and deep brown in a compact palette. The entire background is covered by the wooden surface."
+    },
+    {
+      "id": "cobblestone",
+      "role": "opaque-tile",
+      "target": "assets/minecraft/textures/block/cobblestone.png",
+      "seed": 4500,
+      "brief": "Seamless gray cobblestone material: irregular interlocking stones, dark narrow mortar, restrained broad facets, complete opaque coverage. Avoid an outer rectangular frame.",
+      "caption": "A surface of closely packed gray cobblestones fills the entire square. Several irregular chunky stones interlock across the surface, with narrow charcoal gray mortar separating their edges. Each stone has a broad medium gray center, a few pale gray facets on its upper left edge, and darker slate gray planes along its lower right edge. The stones vary slightly in size and shape, with rounded corners made from short angular steps. The arrangement continues past every side of the square, with partial stones meeting the border and continuing into the neighboring repeated surface. The view is directly overhead and the stone surface lies parallel to the viewer. Simple broad shapes and compact patches of shading make the individual stones clear at a small size. The palette uses neutral cool gray, pale gray and charcoal, with gentle differences in brightness between neighboring stones. Stone and mortar cover the whole background."
+    },
+    {
+      "id": "oak-leaves",
+      "role": "tinted-cutout",
+      "target": "assets/minecraft/textures/block/oak_leaves.png",
+      "seed": 4600,
+      "palette": ["#282828", "#484848", "#686868", "#888888", "#a8a8a8", "#c8c8c8", "#e0e0e0"],
+      "brief": "A grayscale foliage tint carrier: clustered broad oak leaves, irregular transparent gaps and coherent texture when repeated. Preserve grayscale; runtime biome tint supplies green.",
+      "caption": "A dense patch of overlapping oak leaves spreads across a square area. The leaves have broad lobed shapes with short angular edges, arranged in small irregular clusters that overlap one another. Light gray leaves lie near the front, with medium gray leaves behind and charcoal gray shapes in the deepest recesses. Small clear openings separate some clusters, revealing the transparent background through irregular holes. A few short thin gray twigs run behind the leaves and connect nearby clusters. The view looks straight into the leaf mass, with broad leaves facing the viewer and other leaves partly hidden beneath them. The clusters continue toward the square edges so repeated patches join into a continuous leafy canopy. The palette is entirely neutral gray from pale silver to deep charcoal. Simple compact shading follows the lobed leaf shapes, with light arriving from the upper left. The clear gaps remain fully transparent."
+    },
+    {
+      "id": "apple",
+      "role": "item",
+      "target": "assets/minecraft/textures/item/apple.png",
+      "seed": 4700,
+      "brief": "One recognizable red apple inventory icon, short brown stem, small green leaf, readable silhouette, restrained highlight. Center the whole object on transparent background with clear margins.",
+      "caption": "A single ripe red apple stands upright at the center of the square. Its body is broad and rounded, with two small raised shoulders at the top and a gently indented lower edge. A short dark brown stem rises from the shallow dip between the shoulders. One small green leaf angles to the upper right beside the stem, with a lighter green center and a dark green lower edge. The apple skin is warm crimson red, with deep red shading on the lower right and a compact pale red highlight on the upper left shoulder. Broad clean color patches describe the round form. The view is directly from the front, showing the entire fruit, stem and leaf. The apple fills the middle of the square and has a clear empty margin on every side. The background is fully transparent. A selective dark red edge separates the apple from the background."
+    },
+    {
+      "id": "iron-pickaxe",
+      "role": "item",
+      "target": "assets/minecraft/textures/item/iron_pickaxe.png",
+      "seed": 4800,
+      "brief": "A single iron pickaxe with brown wooden handle and two-ended pale iron head, diagonal inventory pose, readable handle/head distinction, transparent margins.",
+      "caption": "A single iron pickaxe lies diagonally across the center of the square. A long narrow wooden handle runs from the lower left toward the upper right, ending beneath the middle of a curved two-ended iron head. The handle is warm medium brown with a dark brown lower edge and a narrow tan highlight along its upper side. The metal head stretches across the top of the handle, with one pointed tip reaching to the left and the other tip bending slightly downward on the right. Pale silver gray covers the broad upper metal surface, medium cool gray shades the sides, and dark slate gray defines the lower edge. A small dark fastening joins the head to the handle. The entire tool is visible, with distinct points and a straight readable handle. The view is from the front, with a clear empty margin around the tool. The background is fully transparent."
+    },
+    {
+      "id": "torch",
+      "role": "item",
+      "target": "assets/minecraft/textures/block/forge_torch_v1.png",
+      "seed": 4900,
+      "brief": "One upright wooden flaming torch: narrow straight brown shaft, compact amber/yellow flame, deliberate silhouette, transparent margin. This pilot assesses icon quality only, not model UV compatibility.",
+      "caption": "A single small wooden torch stands straight upright in the center of the square. Its long narrow shaft has a squared lower end and warm dark brown sides. A slender tan highlight runs along the left face of the shaft, while deep brown defines its right edge. At the top, a short blackened band supports a compact rising flame. The flame has a pointed amber tip, orange outer tongues and a pale yellow center. Its lower edge wraps closely around the top of the shaft, and a few simple angular tongues rise on either side of the center. The shaft is much narrower than the flame, making the two parts clearly distinct. The view is directly from the front and the whole torch is visible, with empty space around every edge. The background is completely transparent. Compact solid color clusters keep the warm flame and brown wood easy to recognize."
+    }
+  ]
+}

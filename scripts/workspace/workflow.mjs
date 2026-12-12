@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {uvCommand,uvPython} from '../python.mjs';
 import {readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync} from 'node:fs';
 import {join, dirname} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -218,7 +219,7 @@ export class WorkspaceWorkflow {
             files: [...files].sort(([a], [b]) => a.localeCompare(b)).map(([path, content]) => ({path, sha256: sha256(content)}))};
         const id = sha256(bytes(lock)); files.set('forge-lock.json', bytes(lock));
         const python = 'import sys,json,io,zipfile,base64\nf=json.load(sys.stdin);b=io.BytesIO()\nwith zipfile.ZipFile(b,"w",compression=zipfile.ZIP_STORED) as z:\n for p,v in sorted(f.items()):\n  i=zipfile.ZipInfo(p,date_time=(1980,1,1,0,0,0));i.create_system=3;i.external_attr=0o100644<<16;z.writestr(i,base64.b64decode(v))\nsys.stdout.buffer.write(b.getvalue())\n';
-        const archive = execFileSync('python3', ['-c', python], {input: JSON.stringify(Object.fromEntries([...files].map(([path, content]) => [path, content.toString('base64')]))), maxBuffer: 64 * 1024 * 1024});
+        const archive = execFileSync(uvCommand,[...uvPython,'-c', python], {input: JSON.stringify(Object.fromEntries([...files].map(([path, content]) => [path, content.toString('base64')]))), maxBuffer: 64 * 1024 * 1024});
         const record = {id, ...lock, archiveSha256: sha256(archive), archiveBytes: archive.length};
         const existing = this.db.prepare('SELECT * FROM workspace_pack_builds WHERE id = ?').get(id);
         if (existing) requireValue(Buffer.from(existing.archive).equals(archive) && existing.record === JSON.stringify(record), 'Pack regeneration changed bytes');

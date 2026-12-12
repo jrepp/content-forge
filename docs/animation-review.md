@@ -78,3 +78,31 @@ APNG creation does not constitute Minosoft validation or artistic approval and
 does not add the wizard to an approved resource pack. The next slice is an
 extended animated-entity export support and consumer checks for rig motion,
 texture timing, transparency, emissive materials and frame interpolation.
+
+## Character sheets and Minosoft Serve
+
+Open [the Lantern Road wizard](http://127.0.0.1:8771/#pack=lantern_road&kind=geometries&character=wizard) or [Seven Kettles](http://127.0.0.1:8771/#pack=seven_kettles&kind=geometries). Select any retained character geometry or animation. Choose **Turnaround** or a clip in **Character previews**. Switching **Renderer** preserves a shared clip name. Open the full-resolution PNG for pixel review.
+
+Authors can request a fresh render. The panel polls while a job runs and keeps the last verified sheets available. Each workspace server accepts one render at a time. A new manifest becomes current only after all sheet hashes and current inputs validate. Mod inventory scans retain sheet names, hashes, source identity and counts for the selected character at scan time.
+
+| Renderer | Inputs and interpretation |
+| --- | --- |
+| Blockbench | Retained editable project with embedded textures, isolated pinned browser build, eight views of the idle pose and eight timed samples per animation. |
+| Minosoft | Published Gecko geometry, animation and one static PNG atlas, eight neutral yaws and eight timed samples per animation. An orthographic native skeletal shader capture checks the exported character. |
+
+The two renderers use different cameras and poses. Neither provides live gameplay, controller transitions, emissive layers, shader-pack fidelity or human approval. For example, identical tiles can reveal zero-motion animation clips. Refresh the source export when a receipt differs. The original core wizard remains a separate Blockbench-only subject. Its retained project and a saved workspace revision may differ.
+
+### Batch rendering
+
+From the Content Forge repository with the pinned tools installed, run one of the following.
+
+```sh
+node scripts/character-previews.mjs lantern_road wizard both
+node scripts/character-previews.mjs lantern_road all minosoft
+node scripts/character-previews.mjs seven_kettles all blockbench
+node scripts/character-previews.mjs core wizard blockbench
+```
+
+The character inventory uses source/sources.json under each pack. Set nativeFront to 180 for a positive-Z authored front or 0 for negative Z. The default is 0. The native path requires a published rig receipt with source and individual export hashes. Generated images and manifests live in .forge-workspace/character-sheets/PACK/ID. The per-renderer .current pointer selects the verified version. Raw Minosoft captures and logs live under .forge-workspace/native-spool/JOB. The stable endpoints are GET /api/character-sheets with pack and id, POST /api/character-sheets with pack, id and backend, and GET /api/character-sheet.png with pack, id, backend, sheet and sha256. Existing workspace authentication applies.
+
+Content Forge launches the configured Minosoft checkout's `./play.sh serve SPOOL` on demand. Use Java 25, the checkout's populated offline Gradle cache and a working OpenGL display. The private standard-input and output protocol needs no network port. Keep a single spool per checkout and avoid unrelated Gradle builds while rendering. The process stays available between requests, while each job starts an isolated capture worker. See Minosoft's doc/agents/guides/content-serve.md for the FORGE-12 service contract.

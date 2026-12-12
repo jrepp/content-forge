@@ -36,6 +36,15 @@ blockstate -> model -> parent -> texture graph under `out/`. A whole-world scene
 without `scene.json` cannot prove pixel ownership from the framebuffer alone, so
 its importer requires explicit `--target` values.
 
+For geometry failures, explicit `--target assets/<namespace>/blockstates/...json`
+or `assets/<namespace>/models/...json` values track the missing model/state bytes
+directly. Texture inference alone cannot track a geometry-only correction.
+`FORGE_CONFIG` selects the pack used for dependency traversal and before/candidate
+hashes through its `out` field. Import against the recorded composed consumer
+pack to capture a missing-target baseline, then select the isolated Forge
+candidate for the candidate transition. Do not substitute an unmounted producer
+catalog for the actual consumer baseline. Neither transition grants approval.
+
 ## Review states
 
 | State | Meaning | Release gate |

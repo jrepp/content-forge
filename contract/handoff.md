@@ -62,6 +62,13 @@ Written by `scripts/publish.mjs`; lets a reviewer trace every emitted byte.
 
 ## Determinism
 
+Bounded candidates can be checked with `construction:compose` before mounting.
+The tool reconstructs the recorded consumer source order, inserts the candidate
+at the `loose-content` boundary, preserves later overrides, rejects unrelated
+asset changes and records winning hashes/property checks. This offline result
+does not establish live rendering or visual approval. See the
+[construction workflow](../docs/construction-workflow.md).
+
 A produced target should be a pure function of its `target` path + pinned recipe
 tables, so re-publishing is byte-identical and diffs stay meaningful. To achieve
 byte-parity with Minosoft's built-in fallback generator, mirror its determinism

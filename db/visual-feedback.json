@@ -2,6 +2,137 @@
   "schema": 1,
   "entries": [
     {
+      "id": "4193d09687c06c0d",
+      "state": "candidate",
+      "severity": "high",
+      "source": {
+        "producer": "minosoft",
+        "capture": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/capture.json",
+        "image": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/scene.png",
+        "imageSha256": "4a6236d9ceaf4a2dfcd0f02676ed4556c6a9e3e1b5e69d389ef8a935a10c1e1b",
+        "width": 1928,
+        "height": 1118,
+        "kind": "visual-capture",
+        "trajectory": null,
+        "contentFingerprint": "seed-hash:6043736852275050370",
+        "contentGeneration": 1,
+        "sceneFrame": 7814,
+        "capturedAt": null
+      },
+      "feedback": {
+        "issues": [
+          "missing-geometry"
+        ],
+        "note": "Configured-pack geometry baseline after feedback output-root correction: whole-scene composed pack 8b4a12fbdbe7b6f4e42698427de08368e9410e02a25c4fd292224d8941e36c63 lacks all three blockstates. Demand fingerprint 5cff620853030006281ad1ebeee7eaaea5da56d9b7809127a3b0f0325e089cd0. Underwater structure attribution remains provisional; native/Bliss recaptures and artistic review are separate gates.",
+        "by": "codex",
+        "at": "2026-12-09T06:32:31.211Z"
+      },
+      "targets": [
+        {
+          "target": "assets/minecraft/blockstates/oak_stairs.json",
+          "producer": null,
+          "recipe": null,
+          "beforeSha256": null,
+          "candidateSha256": "edd0c018290865aa99d779f9ead8c8e083d2d28684f4e39fc5c14f4cb855eab4"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_planks.json",
+          "producer": null,
+          "recipe": null,
+          "beforeSha256": null,
+          "candidateSha256": "fa94cf196f20b8d4039a1036157d31909f71da09b9e120000439f5f61ca5fb67"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_stairs.json",
+          "producer": null,
+          "recipe": null,
+          "beforeSha256": null,
+          "candidateSha256": "e082398a9d22165b5cc6bd90e880ae0be90d5b4fcfdd9c118726289884ea7601"
+        }
+      ],
+      "history": [
+        {
+          "state": "open",
+          "by": "codex",
+          "at": "2026-12-09T06:32:31.211Z",
+          "note": "Imported Minosoft visual evidence."
+        },
+        {
+          "state": "candidate",
+          "by": "codex",
+          "at": "2026-12-09T06:32:43.870Z",
+          "note": "Candidate cf72424088ce2c53da11699b5e1326917770a9efa9a588abf1fd070cceb42357 supplies all three absent blockstates; 160 selector/occupancy combinations pass. Native and Bliss recaptures plus visual approval remain open."
+        }
+      ],
+      "candidate": {
+        "by": "codex",
+        "at": "2026-12-09T06:32:43.870Z",
+        "note": "Candidate cf72424088ce2c53da11699b5e1326917770a9efa9a588abf1fd070cceb42357 supplies all three absent blockstates; 160 selector/occupancy combinations pass. Native and Bliss recaptures plus visual approval remain open.",
+        "changedTargets": 3
+      }
+    },
+    {
+      "id": "613e662f419dccc8",
+      "state": "dismissed",
+      "severity": "high",
+      "source": {
+        "producer": "minosoft",
+        "capture": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/capture.json",
+        "image": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/scene.png",
+        "imageSha256": "4a6236d9ceaf4a2dfcd0f02676ed4556c6a9e3e1b5e69d389ef8a935a10c1e1b",
+        "width": 1928,
+        "height": 1118,
+        "kind": "visual-capture",
+        "trajectory": null,
+        "contentFingerprint": "seed-hash:6043736852275050370",
+        "contentGeneration": 1,
+        "sceneFrame": 7814,
+        "capturedAt": null
+      },
+      "feedback": {
+        "issues": [
+          "missing-geometry"
+        ],
+        "note": "Underwater wood-structure coverage. Baseline target hashes read from the actual composed consumer pack 8b4a12fbdbe7b6f4e42698427de08368e9410e02a25c4fd292224d8941e36c63; all three blockstates are absent. Queue fingerprint 5cff620853030006281ad1ebeee7eaaea5da56d9b7809127a3b0f0325e089cd0. Exact fluid-pixel attribution is unqualified; closure requires native and Bliss recaptures and a separate visual decision.",
+        "by": "codex",
+        "at": "2026-12-09T06:31:03.813Z"
+      },
+      "targets": [
+        {
+          "target": "assets/minecraft/blockstates/oak_stairs.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:stairs",
+          "beforeSha256": "c9b212f0d11e1713c12728c9b063d7347ad95fdff5906eb42a6b11b963f2ff0c"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_planks.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:cube_all",
+          "beforeSha256": "fa94cf196f20b8d4039a1036157d31909f71da09b9e120000439f5f61ca5fb67"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_stairs.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:stairs",
+          "beforeSha256": "4a4057af0789f57faff91a871b70165e5365d1ecbfa01dad1c93a59f5335759b"
+        }
+      ],
+      "history": [
+        {
+          "state": "open",
+          "by": "codex",
+          "at": "2026-12-09T06:31:03.813Z",
+          "note": "Imported Minosoft visual evidence."
+        },
+        {
+          "state": "dismissed",
+          "by": "codex",
+          "at": "2026-12-09T06:32:19.547Z",
+          "note": "Superseded: feedback CLI ignored FORGE_CONFIG and hashed unmounted out/. The CLI now honors the configured pack, with an isolated baseline/candidate regression test. Reimport with accurate active-pack missing-target hashes."
+        }
+      ]
+    },
+    {
       "id": "6689eae6b7061215",
       "state": "candidate",
       "severity": "high",
@@ -134,6 +265,122 @@
         "note": "Reworked spruce bark and needles, staggered cobble, blackstone/obsidian identity, soil clusters, snow variants, and translucent water; awaiting same-frame Minosoft scene recapture.",
         "changedTargets": 11
       }
+    },
+    {
+      "id": "8f0441aacd0a9729",
+      "state": "dismissed",
+      "severity": "high",
+      "source": {
+        "producer": "minosoft",
+        "capture": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/capture.json",
+        "image": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/scene.png",
+        "imageSha256": "4a6236d9ceaf4a2dfcd0f02676ed4556c6a9e3e1b5e69d389ef8a935a10c1e1b",
+        "width": 1928,
+        "height": 1118,
+        "kind": "visual-capture",
+        "trajectory": null,
+        "contentFingerprint": "seed-hash:6043736852275050370",
+        "contentGeneration": 1,
+        "sceneFrame": 7814,
+        "capturedAt": null
+      },
+      "feedback": {
+        "issues": [
+          "missing-geometry"
+        ],
+        "note": "Model/state coverage cohort for the missing submerged structure; paired with material-context report b7c6bec62823b843. Exact world evidence confirms missing spruce plank and stair models. Consumer re-audit and native/Bliss recaptures must verify candidate; artistic acceptance remains separate.",
+        "by": "jrepp",
+        "at": "2026-12-09T06:30:31.984Z"
+      },
+      "targets": [
+        {
+          "target": "assets/minecraft/blockstates/oak_stairs.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:stairs",
+          "beforeSha256": "c9b212f0d11e1713c12728c9b063d7347ad95fdff5906eb42a6b11b963f2ff0c"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_planks.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:cube_all",
+          "beforeSha256": "fa94cf196f20b8d4039a1036157d31909f71da09b9e120000439f5f61ca5fb67"
+        },
+        {
+          "target": "assets/minecraft/blockstates/spruce_stairs.json",
+          "producer": "blockstates",
+          "recipe": "blockstate:stairs",
+          "beforeSha256": "4a4057af0789f57faff91a871b70165e5365d1ecbfa01dad1c93a59f5335759b"
+        }
+      ],
+      "history": [
+        {
+          "state": "open",
+          "by": "jrepp",
+          "at": "2026-12-09T06:30:31.984Z",
+          "note": "Imported Minosoft visual evidence."
+        },
+        {
+          "state": "dismissed",
+          "by": "codex",
+          "at": "2026-12-09T06:31:03.589Z",
+          "note": "Superseded: these before hashes came from producer out/, which was not mounted. Reimport against the recorded composed consumer pack to preserve the actual missing-model baseline."
+        }
+      ]
+    },
+    {
+      "id": "b7c6bec62823b843",
+      "state": "dismissed",
+      "severity": "high",
+      "source": {
+        "producer": "minosoft",
+        "capture": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/capture.json",
+        "image": "../Minosoft-lantern-1-whole-scene/.run/acceptance/opengl-submission-20261208/uat/water-bright-1/scene.png",
+        "imageSha256": "4a6236d9ceaf4a2dfcd0f02676ed4556c6a9e3e1b5e69d389ef8a935a10c1e1b",
+        "width": 1928,
+        "height": 1118,
+        "kind": "visual-capture",
+        "trajectory": null,
+        "contentFingerprint": "seed-hash:6043736852275050370",
+        "contentGeneration": 1,
+        "sceneFrame": 7814,
+        "capturedAt": null
+      },
+      "feedback": {
+        "issues": [
+          "missing-geometry"
+        ],
+        "note": "Underwater wooden structure has missing spruce plank and stair/slab models. Straight screen rays identify plank voxels with zero block light; exposed fluid-boundary attribution remains provisional. Exact model demand is pinned in the whole-scene consumer queue; visual closure requires native and Bliss recaptures.",
+        "by": "jrepp",
+        "at": "2026-12-09T06:26:00.701Z"
+      },
+      "targets": [
+        {
+          "target": "assets/minecraft/textures/block/oak_planks.png",
+          "producer": "texture-gen",
+          "recipe": "planks:ref-closure",
+          "beforeSha256": "276b16ad8ca1a5fda86baf1c9c877e618e610928c6160384ee26dd0b216d6d83"
+        },
+        {
+          "target": "assets/minecraft/textures/block/spruce_planks.png",
+          "producer": "texture-gen",
+          "recipe": "planks:ref-closure",
+          "beforeSha256": "91823595a228df829f5d47a5a44bdeea967e54f59f81a2b1eff12d1f703774d1"
+        }
+      ],
+      "history": [
+        {
+          "state": "open",
+          "by": "jrepp",
+          "at": "2026-12-09T06:26:00.701Z",
+          "note": "Imported Minosoft visual evidence."
+        },
+        {
+          "state": "dismissed",
+          "by": "codex",
+          "at": "2026-12-09T06:31:03.469Z",
+          "note": "Superseded by the explicit geometry-target report with before hashes read from the actual composed consumer pack; no texture correction or visual approval is implied."
+        }
+      ]
     }
   ]
 }

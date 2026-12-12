@@ -88,6 +88,14 @@ on the consumer side, not a producer concern.
 
 ## Quality qualification
 
+The [construction planner](../docs/construction-workflow.md) merges related
+blockstate/model/item targets into logical assets and schedules shared inputs
+before per-material bindings. It may inspect the recorded composed consumer pack
+for property defects: a present full-cube slab does not satisfy a slab contract.
+Already staged assets remain review work. Retain unclassified demand and block
+unsupported geometry/material roles explicitly; routing estimates are not
+permission for generic cubes or mass generation.
+
 Queue dispositions report consumer demand, not visual approval. A near candidate
 may itself be a placeholder or have incompatible block/item semantics. The triage
 projection is only a routing estimate: do not mass-materialize its `cube_all` or

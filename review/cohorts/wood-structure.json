@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "id": "wood-structure",
+  "title": "Underwater structure · Wood and stair coverage",
+  "description": "Unapproved candidate from current whole-scene demand. Inspect native and repeated plank tiles, all stair facings/halves/corners, waterlogged presentation, and inventory/held views. Trapdoors, slabs and aquatic plants remain outside this cohort. Studio sheet covers six unrotated representative stair forms; rotated UV-locked states require Minosoft capture.",
+  "entries": [
+    {
+      "id": "minecraft:spruce_planks",
+      "kind": "block",
+      "focus": "Readable spruce boards at native scale and underwater; no emission.",
+      "states": [
+        {
+          "label": "Default",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "id": "minecraft:oak_stairs",
+      "kind": "block",
+      "focus": "One model per facing/half/corner, without internal faces or stretched riser UVs.",
+      "states": [
+        {
+          "label": "north bottom straight",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "straight",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north bottom inner_right",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "inner_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north bottom outer_right",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "outer_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top straight",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "straight",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top inner_right",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "inner_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top outer_right",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "outer_right",
+            "waterlogged": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_stairs",
+      "kind": "block",
+      "focus": "Same stair semantics with the spruce material; inventory and waterlogged views.",
+      "states": [
+        {
+          "label": "north bottom straight",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "straight",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north bottom inner_right",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "inner_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north bottom outer_right",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "outer_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top straight",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "straight",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top inner_right",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "inner_right",
+            "waterlogged": "true"
+          }
+        },
+        {
+          "label": "north top outer_right",
+          "properties": {
+            "facing": "north",
+            "half": "top",
+            "shape": "outer_right",
+            "waterlogged": "true"
+          }
+        }
+      ]
+    }
+  ]
+}

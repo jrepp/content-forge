@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "id": "construction-log-items",
+  "title": "Shared construction \u00b7 Log block items",
+  "description": "Unapproved property-driven candidate. Single shared column model, separate bark and end-grain slots. Studio previews do not establish native/Bliss gameplay or visual acceptance.",
+  "entries": [
+    {
+      "id": "minecraft:oak_log",
+      "kind": "item",
+      "focus": "Cut faces follow the column axis; bark stays longitudinal. Upright inventory model inherits the same materials."
+    },
+    {
+      "id": "minecraft:acacia_log",
+      "kind": "item",
+      "focus": "Cut faces follow the column axis; bark stays longitudinal. Upright inventory model inherits the same materials."
+    }
+  ]
+}

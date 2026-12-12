@@ -1,16 +1,33 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {catalogOptions,discoverContentPacks,selectContentPack,contentRequests} from '../content-packs.mjs';
+import {sample} from '../placement.mjs';
+import {Registry} from './registry.mjs';
+import {ModAudit,csv} from './mod-audit.mjs';
+import {worldgenPanel,saveWorldgen,exportWorldgen,placements,exportPlacements} from './worldgen.mjs';
+import {CharacterReview} from './character-review.mjs';
+import {AssetCatalog} from './asset-catalog.mjs';
+import {loadConfig} from '../config.mjs';
 import {createServer} from 'node:http';
 import {readFileSync} from 'node:fs';
 import {MAX_SOURCE_BYTES} from './store.mjs';
 import {WorkspaceSessions} from './sessions.mjs';
 import {sha256, containedPath} from '../asset-files.mjs';
 import {captureCandidate} from './minosoft.mjs';
+import {constructionDashboard,constructionReport} from './construction.mjs';
 import {randomUUID} from 'node:crypto';
 
-const staticFiles = new Map([['/', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']], ['/style.css', ['style.css', 'text/css']]]);
-export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null} = {}) {
+const staticFiles = new Map([['/registry.js',['registry.js','text/javascript']],['/audit.js',['audit.js','text/javascript']],['/worldgen.js',['worldgen.js','text/javascript']],['/', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']], ['/style.css', ['style.css', 'text/css']]]);
+export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null, assetOutDir = loadConfig().outDir} = {}) {
     const sessions = new WorkspaceSessions(store, editor);
+    const assets = new AssetCatalog({repoRoot: store.repoRoot, outDir: assetOutDir});
+    const packCatalogs=new Map([['core',assets]]), packConfig={repoRoot:store.repoRoot,outDir:assetOutDir};
+    const scopedAssets=(id='core')=>{
+        if(packCatalogs.has(id))return packCatalogs.get(id);
+        const catalog=new AssetCatalog(catalogOptions(packConfig,id));packCatalogs.set(id,catalog);return catalog;
+    };
+    const characters=new CharacterReview(packConfig);
+    let audit, registry;
     let activeCapture = null, captureController = null;
     const server = createServer(async (req, res) => {
         const send = (status, body, type = 'application/json', headers = {}) => {
@@ -70,6 +87,117 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 }
                 const result = sessions[operation[2]](person, operation[1], input);
                 return send(result.status === 'conflict' ? 409 : 200, result);
+            }
+            if (req.method === 'GET' && path === '/api/construction') return send(200, constructionDashboard(store.repoRoot));
+            const constructionReview = path.match(/^\/api\/construction\/reviews\/([a-z0-9-]+)$/);
+            if (req.method === 'GET' && constructionReview) return send(200, constructionReport(store.repoRoot, constructionReview[1]).bytes, 'text/html', {'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; object-src 'none'"});
+            if(req.method==='GET' && path==='/api/content-packs')return send(200,{schema:1,packs:discoverContentPacks(packConfig).map(({id,kind,name})=>({id,kind,name}))});
+            if(req.method==='GET' && path==='/api/content-requests') {
+                const id=new URL(req.url,`http://${host}`).searchParams.get('pack') || 'core';
+                return send(200,{schema:1,pack:id,requests:contentRequests(selectContentPack(packConfig,id))});
+            }
+            if (req.method === 'GET' && path === '/api/assets') {
+                const params = new URL(req.url, `http://${host}`).searchParams, filters = {};
+                for (const key of new Set(params.keys())) if(key!=='pack')filters[key] = ['tag', 'property'].includes(key) ? params.getAll(key) : params.get(key);
+                return send(200, scopedAssets(params.get('pack') || 'core').query(filters));
+            }
+            if(['/api/registry','/api/registry.json','/api/registry/scan'].includes(path)) {
+                const actor=identity();
+                registry??=new Registry(packConfig);
+                if(req.method==='GET' && !path.endsWith('/scan')){
+                    const download=path.endsWith('.json');
+                    const report=registry.query(Object.fromEntries(new URL(req.url,'http://'+host).searchParams),download);
+                    return send(200,report,'application/json',download?{'Content-Disposition':'attachment; filename="registry.json"'}:{});
+                }
+                if(req.method==='POST' && path.endsWith('/scan')){
+                    if(actor.role!=='author')throw Error('Author access is required');
+                    await readJSON();
+                    return send(201,{scan:await registry.scan(actor.name)});
+                }
+            }
+            if(['/api/mod-audit','/api/mod-audit.csv','/api/mod-audit.json','/api/mod-audit/scan','/api/mod-audit/edit','/api/mod-audit/history'].includes(path)) {
+                audit??=new ModAudit(packConfig);
+                if(req.method==='GET') {
+                    const params=Object.fromEntries(new URL(req.url,'http://'+host).searchParams);
+                    if(path.endsWith('/history'))return send(200,{edits:audit.history(params.key),usedBy:audit.dependents(Number(params.scan),params.key)});
+                    const format=path.endsWith('.csv')?'csv':path.endsWith('.json')?'json':null;
+                    const report=audit.query(params,!!format);
+                    if(format)return send(200,format==='csv'?csv(report.rows):report,format==='csv'?'text/csv':'application/json',
+                        {'Content-Disposition':'attachment; filename="mod-audit-'+(report.scan||0)+'.'+format+'"'});
+                    return send(200,report);
+                }
+                if(req.method==='POST') {
+                    const person=identity(),input=await readJSON();
+                    if(path.endsWith('/scan')) {
+                        if(person.role!=='author')throw Error('Author access is required');
+                        return send(201,{scan:audit.scan(person.name,input.label)});
+                    }
+                    if(path.endsWith('/edit'))return send(200,audit.organize(input,person));
+                }
+            }
+            if(path==='/api/character-sheets' && req.method==='POST') {
+                return send(202,characters.start(await readJSON(),identity()));
+            }
+            if(req.method==='GET' && (path==='/api/character-sheets'||path==='/api/character-sheet.png')) {
+                const params=Object.fromEntries(new URL(req.url,'http://'+host).searchParams);
+                return path.endsWith('.png')?send(200,characters.image(params),'image/png'):send(200,characters.list(params));
+            }
+            if(path==='/api/placements' && req.method==='GET') {
+                const mods=discoverContentPacks(packConfig).filter(p=>p.kind==='mod');
+                return send(200,placements(mods.map(p=>scopedAssets(p.id))));
+            }
+            if(path==='/api/placements/map' && req.method==='POST') {
+                const query=await readJSON();
+                const ids=new Set(query.ids);
+                if(!ids.size||ids.size>64)throw Error('Choose 1–64 sites');
+                const mods=discoverContentPacks(packConfig).filter(p=>p.kind==='mod');
+                const rows=placements(mods.map(p=>scopedAssets(p.id))).rows.filter(r=>ids.has(r.id));
+                if(rows.length!==ids.size || rows.some(r=>r.stale||!r.eligible||!r.linear))
+                    throw Error('Choose current linear random spread rules with eligible templates');
+                return send(200,sample(rows,query));
+            }
+            if(path==='/api/placements.zip' && req.method==='POST') {
+                const selection=await readJSON();
+                if(selection.some(row=>row.avoid) && identity().role!=='author')throw Error('Author access is required');
+                return send(200,exportPlacements(scopedAssets,selection),'application/zip',
+                    {'Content-Disposition':'attachment; filename="forge-placement.zip"'});
+            }
+            if(req.method==='GET' && ['/api/asset-review','/api/worldgen','/api/worldgen.zip','/api/studio'].includes(path)) {
+                const params=new URL(req.url,'http://'+host).searchParams;
+                const catalog=scopedAssets(params.get('pack')||'core'),target=params.get('target');
+                if(path==='/api/asset-review')return send(200,catalog.review(target));
+                if(path==='/api/worldgen')return send(200,worldgenPanel(catalog,target));
+                if(path==='/api/worldgen.zip') {
+                    const data=exportWorldgen(catalog,target,Number(params.get('revision')),params.get('fingerprint'));
+                    return send(200,data,'application/zip',{'Content-Disposition':'attachment; filename="'+catalog.contentPack.id+'-worldgen.zip"'});
+                }
+                if(params.get('archive')==='1')return send(200,catalog.previous(target,params.get('fingerprint'),params.get('view')),'image/png');
+                const ev=catalog.evidence(target);
+                if(params.get('fingerprint')!==ev.fingerprint)throw Error('Preview inputs have changed. Reopen the asset.');
+                return send(200,catalog.studio(ev,params.get('view')).bytes,'image/png');
+            }
+            if(req.method==='POST' && ['/api/asset-grade','/api/worldgen'].includes(path)) {
+                const input=await readJSON(),person=identity(),catalog=scopedAssets(input.pack);
+                return send(200,path==='/api/asset-grade'?catalog.grade(input,person):saveWorldgen(catalog,input,person));
+            }
+            if (req.method === 'GET' && path === '/api/asset-thumbnail') {
+                const params=new URL(req.url,`http://${host}`).searchParams, target=params.get('target'), assets=scopedAssets(params.get('pack') || 'core');
+                const evidence = assets.evidence(target);
+                if(evidence.asset.views?.length) {
+                    try {return send(200,assets.studio(evidence,evidence.asset.views[0]).bytes,'image/png');}
+                    catch(error) {if(evidence.asset.kind==='structures')return send(422,{error:error.message});}
+                }
+                const image = [...evidence.files].find(([name]) => name.endsWith('.png'));
+                if (!image || image[1].subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') return send(404, {error: 'No valid source texture available'});
+                return send(200, image[1], 'image/png');
+            }
+            if (req.method === 'GET' && path === '/api/asset-images') {
+                const params=new URL(req.url,`http://${host}`).searchParams, target=params.get('target'), assets=scopedAssets(params.get('pack') || 'core');
+                assets.asset(target);
+                if (!target.endsWith('.png')) throw new Error('Image target must be a catalog PNG');
+                const bytes = assets.bytes(target);
+                if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Invalid PNG');
+                return send(200, bytes, 'image/png');
             }
             if (req.method === 'GET' && path === '/api/catalog') return send(200, {schema: 1, families: store.catalog()});
             const animationReview = path.match(/^\/api\/animation-reviews\/([a-f0-9]{64})\/([a-zA-Z0-9_.-]+)$/);
@@ -145,6 +273,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             send(404, {error: 'Not found'});
         } catch (error) { send(400, {error: error.message}); }
     });
+    server.on('close', () => {characters.close();registry?.close();audit?.close();for(const catalog of packCatalogs.values())catalog.close();});
     server.shutdown = async () => { captureController?.abort(); await activeCapture; };
     return server;
 }

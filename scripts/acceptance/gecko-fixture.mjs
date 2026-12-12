@@ -19,7 +19,9 @@ const SCALE_CASES = [
 ];
 
 const [output, option, sourcePath, ...extra] = process.argv.slice(2);
-if (!output || extra.length || (option === '--source' ? !sourcePath : sourcePath || (option && option !== '--ladder' && option !== '--cutout' && option !== '--rotation-ladder' && option !== '--scale-ladder'))) throw new Error('Usage: node scripts/acceptance/gecko-fixture.mjs OUTPUT_DIRECTORY [--source PROJECT.bbmodel | --ladder | --cutout | --rotation-ladder | --scale-ladder]');
+const studio = option === '--source' && extra[0] === '--studio';
+if (studio) extra.shift();
+if (!output || extra.length || (option === '--source' ? !sourcePath : sourcePath || (option && option !== '--ladder' && option !== '--cutout' && option !== '--rotation-ladder' && option !== '--scale-ladder'))) throw new Error('Usage: node scripts/acceptance/gecko-fixture.mjs OUTPUT_DIRECTORY [--source PROJECT.bbmodel [--studio] | --ladder | --cutout | --rotation-ladder | --scale-ladder]');
 const cutout = option === '--cutout';
 const scaleLadder = option === '--scale-ladder';
 const rotationLadder = option === '--rotation-ladder' || scaleLadder;
@@ -58,7 +60,11 @@ try {
         const cutout = ${JSON.stringify(cutout)};
         const rotationLadder = ${JSON.stringify(rotationLadder)};
         const scaleLadder = ${JSON.stringify(scaleLadder)};
-        if (input) await send('load_project', {codec:'project', name:'candidate', content:input});
+        if (Project) throw Error('Expected an empty isolated editor');
+        if (input) {
+            const loaded = await send('load_project', {codec:'project', name:'candidate', content:input});
+            if (!loaded.uuid || loaded.uuid !== Project?.uuid) throw Error('Unexpected project identity');
+        }
         else await send('surface_action', {action:'start_screen.create_model', format:'bedrock'});
         if (Project.format.id !== 'bedrock') throw Error('Candidate must use the Bedrock entity format');
         const initialObservation = await send('observe_project');
@@ -122,8 +128,11 @@ try {
             }
         }
         }
-        const source = await send('export_model', {codec:'project', max_bytes: 8388608});
-        const geometry = await send('export_model', {codec:'format', max_bytes: 8388608});
+        const owned = Project;
+        const {revision} = await send('observe_project');
+        if (!revision || (input && revision !== initialObservation.revision)) throw Error('Revision changed during loading');
+        const source = await send('export_model', {codec:'project', expected_revision: revision, max_bytes: 8388608});
+        const geometry = await send('export_model', {codec:'format', expected_revision: revision, max_bytes: 8388608});
         const animations = AnimationCodec.codecs.bedrock.compileFile(Animation.all);
         if (!animations || !source.content || !geometry.content) throw Error('Incomplete exports');
         const animationText = typeof animations === 'string' ? animations : JSON.stringify(animations,null,2);
@@ -135,7 +144,8 @@ try {
         if (Texture.all.some(texture => !texture.img?.complete || !texture.img?.naturalWidth || texture.error)) throw Error('Texture could not be loaded');
         const textures = [];
         for (const texture of Texture.all) textures.push(await send('export_texture', {uuid:texture.uuid, max_bytes:8388608}));
-        return {source:source.content, geometry:geometry.content, animation:animationText, textures, version:Blockbench.version};
+        if (Project !== owned || (await send('observe_project')).revision !== revision) throw Error('Project changed during export');
+        return {revision,plugins:Plugins.all.filter(p=>p.installed).map(p=>[p.id,p.version]),source:source.content, geometry:geometry.content, animation:animationText, textures, version:Blockbench.version};
     })()`);
     const files = [['source.bbmodel',original ?? generated.source], ['fixture.geo.json',generated.geometry], ['fixture.animation.json',generated.animation]];
     for (const [, value] of files) JSON.parse(value.toString());
@@ -152,6 +162,20 @@ try {
             }
         }
     }
+    if (studio) {
+        await page.evaluate(readFileSync(new URL('../workspace/animation-render.js',import.meta.url),'utf8')+';true');
+        const model = JSON.parse(original);
+        const low = Math.min(...model.elements.map(e=>e.from[1])), high = Math.max(...model.elements.map(e=>e.to[1]));
+        const h=high-low, y=(low+high)/2;
+        if (!(h>0 && h<1024)) throw Error('Invalid studio bounds');
+        const camera={projection:'perspective',position:[h*.54,y+h*.21,h*1.55],target:[0,y,0],focal_length:35};
+        const env=await page.evaluate('ForgeAnimationRender.setup('+JSON.stringify({width:512,height:512,camera})+')');
+        const idle=env.animations.find(a=>a.name.endsWith('.idle')) || env.animations[0];
+        const image=await page.evaluate('ForgeAnimationRender.frame('+JSON.stringify(idle.uuid)+',0)');
+        if(!image.startsWith('data:image/png;base64,'))throw Error('Invalid studio frame');
+        files.push(['studio.png',Buffer.from(image.split(',')[1],'base64')]);
+        files.push(['studio.json',JSON.stringify({camera,environment:env,clip:idle.name,time:0},null,2)]);
+    }
     const textures = generated.textures.map((texture, index) => {
         if (texture.encoding !== 'base64' || texture.mime !== 'image/png' || !Number.isSafeInteger(texture.width) || !Number.isSafeInteger(texture.height)) throw new Error('Invalid texture export');
         const bytes = Buffer.from(texture.content, 'base64');
@@ -162,7 +186,7 @@ try {
     for (const [name, value] of files) writeFileSync(join(output,name), value, {flag:'wx'});
     if (textures.length) mkdirSync(join(output,'textures'));
     for (const texture of textures) writeFileSync(join(output,texture.path), texture.bytes, {flag:'wx'});
-    const manifest = {schema:1, generator:'scripts/acceptance/gecko-fixture.mjs', sourceMode:original ? 'project' : 'synthetic', fixtureKind:scaleLadder ? 'scale-ladder' : rotationLadder ? 'rotation-ladder' : cutout ? 'cutout' : ladder ? 'face-ladder' : 'standard', editorBuild:editor.id, editorVersion:generated.version, editorCommit:editor.manifest.baseCommit,
+    const manifest = {schema:1, revision:generated.revision, plugins:generated.plugins, generator:'scripts/acceptance/gecko-fixture.mjs', sourceMode:original ? 'project' : 'synthetic', fixtureKind:scaleLadder ? 'scale-ladder' : rotationLadder ? 'rotation-ladder' : cutout ? 'cutout' : ladder ? 'face-ladder' : 'standard', editorBuild:editor.id, editorVersion:generated.version, editorCommit:editor.manifest.baseCommit,
         textures:textures.map(({bytes, ...texture}) => texture),
         files:Object.fromEntries([...files.map(([name]) => name), ...textures.map(texture => texture.path)].map(name => [name,sha256(readFileSync(join(output,name)))]))};
     writeFileSync(join(output,'manifest.json'), JSON.stringify(manifest,null,2)+'\n', {flag:'wx'});

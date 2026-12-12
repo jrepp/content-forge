@@ -3,6 +3,8 @@ node_modules/
 
 # Machine-local config (producer/consumer paths). The *.example.json is tracked.
 forge.config.json
+texture-validation.local.json
+work/texture-validation/
 
 # The SQLite asset index is derived/regenerable; the durable review + conversion
 # records (db/*.json) are committed text.
@@ -41,6 +43,33 @@ work/camera-fixtures/
 work/item-families/
 work/item-family-retention/
 work/hosting/
+work/coverage-*/
+work/construction/
 
 # Durable local source drafts. Back up this directory; it is not regenerable.
 .forge-workspace/
+
+# Local Creative save, runtime dependencies and pre-palette working copies
+work/seven-kettles-creative/
+work/palette-review-01/seven/
+work/palette-review-01/veil/
+
+# Managed by uv
+.venv/
+__pycache__/
+
+# Local structural maps and reports
+.overtruss/
+
+# Local server instances, generated previews, capture staging and JVM dumps
+/java_pid*.hprof
+/work/clover-downs/
+/work/lantern-smoke.*/
+/work/lantern-road-croft-*/
+/work/lantern-road-croft-*.png
+/work/character-previews/
+/work/character-previews.zip
+/work/mini-probe.*/
+/work/seven-kettles-*/server/
+/work/seven-kettles-*/client/
+/work/seven-kettles-*/dependencies/
