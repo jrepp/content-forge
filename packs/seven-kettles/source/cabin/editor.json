@@ -1,0 +1,992 @@
+{
+  "schema": 1,
+  "configuredCheckout": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "port": 9475,
+  "protocol": 1,
+  "codecs": [
+    "project",
+    "java_block"
+  ],
+  "maxBytes": 8388608,
+  "namesSha256": "b83c3b46de0d2d665ab1b804cf63f4c83bc4b53607ea9c451e4406fbb713cca4",
+  "projects": [
+    {
+      "name": "marsh_deck",
+      "revision": "6ea0e71d",
+      "cubes": 16,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "663817fcd4c5a0a6b8dbbddc91cccbed926594a742676bc46da3614edb7b65cf",
+      "projectSha256": "40b87b04adef769508b5d96b0a9781edaa3779ece3b3a42a6eff3240f16626c0",
+      "javaSha256": "d1425ef3d224e8913519a19a644f0e23b2902b29dcd9bb51b18f08875beea294"
+    },
+    {
+      "name": "lashed_stilt",
+      "revision": "1bd37f88",
+      "cubes": 9,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "833585c57ad921479fb8a06d90a0d436001e8c288deff328adcb8a7824a41e61",
+      "projectSha256": "953ae292c611e87e3332d59822bd1e0bd17945d24ad00c9d6174a151b4c7912b",
+      "javaSha256": "0d9881e9da42ca33816bd0cfc1034d9886db014dba761e7ca9e9fb89fbd5d2d9"
+    },
+    {
+      "name": "reed_plaster",
+      "revision": "1fab9a34",
+      "cubes": 21,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "e1a95392915af48796c1b450f8b23d812dd89089c3c45c36b1f9a45c73d211b6",
+      "projectSha256": "ed1521625075dde126e3d1a84d9ed45d3b4c0d79f0150a00aa8844c19a97ac71",
+      "javaSha256": "57062b0841fe601c5e535584daf35359c3bf43215f69f498da7ab5bb453148c7"
+    },
+    {
+      "name": "woven_rush",
+      "revision": "55905fa9",
+      "cubes": 45,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "179f9a957e1ae78dc5740afa9b9aee5f09b67b7911a7e357a8e53f44ca128ec7",
+      "projectSha256": "9a797415dd8c8097406dce4da6392a91258bcf47fa3397c1fdb49599c5016cf2",
+      "javaSha256": "8580daf34f8f321760fe46df3c98e0f14d5061f02798dcc9ec8d9342a55ded57"
+    },
+    {
+      "name": "mossy_footing",
+      "revision": "b5cb320d",
+      "cubes": 20,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "f5c9f537c7f20be48c8af2fc9b3abc487cf7083f336cc08623e7f7d7c0af1a8d",
+      "projectSha256": "b003579465450aa059fc75f6de2d6aa1da9029abfcea42dc41376a90fb390a79",
+      "javaSha256": "6eedba997fbc09fce851abce03a0e2bde1d709a2fe8adb1ac435d8177e3dace6"
+    },
+    {
+      "name": "soot_chimney",
+      "revision": "aca5d156",
+      "cubes": 20,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "8ee7be5651ead7b324fd6552d420eeb7c286965cf5d5f459cf21db1ade5e8f3b",
+      "projectSha256": "75794c3285dbe435404e877faf645cd5deab186e4ba79498690d6114f9574d50",
+      "javaSha256": "3b5565a40bf5542257a8a3c1ae922dd7fb603eb0a48e0fd295f4c1d5561d1eb6"
+    },
+    {
+      "name": "storm_shingles",
+      "revision": "0ddbf8f4",
+      "cubes": 28,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "ddb6c40df020770f327f987bdf0c25b41eaf953992f9df743b88d827e765b289",
+      "projectSha256": "8a27f086c75b96ef437524f30ae4a0d920bf10fd1b772bf217eb632e0519e607",
+      "javaSha256": "ba3fc7f1ca0eff89d6e4d78fa2089f0d5951dd11033b236643c53162980f631e"
+    },
+    {
+      "name": "rush_thatch",
+      "revision": "463a06bd",
+      "cubes": 4,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "567f228d9f878a15c4e66192a3fb4bb3ab76e606f1d72a301887d8715017b57f",
+      "projectSha256": "dda705b633d42a0e989f7030cebdf3162758cb9ba6f42fdb6bf02c18e1fa8528",
+      "javaSha256": "b0276468ab46e8d9af1389da10266554decde341b3e110058b8b7af934531a5c"
+    },
+    {
+      "name": "moon_ridge",
+      "revision": "560806eb",
+      "cubes": 6,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "d79bc8a108e3e0b4c26eb8b1b37f8ec78f2629d8231bfe200936ea8e1a7cb868",
+      "projectSha256": "107201da5a4542e9defbcc48d6557959da2abb23f1d36dd4522819e798c83d82",
+      "javaSha256": "53ea25e0aa3c1f91f012a7a365619f6ef6079ce1d5d7d2f5d37c2448522d69c4"
+    },
+    {
+      "name": "amber_lattice",
+      "revision": "2340d5ff",
+      "cubes": 29,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "0e51e2cf1af9cb99b236c086af3bc9bb6f536f501d2dbdf9c5fbcbe0a01b983a",
+      "projectSha256": "5963c858b2218f18695ba651c075834ffd3e540e68ab96335736eb7bf7b4dc2b",
+      "javaSha256": "dd29f934e412adadec225a89072843ce3a17c88c4c2f36e4f81e89c909ce722d"
+    },
+    {
+      "name": "briar_trellis",
+      "revision": "f5e19ce0",
+      "cubes": 24,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "efe2f4e553421fd6bcf408300ed89b8e6926e905eed5bf717ff1890604b70b39",
+      "projectSha256": "bfc2ae4ddb3d9c30173907a0bd8766eb912a5b2c86ff451523053219c83d9b88",
+      "javaSha256": "983709692c065c17ff52c6bf9fda8d8d8f3ecbcf54d0c33f13cc8331ee6a5f06"
+    },
+    {
+      "name": "apothecary_shelf",
+      "revision": "44f06d00",
+      "cubes": 36,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "0585bc7700590679d27177ee3b61d2acb50b6019da07a8a19569fb9a5a870b49",
+      "projectSha256": "77b8b815ac1c2c72537cd15e9b26c17cc9f8ae5a467e946b5e35199170af567a",
+      "javaSha256": "7560735661579ada0900bc4e3f7dd9fb2a24b36f8dd14b8ac3382ccae4f3aa7c"
+    },
+    {
+      "name": "herbalists_table",
+      "revision": "eafd7791",
+      "cubes": 15,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "7bd6511e7e118862d880f8d0f2ae2d1e74b478f283af9860e4aa4866b295ce6d",
+      "projectSha256": "6c2cee2ca36fce17216342aef5dcdab510768238b1becfdaefd53811f2471105",
+      "javaSha256": "dad7b5ce7cd0c3821caa891a30539e69f8347331c4d91f7f86e0a2940f10f807"
+    },
+    {
+      "name": "court_inlay",
+      "revision": "3eb73780",
+      "cubes": 77,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "2bb250746171f587528e35cc16591c409c013cecf90bcd4d9daa22f083f807c2",
+      "projectSha256": "7dca325d80961037218c4850f7016026f000cd4e1e712f71e13c45dd01443ae4",
+      "javaSha256": "9a335792c41bdc3010f407ad3ff3f93e27f5530f15cd5b0951ef167672ee56cc"
+    },
+    {
+      "name": "reed_still",
+      "revision": "6013740f",
+      "cubes": 11,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "a08e5b2b25caa65eacc264ab053a5b56eb80e38c7e509dc1c9743b53b880ca9b",
+      "projectSha256": "1aab69f34d84762fe1a3f0434f574dbfa7c77e112feb795c94f1d66e20554706",
+      "javaSha256": "96bea0f0afa7e15b3a1098a4b7f82a1809a0d5c3d1110f088677652be4282a36"
+    },
+    {
+      "name": "tallow_cluster",
+      "revision": "3997f847",
+      "cubes": 20,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "bb22d633a051fff398d85e090f17e1c967fe3ba8568c06e4314e9787d08972b1",
+      "projectSha256": "5c13350f8304ab691932dd0001553202afdf5e4d4ea5687f7e4d43df61f2f886",
+      "javaSha256": "b3c02aa1d54a52e86bbf66c2996779f4c1d5da46a9cc624cb14ea205470e9f5f"
+    },
+    {
+      "name": "briar_cradle",
+      "revision": "5ce677d4",
+      "cubes": 14,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "59ea3048b237d2edf2e4361a615717fde3361bab971fc6ed7221b301b7d5a427",
+      "projectSha256": "21c319be23483c162625bd425512ee33a4273fe02069597fc2ad605645beb2c0",
+      "javaSha256": "47e38887593b4ec20a666de0a86ff46c9e4cd332cfa7ece298d02cd43d99a3b9"
+    },
+    {
+      "name": "widows_mirror",
+      "revision": "eef1cc2d",
+      "cubes": 23,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "8c624ce750e9622bdc58356a57a069815140b017cc9632fba5401eae4ecdcce4",
+      "projectSha256": "0723fba22adb8549752f66b528b0dac2aae3bda3a4207aefb0ffb05e76892c27",
+      "javaSha256": "1027ca7485def981885682fcf8503d68fe3bd8cc7ee6d621104bb102909ba769"
+    },
+    {
+      "name": "vesper_bell",
+      "revision": "b84226bd",
+      "cubes": 9,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "b2569b1a86c19f80dbbddb1166f4dbb1b9c3b7ba0e52509643fb4c9f13248faf",
+      "projectSha256": "b4d5ced572a9c86ac8d6b2ef817a5a8d27e96620b5bcebfe50502338071741fb",
+      "javaSha256": "f791639927e0fbb1ca6b42839d4d68e5dd49ddc6e42847c6d5a1abf77f584261"
+    },
+    {
+      "name": "storm_roost",
+      "revision": "fe649337",
+      "cubes": 8,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "4a80d41c0d32a0110f5a4f3facdb44c09e6e7ff6af8e7782f4993dd0c4c0af01",
+      "projectSha256": "2fd86d06ea91e8327887d0b41403f0ceaf6785a47af03b587ee557692c6aed3e",
+      "javaSha256": "c7618dff4a8b29881b4e672ed3ac557f1a1871c18e140a6cf97ae9b7b4458e32"
+    },
+    {
+      "name": "midnight_orrery",
+      "revision": "5e15efd6",
+      "cubes": 17,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "6da4e3acf43d5477557d2bec232126c94d2084700c575c26b6456e6771df9899",
+      "projectSha256": "6be726f1725443610d573aef1a2046a495a996d182443120d167c7e06b53124f",
+      "javaSha256": "978ce48992073e3fa2f2b7c8224bf20129203c80eb90fee5dacec5fd2648b2f5"
+    },
+    {
+      "name": "marsh_ampoule",
+      "revision": "30ae720b",
+      "cubes": 6,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "99b28d05e154d5c33d22ade9de59cbaaeca7822d6caf04a7ef70320f7b8bf578",
+      "projectSha256": "c71b03b9a48fd1327647b36a5b6b7a2c8306fabc1e0264f74af9b4a17f197548",
+      "javaSha256": "02447fb9172a09e4fed10d408aa9ce475e763ff7af3aba741714bc6418ac2842"
+    },
+    {
+      "name": "braided_wick",
+      "revision": "0e449b1c",
+      "cubes": 12,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "44a38a294d695d2e81ad2fcde4f5e028dfbd41381ca5664174bede5b8c5b79c4",
+      "projectSha256": "615be81c985777dd5ce9904f02ea22ec6855713d6309a12299b66e8dc45e1185",
+      "javaSha256": "875afd4b04c291c12a0d9ec718691ab7560af7891efb89884fcd30822cc99aa1"
+    },
+    {
+      "name": "root_spool",
+      "revision": "f454119d",
+      "cubes": 12,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "e308ea9f121c4e16f5f5711077d28cd170f856ef779f57002d06ec8881c70370",
+      "projectSha256": "62984482e47d91c36b561e5548344e25b4ecf7f90eec2bfd2f7416e41bbd9818",
+      "javaSha256": "533d1f22d62665e2158db19bed67c22c9b97b1ee92c5fc28f3c407fb345a0ffa"
+    },
+    {
+      "name": "mirror_shard",
+      "revision": "9c40c95b",
+      "cubes": 14,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "f3f3d60b6dfe85fce7f5befcc59d15c39eef3c266d281691042c9449bb3c2579",
+      "projectSha256": "9ee0ea375c55860269c08ef9c86657ed022632dca05bfbaeb375219fef1fb299",
+      "javaSha256": "bf0f6e108847eb05d8aadcfe4b76ddb474985fcf375284be45c3994eb1b18edb"
+    },
+    {
+      "name": "bell_blank",
+      "revision": "7af407de",
+      "cubes": 5,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "b578fa3ffdc6948fbc979329ed94b880ea6e8b26e6545ed0e0c024f6b4e88fb7",
+      "projectSha256": "8cf32e5fa430b12e880080e18b61c145944c168bbd8cb8ed348df3d02fd43632",
+      "javaSha256": "73c435addec94c1c75ebde08d5afc9fea0531e7f1015eeabd49e23605624faf6"
+    },
+    {
+      "name": "copper_vane",
+      "revision": "dc47e02e",
+      "cubes": 5,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "d8ddad50b888af5692f9f50709fff735f874a390a75a8f29720c51e4cfdbedf1",
+      "projectSha256": "5c196411630978ab22f8f12df4d4af2670fe19bc7b424ec1a87e7fcf389fa384",
+      "javaSha256": "474aaab5de2ef124a22af28cd26b1d0720dae3845249ac38723112d275944c7e"
+    },
+    {
+      "name": "star_lens",
+      "revision": "23fc4d0d",
+      "cubes": 14,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "8ec1b979d6f2b420cd42925e7acabdee81de77ffb8ffdefdd91278f8b25818e5",
+      "projectSha256": "a8c562c06365d1270f7ac40e92abdb9481fc66308d923585b12e2566c0798ddf",
+      "javaSha256": "62f0b5ebb63d6b2fef7f4f794c31af3f051c63999ef4e06871f56d922abcf99e"
+    },
+    {
+      "name": "bog_cauldron",
+      "revision": "7e846a08",
+      "cubes": 41,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "8b52bb5dee27e18406937ad52a79c22ab66afead506d1492e6538df39dacd942",
+      "projectSha256": "3370c3c126bfb1c920b9875ffd3d87d5c3021bdf15d5dd549e5b730dce88f2f7",
+      "javaSha256": "c158735fc7e7ec52c41f46252e7aefccbb8e97f7ba6abf36bb4477782e55748b"
+    },
+    {
+      "name": "ember_cauldron",
+      "revision": "4532d663",
+      "cubes": 41,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "f01c260f410594d2acaedfb59f86bcd8b64aea7f79e4a75289c7694eab20f8f5",
+      "projectSha256": "94bbfef5050e7ec9e70afe69433060ea2e07de33d22b42f467c1d988ce9cb12a",
+      "javaSha256": "1b8cd5074cb8e0bc88dd7f7269ad4a20ea475317cb31d2ce7237a5f9c0bca3fb"
+    },
+    {
+      "name": "kettle_corner",
+      "revision": "0b2df649",
+      "cubes": 34,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "b7ddeb574c418f81bc8491ac6f617b804d302c4a764a2c1255784ff1fe2e03dc",
+      "projectSha256": "e5b6c8fd935f814d88ddb0c801d340876fdcda8f7cac016130c4550eeb6eeabc",
+      "javaSha256": "169efe3ad6431e78bc2dcb18a7271ee879109034c0a682347efb239924a1bf32"
+    },
+    {
+      "name": "kettle_rim",
+      "revision": "3d79d1ab",
+      "cubes": 11,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "237e388740388ca93aff23842ce1286d5fa47628707acddd42c02f82dfece2c2",
+      "projectSha256": "6d6542eae91c5f2c313e2647ff77b15ae6a00c321a48d834d4944f659af9b8be",
+      "javaSha256": "16ed69f097055b7fc447b879fe92721345179447aa654b7c68b767391956e23d"
+    },
+    {
+      "name": "midnight_brew",
+      "revision": "bdc9f1cd",
+      "cubes": 7,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "1ab9c4d26ad193d7654d839f83b40c2c79b9f984c0175d06cb500c7d2af1a31a",
+      "projectSha256": "032b571f5014e7c8f4cac35c90895e9197dc552a42ec11f7cce52711d251a614",
+      "javaSha256": "fa3ec72582c1098ed899d8d9522d4af2bba951f9feed94c359f7057e597c3bb0"
+    },
+    {
+      "name": "hanging_vials",
+      "revision": "f221e209",
+      "cubes": 34,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "81da157711512f770349dfbb14c21f59efc4bca993a6bfc8dfe2742aa16bd903",
+      "projectSha256": "454e84b8c7f7bec152e60ccac3fe15718d81588678159aad221361f968619aac",
+      "javaSha256": "64d55bbda4b1239408a70629d514e22862b42df0f022c48dfbec2a763a39315b"
+    },
+    {
+      "name": "bone_chimes",
+      "revision": "388e5777",
+      "cubes": 29,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "08b69020a1485e41c05864192b2cdb8f06adb6d8798d8412cc75e049842475cf",
+      "projectSha256": "49e1793b3b59b2e074dafcf6eec5735319dbe25343208c295c7f83d8493aacec",
+      "javaSha256": "3bfa8595e5e7a8c7404b8fa7f6adb1412691b8dec934fe12e3b9516600e1eee7"
+    },
+    {
+      "name": "rib_fence",
+      "revision": "e405feaf",
+      "cubes": 18,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "3c44c9d10b17b541ab581b816dcbce0a0727f951dc92ecfa758043e01ace5d89",
+      "projectSha256": "efc8d095292879c3ee9846e6770660f614b5e3c20552bc1a840b1f39a24729b7",
+      "javaSha256": "2ed048a4d87f65d8328d995399e84f5eb70156d48cba1d921997832a7f51f1bf"
+    },
+    {
+      "name": "skull_altar",
+      "revision": "d7d6b880",
+      "cubes": 15,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "6cd96ad53e2d47e96a717eeae1204f7c14523452864ba1ae5e08d631e099f7dd",
+      "projectSha256": "0b216f8541854b535c994a41c308ff95adcd20dcd48a7c855514de097d48e747",
+      "javaSha256": "75cebeb885a76be890b381a58fc433f75a181ddb014bd1abda4298354ace7845"
+    },
+    {
+      "name": "shrunken_head",
+      "revision": "ee407f22",
+      "cubes": 25,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "9906fd5ed9ee928933c21d28169ea10becdde14f800c0dd58c0a2ce40037a462",
+      "projectSha256": "d0b5cbf70c213d11a3a069e5b02a6a43b782ffdbc754e1b410f41ce10c2ed33f",
+      "javaSha256": "55ea283d4d0c33f6f3705b54d5d4c90c8c1e3c56a643d99e0e75ffbd7c46f21f"
+    },
+    {
+      "name": "thorn_head",
+      "revision": "8af69cd5",
+      "cubes": 25,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "39834bd2bdb6cd16a469a69d7f0a0d8bbbb204a58f8eb07e142909f87e4b0385",
+      "projectSha256": "5718e49363bd42be4ba7366582bfc4ef6effcf07d6cd0ec783861c79f334d5d0",
+      "javaSha256": "10ad37373ea22e9d78b2ba2a84f6978ce94b823d4893200dabb3ff04484f625a"
+    },
+    {
+      "name": "drying_herbs",
+      "revision": "97350a3d",
+      "cubes": 31,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "2cb7f25a72764d5ec2fef509285f1dc7d6cc192ba41177372ea2a1799ae19ae5",
+      "projectSha256": "b23cd2d246fe673c9bdfd23c2c778fd90a71b254e55cf3d665fb962df42d11a2",
+      "javaSha256": "6aef7aaec6ceff901ff33b014be8e1adeaac4b0529777343bfb49c8c090b781c"
+    },
+    {
+      "name": "spirit_lantern",
+      "revision": "fd1bb677",
+      "cubes": 14,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "e09690ba3227dc4ffb7b8072cf3f5e335e8ee39badc8369a89903c76221b75d0",
+      "projectSha256": "1a6534430140411129c851bcadae78f651e50f64300d7524536a98c16014f2e4",
+      "javaSha256": "d5a049c341d544845c6fe15ea3e8146c8f516d3bb7d5660d613e42de2c517711"
+    },
+    {
+      "name": "poppet_shrine",
+      "revision": "3505cb47",
+      "cubes": 12,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "983d2a5a04e6ab65ab05de04cfc96955c921f11fc40ba31d2f2c9d62b560fcf4",
+      "projectSha256": "d2c1a591d4e58c0c25a357ec57ae3e009ceb9be7aee7e73f4d10832a3b2726b5",
+      "javaSha256": "cf16df45d151d47c83dbb0a4a50ff5044f0c84cb11ebe8ea1dd1810070e6be25"
+    },
+    {
+      "name": "stitched_poppet",
+      "revision": "2b2c53f5",
+      "cubes": 10,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "c7c90ae8bb4eda9452d95219f55c793bc2d355f07dfacf1bebcd5a095d8e1e04",
+      "projectSha256": "9d0a028d4e714c4cfb3790723f3b018d4f1606ccc4d662909c0c063ae17d3aad",
+      "javaSha256": "774e72777483397381f8b79ac325d610ed243cc7bcd9dd8670deaa281104a7eb"
+    },
+    {
+      "name": "bone_rattle",
+      "revision": "ee5bfa68",
+      "cubes": 10,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "bf6876374d681ae03892d595362892470e5989b16010a32550a616c1672de1be",
+      "projectSha256": "51a3c7f6ffbc4c5b2968a9b0da4036cd47691debff898da489cdc4e9af1084dc",
+      "javaSha256": "ee377bb502a242dabb00b93ae9d856c0ae789a3aea3b0e7e3d43fe6779523eca"
+    },
+    {
+      "name": "ward_bundle",
+      "revision": "a0e0576d",
+      "cubes": 6,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "bb36d2e0d4d18e43b62483870df46c34f93c188665e6fa5792786dcea78ceff2",
+      "projectSha256": "800bdf7010446c07eafed3c222a29ea6f6c527754e0d9aed443f89c84cd5a9e8",
+      "javaSha256": "6f660a884f49cf12a533289847b31dc99e0ded41d7512d968c15ddaf2a3ca7ae"
+    },
+    {
+      "name": "ghost_vial",
+      "revision": "50726657",
+      "cubes": 8,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "98e1680fd2cf81f52fe0340267ff1b069ec98ba55ed9ad6eaf6ffcf03dd33cf2",
+      "projectSha256": "39b83327bd3dbcfbc2e7fb612bdea3f46b3eba207094eed993e865e9cf795d84",
+      "javaSha256": "8c447e06ff2bff3dd6ebd4b4f70210f86db7d9be96129795da01217f6de52b86"
+    },
+    {
+      "name": "briar_vial",
+      "revision": "38dac592",
+      "cubes": 8,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "2bb822c56c1af74577e0e2107f312b416f85ddca99851cf4d3625df2d90b83ae",
+      "projectSha256": "885b37aa1a7e7e156356609a885967c9b6422a2462db99c11a7549e03224f5b0",
+      "javaSha256": "f74562cd46be8bde49aab48d46d65b461358e6d4ce9f306605dcc26957806726"
+    },
+    {
+      "name": "dream_vial",
+      "revision": "aa38387a",
+      "cubes": 8,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "5d4bd828da655078b7f60b2ebc6931c539cf5fc7c6f4b70b17b9f33b71aedb7b",
+      "projectSha256": "994ca5509ccf8f8aee5a564f9b986c23794818a433429cd590473f3b579837e9",
+      "javaSha256": "beeca0316d9305f22ffe37aca83de80fc1b8ec119918414a786148231abf7f95"
+    },
+    {
+      "name": "tooth_necklace",
+      "revision": "618b27fa",
+      "cubes": 18,
+      "textures": [
+        {
+          "name": "hearth.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "9e6d5a6dd5fd8dc45f342f7a3a14257f3ffc932879e3e53925e3238f5db5785f"
+        }
+      ],
+      "inputSha256": "cdc697d7fba70e6b3457d329348b526ee48b35b7974854d22d1e1c2af82c4d57",
+      "projectSha256": "e78b055d3718f2017f5f82b6f30f060bf3c70038314f5e988fe1e70adf0f9eb0",
+      "javaSha256": "a701f93c26146698ea02c8c3febcb8a99eda9fcfe37d0070c512aa572f7c1728"
+    },
+    {
+      "name": "blood_ashlar",
+      "revision": "b60d2461",
+      "cubes": 4,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "7586bff596b247ae3c06b8d2906aae502acc05c36dac03207b1ebd92891ff788",
+      "projectSha256": "927d4d17c42bb8f609aa7b2f1734d5590b33413c2d70479779582d31ddf3be12",
+      "javaSha256": "b0edb31c75952e1005b73e86d05728e11fb56a87a57a818a6e1b45c13d68e626"
+    },
+    {
+      "name": "blood_flagstone",
+      "revision": "dd1c3d26",
+      "cubes": 2,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "179e0a75d02986f1c8789ca9eaa6bc043c939d29f5fa5585e4fb4ad0cfee44c6",
+      "projectSha256": "bb317226c52eeb9a50bd9650522676c4eefef402aa54d7617b7abb9f8576690e",
+      "javaSha256": "33e9fa85ebee7a9889f40bba6c80e92d588f83fa0e9f1b06e7657551cbc588d5"
+    },
+    {
+      "name": "blood_column",
+      "revision": "ebe2a2f5",
+      "cubes": 13,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "29dbceee3f56f74a6dff55f04e54b944349d202c2c6b9f93f060340db7c7be60",
+      "projectSha256": "52d31c1a6beb91cd920eaf3c3bc9b6191d6cf83237de30064bf365479fe714a0",
+      "javaSha256": "da3cd901fedadb373b3039746337066e3c5b1a3482578d48177d5e1ec43cd1d1"
+    },
+    {
+      "name": "blood_capital",
+      "revision": "5b9992d9",
+      "cubes": 9,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "b93073f86d6ea55f7872b58e2ea1ee0d9d0c1b87894c462b8601e8fdcbd59d2a",
+      "projectSha256": "31b7394214ba22d5a5440517418f030cfeea6ab48d8d2048c7aff4b0e262436d",
+      "javaSha256": "055b32afc51083c3783fcfa93639cafb1b6a07ffa23cd90240e9739d1c3d1691"
+    },
+    {
+      "name": "blood_channel",
+      "revision": "d99d848d",
+      "cubes": 6,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "70b0476ec424489f936639d770e94f5c0347d6df21a89f13fe0de7b592efa74a",
+      "projectSha256": "129067c8ca06630e67a3d2b390debcc68e3d49f8f42d93ea5778f2bd7a997d3c",
+      "javaSha256": "e9c0441553889f6411bc386360ea2deef27f2f23a04809f31d49d1d9542eb214"
+    },
+    {
+      "name": "blood_elbow",
+      "revision": "1c707d35",
+      "cubes": 10,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "86740fb783b8a8c4ba244f2bea8db32a52eff31e75a131c391554102f1f0aea0",
+      "projectSha256": "d5a9018a05e4bc11966e4b9da456b8dcb20a62f52b71d3fb640580f9f7b4e85d",
+      "javaSha256": "3510d9670f36c1c69a406412429054c591b9e7feea0788b1684e00a6821e1bc7"
+    },
+    {
+      "name": "blood_seal",
+      "revision": "eef699c7",
+      "cubes": 85,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "65a1fe83b58c1899017cae3f77d9c1958ef79d90dfee8b44d2150fabe5af7a20",
+      "projectSha256": "e216e908d6b06807e7f99d4e2effe616fcfbdce8f40dfccdd9762efe3ba80ac3",
+      "javaSha256": "f3da2ec4efcd507c6fd0a15f24f6ee7ccb636f2db77fafcf87da8536ed6a0c43"
+    },
+    {
+      "name": "blood_font",
+      "revision": "49649fdc",
+      "cubes": 17,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "2b72ef69b033b949915b7d7352542befdd3e9d08175dd12976303b5e62809443",
+      "projectSha256": "de13a8cf22aca70b46a1e94fe9e424acbaa938034792543e3c981bfaf07795ee",
+      "javaSha256": "729421be79bf3dcf9eb0b090ac4364a487e34124afd80ff411c0e16dde13e82a"
+    },
+    {
+      "name": "blood_sconce",
+      "revision": "c5a3c2fd",
+      "cubes": 12,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "063aea73315d73138da4cec345b42151735e2389599771c2f73bbd342a3150c1",
+      "projectSha256": "9436999e3830362de772d0a5c25fcaa595988a8f0e0bf914688768a182a20e59",
+      "javaSha256": "1496ad7c0a32eaf19f7e4c4d89a8ea86b25ef1fb499af1d926176212bbce7a79"
+    },
+    {
+      "name": "blood_reliquary",
+      "revision": "0e649092",
+      "cubes": 21,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "913d941e83ce110c9d69827593dd748163f69c7c3c821ed4b2abdf86f37ca264",
+      "projectSha256": "bb5a155eb210eff0d99fb786b037252bcfefaffc6a624d145b8e9f6b03e3f7db",
+      "javaSha256": "d67fbc9ddd2c94ee346a5c34455ae19dba0b06e1287f3a32890a3acfa80f8a95"
+    },
+    {
+      "name": "blood_standard",
+      "revision": "d80a46e5",
+      "cubes": 18,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "d1dd7cf400f99bf2cae1a8a580a5e061de59b99fc27df5ea3e8a89e04224ce6e",
+      "projectSha256": "3b2da05e6e38b2b5335fc8e2f370de8f20557012b47369795348dcc12631bc06",
+      "javaSha256": "6997adf87afa475a921b0bc33cd4a3f42b8a5b5968625e8e20b1b4537393e372"
+    },
+    {
+      "name": "blood_oculus",
+      "revision": "733901f3",
+      "cubes": 43,
+      "textures": [
+        {
+          "name": "garnet.png",
+          "width": 128,
+          "height": 128,
+          "rgbaSha256": "1b19f3f79795c40615b9886b0088238e1ff96e84b1363f72f2ecd380daefc739"
+        }
+      ],
+      "inputSha256": "93c32f06351691020f9abf1ca0f372e25fe6cf37d4686268888ff7ea251b35f4",
+      "projectSha256": "71db9e656fd68c60fe7bc1b40967945edaf0e90a19006a1dcbb34d3d2d12523d",
+      "javaSha256": "f20f46e930523e383a6c979fd6aa7943811a8a6ce5ab051fe3db75b1832594a0"
+    }
+  ],
+  "version": "5.2.4",
+  "plugins": []
+}

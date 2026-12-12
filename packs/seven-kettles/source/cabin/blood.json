@@ -1,0 +1,66 @@
+{
+  "studio": "packs/seven-kettles/source/cabin/blood.png",
+  "pack": "seven_kettles",
+  "models": [
+    {
+      "model": "seven_kettles:block/blood_ashlar",
+      "snapshot": "9174a076b41748660f43eb169a6dde7ded81dc4b944a9f4c1dcc9e6eb7638795",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_capital",
+      "snapshot": "ac0f585c21d1a144db0de6cba5ee54a05f199ce6da138832b9b0169aa82e06b1",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_channel",
+      "snapshot": "41f070a595ad9e4fd305baba4acd08f230fdba218d6381ca72956ca0285aefa0",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_column",
+      "snapshot": "e1b23d23dc08ab92de7fae4d9eb9a9ce449f2d862a5b4bbf233786595ebdfce1",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_elbow",
+      "snapshot": "f4496c9dee54c58ad75ec5f944074eafd7355fa458af65487a7ef7a01f8bc10d",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_flagstone",
+      "snapshot": "565f6388181a022a2aad1ee777082a6a3050ef06f96b509e7a50eb25ded1aa32",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_font",
+      "snapshot": "240636ea4401f83941336c77ec6442320e13da59124d06bcb260a20b8a108f93",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_oculus",
+      "snapshot": "87b4c09f6f39d8364ed369ab01344ad0aed808921476ccb97e49dd4bf9c2f9eb",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_reliquary",
+      "snapshot": "06baedcdc9814e3d01149ccd71255cf079515624024b431f7b358171aa6b5aea",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_sconce",
+      "snapshot": "4e51ef32eaa612cd0805886248233253dcff82b69bc57c78867001a22eda2483",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_seal",
+      "snapshot": "ee58c1b45830b1e328491e8ce9902919197f24b37261535928afa2e28176e64f",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_standard",
+      "snapshot": "7f0b3b5652b029cab30eafec66dcaecadacf7d34d68a44cc5cf959ac645fde71",
+      "warnings": []
+    }
+  ]
+}

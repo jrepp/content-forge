@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "7e1e8f42",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "lark",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "files": {
+    "source.bbmodel": "0b05bbdd7e00e1ec4ebdc00f55b08101215f129d6d70568a92fdad2f04769c1d",
+    "fixture.geo.json": "363cd800d2da3f39a83a014ca2be6f0f4247a526c2377fec5e68a7f267ab6f71",
+    "fixture.animation.json": "7db1e2f9a5f7e643cd6be465778c034c6b331209bad78daaa8af83195d89bde9",
+    "studio.png": "49f30c5bc4db7b2a254839bd65bf50b83914c290b4b51b581319062140400c73",
+    "studio.json": "868c69ffd27accc31afc0faf2a86ffbd845d004e73fc2764c6d9c017ee88af0c",
+    "textures/texture-01.png": "aaea37284e13911e74994c2fc5472f18f9725c020e6599942e60235988f2c7f9"
+  }
+}

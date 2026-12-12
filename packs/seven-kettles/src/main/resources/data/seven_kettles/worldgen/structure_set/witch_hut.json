@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "seven_kettles:witch_hut",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 16,
+    "separation": 8,
+    "salt": 712034,
+    "exclusion_zone": {
+      "other_set": "minecraft:swamp_huts",
+      "chunk_count": 6
+    }
+  }
+}

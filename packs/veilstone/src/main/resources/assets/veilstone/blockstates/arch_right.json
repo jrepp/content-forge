@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/arch_right"
+    },
+    "facing=east": {
+      "model": "veilstone:block/arch_right",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/arch_right",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/arch_right",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/arch_right",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/arch_right",
+      "x": 90
+    }
+  }
+}

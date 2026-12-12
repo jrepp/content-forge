@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "pack": "seven_kettles",
+  "rulesSha256": "dcec1cb31dcad62eca4bc9dbfba339e2cc4e1fdc29e51511aa42c719a3637272",
+  "entities": {
+    "reedwife": {
+      "mask": "entities/reedwife/textures/reedwife_glowmask.png",
+      "sha256": "d393fa99ec5873782136f6d8eb02c1bc1e302f5d8dcd7ce5a76542852f30717d",
+      "textureRecipeSha256": "58c42f8586f6b2e8a732692d03dc709794b50e1b0e683685177ef715bca90586",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 48,
+      "atlasCoveragePercent": 0.018,
+      "selectedCubes": [
+        "brew"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "tallow_aunt": {
+      "mask": "entities/tallow_aunt/textures/tallow_aunt_glowmask.png",
+      "sha256": "bba9ef048ca7c12772f8d3b580431e1548a49e53fe8a637d4bc7bf1ca860cb86",
+      "textureRecipeSha256": "f05bf3d3c2c0760f798348b59826081e2fc2ed8e9c3cbf71cf534dc83df799ec",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 108,
+      "atlasCoveragePercent": 0.041,
+      "selectedCubes": [
+        "brew",
+        "wax_0",
+        "wax_1",
+        "wax_2"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "briar_midwife": {
+      "mask": "entities/briar_midwife/textures/briar_midwife_glowmask.png",
+      "sha256": "c47f8b98f9c962b913e12e174b81f71ca0414a4d22258846d18c425b1cf2986f",
+      "textureRecipeSha256": "78b77df8a400ad0ea598658cfc54cc4a740015370429ac8d127f962905700cdc",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 110,
+      "atlasCoveragePercent": 0.042,
+      "selectedCubes": [
+        "brew",
+        "heart_knot"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "glass_widow": {
+      "mask": "entities/glass_widow/textures/glass_widow_glowmask.png",
+      "sha256": "4ad35e09d2b7ccdf0eb912f0b8cce97e798e5edd7b020248098d8db20de3a6b3",
+      "textureRecipeSha256": "24376f3c826d5c52f9e3330a04872bbe7bb815701479b8f2267ee6b341ec1804",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 160,
+      "atlasCoveragePercent": 0.061,
+      "selectedCubes": [
+        "left_long_veil",
+        "left_mirror_wing",
+        "right_long_veil",
+        "right_mirror_wing"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "bellweather": {
+      "mask": "entities/bellweather/textures/bellweather_glowmask.png",
+      "sha256": "7bea049ed0aad80ef714958be456a9a7c173f4274e52cede0404ab612f45b06f",
+      "textureRecipeSha256": "00df753093c2569c20ae3299a098767ab53959f5521ba97d66f4dfc628c03b84",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 804,
+      "atlasCoveragePercent": 0.307,
+      "selectedCubes": [
+        "apron",
+        "blood_stole_0",
+        "blood_stole_1",
+        "left_blood_vial",
+        "left_vial_band_0",
+        "left_vial_band_1",
+        "left_vial_band_2",
+        "right_blood_vial",
+        "right_vial_band_0",
+        "right_vial_band_1",
+        "right_vial_band_2",
+        "ritual_horn_0",
+        "ritual_horn_1",
+        "ritual_sash"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "housewalker": {
+      "mask": "entities/housewalker/textures/housewalker_glowmask.png",
+      "sha256": "b2fee8e75c2d44cf0e668752f866a338d55714bc9e624f342589358931edf50c",
+      "textureRecipeSha256": "b96eaaf61e1d3c9c5e92f871a9637dbbcb0df15f62336cf5c38f2c7596faace7",
+      "dimensions": [
+        512,
+        512
+      ],
+      "selectedTexels": 304,
+      "atlasCoveragePercent": 0.116,
+      "selectedCubes": [
+        "left_chimney_stilt",
+        "lightning_rod",
+        "right_chimney_stilt",
+        "storm_mantle"
+      ],
+      "additionalTextureBytesRgba8": 1048576,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    },
+    "mother_midnight": {
+      "mask": "entities/mother_midnight/textures/mother_midnight_glowmask.png",
+      "sha256": "06c6114a718051a0c3a6c1401aaf9cad31ab9b8edc8c960995ee906af02fdf19",
+      "textureRecipeSha256": "1a5fde2a2826589e85d97f2d15557fce469dd9e362a624a09959b367d894b669",
+      "dimensions": [
+        1024,
+        1024
+      ],
+      "selectedTexels": 1584,
+      "atlasCoveragePercent": 0.151,
+      "selectedCubes": [
+        "constellation_mantle_0",
+        "constellation_mantle_1",
+        "cosmic_train",
+        "village_window_0_0",
+        "village_window_0_1",
+        "village_window_0_2",
+        "village_window_1_0",
+        "village_window_1_1",
+        "village_window_1_2",
+        "village_window_2_0",
+        "village_window_2_1",
+        "village_window_2_2",
+        "village_window_3_0",
+        "village_window_3_1",
+        "village_window_3_2",
+        "village_window_4_0",
+        "village_window_4_1",
+        "village_window_4_2",
+        "village_window_5_0",
+        "village_window_5_1",
+        "village_window_5_2"
+      ],
+      "additionalTextureBytesRgba8": 4194304,
+      "expectedAdditionalGeometryPasses": 1,
+      "validation": "authored mask; consumer verification recorded separately"
+    }
+  }
+}

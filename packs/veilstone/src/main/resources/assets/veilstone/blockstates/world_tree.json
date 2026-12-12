@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/world_tree"
+    },
+    "facing=east": {
+      "model": "veilstone:block/world_tree",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/world_tree",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/world_tree",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/world_tree",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/world_tree",
+      "x": 90
+    }
+  }
+}

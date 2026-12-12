@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lantern_road:aldersluice_mill",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 34,
+    "separation": 13,
+    "salt": 652413
+  }
+}

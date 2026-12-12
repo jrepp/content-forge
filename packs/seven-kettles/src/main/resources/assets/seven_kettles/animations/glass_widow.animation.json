@@ -1,0 +1,295 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.glass_widow.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -1,
+              -5,
+              2
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "root": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              1,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "veil": {
+          "rotation": {
+            "0.0": [
+              0,
+              8,
+              -3
+            ],
+            "1.0": [
+              0,
+              -8,
+              3
+            ],
+            "2.0": [
+              0,
+              8,
+              -3
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.drink": {
+      "animation_length": 1.6,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.55": [
+              115,
+              0,
+              -20
+            ],
+            "1.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.throw": {
+      "animation_length": 1.2,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              135,
+              0,
+              12
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.signature": {
+      "animation_length": 4,
+      "bones": {
+        "veil": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              9
+            ],
+            "1.0": [
+              18,
+              -15,
+              20
+            ],
+            "2.95": [
+              18,
+              -15,
+              20
+            ],
+            "3.0": [
+              -30,
+              20,
+              -25
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              60,
+              0,
+              -18
+            ],
+            "2.95": [
+              60,
+              0,
+              -18
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.break_ward": {
+      "animation_length": 0.6,
+      "bones": {
+        "torso": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              14,
+              22,
+              9
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.hurt": {
+      "animation_length": 0.3,
+      "bones": {
+        "torso": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -12,
+              0,
+              -9
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.glass_widow.death": {
+      "animation_length": 1,
+      "bones": {
+        "root": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              84
+            ],
+            "1.0": [
+              0,
+              0,
+              84
+            ]
+          }
+        }
+      }
+    }
+  }
+}

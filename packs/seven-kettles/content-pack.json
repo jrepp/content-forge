@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "id": "seven_kettles",
+  "kind": "mod",
+  "name": "Seven Kettles",
+  "namespaces": [
+    "seven_kettles"
+  ],
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "assetDependencies": {
+    "assets/seven_kettles/geo/reedwife.geo.json": [
+      "assets/seven_kettles/textures/entity/reedwife.png"
+    ],
+    "assets/seven_kettles/animations/reedwife.animation.json": [
+      "assets/seven_kettles/textures/entity/reedwife.png"
+    ],
+    "assets/seven_kettles/geo/tallow_aunt.geo.json": [
+      "assets/seven_kettles/textures/entity/tallow_aunt.png"
+    ],
+    "assets/seven_kettles/animations/tallow_aunt.animation.json": [
+      "assets/seven_kettles/textures/entity/tallow_aunt.png"
+    ],
+    "assets/seven_kettles/geo/briar_midwife.geo.json": [
+      "assets/seven_kettles/textures/entity/briar_midwife.png"
+    ],
+    "assets/seven_kettles/animations/briar_midwife.animation.json": [
+      "assets/seven_kettles/textures/entity/briar_midwife.png"
+    ],
+    "assets/seven_kettles/geo/glass_widow.geo.json": [
+      "assets/seven_kettles/textures/entity/glass_widow.png"
+    ],
+    "assets/seven_kettles/animations/glass_widow.animation.json": [
+      "assets/seven_kettles/textures/entity/glass_widow.png"
+    ],
+    "assets/seven_kettles/geo/bellweather.geo.json": [
+      "assets/seven_kettles/textures/entity/bellweather.png"
+    ],
+    "assets/seven_kettles/animations/bellweather.animation.json": [
+      "assets/seven_kettles/textures/entity/bellweather.png"
+    ],
+    "assets/seven_kettles/geo/housewalker.geo.json": [
+      "assets/seven_kettles/textures/entity/housewalker.png"
+    ],
+    "assets/seven_kettles/animations/housewalker.animation.json": [
+      "assets/seven_kettles/textures/entity/housewalker.png"
+    ],
+    "assets/seven_kettles/geo/mother_midnight.geo.json": [
+      "assets/seven_kettles/textures/entity/mother_midnight.png"
+    ],
+    "assets/seven_kettles/animations/mother_midnight.animation.json": [
+      "assets/seven_kettles/textures/entity/mother_midnight.png"
+    ],
+    "assets/seven_kettles/geo/snuffer.geo.json": [
+      "assets/seven_kettles/textures/gear/snuffer.png"
+    ],
+    "assets/seven_kettles/animations/snuffer.animation.json": [
+      "assets/seven_kettles/textures/gear/snuffer.png"
+    ],
+    "assets/seven_kettles/geo/unpicker.geo.json": [
+      "assets/seven_kettles/textures/gear/unpicker.png"
+    ],
+    "assets/seven_kettles/animations/unpicker.animation.json": [
+      "assets/seven_kettles/textures/gear/unpicker.png"
+    ],
+    "assets/seven_kettles/geo/trueglass.geo.json": [
+      "assets/seven_kettles/textures/gear/trueglass.png"
+    ],
+    "assets/seven_kettles/animations/trueglass.animation.json": [
+      "assets/seven_kettles/textures/gear/trueglass.png"
+    ],
+    "assets/seven_kettles/geo/mute_bobbin.geo.json": [
+      "assets/seven_kettles/textures/gear/mute_bobbin.png"
+    ],
+    "assets/seven_kettles/animations/mute_bobbin.animation.json": [
+      "assets/seven_kettles/textures/gear/mute_bobbin.png"
+    ],
+    "assets/seven_kettles/geo/hobble.geo.json": [
+      "assets/seven_kettles/textures/gear/hobble.png"
+    ],
+    "assets/seven_kettles/animations/hobble.animation.json": [
+      "assets/seven_kettles/textures/gear/hobble.png"
+    ],
+    "assets/seven_kettles/geo/dawn_spindle.geo.json": [
+      "assets/seven_kettles/textures/gear/dawn_spindle.png"
+    ],
+    "assets/seven_kettles/animations/dawn_spindle.animation.json": [
+      "assets/seven_kettles/textures/gear/dawn_spindle.png"
+    ],
+    "assets/seven_kettles/geo/midnight_crown.geo.json": [
+      "assets/seven_kettles/textures/gear/midnight_crown.png"
+    ],
+    "assets/seven_kettles/animations/midnight_crown.animation.json": [
+      "assets/seven_kettles/textures/gear/midnight_crown.png"
+    ],
+    "assets/seven_kettles/geo/everfull_kettle.geo.json": [
+      "assets/seven_kettles/textures/gear/everfull_kettle.png"
+    ],
+    "assets/seven_kettles/animations/everfull_kettle.animation.json": [
+      "assets/seven_kettles/textures/gear/everfull_kettle.png"
+    ]
+  },
+  "modelBudget": {
+    "model": {
+      "max_triangles": 12000,
+      "max_bones": 128,
+      "max_cubes": 1000
+    },
+    "texture": {
+      "max_width": 1024,
+      "max_height": 1024,
+      "max_estimatedRgbaBytes": 4194304
+    },
+    "animation": {
+      "max_animationClips": 32,
+      "max_keyframes": 8192
+    }
+  },
+  "sourceIndex": "sources.json",
+  "provenance": "seven-kettles-provenance.json",
+  "javaSourceIndex": "cabin/editor.json",
+  "generators": {
+    "structures/crooked_still.nbt": "tools/stage-cabin.py",
+    "structures/": "tools/huts.py",
+    "worldgen/": "tools/huts.py",
+    "worldgen/biome/": "tools/witch_biomes.py",
+    "loot_tables/": "tools/stage-cabin.py",
+    "structures/blood/": "tools/blood_sites.py",
+    "worldgen/structure/blood_court.json": "tools/blood_sites.py",
+    "worldgen/template_pool/blood_court.json": "tools/blood_sites.py",
+    "worldgen/structure_set/blood_court.json": "tools/blood_sites.py",
+    "structures/huts/": "tools/witch_habitats.py",
+    "structures/huts/reedwife.nbt": "tools/huts.py"
+  },
+  "artifact": "build/libs/seven-kettles-dojo-0.1.0.jar",
+  "authoringTools": [
+    "tools/cabin.py",
+    "tools/ritual.py",
+    "tools/stage-assets.py",
+    "tools/author-rigs.py",
+    "tools/author-materials.py",
+    "tools/house-proof.mjs",
+    "tools/blood.py",
+    "tools/kit-proofs.mjs",
+    "src/main/java/forge/sevenkettles/mixin/HabitatSurfaceMixin.java",
+    "src/main/java/forge/sevenkettles/mixin/OverworldHabitatsMixin.java"
+  ],
+  "embeddedMods": {
+    "META-INF/jars/kit-platform-0.1.0.jar": "forge_kit"
+  }
+}

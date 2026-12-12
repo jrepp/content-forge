@@ -1,0 +1,240 @@
+{
+  "schema": 1,
+  "pack": "seven_kettles",
+  "requests": [
+    {
+      "id": "seven_kettles:witch/reedwife/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Traditional hedge alchemy",
+      "intent": "warn: Kites and lobs potions; readable drinking pauses",
+      "fallback": "minecraft:entity.witch.ambient",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/reedwife/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Traditional hedge alchemy",
+      "intent": "cast: Kites and lobs potions; readable drinking pauses",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/reedwife/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Traditional hedge alchemy",
+      "intent": "move: Kites and lobs potions; readable drinking pauses",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/tallow_aunt/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Candle and fire magic",
+      "intent": "warn: Fan shots, hot ground and a deliberate relight pause",
+      "fallback": "minecraft:item.firecharge.use",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/tallow_aunt/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Candle and fire magic",
+      "intent": "cast: Fan shots, hot ground and a deliberate relight pause",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/tallow_aunt/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Candle and fire magic",
+      "intent": "move: Fan shots, hot ground and a deliberate relight pause",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/briar_midwife/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Nature magic",
+      "intent": "warn: Root lanes, growth control and bounded regeneration",
+      "fallback": "minecraft:block.rooted_dirt.break",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/briar_midwife/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Nature magic",
+      "intent": "cast: Root lanes, growth control and bounded regeneration",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/briar_midwife/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Nature magic",
+      "intent": "move: Root lanes, growth control and bounded regeneration",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/glass_widow/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Lunar illusion magic",
+      "intent": "warn: Hovering feints, deceptive echoes and delayed shots",
+      "fallback": "minecraft:block.amethyst_block.chime",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/glass_widow/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Lunar illusion magic",
+      "intent": "cast: Hovering feints, deceptive echoes and delayed shots",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/glass_widow/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Lunar illusion magic",
+      "intent": "move: Hovering feints, deceptive echoes and delayed shots",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/bellweather/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Blood ritual magic",
+      "intent": "warn: Siphon pulses, three tolls and interruptible self-healing",
+      "fallback": "minecraft:block.bell.use",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/bellweather/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Blood ritual magic",
+      "intent": "cast: Siphon pulses, three tolls and interruptible self-healing",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/bellweather/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Blood ritual magic",
+      "intent": "move: Siphon pulses, three tolls and interruptible self-healing",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/housewalker/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Storm and living-house magic",
+      "intent": "warn: Long strides, predicted landings and storm arcs",
+      "fallback": "minecraft:block.anvil.land",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/housewalker/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Storm and living-house magic",
+      "intent": "cast: Long strides, predicted landings and storm arcs",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/housewalker/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Storm and living-house magic",
+      "intent": "move: Long strides, predicted landings and storm arcs",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/mother_midnight/warn",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Cosmic coven synthesis",
+      "intent": "warn: Hovering three-phase ritual weaving all earlier spell languages",
+      "fallback": "minecraft:block.respawn_anchor.charge",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/mother_midnight/cast",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Cosmic coven synthesis",
+      "intent": "cast: Hovering three-phase ritual weaving all earlier spell languages",
+      "fallback": "minecraft:entity.witch.throw",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:witch/mother_midnight/move",
+      "kind": "sound",
+      "status": "requested",
+      "school": "Cosmic coven synthesis",
+      "intent": "move: Hovering three-phase ritual weaving all earlier spell languages",
+      "fallback": "minecraft:block.wool.step",
+      "subtitleRequired": true,
+      "evidence": "No original sound authored; development runtime uses vanilla fallback"
+    },
+    {
+      "id": "seven_kettles:shared/counter_success",
+      "kind": "sound",
+      "status": "requested",
+      "intent": "counter success",
+      "fallback": "minecraft:block.amethyst_block.chime",
+      "subtitleRequired": true
+    },
+    {
+      "id": "seven_kettles:shared/counter_miss",
+      "kind": "sound",
+      "status": "requested",
+      "intent": "counter miss",
+      "fallback": "minecraft:block.amethyst_block.chime",
+      "subtitleRequired": true
+    },
+    {
+      "id": "seven_kettles:shared/phase_change",
+      "kind": "sound",
+      "status": "requested",
+      "intent": "phase change",
+      "fallback": "minecraft:block.amethyst_block.chime",
+      "subtitleRequired": true
+    }
+  ]
+}

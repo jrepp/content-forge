@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/watcher"
+    },
+    "facing=east": {
+      "model": "veilstone:block/watcher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/watcher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/watcher",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/watcher",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/watcher",
+      "x": 90
+    }
+  }
+}

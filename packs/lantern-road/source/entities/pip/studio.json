@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      9.7794,
+      12.8581,
+      28.0705
+    ],
+    "target": [
+      0,
+      9.055,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "18d3f038-2723-5fcd-943b-ee858472a666",
+        "name": "animation.pip.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "18e406e6-88b7-554a-b989-9fb5575db6b3",
+        "name": "animation.pip.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "18316458-0c76-56f9-8601-b7ee7efaef33",
+        "name": "animation.pip.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "8b623151-8747-5fb0-9f15-b0a364ef17d9",
+        "name": "animation.pip.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "372356f2-8b44-5830-b116-f3e8241d5018",
+        "name": "animation.pip.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "7c20d4b1-a75f-5c01-a989-b7ab7fffc8ac",
+        "name": "animation.pip.greet",
+        "length": 1.85,
+        "loop": "once"
+      },
+      {
+        "uuid": "9d287a2e-f1a2-592d-b20b-7bb6864e65e7",
+        "name": "animation.pip.carry",
+        "length": 1.8,
+        "loop": "loop"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "d4bcc665-bc91-5157-9cc6-d64f5da66243",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.pip.idle",
+  "time": 0
+}

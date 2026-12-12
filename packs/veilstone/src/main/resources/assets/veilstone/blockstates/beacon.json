@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/beacon"
+    },
+    "facing=east": {
+      "model": "veilstone:block/beacon",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/beacon",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/beacon",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/beacon",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/beacon",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,757 @@
+{
+  "editor": {
+    "schema": 1,
+    "configuredCheckout": "e6cd6744d593b8ad2483b070c5ff6c75f7820231",
+    "port": 9468,
+    "protocol": 1,
+    "codecs": [
+      "project",
+      "java_block"
+    ],
+    "maxBytes": 8388608,
+    "namesSha256": "139979422aeac80f295657c7a25602873f0679592ca8fdf7ef2c9379a8b86562",
+    "projects": [
+      {
+        "name": "ashlar",
+        "revision": "3747b165",
+        "cubes": 66,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "bba8a2e417f61356f01e39fc452d78640c7a72f0d6bc17e41e5bde64a3770d93",
+        "projectSha256": "5560716005c874f47b7e9a23151c4be91df01aeffd33232c2debcc15d050c4a6",
+        "javaSha256": "9b7791b9982b3a73e569a8d67de502e1d10b2254bf209b8e5f68ea47affa1fb5"
+      },
+      {
+        "name": "cyclopean",
+        "revision": "930aac18",
+        "cubes": 36,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "7670a02da01e5944b89cb91f527a2183bb0f0c34691f6325a12548a20523fd97",
+        "projectSha256": "9690c84e8fcb3934edc91fe77649d98444de578c02bdbd3fe17630abcb166c52",
+        "javaSha256": "686f6dca317b62519b0c6166f6b599614844fefe4ffa74afab6ef3603c120866"
+      },
+      {
+        "name": "herringbone",
+        "revision": "40e2b52e",
+        "cubes": 512,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "db1a0b647fca96c8aa0c8269228e6d6d4c9b3ad11946b2f68a8f84ab211bb873",
+        "projectSha256": "632bd50a1236fc22d446be19968ee04db874b31f7c35f6358c6701fdeccb4316",
+        "javaSha256": "396597af49aa8e473d35ccca8a5d854bd9db7f98635d36ab1064c34c943d5cf2"
+      },
+      {
+        "name": "sunken_coffer",
+        "revision": "fd0b7768",
+        "cubes": 59,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "ed3e9b427194020b26cbfd970f79985798aea268cc386052c5dd661fb7a4d7fc",
+        "projectSha256": "a2a604b08e78285ee317b760b789e382f66d4945c2498f208e91ab07cc10b8b0",
+        "javaSha256": "e6d7365326e5e859cab09ea70ae219fdbfc799d54afdfd9acdad5376f90c28c1"
+      },
+      {
+        "name": "reed_shaft",
+        "revision": "1d6650f4",
+        "cubes": 32,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "b56dfb142f463c21707bff28ed510e499f38065c9bfb9444382dba719e6fe1c8",
+        "projectSha256": "3304c91d731e83ecdc4a057bc3bb81cc6c79411af8f90561daa2eda7692c6e52",
+        "javaSha256": "a94f236a78d5cfea55654dee84684b9cc8871f1895321003ff54f4e95a854ad9"
+      },
+      {
+        "name": "lotus_base",
+        "revision": "fe951815",
+        "cubes": 81,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "e1006de4bead9d468a30854d8cc22d3fafcd9b424126db98efbe20c388d12aae",
+        "projectSha256": "7d7809e0052a76f5ccee04ecbd5dc5d15e256680ce01e2cacea042d71ac730fe",
+        "javaSha256": "1a73ddeee7428a4f7426c82ad40b1e3afaf88f8cdeb9fc21b40311add11a0d7c"
+      },
+      {
+        "name": "horn_capital",
+        "revision": "d5fe6be2",
+        "cubes": 125,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "198cd65149e08f5cb09e52d514a5c3ab54c89f846d860a89cb431ddd8b1dd008",
+        "projectSha256": "d7b9c9ae05526d435a9acfb57fc24e2c029bc7ed34406df223639587a98101aa",
+        "javaSha256": "c7677d927003e3bfc2491243fb1fed9251d46ef491084f1feb6bd581f1cc1198"
+      },
+      {
+        "name": "stepped_cornice",
+        "revision": "938a22ae",
+        "cubes": 59,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "5be1a161f440435049ad966a7231fdfce1dfdd9f19276ac36195659401600381",
+        "projectSha256": "9781a8706f37259eff260e55c395b84128cd8f32a4a048cd1793686d42af6aa5",
+        "javaSha256": "11ae1074211987eda446847960e28068778d18d742956384abc602f0d59c1e91"
+      },
+      {
+        "name": "chain",
+        "revision": "4bf3cf7f",
+        "cubes": 188,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "096e8a605f275f0abff7457af7838eabf8ff4c8e83afb6263c57f8dd5e34a6f6",
+        "projectSha256": "a5d019e143341ad7e82e165a7046eb055b2ba40aa5278a01495abc6036db394b",
+        "javaSha256": "2bf5ff591665c5084c8280a28a971b919126230d7f4b295c4ce83456d1cffe78"
+      },
+      {
+        "name": "fret",
+        "revision": "1067057a",
+        "cubes": 34,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "6bc671930928c0d0e436929e84e58e1e9d416468d3cc423f065441ee3f363906",
+        "projectSha256": "085285fcf2c5b1488b7e2aecf4d8e58ecbd74728ed7cbc599a811ae0495bd9fe",
+        "javaSha256": "805133f7b7b5c24e2c9a899ab7ff799b6069b09d449331a4ebef4975f73aaa21"
+      },
+      {
+        "name": "running_wave",
+        "revision": "cbf4d75a",
+        "cubes": 124,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "29ca5177210c671e58694a17027979a88c1c1b760eea91e3228c86b2c676fc90",
+        "projectSha256": "ffb15757fcb2159fa4659a4799a8ae6fd56bf7b03f5e15a54a0bcdd7678e6a0b",
+        "javaSha256": "0f2110229f92718fa9a94ed97db29b37955c77ee04149fbc6d9256a0cf17466d"
+      },
+      {
+        "name": "teeth",
+        "revision": "f995dee0",
+        "cubes": 85,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "7a6a2ac07644738b71134a5530ea7064255ba64b5d88dc5bcd5180397eeb1ab6",
+        "projectSha256": "ca1ab41924c46b8a0e2c0509b1052a2197f151b7be77145ae9dcf608ee375097",
+        "javaSha256": "b5cde3f7623327c59dfbe835d4d98f838a2195b8f3445fad0d8d2dfe708bbf1e"
+      },
+      {
+        "name": "wing_left",
+        "revision": "1a05293a",
+        "cubes": 56,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "7d080e71c0ce5ed5b8ab6cba631e3015d95499f4106333cc20c44ac01ad270d8",
+        "projectSha256": "a360d9a96d2056c351b347c93a5ad7568f9f7edd446e7d40e0085f9d976e4e8b",
+        "javaSha256": "389499c03eca768ed6401440525bf631d6718f2f7223d6eb01d70df3c0513341"
+      },
+      {
+        "name": "wing_right",
+        "revision": "612ed1a8",
+        "cubes": 56,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "04a5335aa4aa44cf6e2d04dafe086410006c891b7eb23e16ce0e7adf0bd3a888",
+        "projectSha256": "bea258be25e5417077f3b9f6beddf1536f92e3c9ed743c62be0e3d3c83dc4ce4",
+        "javaSha256": "30b7d6152e826e309c5a825c03554f6b351c9a81a8ae85c5fee70e2d92461b85"
+      },
+      {
+        "name": "arch_left",
+        "revision": "6398d184",
+        "cubes": 181,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "77e7c1d94f57e61e076d820cd22aee56b84ce29722bc005552954a79db0aa459",
+        "projectSha256": "69bccc51250c31bf98b133d0dfbec7b236fd73a74e7f7880c452a9021dfb1e0f",
+        "javaSha256": "3839f3df5c93883caff38a037ba28f96a69fe922968781681afe026cc87267b9"
+      },
+      {
+        "name": "arch_right",
+        "revision": "4c3078df",
+        "cubes": 181,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "bf1ff4fd55249da755aabb453a058184b440cb87890d4d3502c6fe5abefed061",
+        "projectSha256": "40ec1e3169a84fa8d0289bd0231d5baf79682a0d15f460f1a0469f80dceca046",
+        "javaSha256": "298cf7ef0c438b30e64e64e4bba5eb5cd590b520ec0fb380198be5bfce437731"
+      },
+      {
+        "name": "death_mask",
+        "revision": "2da1a0ed",
+        "cubes": 88,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "a657ac4051a53c3f0fab3c4a37023fb7cfdaaa9383b1d0c815398739e72012ba",
+        "projectSha256": "6afd208fef52b86ceb8f761a3156382431d0a21c2f135ad5cddece4134e135eb",
+        "javaSha256": "bc91a66a91b996ee654c775211c2a1e87e4c3bea3ba374b7ee3111711fc03f57"
+      },
+      {
+        "name": "ossuary",
+        "revision": "e5c6296b",
+        "cubes": 99,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "5c6ae9a3a06e557bb18ec0fbf9c14a2ca157a33341ef16f64b942e41a1d1d4d7",
+        "projectSha256": "19251466296538dfabb8d6c4e4cc9f11bcfc29a258d581608ce2a38bd0794afb",
+        "javaSha256": "2563a62acee3db90b07b38b3a57a48bb8af95124cbef9c1b4cca9733f1c537fe"
+      },
+      {
+        "name": "weeper",
+        "revision": "e0fcb7ae",
+        "cubes": 107,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "15b49c995bbbaaa78a30fb96585c05090a171c190e84d7a856e902f1c5ab03d4",
+        "projectSha256": "92b1369a052d9a2bff188f88d5f7b31eedeb29d4c3cf02ef8c4ec57072dd9aa9",
+        "javaSha256": "c67446ea24467db2476bf5e2d08895c5405ba82f6a82995e6f6b26c14bcedf6b"
+      },
+      {
+        "name": "moth",
+        "revision": "2e62bb49",
+        "cubes": 101,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "ca0a0e1417bbd9bcc775310a56402214325187938db5d7a7ac60046de6ce4f45",
+        "projectSha256": "0e6156a0a28e276e07600f1ee8c6d381fa7308e469847b988e1a8e98de874869",
+        "javaSha256": "578df766073bf6fa248733f99c62c12430a6c7a7f32db58ba0035a02b8240a3c"
+      },
+      {
+        "name": "serpent",
+        "revision": "96db0bab",
+        "cubes": 66,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "48e0afe4b4926e4b4f2fd344486ad38b9c8fa7c3ee5646f3b85a847c44e64f60",
+        "projectSha256": "03d5133525d255ce415ee6216e6d9e60961f7e4871208a8656ecc0c14d58807b",
+        "javaSha256": "75ba30749f694d03727eaa4127bd727d39704b02a76e05f99eda1954089ca6ac"
+      },
+      {
+        "name": "scarab",
+        "revision": "7ef8881c",
+        "cubes": 104,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "70af9ddd629710c53a0f3deed78ac09ba92fb667cc3a178f0d1d9761aa474a06",
+        "projectSha256": "4f22d57d9e77ebe04174785e94758eaf12f049e6bf24164ccc85dd872cfcb47b",
+        "javaSha256": "51ba8fb6bb1b46727fe928bb9afdcbda28100755513ed80a58be456092871420"
+      },
+      {
+        "name": "raven",
+        "revision": "dff2631b",
+        "cubes": 80,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "24a023eee978f8686d72e2be7050f70335ee7ae3a115532a677a673476ad0b8a",
+        "projectSha256": "a87e0cb22aa5ca1aec989c96d661334503ab148ea3f344a7f2b11b64186e8cec",
+        "javaSha256": "571602689dfd557644e536a409c25e9535207fa7e5cb73db031a7dae7e2c41a2"
+      },
+      {
+        "name": "urn",
+        "revision": "091f17e4",
+        "cubes": 55,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "596ff899c2fe71c015fe135c75575c55b83ecba2f89c53cbfcfd80ad7a39e84a",
+        "projectSha256": "d8f46060483c972c139cd0c0aeed182a08ba34f8357f86af3bdcd161aedc8a97",
+        "javaSha256": "43e570755981dac0cf9557c864028ebd0c861103424933d9a9184eeca318887b"
+      },
+      {
+        "name": "eclipse",
+        "revision": "5cd11085",
+        "cubes": 73,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "0ea66255d554839679a93b94e65a5a5de6cfb92b6b54f5c02cf813dba4037627",
+        "projectSha256": "26ac5a8e053c3e7610b21eb65afff44bde5888a062d395bc0df9f0748b05097a",
+        "javaSha256": "d3df4b6dfb29a0cef2448803acbdf757cb78c0f641628b582076e2e7414a06af"
+      },
+      {
+        "name": "lodestar",
+        "revision": "55d1fc57",
+        "cubes": 84,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "61920f4650390d945c84d4b4b00d9e8c2f21c1539a93e67b198af4ce0e000e77",
+        "projectSha256": "b68bc107601610e9d2b9a991b2a60e0819ea8a1ffb4fef38bf607e9caefe0497",
+        "javaSha256": "75bc140d8289ccf0e17ea3543aceb93c6a86def0e168a50b75a4c980837c2380"
+      },
+      {
+        "name": "watcher",
+        "revision": "b42a44e8",
+        "cubes": 81,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "4c008bf926827402fd61436e6def5fd1f96fe781745be5d06c41eb15558a6ec3",
+        "projectSha256": "f80e1ec74a9018ac3eac2a700ba59be976fed7800d6652a654792321491d49be",
+        "javaSha256": "3da9d2ebdcfdebd62fb0068205b24a148befbb667af872e5f9e31638d4c3590c"
+      },
+      {
+        "name": "keyhole",
+        "revision": "8c70ddb2",
+        "cubes": 63,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "031fda1e41879fe58ace88099b577c0588d3e7734578ae42eae5a114063b1088",
+        "projectSha256": "7e9b68123b2dee874bd9335f7a2cfd35ae6d188837e46c1b913148aa279a09fa",
+        "javaSha256": "357a1936905f296417111df9d40c903422b746646ddfae429bda10888d70fec3"
+      },
+      {
+        "name": "hourglass",
+        "revision": "07edb010",
+        "cubes": 73,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "bbcc7e11170f31758f4752a12836bd9eb93206bc830af746bf4993ac5e135369",
+        "projectSha256": "df63f33b02e9501659d5e10a00742d9da99233255b61ea8c9f284cdbd93d1990",
+        "javaSha256": "3a7eb6cc6fe097ab563315309683fbd01242044551654503afe75af271ae6819"
+      },
+      {
+        "name": "portal",
+        "revision": "964f854b",
+        "cubes": 87,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "8b50acd0a93a4b2d6b01c53586c21553f3432c91dc8156cf9d5f4a4f8639e992",
+        "projectSha256": "e3e66a5fb8c024c7d9f88729e6913dd8ab638d673648b0a9d19e9cdb786f28bc",
+        "javaSha256": "3001aaabd1749ab9766da6aec24571b32fe7fdf5760fc1db3ea7d8b4ab27ba1c"
+      },
+      {
+        "name": "beacon",
+        "revision": "6a42af6e",
+        "cubes": 70,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "8bff9b66245c84b823123cb1439e0e5e2644efafa92d771b89f56e7c95dd863f",
+        "projectSha256": "a54bec044e392849d65ba85c33f5f65a62de2b5efe15697de84b59db635aa526",
+        "javaSha256": "5c590ce044c0612c5a7648fb4b1c0b2ec296b7e9fb2206d8aa08b6c687bf18c7"
+      },
+      {
+        "name": "world_tree",
+        "revision": "63ac9f45",
+        "cubes": 120,
+        "textures": [
+          {
+            "name": "strata.png",
+            "width": 128,
+            "height": 128,
+            "rgbaSha256": "b162951c3434c28983b93342d29bb39bdc8861fe0c2a338fbb150e73ad791c96"
+          }
+        ],
+        "inputSha256": "6cd0bd60c01be8d3a9e59b6075d926d384ad48f933be9609affd3e3212e0b8e7",
+        "projectSha256": "cf09ed463d423367a0f50d041a5e3abb174787a42d159b9789a3ba2bbf429548",
+        "javaSha256": "e941eb07c7cedd264792bd9402f1cf07f24b6635a7eaf3d28f6dd501a2271f14"
+      }
+    ],
+    "version": "5.1.6",
+    "plugins": []
+  },
+  "atlas": "2988023b77344fbbb23dd96462ffd2807a8abc525519cee64eec49ed5ca12236",
+  "models": {
+    "ashlar": {
+      "project": "5560716005c874f47b7e9a23151c4be91df01aeffd33232c2debcc15d050c4a6",
+      "export": "9b7791b9982b3a73e569a8d67de502e1d10b2254bf209b8e5f68ea47affa1fb5",
+      "runtime": "a62ad37d51be1f6f413ebfe330ca4e9e4fa96f410174fdd4fade6a09842889a1",
+      "cubes": 66,
+      "faces": 204
+    },
+    "cyclopean": {
+      "project": "9690c84e8fcb3934edc91fe77649d98444de578c02bdbd3fe17630abcb166c52",
+      "export": "686f6dca317b62519b0c6166f6b599614844fefe4ffa74afab6ef3603c120866",
+      "runtime": "6ad5c3db371571c503c7a89c7c12016605f74409e39bc8e12ef55ceeeab1fe92",
+      "cubes": 36,
+      "faces": 115
+    },
+    "herringbone": {
+      "project": "632bd50a1236fc22d446be19968ee04db874b31f7c35f6358c6701fdeccb4316",
+      "export": "396597af49aa8e473d35ccca8a5d854bd9db7f98635d36ab1064c34c943d5cf2",
+      "runtime": "6bfc7777c89c5a71e349716da0d248ff1d9bd0e05cd4f0f364cb5828a82269f8",
+      "cubes": 512,
+      "faces": 1562
+    },
+    "sunken_coffer": {
+      "project": "a2a604b08e78285ee317b760b789e382f66d4945c2498f208e91ab07cc10b8b0",
+      "export": "e6d7365326e5e859cab09ea70ae219fdbfc799d54afdfd9acdad5376f90c28c1",
+      "runtime": "c76f0494024b9a9731e018853231a04a40f6d6fee677f1fd262b68baa77e84c6",
+      "cubes": 59,
+      "faces": 137
+    },
+    "reed_shaft": {
+      "project": "3304c91d731e83ecdc4a057bc3bb81cc6c79411af8f90561daa2eda7692c6e52",
+      "export": "a94f236a78d5cfea55654dee84684b9cc8871f1895321003ff54f4e95a854ad9",
+      "runtime": "c9d257f4661c08dc6561fe65322b91d41e84d8d36611249ef415e159734f6142",
+      "cubes": 32,
+      "faces": 130
+    },
+    "lotus_base": {
+      "project": "7d7809e0052a76f5ccee04ecbd5dc5d15e256680ce01e2cacea042d71ac730fe",
+      "export": "1a73ddeee7428a4f7426c82ad40b1e3afaf88f8cdeb9fc21b40311add11a0d7c",
+      "runtime": "eef4fce4ce4dd5b55135fdcbb0379ee38961a0efeee9cfea0840c570b6a272f9",
+      "cubes": 81,
+      "faces": 235
+    },
+    "horn_capital": {
+      "project": "d7b9c9ae05526d435a9acfb57fc24e2c029bc7ed34406df223639587a98101aa",
+      "export": "c7677d927003e3bfc2491243fb1fed9251d46ef491084f1feb6bd581f1cc1198",
+      "runtime": "009938553b759bcaf57709ed8e58ed1fce5952d547f7afc7add4ffea0501ee29",
+      "cubes": 125,
+      "faces": 322
+    },
+    "stepped_cornice": {
+      "project": "9781a8706f37259eff260e55c395b84128cd8f32a4a048cd1793686d42af6aa5",
+      "export": "11ae1074211987eda446847960e28068778d18d742956384abc602f0d59c1e91",
+      "runtime": "0e9e06eb275cc10a0e6c7a6298e1a83a49e02360562b3dbc96b98f4c10713c85",
+      "cubes": 59,
+      "faces": 191
+    },
+    "chain": {
+      "project": "a5d019e143341ad7e82e165a7046eb055b2ba40aa5278a01495abc6036db394b",
+      "export": "2bf5ff591665c5084c8280a28a971b919126230d7f4b295c4ce83456d1cffe78",
+      "runtime": "e207140e690d896d4ff1e7c3b7f0f361fec84d0d7e980ae694217813568bac86",
+      "cubes": 188,
+      "faces": 545
+    },
+    "fret": {
+      "project": "085285fcf2c5b1488b7e2aecf4d8e58ecbd74728ed7cbc599a811ae0495bd9fe",
+      "export": "805133f7b7b5c24e2c9a899ab7ff799b6069b09d449331a4ebef4975f73aaa21",
+      "runtime": "ccf246b37df401425bfb446bc08c56163733a20ea26f0ff637955b0256b3be79",
+      "cubes": 34,
+      "faces": 101
+    },
+    "running_wave": {
+      "project": "ffb15757fcb2159fa4659a4799a8ae6fd56bf7b03f5e15a54a0bcdd7678e6a0b",
+      "export": "0f2110229f92718fa9a94ed97db29b37955c77ee04149fbc6d9256a0cf17466d",
+      "runtime": "aa65ffc1aa69125ef1c597b8dea6272b02a7f1323dfa94821eaaa18a1dc4cf7b",
+      "cubes": 124,
+      "faces": 338
+    },
+    "teeth": {
+      "project": "ca1ab41924c46b8a0e2c0509b1052a2197f151b7be77145ae9dcf608ee375097",
+      "export": "b5cde3f7623327c59dfbe835d4d98f838a2195b8f3445fad0d8d2dfe708bbf1e",
+      "runtime": "488d10273e75bf31d3587df6048949977ff75caa37c23c7dbc0b6bb48ad5416b",
+      "cubes": 85,
+      "faces": 245
+    },
+    "wing_left": {
+      "project": "a360d9a96d2056c351b347c93a5ad7568f9f7edd446e7d40e0085f9d976e4e8b",
+      "export": "389499c03eca768ed6401440525bf631d6718f2f7223d6eb01d70df3c0513341",
+      "runtime": "9ff47689a70df9b69a21ade019405c917077aead1b8a70d0bd3bfae21a6ca9f1",
+      "cubes": 56,
+      "faces": 152
+    },
+    "wing_right": {
+      "project": "bea258be25e5417077f3b9f6beddf1536f92e3c9ed743c62be0e3d3c83dc4ce4",
+      "export": "30b7d6152e826e309c5a825c03554f6b351c9a81a8ae85c5fee70e2d92461b85",
+      "runtime": "4531e0427c94eaa2d733047fffebb72ee23ae64f89651d0b96896d89fc257c93",
+      "cubes": 56,
+      "faces": 152
+    },
+    "arch_left": {
+      "project": "69bccc51250c31bf98b133d0dfbec7b236fd73a74e7f7880c452a9021dfb1e0f",
+      "export": "3839f3df5c93883caff38a037ba28f96a69fe922968781681afe026cc87267b9",
+      "runtime": "ac0b54257a918427c262521b6fd56dec7df63518f195e503a99bd23a075b0841",
+      "cubes": 181,
+      "faces": 522
+    },
+    "arch_right": {
+      "project": "40ec1e3169a84fa8d0289bd0231d5baf79682a0d15f460f1a0469f80dceca046",
+      "export": "298cf7ef0c438b30e64e64e4bba5eb5cd590b520ec0fb380198be5bfce437731",
+      "runtime": "fe5cddaf0b5f367cfeafc1b55e99b2f1db025a0b57139f58f04e0b1eea27f67b",
+      "cubes": 181,
+      "faces": 522
+    },
+    "death_mask": {
+      "project": "6afd208fef52b86ceb8f761a3156382431d0a21c2f135ad5cddece4134e135eb",
+      "export": "bc91a66a91b996ee654c775211c2a1e87e4c3bea3ba374b7ee3111711fc03f57",
+      "runtime": "94f5db8bf66056575e45eca56877ea8595376acb43232e9997f5ccd8f75869c7",
+      "cubes": 88,
+      "faces": 236
+    },
+    "ossuary": {
+      "project": "19251466296538dfabb8d6c4e4cc9f11bcfc29a258d581608ce2a38bd0794afb",
+      "export": "2563a62acee3db90b07b38b3a57a48bb8af95124cbef9c1b4cca9733f1c537fe",
+      "runtime": "35c66a6b92caf8e0df70648bc98bb8279e76ed27aa54633de48db494ff159638",
+      "cubes": 99,
+      "faces": 247
+    },
+    "weeper": {
+      "project": "92b1369a052d9a2bff188f88d5f7b31eedeb29d4c3cf02ef8c4ec57072dd9aa9",
+      "export": "c67446ea24467db2476bf5e2d08895c5405ba82f6a82995e6f6b26c14bcedf6b",
+      "runtime": "7e241f379c497912206fa881dbdca73096aab3631145bd9d1fc3aa9e4198dce1",
+      "cubes": 107,
+      "faces": 294
+    },
+    "moth": {
+      "project": "0e6156a0a28e276e07600f1ee8c6d381fa7308e469847b988e1a8e98de874869",
+      "export": "578df766073bf6fa248733f99c62c12430a6c7a7f32db58ba0035a02b8240a3c",
+      "runtime": "1aaea876b2e9d51afa01434f9e979e5ea87133f50af75b9861ba2158f65c3861",
+      "cubes": 101,
+      "faces": 269
+    },
+    "serpent": {
+      "project": "03d5133525d255ce415ee6216e6d9e60961f7e4871208a8656ecc0c14d58807b",
+      "export": "75ba30749f694d03727eaa4127bd727d39704b02a76e05f99eda1954089ca6ac",
+      "runtime": "268812e92cab68136271dc9c7091fa232e52a155101162827c9b18bc75eb48fa",
+      "cubes": 66,
+      "faces": 166
+    },
+    "scarab": {
+      "project": "4f22d57d9e77ebe04174785e94758eaf12f049e6bf24164ccc85dd872cfcb47b",
+      "export": "51ba8fb6bb1b46727fe928bb9afdcbda28100755513ed80a58be456092871420",
+      "runtime": "14dde72cac8b8dcfc5f8fb0272ae7315fa54902c3084a48c61adf4f01d26a241",
+      "cubes": 104,
+      "faces": 260
+    },
+    "raven": {
+      "project": "a87e0cb22aa5ca1aec989c96d661334503ab148ea3f344a7f2b11b64186e8cec",
+      "export": "571602689dfd557644e536a409c25e9535207fa7e5cb73db031a7dae7e2c41a2",
+      "runtime": "e134fc79a7c186bbe9d2bfb1123ce577f33296834abcec3d46ca8b4065405155",
+      "cubes": 80,
+      "faces": 198
+    },
+    "urn": {
+      "project": "d8f46060483c972c139cd0c0aeed182a08ba34f8357f86af3bdcd161aedc8a97",
+      "export": "43e570755981dac0cf9557c864028ebd0c861103424933d9a9184eeca318887b",
+      "runtime": "95f634fe1d285afdcd8df12dae69eb1a9e70b500a214a16b4aea1b69c84f8286",
+      "cubes": 55,
+      "faces": 140
+    },
+    "eclipse": {
+      "project": "26ac5a8e053c3e7610b21eb65afff44bde5888a062d395bc0df9f0748b05097a",
+      "export": "d3df4b6dfb29a0cef2448803acbdf757cb78c0f641628b582076e2e7414a06af",
+      "runtime": "137f88e0823bc8740caf684ae830cd4936a9a273b9fb40d9244d879a649c786f",
+      "cubes": 73,
+      "faces": 188
+    },
+    "lodestar": {
+      "project": "b68bc107601610e9d2b9a991b2a60e0819ea8a1ffb4fef38bf607e9caefe0497",
+      "export": "75bc140d8289ccf0e17ea3543aceb93c6a86def0e168a50b75a4c980837c2380",
+      "runtime": "f9f9a2090ee9e2179e439d8c5e6690e8609aa4771cbf381842de481e08128d7a",
+      "cubes": 84,
+      "faces": 205
+    },
+    "watcher": {
+      "project": "f80e1ec74a9018ac3eac2a700ba59be976fed7800d6652a654792321491d49be",
+      "export": "3da9d2ebdcfdebd62fb0068205b24a148befbb667af872e5f9e31638d4c3590c",
+      "runtime": "a7a3ab5974ae7b294e9669bae51b7dd4f73b914b27eb4d2aefb3fb27caef6dba",
+      "cubes": 81,
+      "faces": 208
+    },
+    "keyhole": {
+      "project": "7e9b68123b2dee874bd9335f7a2cfd35ae6d188837e46c1b913148aa279a09fa",
+      "export": "357a1936905f296417111df9d40c903422b746646ddfae429bda10888d70fec3",
+      "runtime": "be2d14d6de26c966d2d29ce4cc9c910bd9df78067cba98658ea39e2a036f4574",
+      "cubes": 63,
+      "faces": 154
+    },
+    "hourglass": {
+      "project": "df63f33b02e9501659d5e10a00742d9da99233255b61ea8c9f284cdbd93d1990",
+      "export": "3a7eb6cc6fe097ab563315309683fbd01242044551654503afe75af271ae6819",
+      "runtime": "3591e7e2fc61342a04593dd9fcc41b24d9ac41c965336a4537a169d5d6f8fd8f",
+      "cubes": 73,
+      "faces": 198
+    },
+    "portal": {
+      "project": "e3e66a5fb8c024c7d9f88729e6913dd8ab638d673648b0a9d19e9cdb786f28bc",
+      "export": "3001aaabd1749ab9766da6aec24571b32fe7fdf5760fc1db3ea7d8b4ab27ba1c",
+      "runtime": "73c2a6e4532ac2bc15817902bf549b848940be6b7a0c46cf98cd42b3945ac653",
+      "cubes": 87,
+      "faces": 238
+    },
+    "beacon": {
+      "project": "a54bec044e392849d65ba85c33f5f65a62de2b5efe15697de84b59db635aa526",
+      "export": "5c590ce044c0612c5a7648fb4b1c0b2ec296b7e9fb2206d8aa08b6c687bf18c7",
+      "runtime": "7bf6eeb0d9cb27c519dc3486c701b8174c175f31642dcab0fb812e33fa4ae35f",
+      "cubes": 70,
+      "faces": 174
+    },
+    "world_tree": {
+      "project": "cf09ed463d423367a0f50d041a5e3abb174787a42d159b9789a3ba2bbf429548",
+      "export": "e941eb07c7cedd264792bd9402f1cf07f24b6635a7eaf3d28f6dd501a2271f14",
+      "runtime": "9453050c41599425045f1c8ee9d22390a254902744cf09efc47a93892e400684",
+      "cubes": 120,
+      "faces": 319
+    }
+  }
+}

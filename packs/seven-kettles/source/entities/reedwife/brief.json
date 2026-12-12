@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "school": "Traditional hedge alchemy",
+  "silhouette": "Bent reed hat, patchwork shawl and bottle belt",
+  "behavior": "Kites and lobs potions; readable drinking pauses",
+  "palette": {
+    "robe": "#415644",
+    "hat": "#847044",
+    "accent": "#a1be53"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=north,open=false": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 0
+    },
+    "facing=north,open=true": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 270
+    },
+    "facing=east,open=false": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 90
+    },
+    "facing=east,open=true": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 0
+    },
+    "facing=south,open=false": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 180
+    },
+    "facing=south,open=true": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 90
+    },
+    "facing=west,open=false": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 270
+    },
+    "facing=west,open=true": {
+      "model": "lantern_road:block/round_door_lower",
+      "y": 180
+    }
+  }
+}

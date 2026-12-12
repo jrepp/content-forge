@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/lotus_base"
+    },
+    "facing=east": {
+      "model": "veilstone:block/lotus_base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/lotus_base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/lotus_base",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/lotus_base",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/lotus_base",
+      "x": 90
+    }
+  }
+}

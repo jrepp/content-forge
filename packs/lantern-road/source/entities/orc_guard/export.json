@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "578bef46",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "orc_guard",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "files": {
+    "source.bbmodel": "e6a47a0d3eab2fecdd36fb63c62142b6b483db8b01ed4640801af5228da87c9d",
+    "fixture.geo.json": "84e50df52faff4b0ba81fe8eef62631ee94b79c9632173d95455a5b2cc6bdd3c",
+    "fixture.animation.json": "409dd0ff2b5c551e225dc2ccb48318e226cd276e24456199a10324cb42eb0bd9",
+    "studio.png": "70a239b6542df2ffa209ff29196216f7cd3cb5cea3b1d4de66d7388342120545",
+    "studio.json": "5ac26729d6f3dd8811cab4018d7478ad85813526f1bf388e1d92930e9657e38d",
+    "textures/texture-01.png": "4c97ad3b0010e27f98250847e7254153e29696b1d62a7f5d292e8c63048cb031"
+  }
+}

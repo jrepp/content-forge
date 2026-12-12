@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "name": "Seven Kettles Dojo",
+  "minecraft": "1.20.4",
+  "fabricLoader": "0.15.11",
+  "yarn": "1.20.4+build.3",
+  "fabricLoom": "1.17.17",
+  "artifacts": {
+    "fabric_api": {
+      "file": "fabric-api-0.97.3+1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/P7dR8mSH/versions/BPX6fK06/fabric-api-0.97.3%2B1.20.4.jar",
+      "sha512": "ea1e47672a1e0fef7fa3fd7f7b396b5a8fb2c46e6ce33dbc4cc2b8d320bc7b775a0de42a478302419c8063c47fbc18bb2ad7551772f54af8059132ac2cb4f108",
+      "side": "both"
+    },
+    "geckolib": {
+      "file": "geckolib-fabric-1.20.4-4.4.4.jar",
+      "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/9xn1SoTo/geckolib-fabric-1.20.4-4.4.4.jar",
+      "sha512": "6b4a56e58019fd59e2b63cfd703525d837e21f82657a5c81e27f2900db5ef624f1938a33032ec4157e3e87083847f62c0f37e0dd21aec676953b577db0ac2568",
+      "side": "both"
+    },
+    "iris": {
+      "file": "iris-1.7.2+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/YL57xq9U/versions/hq98tuSS/iris-1.7.2%2Bmc1.20.4.jar",
+      "sha512": "3c2f88abfa60c7e46c720663511a4f2ac7c4b3f59ce9af8d0d5d2d48b109310aade0128c8e24313ee8ec46094659eac525eed7cecd6d4eb85c0822942b30cc0c",
+      "side": "client"
+    },
+    "sodium": {
+      "file": "sodium-fabric-0.5.8+mc1.20.4.jar",
+      "url": "https://cdn.modrinth.com/data/AANobbMI/versions/4GyXKCLd/sodium-fabric-0.5.8%2Bmc1.20.4.jar",
+      "sha512": "bd00b956bde1205171e744a6a3780e835fb6928eb667fb2b56467818c979fb1e8c82561380a71a7dbfa1516cd4b6cf9087ca99f1ae066da6d65af2c828b8d554",
+      "side": "client"
+    },
+    "bliss": {
+      "file": "Bliss_v2.1.0_(Chocapic13_Shaders_edit).zip",
+      "url": "https://cdn.modrinth.com/data/ZvMtQlho/versions/FQU0kGPt/Bliss_v2.1.0_%28Chocapic13_Shaders_edit%29.zip",
+      "sha512": "45e6c8325695ea0f5ded77c3042ecd193608f9e687558b19a79fb4b53be050384076796d1ebc1638be94ba08510a5be9b41c3a2706a84d6a60124ddbeda5979a",
+      "side": "client"
+    },
+    "server_launcher": {
+      "file": "fabric-server.jar",
+      "url": "https://meta.fabricmc.net/v2/versions/loader/1.20.4/0.15.11/1.1.2/server/jar",
+      "sha512": "d8ba087de881d670c12b062ba0f266b08d58f486b60303f425a063aad03f19685fbb75d29bbf8f3f07ff0be8529334f7a76a3b6a0d1211ccacdb500595c5d7d0",
+      "side": "server"
+    }
+  },
+  "shaderProfiles": {
+    "native": {
+      "irisEnabled": false
+    },
+    "bliss": {
+      "irisEnabled": true,
+      "artifact": "bliss",
+      "options": "shader-pack defaults"
+    }
+  }
+}

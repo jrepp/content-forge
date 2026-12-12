@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "pack": "lantern_road",
+  "entities": {
+    "wizard": {
+      "nativeFront": 180,
+      "blockbench": "entities/wizard/model.bbmodel",
+      "atlas": "entities/wizard/textures/wizard.png",
+      "textureRecipe": "entities/wizard/texture-recipe.json",
+      "textureLayers": [
+        "entities/wizard/textures/base.png",
+        "entities/wizard/textures/details.png"
+      ],
+      "studio": "entities/wizard/studio.png"
+    },
+    "pip": {
+      "nativeFront": 180,
+      "blockbench": "entities/pip/model.bbmodel",
+      "atlas": "entities/pip/textures/pip.png",
+      "textureRecipe": "entities/pip/texture-recipe.json",
+      "textureLayers": [
+        "entities/pip/textures/base.png",
+        "entities/pip/textures/details.png"
+      ],
+      "studio": "entities/pip/studio.png"
+    },
+    "clover": {
+      "nativeFront": 180,
+      "blockbench": "entities/clover/model.bbmodel",
+      "atlas": "entities/clover/textures/clover.png",
+      "textureRecipe": "entities/clover/texture-recipe.json",
+      "textureLayers": [
+        "entities/clover/textures/base.png",
+        "entities/clover/textures/details.png"
+      ],
+      "studio": "entities/clover/studio.png"
+    },
+    "bramble": {
+      "nativeFront": 180,
+      "blockbench": "entities/bramble/model.bbmodel",
+      "atlas": "entities/bramble/textures/bramble.png",
+      "textureRecipe": "entities/bramble/texture-recipe.json",
+      "textureLayers": [
+        "entities/bramble/textures/base.png",
+        "entities/bramble/textures/details.png"
+      ],
+      "studio": "entities/bramble/studio.png"
+    },
+    "fen": {
+      "nativeFront": 180,
+      "blockbench": "entities/fen/model.bbmodel",
+      "atlas": "entities/fen/textures/fen.png",
+      "textureRecipe": "entities/fen/texture-recipe.json",
+      "textureLayers": [
+        "entities/fen/textures/base.png",
+        "entities/fen/textures/details.png"
+      ],
+      "studio": "entities/fen/studio.png"
+    },
+    "rue": {
+      "nativeFront": 180,
+      "blockbench": "entities/rue/model.bbmodel",
+      "atlas": "entities/rue/textures/rue.png",
+      "textureRecipe": "entities/rue/texture-recipe.json",
+      "textureLayers": [
+        "entities/rue/textures/base.png",
+        "entities/rue/textures/details.png"
+      ],
+      "studio": "entities/rue/studio.png"
+    },
+    "moss": {
+      "nativeFront": 180,
+      "blockbench": "entities/moss/model.bbmodel",
+      "atlas": "entities/moss/textures/moss.png",
+      "textureRecipe": "entities/moss/texture-recipe.json",
+      "textureLayers": [
+        "entities/moss/textures/base.png",
+        "entities/moss/textures/details.png"
+      ],
+      "studio": "entities/moss/studio.png"
+    },
+    "lark": {
+      "nativeFront": 180,
+      "blockbench": "entities/lark/model.bbmodel",
+      "atlas": "entities/lark/textures/lark.png",
+      "textureRecipe": "entities/lark/texture-recipe.json",
+      "textureLayers": [
+        "entities/lark/textures/base.png",
+        "entities/lark/textures/details.png"
+      ],
+      "studio": "entities/lark/studio.png"
+    },
+    "cinderhart": {
+      "nativeFront": 180,
+      "blockbench": "entities/cinderhart/model.bbmodel",
+      "atlas": "entities/cinderhart/textures/cinderhart.png",
+      "textureRecipe": "entities/cinderhart/texture-recipe.json",
+      "textureLayers": [
+        "entities/cinderhart/textures/base.png",
+        "entities/cinderhart/textures/details.png"
+      ],
+      "studio": "entities/cinderhart/studio.png"
+    },
+    "orc_scout": {
+      "nativeFront": 180,
+      "blockbench": "entities/orc_scout/model.bbmodel",
+      "atlas": "entities/orc_scout/textures/orc_scout.png",
+      "textureRecipe": "entities/orc_scout/texture-recipe.json",
+      "textureLayers": [
+        "entities/orc_scout/textures/base.png",
+        "entities/orc_scout/textures/details.png"
+      ],
+      "studio": "entities/orc_scout/studio.png"
+    },
+    "orc_guard": {
+      "nativeFront": 180,
+      "blockbench": "entities/orc_guard/model.bbmodel",
+      "atlas": "entities/orc_guard/textures/orc_guard.png",
+      "textureRecipe": "entities/orc_guard/texture-recipe.json",
+      "textureLayers": [
+        "entities/orc_guard/textures/base.png",
+        "entities/orc_guard/textures/details.png"
+      ],
+      "studio": "entities/orc_guard/studio.png"
+    },
+    "orc_chief": {
+      "nativeFront": 180,
+      "blockbench": "entities/orc_chief/model.bbmodel",
+      "atlas": "entities/orc_chief/textures/orc_chief.png",
+      "textureRecipe": "entities/orc_chief/texture-recipe.json",
+      "textureLayers": [
+        "entities/orc_chief/textures/base.png",
+        "entities/orc_chief/textures/details.png"
+      ],
+      "studio": "entities/orc_chief/studio.png"
+    }
+  },
+  "gear": {},
+  "icons": {}
+}

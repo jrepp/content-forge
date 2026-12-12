@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "4f108cfa",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "pip",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "files": {
+    "source.bbmodel": "008d0d783eacfef2f66aa297f1deee16e957f0b69d7bafa6d714a7159b4774bc",
+    "fixture.geo.json": "b6caa5acbb10b907ff62f41f9b585a3f409a985d366f0cf6cb79af4af2eec96a",
+    "fixture.animation.json": "0c642c26c6c729f842f34326fa89dcfe732eb8115e7525e7578b65d1518bc4a5",
+    "studio.png": "64ae116f385600c73d23594857b7efa338929839d35ecc4005f0f9a8b1d97ef4",
+    "studio.json": "8f6511cf2863e490362bac318957f84093970f6ca9a45be083dc9ba36cc933a2",
+    "textures/texture-01.png": "61e47d47324ba9942aa425e089d5ca2d398a91ec1654e5f15136bba830f29bfc"
+  }
+}

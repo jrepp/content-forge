@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "school": "Nature magic",
+  "silhouette": "Branching antlers, leaf mantle, root tassels and basket skirt",
+  "behavior": "Root lanes, growth control and bounded regeneration",
+  "palette": {
+    "robe": "#503729",
+    "hat": "#778045",
+    "accent": "#bd559b"
+  }
+}

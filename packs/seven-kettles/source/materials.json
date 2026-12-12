@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "pack": "seven_kettles",
+  "producer": "tools/author-materials.py",
+  "runtime": "GeckoLib AutoGlowingGeoLayer; *_glowmask.png selects original diffuse RGB",
+  "policy": {
+    "base": "Opaque/cutout diffuse stays light-responsive",
+    "glow": "One extra geometry pass; selective fullbright, no promise of emitted world light or bloom",
+    "pbr": "Surface intent only until skeletal companion-map route is independently verified",
+    "translucency": "Keep body cutout; isolated veil/glass layer requires sorting and depth verification"
+  },
+  "entities": {
+    "reedwife": {
+      "surfaceIntent": "Rough linen, battered brass, glazed potion glass",
+      "emissionIntent": "Sparse green brew cores",
+      "emission": [
+        {
+          "cubes": [
+            "brew",
+            "belt_bottle_0",
+            "belt_bottle_1",
+            "belt_bottle_2"
+          ],
+          "pattern": "liquid"
+        }
+      ]
+    },
+    "tallow_aunt": {
+      "surfaceIntent": "Matte soot cloth, warm wax ridges, tallow gloss",
+      "emissionIntent": "Candle tips and hot brew",
+      "emission": [
+        {
+          "cubes": [
+            "wax_0",
+            "wax_1",
+            "wax_2"
+          ],
+          "pattern": "tip"
+        },
+        {
+          "cubes": [
+            "brew"
+          ],
+          "pattern": "liquid"
+        }
+      ]
+    },
+    "briar_midwife": {
+      "surfaceIntent": "Dry bark, velvet moss, leaf veins, polished seed pods",
+      "emissionIntent": "Bioluminescent heart knot veins",
+      "emission": [
+        {
+          "cubes": [
+            "heart_knot"
+          ],
+          "pattern": "runes"
+        },
+        {
+          "cubes": [
+            "brew"
+          ],
+          "pattern": "liquid"
+        }
+      ]
+    },
+    "glass_widow": {
+      "surfaceIntent": "Matte mourning cloth, silvered mirror edges, smoky veil",
+      "emissionIntent": "Thin cold mirror rims and scattered veil stars",
+      "emission": [
+        {
+          "cubes": [
+            "left_mirror_wing",
+            "right_mirror_wing"
+          ],
+          "pattern": "edge"
+        },
+        {
+          "motifs": [
+            "stars"
+          ],
+          "pattern": "stars"
+        }
+      ]
+    },
+    "bellweather": {
+      "surfaceIntent": "Absorbent velvet, dark brass, wet blood lacquer",
+      "emissionIntent": "Broken blood sigils and vial cores",
+      "emission": [
+        {
+          "motifs": [
+            "runes"
+          ],
+          "pattern": "runes"
+        },
+        {
+          "cubes": [
+            "left_blood_vial",
+            "right_blood_vial"
+          ],
+          "pattern": "liquid"
+        }
+      ]
+    },
+    "housewalker": {
+      "surfaceIntent": "Weathered timber, ceramic tiles, oxidized storm copper",
+      "emissionIntent": "Lightning rod tip and sparse conductor runes",
+      "emission": [
+        {
+          "cubes": [
+            "lightning_rod"
+          ],
+          "pattern": "tip"
+        },
+        {
+          "motifs": [
+            "runes"
+          ],
+          "pattern": "runes"
+        }
+      ]
+    },
+    "mother_midnight": {
+      "surfaceIntent": "Black velvet sky, pearlescent mantle, gilt miniature roofs",
+      "emissionIntent": "Constellations and tiny village window edges",
+      "emission": [
+        {
+          "motifs": [
+            "stars"
+          ],
+          "pattern": "stars"
+        },
+        {
+          "cubes": [
+            "village_window_0_0",
+            "village_window_0_1",
+            "village_window_0_2",
+            "village_window_1_0",
+            "village_window_1_1",
+            "village_window_1_2",
+            "village_window_2_0",
+            "village_window_2_1",
+            "village_window_2_2",
+            "village_window_3_0",
+            "village_window_3_1",
+            "village_window_3_2",
+            "village_window_4_0",
+            "village_window_4_1",
+            "village_window_4_2",
+            "village_window_5_0",
+            "village_window_5_1",
+            "village_window_5_2"
+          ],
+          "pattern": "edge"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "seven_kettles:tallow_aunt_hut",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "seven_kettles:huts/tallow_aunt",
+        "processors": "minecraft:empty",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

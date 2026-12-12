@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "lantern_road:brackenbank_home",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 24,
+    "separation": 9,
+    "salt": 652411
+  }
+}

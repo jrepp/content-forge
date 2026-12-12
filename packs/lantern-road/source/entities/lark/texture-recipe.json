@@ -1,0 +1,2868 @@
+{
+  "schema": 1,
+  "producer": "tools/travellers.py",
+  "size": [
+    256,
+    256
+  ],
+  "layers": [
+    "textures/base.png",
+    "textures/details.png"
+  ],
+  "composite": "textures/lark.png",
+  "composition": "details alpha-over base; nearest-neighbor pixel art",
+  "regions": [
+    {
+      "cube": "tailored_body",
+      "bone": "torso",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          1,
+          8,
+          7,
+          17
+        ],
+        "north": [
+          8,
+          8,
+          12,
+          17
+        ],
+        "west": [
+          20,
+          8,
+          7,
+          17
+        ],
+        "south": [
+          27,
+          8,
+          12,
+          17
+        ],
+        "up": [
+          8,
+          1,
+          12,
+          7
+        ],
+        "down": [
+          20,
+          1,
+          12,
+          7
+        ]
+      }
+    },
+    {
+      "cube": "shoulder_inset",
+      "bone": "torso",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          41,
+          7,
+          6,
+          1
+        ],
+        "north": [
+          47,
+          7,
+          10,
+          1
+        ],
+        "west": [
+          57,
+          7,
+          6,
+          1
+        ],
+        "south": [
+          63,
+          7,
+          10,
+          1
+        ],
+        "up": [
+          47,
+          1,
+          10,
+          6
+        ],
+        "down": [
+          57,
+          1,
+          10,
+          6
+        ]
+      }
+    },
+    {
+      "cube": "waist_belt",
+      "bone": "torso",
+      "color": "#584238",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          75,
+          8,
+          7,
+          1
+        ],
+        "north": [
+          82,
+          8,
+          13,
+          1
+        ],
+        "west": [
+          95,
+          8,
+          7,
+          1
+        ],
+        "south": [
+          102,
+          8,
+          13,
+          1
+        ],
+        "up": [
+          82,
+          1,
+          13,
+          7
+        ],
+        "down": [
+          95,
+          1,
+          13,
+          7
+        ]
+      }
+    },
+    {
+      "cube": "belt_buckle",
+      "bone": "torso",
+      "color": "#b28e54",
+      "motif": "metal",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          117,
+          2,
+          1,
+          1
+        ],
+        "north": [
+          118,
+          2,
+          2,
+          1
+        ],
+        "west": [
+          120,
+          2,
+          1,
+          1
+        ],
+        "south": [
+          121,
+          2,
+          2,
+          1
+        ],
+        "up": [
+          118,
+          1,
+          2,
+          1
+        ],
+        "down": [
+          120,
+          1,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "front_hem",
+      "bone": "torso",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          125,
+          2,
+          1,
+          1
+        ],
+        "north": [
+          126,
+          2,
+          12,
+          1
+        ],
+        "west": [
+          138,
+          2,
+          1,
+          1
+        ],
+        "south": [
+          139,
+          2,
+          12,
+          1
+        ],
+        "up": [
+          126,
+          1,
+          12,
+          1
+        ],
+        "down": [
+          138,
+          1,
+          12,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "front_placket",
+      "bone": "torso",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          153,
+          2,
+          1,
+          13
+        ],
+        "north": [
+          154,
+          2,
+          1,
+          13
+        ],
+        "west": [
+          155,
+          2,
+          1,
+          13
+        ],
+        "south": [
+          156,
+          2,
+          1,
+          13
+        ],
+        "up": [
+          154,
+          1,
+          1,
+          1
+        ],
+        "down": [
+          155,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "fastener_0",
+      "bone": "torso",
+      "color": "#b18f62",
+      "motif": "metal",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          159,
+          2,
+          1,
+          1
+        ],
+        "north": [
+          160,
+          2,
+          1,
+          1
+        ],
+        "west": [
+          161,
+          2,
+          1,
+          1
+        ],
+        "south": [
+          162,
+          2,
+          1,
+          1
+        ],
+        "up": [
+          160,
+          1,
+          1,
+          1
+        ],
+        "down": [
+          161,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "fastener_1",
+      "bone": "torso",
+      "color": "#b18f62",
+      "motif": "metal",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          165,
+          2,
+          1,
+          1
+        ],
+        "north": [
+          166,
+          2,
+          1,
+          1
+        ],
+        "west": [
+          167,
+          2,
+          1,
+          1
+        ],
+        "south": [
+          168,
+          2,
+          1,
+          1
+        ],
+        "up": [
+          166,
+          1,
+          1,
+          1
+        ],
+        "down": [
+          167,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "fastener_2",
+      "bone": "torso",
+      "color": "#b18f62",
+      "motif": "metal",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          171,
+          2,
+          1,
+          1
+        ],
+        "north": [
+          172,
+          2,
+          1,
+          1
+        ],
+        "west": [
+          173,
+          2,
+          1,
+          1
+        ],
+        "south": [
+          174,
+          2,
+          1,
+          1
+        ],
+        "up": [
+          172,
+          1,
+          1,
+          1
+        ],
+        "down": [
+          173,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "face",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "face",
+      "accent": "#484135",
+      "expression": "freckles",
+      "faces": {
+        "east": [
+          177,
+          10,
+          9,
+          10
+        ],
+        "north": [
+          186,
+          10,
+          11,
+          10
+        ],
+        "west": [
+          197,
+          10,
+          9,
+          10
+        ],
+        "south": [
+          206,
+          10,
+          11,
+          10
+        ],
+        "up": [
+          186,
+          1,
+          11,
+          9
+        ],
+        "down": [
+          197,
+          1,
+          11,
+          9
+        ]
+      }
+    },
+    {
+      "cube": "jaw_plane",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          219,
+          9,
+          8,
+          2
+        ],
+        "north": [
+          227,
+          9,
+          9,
+          2
+        ],
+        "west": [
+          236,
+          9,
+          8,
+          2
+        ],
+        "south": [
+          244,
+          9,
+          9,
+          2
+        ],
+        "up": [
+          227,
+          1,
+          9,
+          8
+        ],
+        "down": [
+          236,
+          1,
+          9,
+          8
+        ]
+      }
+    },
+    {
+      "cube": "nose_bridge",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          1,
+          28,
+          1,
+          2
+        ],
+        "north": [
+          2,
+          28,
+          1,
+          2
+        ],
+        "west": [
+          3,
+          28,
+          1,
+          2
+        ],
+        "south": [
+          4,
+          28,
+          1,
+          2
+        ],
+        "up": [
+          2,
+          27,
+          1,
+          1
+        ],
+        "down": [
+          3,
+          27,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "hair_cap",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          7,
+          37,
+          10,
+          2
+        ],
+        "north": [
+          17,
+          37,
+          12,
+          2
+        ],
+        "west": [
+          29,
+          37,
+          10,
+          2
+        ],
+        "south": [
+          39,
+          37,
+          12,
+          2
+        ],
+        "up": [
+          17,
+          27,
+          12,
+          10
+        ],
+        "down": [
+          29,
+          27,
+          12,
+          10
+        ]
+      }
+    },
+    {
+      "cube": "hair_at_nape",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          53,
+          30,
+          3,
+          6
+        ],
+        "north": [
+          56,
+          30,
+          12,
+          6
+        ],
+        "west": [
+          68,
+          30,
+          3,
+          6
+        ],
+        "south": [
+          71,
+          30,
+          12,
+          6
+        ],
+        "up": [
+          56,
+          27,
+          12,
+          3
+        ],
+        "down": [
+          68,
+          27,
+          12,
+          3
+        ]
+      }
+    },
+    {
+      "cube": "forelock_0",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          85,
+          28,
+          1,
+          1
+        ],
+        "north": [
+          86,
+          28,
+          2,
+          1
+        ],
+        "west": [
+          88,
+          28,
+          1,
+          1
+        ],
+        "south": [
+          89,
+          28,
+          2,
+          1
+        ],
+        "up": [
+          86,
+          27,
+          2,
+          1
+        ],
+        "down": [
+          88,
+          27,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "forelock_1",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          93,
+          28,
+          1,
+          2
+        ],
+        "north": [
+          94,
+          28,
+          2,
+          2
+        ],
+        "west": [
+          96,
+          28,
+          1,
+          2
+        ],
+        "south": [
+          97,
+          28,
+          2,
+          2
+        ],
+        "up": [
+          94,
+          27,
+          2,
+          1
+        ],
+        "down": [
+          96,
+          27,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "forelock_2",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          101,
+          28,
+          1,
+          2
+        ],
+        "north": [
+          102,
+          28,
+          2,
+          2
+        ],
+        "west": [
+          104,
+          28,
+          1,
+          2
+        ],
+        "south": [
+          105,
+          28,
+          2,
+          2
+        ],
+        "up": [
+          102,
+          27,
+          2,
+          1
+        ],
+        "down": [
+          104,
+          27,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "forelock_3",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          109,
+          28,
+          1,
+          1
+        ],
+        "north": [
+          110,
+          28,
+          2,
+          1
+        ],
+        "west": [
+          112,
+          28,
+          1,
+          1
+        ],
+        "south": [
+          113,
+          28,
+          2,
+          1
+        ],
+        "up": [
+          110,
+          27,
+          2,
+          1
+        ],
+        "down": [
+          112,
+          27,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "forelock_4",
+      "bone": "head",
+      "color": "#484135",
+      "motif": "hair",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          117,
+          28,
+          1,
+          2
+        ],
+        "north": [
+          118,
+          28,
+          2,
+          2
+        ],
+        "west": [
+          120,
+          28,
+          1,
+          2
+        ],
+        "south": [
+          121,
+          28,
+          2,
+          2
+        ],
+        "up": [
+          118,
+          27,
+          2,
+          1
+        ],
+        "down": [
+          120,
+          27,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "left_upper_sleeve",
+      "bone": "arm_left",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          125,
+          32,
+          5,
+          9
+        ],
+        "north": [
+          130,
+          32,
+          3,
+          9
+        ],
+        "west": [
+          133,
+          32,
+          5,
+          9
+        ],
+        "south": [
+          138,
+          32,
+          3,
+          9
+        ],
+        "up": [
+          130,
+          27,
+          3,
+          5
+        ],
+        "down": [
+          133,
+          27,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "left_shoulder_facing",
+      "bone": "arm_left",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          143,
+          32,
+          5,
+          2
+        ],
+        "north": [
+          148,
+          32,
+          4,
+          2
+        ],
+        "west": [
+          152,
+          32,
+          5,
+          2
+        ],
+        "south": [
+          157,
+          32,
+          4,
+          2
+        ],
+        "up": [
+          148,
+          27,
+          4,
+          5
+        ],
+        "down": [
+          152,
+          27,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "left_forearm",
+      "bone": "hand_left",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          163,
+          31,
+          4,
+          7
+        ],
+        "north": [
+          167,
+          31,
+          3,
+          7
+        ],
+        "west": [
+          170,
+          31,
+          4,
+          7
+        ],
+        "south": [
+          174,
+          31,
+          3,
+          7
+        ],
+        "up": [
+          167,
+          27,
+          3,
+          4
+        ],
+        "down": [
+          170,
+          27,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "cube": "left_cuff",
+      "bone": "hand_left",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          179,
+          31,
+          4,
+          1
+        ],
+        "north": [
+          183,
+          31,
+          3,
+          1
+        ],
+        "west": [
+          186,
+          31,
+          4,
+          1
+        ],
+        "south": [
+          190,
+          31,
+          3,
+          1
+        ],
+        "up": [
+          183,
+          27,
+          3,
+          4
+        ],
+        "down": [
+          186,
+          27,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "cube": "left_palm",
+      "bone": "hand_left",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          195,
+          30,
+          3,
+          2
+        ],
+        "north": [
+          198,
+          30,
+          3,
+          2
+        ],
+        "west": [
+          201,
+          30,
+          3,
+          2
+        ],
+        "south": [
+          204,
+          30,
+          3,
+          2
+        ],
+        "up": [
+          198,
+          27,
+          3,
+          3
+        ],
+        "down": [
+          201,
+          27,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "cube": "left_finger_0",
+      "bone": "hand_left",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          209,
+          29,
+          2,
+          1
+        ],
+        "north": [
+          211,
+          29,
+          1,
+          1
+        ],
+        "west": [
+          212,
+          29,
+          2,
+          1
+        ],
+        "south": [
+          214,
+          29,
+          1,
+          1
+        ],
+        "up": [
+          211,
+          27,
+          1,
+          2
+        ],
+        "down": [
+          212,
+          27,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "left_finger_1",
+      "bone": "hand_left",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          217,
+          29,
+          2,
+          1
+        ],
+        "north": [
+          219,
+          29,
+          1,
+          1
+        ],
+        "west": [
+          220,
+          29,
+          2,
+          1
+        ],
+        "south": [
+          222,
+          29,
+          1,
+          1
+        ],
+        "up": [
+          219,
+          27,
+          1,
+          2
+        ],
+        "down": [
+          220,
+          27,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "left_finger_2",
+      "bone": "hand_left",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          225,
+          29,
+          2,
+          1
+        ],
+        "north": [
+          227,
+          29,
+          1,
+          1
+        ],
+        "west": [
+          228,
+          29,
+          2,
+          1
+        ],
+        "south": [
+          230,
+          29,
+          1,
+          1
+        ],
+        "up": [
+          227,
+          27,
+          1,
+          2
+        ],
+        "down": [
+          228,
+          27,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "left_breeches",
+      "bone": "leg_left",
+      "color": "#58534a",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          233,
+          32,
+          5,
+          9
+        ],
+        "north": [
+          238,
+          32,
+          5,
+          9
+        ],
+        "west": [
+          243,
+          32,
+          5,
+          9
+        ],
+        "south": [
+          248,
+          32,
+          5,
+          9
+        ],
+        "up": [
+          238,
+          27,
+          5,
+          5
+        ],
+        "down": [
+          243,
+          27,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "left_gaiter",
+      "bone": "shin_left",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          1,
+          48,
+          5,
+          6
+        ],
+        "north": [
+          6,
+          48,
+          4,
+          6
+        ],
+        "west": [
+          10,
+          48,
+          5,
+          6
+        ],
+        "south": [
+          15,
+          48,
+          4,
+          6
+        ],
+        "up": [
+          6,
+          43,
+          4,
+          5
+        ],
+        "down": [
+          10,
+          43,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "left_boot",
+      "bone": "shin_left",
+      "color": "#584238",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          21,
+          49,
+          6,
+          3
+        ],
+        "north": [
+          27,
+          49,
+          5,
+          3
+        ],
+        "west": [
+          32,
+          49,
+          6,
+          3
+        ],
+        "south": [
+          38,
+          49,
+          5,
+          3
+        ],
+        "up": [
+          27,
+          43,
+          5,
+          6
+        ],
+        "down": [
+          32,
+          43,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "cube": "left_sole",
+      "bone": "shin_left",
+      "color": "#373430",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          45,
+          50,
+          7,
+          1
+        ],
+        "north": [
+          52,
+          50,
+          6,
+          1
+        ],
+        "west": [
+          58,
+          50,
+          7,
+          1
+        ],
+        "south": [
+          65,
+          50,
+          6,
+          1
+        ],
+        "up": [
+          52,
+          43,
+          6,
+          7
+        ],
+        "down": [
+          58,
+          43,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "cube": "left_boot_lace_0",
+      "bone": "shin_left",
+      "color": "#b18f62",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          73,
+          44,
+          1,
+          1
+        ],
+        "north": [
+          74,
+          44,
+          3,
+          1
+        ],
+        "west": [
+          77,
+          44,
+          1,
+          1
+        ],
+        "south": [
+          78,
+          44,
+          3,
+          1
+        ],
+        "up": [
+          74,
+          43,
+          3,
+          1
+        ],
+        "down": [
+          77,
+          43,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "left_boot_lace_1",
+      "bone": "shin_left",
+      "color": "#b18f62",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          83,
+          44,
+          1,
+          1
+        ],
+        "north": [
+          84,
+          44,
+          3,
+          1
+        ],
+        "west": [
+          87,
+          44,
+          1,
+          1
+        ],
+        "south": [
+          88,
+          44,
+          3,
+          1
+        ],
+        "up": [
+          84,
+          43,
+          3,
+          1
+        ],
+        "down": [
+          87,
+          43,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "left_ear",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          93,
+          45,
+          2,
+          2
+        ],
+        "north": [
+          95,
+          45,
+          2,
+          2
+        ],
+        "west": [
+          97,
+          45,
+          2,
+          2
+        ],
+        "south": [
+          99,
+          45,
+          2,
+          2
+        ],
+        "up": [
+          95,
+          43,
+          2,
+          2
+        ],
+        "down": [
+          97,
+          43,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "left_ear_tip",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          103,
+          45,
+          2,
+          1
+        ],
+        "north": [
+          105,
+          45,
+          1,
+          1
+        ],
+        "west": [
+          106,
+          45,
+          2,
+          1
+        ],
+        "south": [
+          108,
+          45,
+          1,
+          1
+        ],
+        "up": [
+          105,
+          43,
+          1,
+          2
+        ],
+        "down": [
+          106,
+          43,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "right_upper_sleeve",
+      "bone": "arm_right",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          111,
+          48,
+          5,
+          9
+        ],
+        "north": [
+          116,
+          48,
+          3,
+          9
+        ],
+        "west": [
+          119,
+          48,
+          5,
+          9
+        ],
+        "south": [
+          124,
+          48,
+          3,
+          9
+        ],
+        "up": [
+          116,
+          43,
+          3,
+          5
+        ],
+        "down": [
+          119,
+          43,
+          3,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "right_shoulder_facing",
+      "bone": "arm_right",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          129,
+          48,
+          5,
+          2
+        ],
+        "north": [
+          134,
+          48,
+          4,
+          2
+        ],
+        "west": [
+          138,
+          48,
+          5,
+          2
+        ],
+        "south": [
+          143,
+          48,
+          4,
+          2
+        ],
+        "up": [
+          134,
+          43,
+          4,
+          5
+        ],
+        "down": [
+          138,
+          43,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "right_forearm",
+      "bone": "hand_right",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          149,
+          47,
+          4,
+          7
+        ],
+        "north": [
+          153,
+          47,
+          3,
+          7
+        ],
+        "west": [
+          156,
+          47,
+          4,
+          7
+        ],
+        "south": [
+          160,
+          47,
+          3,
+          7
+        ],
+        "up": [
+          153,
+          43,
+          3,
+          4
+        ],
+        "down": [
+          156,
+          43,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "cube": "right_cuff",
+      "bone": "hand_right",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          165,
+          47,
+          4,
+          1
+        ],
+        "north": [
+          169,
+          47,
+          3,
+          1
+        ],
+        "west": [
+          172,
+          47,
+          4,
+          1
+        ],
+        "south": [
+          176,
+          47,
+          3,
+          1
+        ],
+        "up": [
+          169,
+          43,
+          3,
+          4
+        ],
+        "down": [
+          172,
+          43,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "cube": "right_palm",
+      "bone": "hand_right",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          181,
+          46,
+          3,
+          2
+        ],
+        "north": [
+          184,
+          46,
+          3,
+          2
+        ],
+        "west": [
+          187,
+          46,
+          3,
+          2
+        ],
+        "south": [
+          190,
+          46,
+          3,
+          2
+        ],
+        "up": [
+          184,
+          43,
+          3,
+          3
+        ],
+        "down": [
+          187,
+          43,
+          3,
+          3
+        ]
+      }
+    },
+    {
+      "cube": "right_finger_0",
+      "bone": "hand_right",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          195,
+          45,
+          2,
+          1
+        ],
+        "north": [
+          197,
+          45,
+          1,
+          1
+        ],
+        "west": [
+          198,
+          45,
+          2,
+          1
+        ],
+        "south": [
+          200,
+          45,
+          1,
+          1
+        ],
+        "up": [
+          197,
+          43,
+          1,
+          2
+        ],
+        "down": [
+          198,
+          43,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "right_finger_1",
+      "bone": "hand_right",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          203,
+          45,
+          2,
+          1
+        ],
+        "north": [
+          205,
+          45,
+          1,
+          1
+        ],
+        "west": [
+          206,
+          45,
+          2,
+          1
+        ],
+        "south": [
+          208,
+          45,
+          1,
+          1
+        ],
+        "up": [
+          205,
+          43,
+          1,
+          2
+        ],
+        "down": [
+          206,
+          43,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "right_finger_2",
+      "bone": "hand_right",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          211,
+          45,
+          2,
+          1
+        ],
+        "north": [
+          213,
+          45,
+          1,
+          1
+        ],
+        "west": [
+          214,
+          45,
+          2,
+          1
+        ],
+        "south": [
+          216,
+          45,
+          1,
+          1
+        ],
+        "up": [
+          213,
+          43,
+          1,
+          2
+        ],
+        "down": [
+          214,
+          43,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "right_breeches",
+      "bone": "leg_right",
+      "color": "#58534a",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          219,
+          48,
+          5,
+          9
+        ],
+        "north": [
+          224,
+          48,
+          5,
+          9
+        ],
+        "west": [
+          229,
+          48,
+          5,
+          9
+        ],
+        "south": [
+          234,
+          48,
+          5,
+          9
+        ],
+        "up": [
+          224,
+          43,
+          5,
+          5
+        ],
+        "down": [
+          229,
+          43,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "right_gaiter",
+      "bone": "shin_right",
+      "color": "#6a7773",
+      "motif": "trim",
+      "accent": "#b18f62",
+      "expression": "",
+      "faces": {
+        "east": [
+          1,
+          64,
+          5,
+          6
+        ],
+        "north": [
+          6,
+          64,
+          4,
+          6
+        ],
+        "west": [
+          10,
+          64,
+          5,
+          6
+        ],
+        "south": [
+          15,
+          64,
+          4,
+          6
+        ],
+        "up": [
+          6,
+          59,
+          4,
+          5
+        ],
+        "down": [
+          10,
+          59,
+          4,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "right_boot",
+      "bone": "shin_right",
+      "color": "#584238",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          21,
+          65,
+          6,
+          3
+        ],
+        "north": [
+          27,
+          65,
+          5,
+          3
+        ],
+        "west": [
+          32,
+          65,
+          6,
+          3
+        ],
+        "south": [
+          38,
+          65,
+          5,
+          3
+        ],
+        "up": [
+          27,
+          59,
+          5,
+          6
+        ],
+        "down": [
+          32,
+          59,
+          5,
+          6
+        ]
+      }
+    },
+    {
+      "cube": "right_sole",
+      "bone": "shin_right",
+      "color": "#373430",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          45,
+          66,
+          7,
+          1
+        ],
+        "north": [
+          52,
+          66,
+          6,
+          1
+        ],
+        "west": [
+          58,
+          66,
+          7,
+          1
+        ],
+        "south": [
+          65,
+          66,
+          6,
+          1
+        ],
+        "up": [
+          52,
+          59,
+          6,
+          7
+        ],
+        "down": [
+          58,
+          59,
+          6,
+          7
+        ]
+      }
+    },
+    {
+      "cube": "right_boot_lace_0",
+      "bone": "shin_right",
+      "color": "#b18f62",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          73,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          74,
+          60,
+          3,
+          1
+        ],
+        "west": [
+          77,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          78,
+          60,
+          3,
+          1
+        ],
+        "up": [
+          74,
+          59,
+          3,
+          1
+        ],
+        "down": [
+          77,
+          59,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "right_boot_lace_1",
+      "bone": "shin_right",
+      "color": "#b18f62",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          83,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          84,
+          60,
+          3,
+          1
+        ],
+        "west": [
+          87,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          88,
+          60,
+          3,
+          1
+        ],
+        "up": [
+          84,
+          59,
+          3,
+          1
+        ],
+        "down": [
+          87,
+          59,
+          3,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "right_ear",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          93,
+          61,
+          2,
+          2
+        ],
+        "north": [
+          95,
+          61,
+          2,
+          2
+        ],
+        "west": [
+          97,
+          61,
+          2,
+          2
+        ],
+        "south": [
+          99,
+          61,
+          2,
+          2
+        ],
+        "up": [
+          95,
+          59,
+          2,
+          2
+        ],
+        "down": [
+          97,
+          59,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "right_ear_tip",
+      "bone": "head",
+      "color": "#a27c57",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          103,
+          61,
+          2,
+          1
+        ],
+        "north": [
+          105,
+          61,
+          1,
+          1
+        ],
+        "west": [
+          106,
+          61,
+          2,
+          1
+        ],
+        "south": [
+          108,
+          61,
+          1,
+          1
+        ],
+        "up": [
+          105,
+          59,
+          1,
+          2
+        ],
+        "down": [
+          106,
+          59,
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "pilgrim_cap",
+      "bone": "head",
+      "color": "#6a7773",
+      "motif": "cloth",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          111,
+          68,
+          9,
+          3
+        ],
+        "north": [
+          120,
+          68,
+          11,
+          3
+        ],
+        "west": [
+          131,
+          68,
+          9,
+          3
+        ],
+        "south": [
+          140,
+          68,
+          11,
+          3
+        ],
+        "up": [
+          120,
+          59,
+          11,
+          9
+        ],
+        "down": [
+          131,
+          59,
+          11,
+          9
+        ]
+      }
+    },
+    {
+      "cube": "pilgrim_cap_band",
+      "bone": "head",
+      "color": "#b18f62",
+      "motif": "trim",
+      "accent": "#c5b99a",
+      "expression": "",
+      "faces": {
+        "east": [
+          153,
+          69,
+          10,
+          1
+        ],
+        "north": [
+          163,
+          69,
+          13,
+          1
+        ],
+        "west": [
+          176,
+          69,
+          10,
+          1
+        ],
+        "south": [
+          186,
+          69,
+          13,
+          1
+        ],
+        "up": [
+          163,
+          59,
+          13,
+          10
+        ],
+        "down": [
+          176,
+          59,
+          13,
+          10
+        ]
+      }
+    },
+    {
+      "cube": "feather_stem",
+      "bone": "head",
+      "color": "#b28e54",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          201,
+          60,
+          1,
+          6
+        ],
+        "north": [
+          202,
+          60,
+          1,
+          6
+        ],
+        "west": [
+          203,
+          60,
+          1,
+          6
+        ],
+        "south": [
+          204,
+          60,
+          1,
+          6
+        ],
+        "up": [
+          202,
+          59,
+          1,
+          1
+        ],
+        "down": [
+          203,
+          59,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "feather_barb_0",
+      "bone": "head",
+      "color": "#a59773",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          207,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          208,
+          60,
+          2,
+          1
+        ],
+        "west": [
+          210,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          211,
+          60,
+          2,
+          1
+        ],
+        "up": [
+          208,
+          59,
+          2,
+          1
+        ],
+        "down": [
+          210,
+          59,
+          2,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "feather_barb_1",
+      "bone": "head",
+      "color": "#a59773",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          215,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          216,
+          60,
+          1,
+          1
+        ],
+        "west": [
+          217,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          218,
+          60,
+          1,
+          1
+        ],
+        "up": [
+          216,
+          59,
+          1,
+          1
+        ],
+        "down": [
+          217,
+          59,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "feather_barb_2",
+      "bone": "head",
+      "color": "#a59773",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          221,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          222,
+          60,
+          1,
+          1
+        ],
+        "west": [
+          223,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          224,
+          60,
+          1,
+          1
+        ],
+        "up": [
+          222,
+          59,
+          1,
+          1
+        ],
+        "down": [
+          223,
+          59,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "feather_barb_3",
+      "bone": "head",
+      "color": "#a59773",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          227,
+          60,
+          1,
+          1
+        ],
+        "north": [
+          228,
+          60,
+          1,
+          1
+        ],
+        "west": [
+          229,
+          60,
+          1,
+          1
+        ],
+        "south": [
+          230,
+          60,
+          1,
+          1
+        ],
+        "up": [
+          228,
+          59,
+          1,
+          1
+        ],
+        "down": [
+          229,
+          59,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "rolled_charts",
+      "bone": "kit",
+      "color": "#978254",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          233,
+          63,
+          4,
+          15
+        ],
+        "north": [
+          237,
+          63,
+          4,
+          15
+        ],
+        "west": [
+          241,
+          63,
+          4,
+          15
+        ],
+        "south": [
+          245,
+          63,
+          4,
+          15
+        ],
+        "up": [
+          237,
+          59,
+          4,
+          4
+        ],
+        "down": [
+          241,
+          59,
+          4,
+          4
+        ]
+      }
+    },
+    {
+      "cube": "chart_lid",
+      "bone": "kit",
+      "color": "#b28e54",
+      "motif": "metal",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          1,
+          85,
+          5,
+          1
+        ],
+        "north": [
+          6,
+          85,
+          5,
+          1
+        ],
+        "west": [
+          11,
+          85,
+          5,
+          1
+        ],
+        "south": [
+          16,
+          85,
+          5,
+          1
+        ],
+        "up": [
+          6,
+          80,
+          5,
+          5
+        ],
+        "down": [
+          11,
+          80,
+          5,
+          5
+        ]
+      }
+    },
+    {
+      "cube": "cross_body_notes",
+      "bone": "torso",
+      "color": "#a4896d",
+      "motif": "grain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          23,
+          81,
+          1,
+          5
+        ],
+        "north": [
+          24,
+          81,
+          4,
+          5
+        ],
+        "west": [
+          28,
+          81,
+          1,
+          5
+        ],
+        "south": [
+          29,
+          81,
+          4,
+          5
+        ],
+        "up": [
+          24,
+          80,
+          4,
+          1
+        ],
+        "down": [
+          28,
+          80,
+          4,
+          1
+        ]
+      }
+    },
+    {
+      "cube": "notes_tie",
+      "bone": "torso",
+      "color": "#584238",
+      "motif": "plain",
+      "accent": null,
+      "expression": "",
+      "faces": {
+        "east": [
+          35,
+          81,
+          1,
+          1
+        ],
+        "north": [
+          36,
+          81,
+          4,
+          1
+        ],
+        "west": [
+          40,
+          81,
+          1,
+          1
+        ],
+        "south": [
+          41,
+          81,
+          4,
+          1
+        ],
+        "up": [
+          36,
+          80,
+          4,
+          1
+        ],
+        "down": [
+          40,
+          80,
+          4,
+          1
+        ]
+      }
+    }
+  ]
+}

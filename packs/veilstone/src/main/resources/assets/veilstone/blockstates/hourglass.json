@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/hourglass"
+    },
+    "facing=east": {
+      "model": "veilstone:block/hourglass",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/hourglass",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/hourglass",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/hourglass",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/hourglass",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/reed_shaft"
+    },
+    "facing=east": {
+      "model": "veilstone:block/reed_shaft",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/reed_shaft",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/reed_shaft",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/reed_shaft",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/reed_shaft",
+      "x": 90
+    }
+  }
+}

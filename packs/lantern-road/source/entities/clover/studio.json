@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      11.356200000000001,
+      14.9313,
+      32.596500000000006
+    ],
+    "target": [
+      0,
+      10.515,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "585646e5-6f75-578a-b0d2-c66a235728b2",
+        "name": "animation.clover.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "98520fc0-3427-5c55-b424-1eb862753513",
+        "name": "animation.clover.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "39da3c74-eeee-5f0f-8432-8b11beaa1dae",
+        "name": "animation.clover.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "e2b58cdb-6432-509a-aada-4653d8867abb",
+        "name": "animation.clover.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "023e4551-409a-5714-a56a-7d11c39ca68a",
+        "name": "animation.clover.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "eecd53fd-3e71-5032-a140-838d1fa4e122",
+        "name": "animation.clover.greet",
+        "length": 1.85,
+        "loop": "once"
+      },
+      {
+        "uuid": "998eee82-c8e5-5a2f-9ee9-2208250002b0",
+        "name": "animation.clover.carry",
+        "length": 1.8,
+        "loop": "loop"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "d687e270-6bac-5070-b085-7c10e3258c49",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.clover.idle",
+  "time": 0
+}

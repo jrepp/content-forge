@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/herringbone"
+    },
+    "facing=east": {
+      "model": "veilstone:block/herringbone",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/herringbone",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/herringbone",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/herringbone",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/herringbone",
+      "x": 90
+    }
+  }
+}

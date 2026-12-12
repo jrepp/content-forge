@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "school": "Candle and fire magic",
+  "silhouette": "Broad wax mantle, dripping candles and tall spire",
+  "behavior": "Fan shots, hot ground and a deliberate relight pause",
+  "palette": {
+    "robe": "#5b3c31",
+    "hat": "#dbac69",
+    "accent": "#fff0a5"
+  }
+}

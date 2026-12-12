@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/raven"
+    },
+    "facing=east": {
+      "model": "veilstone:block/raven",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/raven",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/raven",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/raven",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/raven",
+      "x": 90
+    }
+  }
+}

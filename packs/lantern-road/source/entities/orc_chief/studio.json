@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      20.5578,
+      27.0297,
+      59.008500000000005
+    ],
+    "target": [
+      0,
+      19.035,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "3c38b15f-c288-57a4-af0b-04859f13f887",
+        "name": "animation.orc_chief.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "ad163913-0f5d-563d-a50c-88ee9c14ccc7",
+        "name": "animation.orc_chief.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "61cd1fa5-039b-50a7-a64a-86890e19acc8",
+        "name": "animation.orc_chief.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "a4d7b8b1-d4c9-59f0-87ed-e6d163328063",
+        "name": "animation.orc_chief.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "809718ab-aab0-533e-8542-e5c92a4349d3",
+        "name": "animation.orc_chief.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "1409fed7-1e49-5f9b-a4f0-eff0cd6af2cf",
+        "name": "animation.orc_chief.attack",
+        "length": 1.45,
+        "loop": "once"
+      },
+      {
+        "uuid": "848870b7-7e06-534d-9f7f-a7b55e5b912c",
+        "name": "animation.orc_chief.rally",
+        "length": 1.9,
+        "loop": "once"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "276b457e-805f-5d23-bf0b-4f56177efbd6",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.orc_chief.idle",
+  "time": 0
+}

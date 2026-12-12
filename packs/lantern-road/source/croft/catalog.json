@@ -1,0 +1,421 @@
+{
+  "fieldstone": {
+    "ingredients": [
+      "cobblestone",
+      "moss_block"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "lime_plaster": {
+    "ingredients": [
+      "clay_ball",
+      "calcite",
+      "stripped_oak_log"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "oak_post": {
+    "ingredients": [
+      "stripped_oak_log",
+      "iron_nugget"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+    ],
+    "solid": true
+  },
+  "sawn_floor": {
+    "ingredients": [
+      "oak_planks",
+      "stripped_oak_log"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "turf_cap": {
+    "ingredients": [
+      "dirt",
+      "moss_block"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      8,
+      16
+    ],
+    "solid": true
+  },
+  "turf_eave": {
+    "ingredients": [
+      "moss_block",
+      "dirt",
+      "oak_slab"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "clay_eave": {
+    "ingredients": [
+      "brick",
+      "oak_slab"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "ridge_tile": {
+    "ingredients": [
+      "brick",
+      "brick",
+      "oak_slab"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      3,
+      16,
+      6,
+      13
+    ],
+    "solid": true
+  },
+  "hearthstone": {
+    "ingredients": [
+      "bricks",
+      "charcoal"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+    ],
+    "solid": true
+  },
+  "round_window": {
+    "ingredients": [
+      "glass_pane",
+      "oak_planks",
+      "copper_ingot"
+    ],
+    "count": 4,
+    "light": 5,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "round_door_lower": {
+    "ingredients": [
+      "oak_planks",
+      "green_dye",
+      "copper_ingot"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      16,
+      4.5
+    ],
+    "solid": true
+  },
+  "round_door_upper": {
+    "ingredients": [
+      "oak_planks",
+      "green_dye",
+      "copper_ingot"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      16,
+      4.5
+    ],
+    "solid": true
+  },
+  "door_lintel": {
+    "ingredients": [
+      "stone_bricks",
+      "oak_planks"
+    ],
+    "count": 4,
+    "light": 0,
+    "shape": [
+      0,
+      8,
+      3,
+      16,
+      16,
+      13
+    ],
+    "solid": true
+  },
+  "brass_lantern": {
+    "ingredients": [
+      "lantern",
+      "copper_ingot"
+    ],
+    "count": 1,
+    "light": 13,
+    "shape": [
+      3,
+      0,
+      3,
+      13,
+      14,
+      13
+    ],
+    "solid": false
+  },
+  "settle": {
+    "ingredients": [
+      "oak_planks",
+      "stripped_oak_log",
+      "leather"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      14,
+      14
+    ],
+    "solid": true
+  },
+  "trestle_table": {
+    "ingredients": [
+      "oak_planks",
+      "oak_slab",
+      "stripped_oak_log"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      1,
+      16,
+      12,
+      15
+    ],
+    "solid": true
+  },
+  "larder_shelf": {
+    "ingredients": [
+      "barrel",
+      "oak_planks",
+      "flower_pot"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      7,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "flour_sacks": {
+    "ingredients": [
+      "wheat",
+      "white_wool",
+      "string"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      1,
+      0,
+      2,
+      15,
+      12,
+      15
+    ],
+    "solid": true
+  },
+  "wheel_hub": {
+    "ingredients": [
+      "oak_planks",
+      "stripped_oak_log",
+      "iron_ingot"
+    ],
+    "count": 1,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      5,
+      16,
+      16,
+      11
+    ],
+    "solid": true
+  },
+  "wheel_paddle": {
+    "ingredients": [
+      "oak_planks",
+      "iron_nugget"
+    ],
+    "count": 2,
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      4,
+      16,
+      12,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_lower_rim": {
+    "ingredients": [
+      "oak_planks",
+      "iron_nugget"
+    ],
+    "count": 2,
+    "light": 0,
+    "shape": [
+      0,
+      3,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_side_rim": {
+    "ingredients": [
+      "oak_planks",
+      "iron_nugget"
+    ],
+    "count": 2,
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_upper_corner": {
+    "ingredients": [
+      "oak_planks",
+      "iron_nugget"
+    ],
+    "count": 2,
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": false
+  },
+  "wheel_lower_corner": {
+    "ingredients": [
+      "oak_planks",
+      "iron_nugget"
+    ],
+    "count": 2,
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": false
+  }
+}

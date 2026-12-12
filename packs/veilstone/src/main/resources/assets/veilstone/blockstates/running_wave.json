@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/running_wave"
+    },
+    "facing=east": {
+      "model": "veilstone:block/running_wave",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/running_wave",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/running_wave",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/running_wave",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/running_wave",
+      "x": 90
+    }
+  }
+}

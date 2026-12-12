@@ -1,0 +1,311 @@
+{
+  "studio": "packs/seven-kettles/source/cabin/hall.png",
+  "pack": "seven_kettles",
+  "models": [
+    {
+      "model": "seven_kettles:block/amber_lattice",
+      "snapshot": "229a280de6d9d38861f62c7ac2b78e255c8c6393843264458d932c600488efcf",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/apothecary_shelf",
+      "snapshot": "31783c80b1fcd5906aa5003a9cd9bd81da831e03306917d6acca6dc16bb64ede",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_ashlar",
+      "snapshot": "9174a076b41748660f43eb169a6dde7ded81dc4b944a9f4c1dcc9e6eb7638795",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_capital",
+      "snapshot": "ac0f585c21d1a144db0de6cba5ee54a05f199ce6da138832b9b0169aa82e06b1",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_channel",
+      "snapshot": "41f070a595ad9e4fd305baba4acd08f230fdba218d6381ca72956ca0285aefa0",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_column",
+      "snapshot": "e1b23d23dc08ab92de7fae4d9eb9a9ce449f2d862a5b4bbf233786595ebdfce1",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_elbow",
+      "snapshot": "f4496c9dee54c58ad75ec5f944074eafd7355fa458af65487a7ef7a01f8bc10d",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_flagstone",
+      "snapshot": "565f6388181a022a2aad1ee777082a6a3050ef06f96b509e7a50eb25ded1aa32",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_font",
+      "snapshot": "240636ea4401f83941336c77ec6442320e13da59124d06bcb260a20b8a108f93",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_oculus",
+      "snapshot": "87b4c09f6f39d8364ed369ab01344ad0aed808921476ccb97e49dd4bf9c2f9eb",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_reliquary",
+      "snapshot": "06baedcdc9814e3d01149ccd71255cf079515624024b431f7b358171aa6b5aea",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_sconce",
+      "snapshot": "4e51ef32eaa612cd0805886248233253dcff82b69bc57c78867001a22eda2483",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_seal",
+      "snapshot": "ee58c1b45830b1e328491e8ce9902919197f24b37261535928afa2e28176e64f",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/blood_standard",
+      "snapshot": "7f0b3b5652b029cab30eafec66dcaecadacf7d34d68a44cc5cf959ac645fde71",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/bog_cauldron",
+      "snapshot": "922e2c2bffb2007b5cb7b750b926067975a5d92340af388d000427b030c1ffe2",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/bone_chimes",
+      "snapshot": "4bbd09b1c22144fd2947251ce590113d78616ee0f248b4b5a716a3f7dfb37443",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/briar_cradle",
+      "snapshot": "8399725bc6b5411a1d73892510c488dbb3ca10efe4a8ba53046ebb3965e1b12c",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/briar_trellis",
+      "snapshot": "d6d2daf015285c27b0b27ea3da40a4f69cc482aafb5a39907cf2ef74fc7a6fca",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/court_inlay",
+      "snapshot": "93c07a04e198e1200f84c4cd8b66e321e8c84cf0567e8911bcb8b37eb77f2558",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/drying_herbs",
+      "snapshot": "f7289572e3632e6400b6c1d17adbe9b583c0b337c37e630ac6f5fb7120eaa06c",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/ember_cauldron",
+      "snapshot": "26e65edf9920228a6ebe8aa2bab7a58d89597895f07b436293173c859d905bc6",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/hanging_vials",
+      "snapshot": "d895aae3e4b978e20ecf1e66dbcbef10338ffcf8c3dfb686755ab90a31cf711b",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/herbalists_table",
+      "snapshot": "d9e22b7c36abb7f4c683ddf4523af47476eac92d020fb95bc56b2425e186b8de",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/kettle_corner",
+      "snapshot": "ec6f5c598bf0042e34d89bf225bf4b26ff00a2fe8ccd5559b3748368c63eb3e9",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/kettle_rim",
+      "snapshot": "b618c91e29d31ccfa6d9c743f7545cb567e2f48b07e756a171a21b8362a5f955",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/lashed_stilt",
+      "snapshot": "099b2424a98dddf45b6d0fea7420a8d238bf3b5237b68e398ef382e6ead9c7c9",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/marsh_deck",
+      "snapshot": "a750fcbe247055e28afe7b3aee4394c010d3e2971cc1bf7cc5055bf3ff550ada",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/midnight_brew",
+      "snapshot": "ec34e10a9c828f233cf91c4e70c05865b73c0060aa55bf6cee32010ec77999de",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/midnight_orrery",
+      "snapshot": "762e1e02c468264407dfb2d13dfb8cc92c3fa72d4eb5bcd0bc8091185a413487",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/moon_ridge",
+      "snapshot": "c86e7261bbc09f6934c5192b363b05015d7ca2c3d4049e488347da7710424e35",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/mossy_footing",
+      "snapshot": "aa1b01caa3ce70204838e6e337908f8150e694159595bdf402a87efbb3f0264f",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/poppet_shrine",
+      "snapshot": "dd7c7b55ba4a9aeb7d6b2bfbafc882e6cf9e301d5e53f8ba1b373cba4f36fca2",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/reed_plaster",
+      "snapshot": "e2718092b55171e40ed4b03b8d0015a9616755ad2b8e6cc276ecd94fd8453473",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/reed_still",
+      "snapshot": "6f5685f852700e4fe2799478b6a25de28842acc094ec9d3a2c4b6afdef653f80",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/rib_fence",
+      "snapshot": "54d63f63c8824400883afcbd2cd90e03c6e725a39fc2f97a5bb02f3ea1f915c7",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/rush_thatch",
+      "snapshot": "be640afb7373b31cb08890d24f239dfa78b03fd5dd32df06fcec3f700e34783e",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/shrunken_head",
+      "snapshot": "06a2c353a923c7fc348d371383e622e90d685507e609be72788a61d85a186550",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/skull_altar",
+      "snapshot": "3e6879d691fe1c153c752eb890d4dae1b778dc4329f6d0eefe722eb40b6a706f",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/soot_chimney",
+      "snapshot": "0bdc8e370a65eb5524ddd34fd2593e0dddc2255812f2aba010022784a741f476",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/spirit_lantern",
+      "snapshot": "c568819d9bdf5bf1b23823edf93852710afb904574a97e551ed3148d5aa1a705",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/storm_roost",
+      "snapshot": "98e70e7cc24d07044f8800211446696fdf4a2347164f82b774fe8155d0d09364",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/storm_shingles",
+      "snapshot": "3582cf63872551b1fe84979a1f387257c7c7a2171573a4be6e863ad57a8b34f2",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/tallow_cluster",
+      "snapshot": "5fbdd69d34c62391c6f48e9989b1bdc887032a3b33cd6f910414a13b8eab64bd",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/thorn_head",
+      "snapshot": "bea9d1edff394f49d20890e47522144ded3b555da2fc4534770c4276de8ea32d",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/vesper_bell",
+      "snapshot": "4b1a5dffa556526bea9beb5769eaab9e44a91fe42b795ea90521693d2ca8a752",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/widows_mirror",
+      "snapshot": "048b1ed77b1cf14b623a67709bb63d7b4f47c1bdf4cb67f5773c7bf0253d866b",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:block/woven_rush",
+      "snapshot": "e527f65c281147e1e5e82ebb25a49920add919bc3b7d8efa0e2475f6917d434b",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/bell_blank",
+      "snapshot": "44d8523ea8678bc1b7cec19c69fadd9e3526d15daf9c2162713b58607390c4ca",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/bone_rattle",
+      "snapshot": "9ca588930d0815ad964ea9c507e73b89e7f845724bf3140c5509dc6d8438e318",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/braided_wick",
+      "snapshot": "1ed7f3a9bf002be7f9dad04f5a86a136d56c8c9171917d6f9223167de4ccc3de",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/briar_vial",
+      "snapshot": "1cb18419328b720d5762c3b418d671448d4ea541bb0b28aee3bad38e6e6c0fa2",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/copper_vane",
+      "snapshot": "96c5c3678b0afa9fe6ca2ba325e60100d95773003fe821a3917b2bcc3c1129c5",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/dream_vial",
+      "snapshot": "7d0a033f3b86ae58993a2b1f99e123416811573fb8e9d1d64a7a1432f3bf3dfa",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/ghost_vial",
+      "snapshot": "21010617358049f0524bb00475abf64d373ab37099a935644c826f93211f73a4",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/marsh_ampoule",
+      "snapshot": "11d67f7c96bd6481f4f1d202b362237efdd002114280f4b3673b4ef4c623d967",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/mirror_shard",
+      "snapshot": "aab8529b68b42177bd54f029257027fe59fca05b1a86a451ac1b43df1b4e8463",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/root_spool",
+      "snapshot": "acf4178fad11a9d77a2063f99fb075c1dfcb68710fe65727370dc8b08b6e8d89",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/star_lens",
+      "snapshot": "50c7bbb104a686f1eacd0c39cd1b7dc41e5f36fcf7be1c42a755252a08f22a25",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/stitched_poppet",
+      "snapshot": "a06f4d25d9b7fd1a6d1cea29bcd87111daefb75131c1b015275df86c468ad003",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/tooth_necklace",
+      "snapshot": "5210b073dc06baa1e60f806f6a6d77d052e20d7deae420aad755380aaeddd713",
+      "warnings": []
+    },
+    {
+      "model": "seven_kettles:item/ward_bundle",
+      "snapshot": "83a308905a3f0cc60adf996ccc9496618db30947e753cd981369e1de4194951a",
+      "warnings": []
+    }
+  ]
+}

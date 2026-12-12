@@ -1,0 +1,382 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "animation.mother_midnight.idle": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "head": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -1,
+              -5,
+              2
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "root": {
+          "position": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              3,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "village": {
+          "rotation": {
+            "0.0": [
+              0,
+              8,
+              -3
+            ],
+            "1.0": [
+              0,
+              -8,
+              3
+            ],
+            "2.0": [
+              0,
+              8,
+              -3
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.walk": {
+      "loop": true,
+      "animation_length": 1,
+      "bones": {
+        "leg_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "leg_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.drink": {
+      "animation_length": 1.6,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.55": [
+              115,
+              0,
+              -20
+            ],
+            "1.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.throw": {
+      "animation_length": 1.2,
+      "bones": {
+        "arm_right": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.8": [
+              135,
+              0,
+              12
+            ],
+            "1.2": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.signature": {
+      "animation_length": 4,
+      "bones": {
+        "village": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.2": [
+              0,
+              0,
+              9
+            ],
+            "1.0": [
+              18,
+              -15,
+              20
+            ],
+            "2.95": [
+              18,
+              -15,
+              20
+            ],
+            "3.0": [
+              -30,
+              20,
+              -25
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "arm_left": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              60,
+              0,
+              -18
+            ],
+            "2.95": [
+              60,
+              0,
+              -18
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.break_ward": {
+      "animation_length": 0.6,
+      "bones": {
+        "torso": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.3": [
+              14,
+              22,
+              9
+            ],
+            "0.6": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.hurt": {
+      "animation_length": 0.3,
+      "bones": {
+        "torso": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.15": [
+              -12,
+              0,
+              -9
+            ],
+            "0.3": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.death": {
+      "animation_length": 1,
+      "bones": {
+        "root": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.95": [
+              0,
+              0,
+              84
+            ],
+            "1.0": [
+              0,
+              0,
+              84
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.still_bell": {
+      "animation_length": 4,
+      "bones": {
+        "village": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              0,
+              -45,
+              8
+            ],
+            "3.0": [
+              0,
+              -45,
+              8
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.stitch_dawn": {
+      "animation_length": 4,
+      "bones": {
+        "cauldron": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "1.0": [
+              -25,
+              0,
+              15
+            ],
+            "3.0": [
+              -25,
+              0,
+              15
+            ],
+            "4.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "animation.mother_midnight.ascend": {
+      "animation_length": 2,
+      "bones": {
+        "hat": {
+          "rotation": {
+            "0.0": [
+              0,
+              0,
+              0
+            ],
+            "0.5": [
+              12,
+              -25,
+              0
+            ],
+            "1.5": [
+              12,
+              -25,
+              0
+            ],
+            "2.0": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      }
+    }
+  }
+}

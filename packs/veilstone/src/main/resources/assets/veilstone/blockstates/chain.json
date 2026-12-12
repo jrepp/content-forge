@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/chain"
+    },
+    "facing=east": {
+      "model": "veilstone:block/chain",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/chain",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/chain",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/chain",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/chain",
+      "x": 90
+    }
+  }
+}

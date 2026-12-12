@@ -1,0 +1,209 @@
+{
+  "schema": 1,
+  "pack": "seven_kettles",
+  "entities": {
+    "reedwife": {
+      "blockbench": "entities/reedwife/model.bbmodel",
+      "atlas": "entities/reedwife/textures/reedwife.png",
+      "textureRecipe": "entities/reedwife/texture-recipe.json",
+      "textureLayers": [
+        "entities/reedwife/textures/base.png",
+        "entities/reedwife/textures/details.png"
+      ],
+      "glowMask": "entities/reedwife/textures/reedwife_glowmask.png"
+    },
+    "tallow_aunt": {
+      "blockbench": "entities/tallow_aunt/model.bbmodel",
+      "atlas": "entities/tallow_aunt/textures/tallow_aunt.png",
+      "textureRecipe": "entities/tallow_aunt/texture-recipe.json",
+      "textureLayers": [
+        "entities/tallow_aunt/textures/base.png",
+        "entities/tallow_aunt/textures/details.png"
+      ],
+      "glowMask": "entities/tallow_aunt/textures/tallow_aunt_glowmask.png"
+    },
+    "briar_midwife": {
+      "blockbench": "entities/briar_midwife/model.bbmodel",
+      "atlas": "entities/briar_midwife/textures/briar_midwife.png",
+      "textureRecipe": "entities/briar_midwife/texture-recipe.json",
+      "textureLayers": [
+        "entities/briar_midwife/textures/base.png",
+        "entities/briar_midwife/textures/details.png"
+      ],
+      "glowMask": "entities/briar_midwife/textures/briar_midwife_glowmask.png"
+    },
+    "glass_widow": {
+      "blockbench": "entities/glass_widow/model.bbmodel",
+      "atlas": "entities/glass_widow/textures/glass_widow.png",
+      "textureRecipe": "entities/glass_widow/texture-recipe.json",
+      "textureLayers": [
+        "entities/glass_widow/textures/base.png",
+        "entities/glass_widow/textures/details.png"
+      ],
+      "glowMask": "entities/glass_widow/textures/glass_widow_glowmask.png"
+    },
+    "bellweather": {
+      "blockbench": "entities/bellweather/model.bbmodel",
+      "atlas": "entities/bellweather/textures/bellweather.png",
+      "textureRecipe": "entities/bellweather/texture-recipe.json",
+      "textureLayers": [
+        "entities/bellweather/textures/base.png",
+        "entities/bellweather/textures/details.png"
+      ],
+      "glowMask": "entities/bellweather/textures/bellweather_glowmask.png"
+    },
+    "housewalker": {
+      "blockbench": "entities/housewalker/model.bbmodel",
+      "atlas": "entities/housewalker/textures/housewalker.png",
+      "textureRecipe": "entities/housewalker/texture-recipe.json",
+      "textureLayers": [
+        "entities/housewalker/textures/base.png",
+        "entities/housewalker/textures/details.png"
+      ],
+      "glowMask": "entities/housewalker/textures/housewalker_glowmask.png"
+    },
+    "mother_midnight": {
+      "blockbench": "entities/mother_midnight/model.bbmodel",
+      "atlas": "entities/mother_midnight/textures/mother_midnight.png",
+      "textureRecipe": "entities/mother_midnight/texture-recipe.json",
+      "textureLayers": [
+        "entities/mother_midnight/textures/base.png",
+        "entities/mother_midnight/textures/details.png"
+      ],
+      "glowMask": "entities/mother_midnight/textures/mother_midnight_glowmask.png"
+    }
+  },
+  "gear": {
+    "snuffer": {
+      "blockbench": "gear/snuffer/model.bbmodel",
+      "atlas": "gear/snuffer/textures/snuffer.png",
+      "textureRecipe": "gear/snuffer/texture-recipe.json",
+      "textureLayers": [
+        "gear/snuffer/textures/base.png",
+        "gear/snuffer/textures/details.png"
+      ]
+    },
+    "unpicker": {
+      "blockbench": "gear/unpicker/model.bbmodel",
+      "atlas": "gear/unpicker/textures/unpicker.png",
+      "textureRecipe": "gear/unpicker/texture-recipe.json",
+      "textureLayers": [
+        "gear/unpicker/textures/base.png",
+        "gear/unpicker/textures/details.png"
+      ]
+    },
+    "trueglass": {
+      "blockbench": "gear/trueglass/model.bbmodel",
+      "atlas": "gear/trueglass/textures/trueglass.png",
+      "textureRecipe": "gear/trueglass/texture-recipe.json",
+      "textureLayers": [
+        "gear/trueglass/textures/base.png",
+        "gear/trueglass/textures/details.png"
+      ]
+    },
+    "mute_bobbin": {
+      "blockbench": "gear/mute_bobbin/model.bbmodel",
+      "atlas": "gear/mute_bobbin/textures/mute_bobbin.png",
+      "textureRecipe": "gear/mute_bobbin/texture-recipe.json",
+      "textureLayers": [
+        "gear/mute_bobbin/textures/base.png",
+        "gear/mute_bobbin/textures/details.png"
+      ]
+    },
+    "hobble": {
+      "blockbench": "gear/hobble/model.bbmodel",
+      "atlas": "gear/hobble/textures/hobble.png",
+      "textureRecipe": "gear/hobble/texture-recipe.json",
+      "textureLayers": [
+        "gear/hobble/textures/base.png",
+        "gear/hobble/textures/details.png"
+      ]
+    },
+    "dawn_spindle": {
+      "blockbench": "gear/dawn_spindle/model.bbmodel",
+      "atlas": "gear/dawn_spindle/textures/dawn_spindle.png",
+      "textureRecipe": "gear/dawn_spindle/texture-recipe.json",
+      "textureLayers": [
+        "gear/dawn_spindle/textures/base.png",
+        "gear/dawn_spindle/textures/details.png"
+      ]
+    },
+    "midnight_crown": {
+      "blockbench": "gear/midnight_crown/model.bbmodel",
+      "atlas": "gear/midnight_crown/textures/midnight_crown.png",
+      "textureRecipe": "gear/midnight_crown/texture-recipe.json",
+      "textureLayers": [
+        "gear/midnight_crown/textures/base.png",
+        "gear/midnight_crown/textures/details.png"
+      ]
+    },
+    "everfull_kettle": {
+      "blockbench": "gear/everfull_kettle/model.bbmodel",
+      "atlas": "gear/everfull_kettle/textures/everfull_kettle.png",
+      "textureRecipe": "gear/everfull_kettle/texture-recipe.json",
+      "textureLayers": [
+        "gear/everfull_kettle/textures/base.png",
+        "gear/everfull_kettle/textures/details.png"
+      ]
+    }
+  },
+  "icons": {
+    "snuffer": {
+      "texture": "icons/snuffer/texture.png",
+      "recipe": "icons/snuffer/texture-recipe.json"
+    },
+    "unpicker": {
+      "texture": "icons/unpicker/texture.png",
+      "recipe": "icons/unpicker/texture-recipe.json"
+    },
+    "trueglass": {
+      "texture": "icons/trueglass/texture.png",
+      "recipe": "icons/trueglass/texture-recipe.json"
+    },
+    "mute_bobbin": {
+      "texture": "icons/mute_bobbin/texture.png",
+      "recipe": "icons/mute_bobbin/texture-recipe.json"
+    },
+    "hobble": {
+      "texture": "icons/hobble/texture.png",
+      "recipe": "icons/hobble/texture-recipe.json"
+    },
+    "dawn_spindle": {
+      "texture": "icons/dawn_spindle/texture.png",
+      "recipe": "icons/dawn_spindle/texture-recipe.json"
+    },
+    "midnight_crown": {
+      "texture": "icons/midnight_crown/texture.png",
+      "recipe": "icons/midnight_crown/texture-recipe.json"
+    },
+    "everfull_kettle": {
+      "texture": "icons/everfull_kettle/texture.png",
+      "recipe": "icons/everfull_kettle/texture-recipe.json"
+    },
+    "reed_wick": {
+      "texture": "icons/reed_wick/texture.png",
+      "recipe": "icons/reed_wick/texture-recipe.json"
+    },
+    "cold_tallow": {
+      "texture": "icons/cold_tallow/texture.png",
+      "recipe": "icons/cold_tallow/texture-recipe.json"
+    },
+    "heart_knot": {
+      "texture": "icons/heart_knot/texture.png",
+      "recipe": "icons/heart_knot/texture-recipe.json"
+    },
+    "silvered_tear": {
+      "texture": "icons/silvered_tear/texture.png",
+      "recipe": "icons/silvered_tear/texture-recipe.json"
+    },
+    "silent_tongue": {
+      "texture": "icons/silent_tongue/texture.png",
+      "recipe": "icons/silent_tongue/texture-recipe.json"
+    },
+    "threshold_key": {
+      "texture": "icons/threshold_key/texture.png",
+      "recipe": "icons/threshold_key/texture-recipe.json"
+    }
+  },
+  "materials": "materials.json"
+}

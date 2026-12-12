@@ -1,0 +1,148 @@
+{
+  "schema": 1,
+  "producer": "tools/author-rigs.py",
+  "size": [
+    64,
+    64
+  ],
+  "layers": [
+    "textures/base.png",
+    "textures/details.png"
+  ],
+  "composite": "textures/everfull_kettle.png",
+  "composition": "details alpha-over base; opaque nearest-neighbor pixel art",
+  "regions": [
+    {
+      "cube": "working_end",
+      "bone": "focus",
+      "color": "#5dc3b2",
+      "motif": "trim",
+      "faces": {
+        "east": [
+          0,
+          6,
+          6,
+          6
+        ],
+        "north": [
+          6,
+          6,
+          6,
+          6
+        ],
+        "west": [
+          12,
+          6,
+          6,
+          6
+        ],
+        "south": [
+          18,
+          6,
+          6,
+          6
+        ],
+        "up": [
+          6,
+          0,
+          6,
+          6
+        ],
+        "down": [
+          12,
+          0,
+          6,
+          6
+        ]
+      }
+    },
+    {
+      "cube": "spout",
+      "bone": "focus",
+      "color": "#86d9c0",
+      "motif": null,
+      "faces": {
+        "east": [
+          24,
+          2,
+          2,
+          2
+        ],
+        "north": [
+          26,
+          2,
+          3,
+          2
+        ],
+        "west": [
+          29,
+          2,
+          2,
+          2
+        ],
+        "south": [
+          31,
+          2,
+          3,
+          2
+        ],
+        "up": [
+          26,
+          0,
+          3,
+          2
+        ],
+        "down": [
+          29,
+          0,
+          3,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "lid",
+      "bone": "focus",
+      "color": "#c0a469",
+      "motif": null,
+      "faces": {
+        "east": [
+          34,
+          6,
+          6,
+          1
+        ],
+        "north": [
+          40,
+          6,
+          6,
+          1
+        ],
+        "west": [
+          46,
+          6,
+          6,
+          1
+        ],
+        "south": [
+          52,
+          6,
+          6,
+          1
+        ],
+        "up": [
+          40,
+          0,
+          6,
+          6
+        ],
+        "down": [
+          46,
+          0,
+          6,
+          6
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "schema": 1,
+  "id": "veilstone",
+  "name": "Veilstone",
+  "kind": "mod",
+  "namespaces": [
+    "veilstone"
+  ],
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "overrides": [
+    "data/minecraft/tags/blocks/mineable/pickaxe.json"
+  ],
+  "javaSourceIndex": "inventory.json",
+  "generators": {
+    "structures/": "tools/chamber.py",
+    "worldgen/": "tools/chamber.py",
+    "recipes/": "tools/stage.py",
+    "loot_tables/": "tools/stage.py"
+  },
+  "artifact": "build/libs/veilstone-0.1.0.jar",
+  "previewFiles": [
+    "veilstone.png"
+  ],
+  "authoringTools": [
+    "tools/carve.py",
+    "tools/sheet.py"
+  ]
+}

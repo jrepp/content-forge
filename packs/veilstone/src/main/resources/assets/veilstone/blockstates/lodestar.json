@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/lodestar"
+    },
+    "facing=east": {
+      "model": "veilstone:block/lodestar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/lodestar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/lodestar",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/lodestar",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/lodestar",
+      "x": 90
+    }
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "cd722a2d",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "fen",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "files": {
+    "source.bbmodel": "29287a27e81ab9f1071e6283825a9409092b8df22ebbeabaaaaf47c3adf68016",
+    "fixture.geo.json": "c0d41551e18266d91db7d8bbf598f85d5f3c247603d07694e9efa71be66024d7",
+    "fixture.animation.json": "f79f5204e0525d048d5cb312861d6c02559d68305871619312cde11a170dd231",
+    "studio.png": "19daf44c9fff793e0a493b53b2b8213043fb7368a4b31590e7e58cb6c40e4b3b",
+    "studio.json": "2cc10bd21f7db23ecb69f4428b8c0bf048a9494d00ab8a123b3736434d3b8a49",
+    "textures/texture-01.png": "ab2a494f5bc09507170eb712849634b5e6be3201c00ec752cf89523b8c199217"
+  }
+}

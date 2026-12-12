@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/portal"
+    },
+    "facing=east": {
+      "model": "veilstone:block/portal",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/portal",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/portal",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/portal",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/portal",
+      "x": 90
+    }
+  }
+}

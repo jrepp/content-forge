@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      13.132800000000001,
+      17.2672,
+      37.696000000000005
+    ],
+    "target": [
+      0,
+      12.16,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "6d3203ac-5f67-52ad-817c-76b3fa751045",
+        "name": "animation.fen.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "7d63538d-86fd-5e02-abb8-cc82f061ef42",
+        "name": "animation.fen.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "a206d2ef-a782-5784-8b77-1c69f7c7fcdd",
+        "name": "animation.fen.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "c69bc21e-2cb5-50f2-bdd3-325b4d43b79d",
+        "name": "animation.fen.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "85cacf07-47f9-5c9e-ad90-7372e49af2e5",
+        "name": "animation.fen.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "a7f0de22-0205-5307-92eb-54b5746f8341",
+        "name": "animation.fen.greet",
+        "length": 1.85,
+        "loop": "once"
+      },
+      {
+        "uuid": "8963ed8b-e4c8-5967-8c3f-e711ee446463",
+        "name": "animation.fen.carry",
+        "length": 1.8,
+        "loop": "loop"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "ea90b5e4-5af4-5e2a-a1ca-5f16c0517530",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.fen.idle",
+  "time": 0
+}

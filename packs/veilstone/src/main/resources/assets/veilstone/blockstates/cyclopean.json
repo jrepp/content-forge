@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/cyclopean"
+    },
+    "facing=east": {
+      "model": "veilstone:block/cyclopean",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/cyclopean",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/cyclopean",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/cyclopean",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/cyclopean",
+      "x": 90
+    }
+  }
+}

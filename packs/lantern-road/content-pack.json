@@ -1,0 +1,123 @@
+{
+  "schema": 1,
+  "id": "lantern_road",
+  "kind": "mod",
+  "name": "The Lantern Road",
+  "namespaces": [
+    "lantern_road"
+  ],
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "assetDependencies": {
+    "assets/lantern_road/geo/wizard.geo.json": [
+      "assets/lantern_road/textures/entity/wizard.png"
+    ],
+    "assets/lantern_road/animations/wizard.animation.json": [
+      "assets/lantern_road/textures/entity/wizard.png"
+    ],
+    "assets/lantern_road/geo/pip.geo.json": [
+      "assets/lantern_road/textures/entity/pip.png"
+    ],
+    "assets/lantern_road/animations/pip.animation.json": [
+      "assets/lantern_road/textures/entity/pip.png"
+    ],
+    "assets/lantern_road/geo/clover.geo.json": [
+      "assets/lantern_road/textures/entity/clover.png"
+    ],
+    "assets/lantern_road/animations/clover.animation.json": [
+      "assets/lantern_road/textures/entity/clover.png"
+    ],
+    "assets/lantern_road/geo/bramble.geo.json": [
+      "assets/lantern_road/textures/entity/bramble.png"
+    ],
+    "assets/lantern_road/animations/bramble.animation.json": [
+      "assets/lantern_road/textures/entity/bramble.png"
+    ],
+    "assets/lantern_road/geo/fen.geo.json": [
+      "assets/lantern_road/textures/entity/fen.png"
+    ],
+    "assets/lantern_road/animations/fen.animation.json": [
+      "assets/lantern_road/textures/entity/fen.png"
+    ],
+    "assets/lantern_road/geo/rue.geo.json": [
+      "assets/lantern_road/textures/entity/rue.png"
+    ],
+    "assets/lantern_road/animations/rue.animation.json": [
+      "assets/lantern_road/textures/entity/rue.png"
+    ],
+    "assets/lantern_road/geo/moss.geo.json": [
+      "assets/lantern_road/textures/entity/moss.png"
+    ],
+    "assets/lantern_road/animations/moss.animation.json": [
+      "assets/lantern_road/textures/entity/moss.png"
+    ],
+    "assets/lantern_road/geo/lark.geo.json": [
+      "assets/lantern_road/textures/entity/lark.png"
+    ],
+    "assets/lantern_road/animations/lark.animation.json": [
+      "assets/lantern_road/textures/entity/lark.png"
+    ],
+    "assets/lantern_road/geo/cinderhart.geo.json": [
+      "assets/lantern_road/textures/entity/cinderhart.png"
+    ],
+    "assets/lantern_road/animations/cinderhart.animation.json": [
+      "assets/lantern_road/textures/entity/cinderhart.png"
+    ],
+    "assets/lantern_road/geo/orc_scout.geo.json": [
+      "assets/lantern_road/textures/entity/orc_scout.png"
+    ],
+    "assets/lantern_road/animations/orc_scout.animation.json": [
+      "assets/lantern_road/textures/entity/orc_scout.png"
+    ],
+    "assets/lantern_road/geo/orc_guard.geo.json": [
+      "assets/lantern_road/textures/entity/orc_guard.png"
+    ],
+    "assets/lantern_road/animations/orc_guard.animation.json": [
+      "assets/lantern_road/textures/entity/orc_guard.png"
+    ],
+    "assets/lantern_road/geo/orc_chief.geo.json": [
+      "assets/lantern_road/textures/entity/orc_chief.png"
+    ],
+    "assets/lantern_road/animations/orc_chief.animation.json": [
+      "assets/lantern_road/textures/entity/orc_chief.png"
+    ]
+  },
+  "modelBudget": {
+    "model": {
+      "max_triangles": 12000,
+      "max_bones": 128,
+      "max_cubes": 1000
+    },
+    "texture": {
+      "max_width": 1024,
+      "max_height": 1024,
+      "max_estimatedRgbaBytes": 4194304
+    },
+    "animation": {
+      "max_animationClips": 32,
+      "max_keyframes": 8192
+    }
+  },
+  "sourceIndex": "sources.json",
+  "provenance": "lantern-road-provenance.json",
+  "javaSourceIndex": "croft/editor.json",
+  "generators": {
+    "structures/": "tools/croft_sites.py",
+    "worldgen/": "tools/croft_sites.py",
+    "loot_tables/": "tools/stage-croft.py",
+    "recipes/": "tools/stage-croft.py"
+  },
+  "artifact": "build/libs/lantern-road-0.1.0.jar",
+  "authoringTools": [
+    "tools/travellers.py",
+    "tools/stage-rigs.py",
+    "tools/croft.py",
+    "tools/export.sh",
+    "tools/proofs.mjs",
+    "tools/portraits.mjs"
+  ],
+  "embeddedMods": {
+    "META-INF/jars/kit-platform-0.1.0.jar": "forge_kit"
+  }
+}

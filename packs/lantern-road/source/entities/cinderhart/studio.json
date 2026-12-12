@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      36.5688,
+      48.081199999999995,
+      104.96600000000001
+    ],
+    "target": [
+      0,
+      33.86,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "9637f38b-15bd-5f36-9351-47210b4443a0",
+        "name": "animation.cinderhart.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "f41cee0f-41cd-58f8-b10b-a304b573f7e6",
+        "name": "animation.cinderhart.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "3aee0d78-5e7f-5afc-b086-37c59a84004d",
+        "name": "animation.cinderhart.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "9e7e97c9-d23b-5d04-baa2-0080ef0eda98",
+        "name": "animation.cinderhart.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "c410177a-0b1e-5af2-992f-3553ce8b77dc",
+        "name": "animation.cinderhart.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "c88ab206-3e39-544b-bf94-5b96da9ec6f4",
+        "name": "animation.cinderhart.attack",
+        "length": 2.1,
+        "loop": "once"
+      },
+      {
+        "uuid": "64631ed6-f0db-549b-a19b-b8eca690429c",
+        "name": "animation.cinderhart.flare",
+        "length": 3.2,
+        "loop": "once"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "a44bc17f-5ec3-5cdc-b7d4-0a259566f68d",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.cinderhart.idle",
+  "time": 0
+}

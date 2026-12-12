@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lantern_road",
+  "version": "0.1.0",
+  "name": "The Lantern Road",
+  "description": "A wandering company and the green hills of the Clover Downs.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["forge.lanternroad.LanternRoad"],
+    "client": ["forge.lanternroad.LanternRoadClient"],
+    "fabric-gametest": ["forge.lanternroad.CompanyTest", "forge.lanternroad.SiteTest"]
+  },
+  "depends": {
+    "minecraft": "1.20.4",
+    "fabricloader": ">=0.15.11",
+    "fabric-api": ">=0.97.3",
+    "geckolib": "4.4.4",
+    "forge_kit": "0.1.0"
+  }
+}

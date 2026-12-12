@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/sunken_coffer"
+    },
+    "facing=east": {
+      "model": "veilstone:block/sunken_coffer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/sunken_coffer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/sunken_coffer",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/sunken_coffer",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/sunken_coffer",
+      "x": 90
+    }
+  }
+}

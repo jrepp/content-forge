@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/weeper"
+    },
+    "facing=east": {
+      "model": "veilstone:block/weeper",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/weeper",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/weeper",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/weeper",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/weeper",
+      "x": 90
+    }
+  }
+}

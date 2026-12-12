@@ -1,0 +1,74 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      8.6616,
+      11.388399999999999,
+      24.862
+    ],
+    "target": [
+      0,
+      8.02,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "f522be97-7d51-5947-a313-5f873cabc536",
+        "name": "animation.moss.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "c1ff8830-ae86-5553-b552-79f09af202a8",
+        "name": "animation.moss.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "92039b67-fbc9-5348-aab3-415c74bd17b3",
+        "name": "animation.moss.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "f29b033d-908a-563f-8197-31f8350fe9a1",
+        "name": "animation.moss.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "64da187c-b554-5fec-846c-2b4aedd794b6",
+        "name": "animation.moss.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "3d62b071-72f0-5090-a06b-a2ebeb304ea9",
+        "name": "animation.moss.greet",
+        "length": 1.85,
+        "loop": "once"
+      },
+      {
+        "uuid": "42102540-345a-5ac4-af2e-83a5b18cfd58",
+        "name": "animation.moss.carry",
+        "length": 1.8,
+        "loop": "loop"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "ec22371d-745d-578f-bdec-54180755df18",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.moss.idle",
+  "time": 0
+}

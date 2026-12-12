@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "18017d0e",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "orc_chief",
+      "width": 512,
+      "height": 512
+    }
+  ],
+  "files": {
+    "source.bbmodel": "80935e15fb42bc9eeb4fda2a946e1207fd9bffda99ddc488de49dfb683f1cf50",
+    "fixture.geo.json": "64d7039815543ac2a81c67b59ba42ac79d9b4b23f4f6e2c434631322b8c89dda",
+    "fixture.animation.json": "6f68b5e450e82e6a9872ec6e61fbc7825a2cd6b5d954ee14a7687732ad0fac37",
+    "studio.png": "a8e08f7013341293fd22d06c9f64fe6789347886eadd9fae66ad7b48b90a2dfd",
+    "studio.json": "51c716c971b9993e86577c1d7f5ca95ff99f530a1edf4265facd77a967b3a495",
+    "textures/texture-01.png": "58ab92300bf847939b8e51c9ca7c86d70eba0eadd1bf774251d8de4e1d98f19b"
+  }
+}

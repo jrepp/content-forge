@@ -1,0 +1,290 @@
+{
+  "fieldstone": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "lime_plaster": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "oak_post": {
+    "light": 0,
+    "shape": [
+      1,
+      0,
+      1,
+      15,
+      16,
+      15
+    ],
+    "solid": true
+  },
+  "sawn_floor": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "turf_cap": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      8,
+      16
+    ],
+    "solid": true
+  },
+  "turf_eave": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "clay_eave": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "ridge_tile": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      3,
+      16,
+      6,
+      13
+    ],
+    "solid": true
+  },
+  "hearthstone": {
+    "light": 0,
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+    ],
+    "solid": true
+  },
+  "round_window": {
+    "light": 5,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "round_door_lower": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      16,
+      4.5
+    ],
+    "solid": true
+  },
+  "round_door_upper": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      16,
+      4.5
+    ],
+    "solid": true
+  },
+  "door_lintel": {
+    "light": 0,
+    "shape": [
+      0,
+      8,
+      3,
+      16,
+      16,
+      13
+    ],
+    "solid": true
+  },
+  "brass_lantern": {
+    "light": 13,
+    "shape": [
+      3,
+      0,
+      3,
+      13,
+      14,
+      13
+    ],
+    "solid": false
+  },
+  "settle": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      2,
+      16,
+      14,
+      14
+    ],
+    "solid": true
+  },
+  "trestle_table": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      1,
+      16,
+      12,
+      15
+    ],
+    "solid": true
+  },
+  "larder_shelf": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      7,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
+  "flour_sacks": {
+    "light": 0,
+    "shape": [
+      1,
+      0,
+      2,
+      15,
+      12,
+      15
+    ],
+    "solid": true
+  },
+  "wheel_hub": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      5,
+      16,
+      16,
+      11
+    ],
+    "solid": true
+  },
+  "wheel_paddle": {
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      4,
+      16,
+      12,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_lower_rim": {
+    "light": 0,
+    "shape": [
+      0,
+      3,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_side_rim": {
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": true
+  },
+  "wheel_upper_corner": {
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": false
+  },
+  "wheel_lower_corner": {
+    "light": 0,
+    "shape": [
+      3,
+      0,
+      4,
+      16,
+      16,
+      12
+    ],
+    "solid": false
+  }
+}

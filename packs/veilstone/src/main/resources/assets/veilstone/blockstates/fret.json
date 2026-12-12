@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/fret"
+    },
+    "facing=east": {
+      "model": "veilstone:block/fret",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/fret",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/fret",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/fret",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/fret",
+      "x": 90
+    }
+  }
+}

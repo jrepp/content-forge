@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "producer": "tools/author-rigs.py",
+  "size": [
+    32,
+    32
+  ],
+  "layers": [
+    "textures/base.png",
+    "textures/details.png"
+  ],
+  "composite": "textures/trueglass.png",
+  "composition": "details alpha-over base; opaque nearest-neighbor pixel art",
+  "regions": [
+    {
+      "cube": "handle",
+      "bone": "root",
+      "color": "#6c4d3c",
+      "motif": "weave",
+      "faces": {
+        "east": [
+          0,
+          2,
+          2,
+          9
+        ],
+        "north": [
+          2,
+          2,
+          2,
+          9
+        ],
+        "west": [
+          4,
+          2,
+          2,
+          9
+        ],
+        "south": [
+          6,
+          2,
+          2,
+          9
+        ],
+        "up": [
+          2,
+          0,
+          2,
+          2
+        ],
+        "down": [
+          4,
+          0,
+          2,
+          2
+        ]
+      }
+    },
+    {
+      "cube": "working_end",
+      "bone": "focus",
+      "color": "#92d3e5",
+      "motif": "glass",
+      "faces": {
+        "east": [
+          8,
+          2,
+          2,
+          6
+        ],
+        "north": [
+          10,
+          2,
+          6,
+          6
+        ],
+        "west": [
+          16,
+          2,
+          2,
+          6
+        ],
+        "south": [
+          18,
+          2,
+          6,
+          6
+        ],
+        "up": [
+          10,
+          0,
+          6,
+          2
+        ],
+        "down": [
+          16,
+          0,
+          6,
+          2
+        ]
+      }
+    }
+  ]
+}

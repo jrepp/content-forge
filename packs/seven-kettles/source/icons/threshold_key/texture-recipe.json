@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "producer": "tools/author-rigs.py",
+  "size": [
+    16,
+    16
+  ],
+  "color": "#d29958",
+  "shape": [
+    "  ####",
+    " ##  ##",
+    "  ####",
+    "    #",
+    "    ###",
+    "    #",
+    "    ###"
+  ],
+  "anchor": [
+    2,
+    "center-y"
+  ],
+  "edgeShade": -29,
+  "topHighlight": 29,
+  "grain": "(x+y)%4",
+  "output": "texture.png"
+}

@@ -1,0 +1,31 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.everfull_kettle",
+				"texture_width": 64,
+				"texture_height": 64,
+				"visible_bounds_width": 2,
+				"visible_bounds_height": 2.5,
+				"visible_bounds_offset": [0, 0.75, 0]
+			},
+			"bones": [
+				{
+					"name": "root",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "focus",
+					"parent": "root",
+					"pivot": [0, 9, 0],
+					"cubes": [
+						{"origin": [-3, 3, -3], "size": [6, 6, 6], "uv": [0, 0]},
+						{"origin": [-6, 6, -1], "size": [3, 2, 2], "uv": [24, 0]},
+						{"origin": [-3, 9, -3], "size": [6, 1, 6], "uv": [34, 0]}
+					]
+				}
+			]
+		}
+	]
+}

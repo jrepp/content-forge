@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "seven_kettles",
+  "version": "0.1.0",
+  "name": "Seven Kettles",
+  "description": "Opt-in witch encounter development dojo for Content Forge",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["forge.sevenkettles.SevenKettles"],
+    "fabric-gametest": ["forge.sevenkettles.CabinTest"],
+    "client": ["forge.sevenkettles.SevenKettlesClient"]
+  },
+  "mixins": ["seven-kettles.mixins.json"],
+  "depends": {
+    "forge_kit": "0.1.0",
+    "minecraft": "1.20.4",
+    "fabricloader": "0.15.11",
+    "fabric-api": "0.97.3+1.20.4",
+    "geckolib": "4.4.4"
+  }
+}

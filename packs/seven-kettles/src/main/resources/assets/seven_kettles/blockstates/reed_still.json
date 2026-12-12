@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "seven_kettles:block/reed_still",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "seven_kettles:block/reed_still",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "seven_kettles:block/reed_still",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "seven_kettles:block/reed_still",
+      "y": 270
+    }
+  }
+}

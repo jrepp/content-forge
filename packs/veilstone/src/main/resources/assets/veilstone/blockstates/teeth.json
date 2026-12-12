@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/teeth"
+    },
+    "facing=east": {
+      "model": "veilstone:block/teeth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/teeth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/teeth",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/teeth",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/teeth",
+      "x": 90
+    }
+  }
+}

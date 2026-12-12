@@ -1,0 +1,587 @@
+{
+  "marsh_deck": {
+    "kind": "block",
+    "ingredients": [
+      "spruce_planks",
+      "spruce_planks",
+      "vine"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "lashed_stilt": {
+    "kind": "block",
+    "ingredients": [
+      "spruce_log",
+      "string"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "reed_plaster": {
+    "kind": "block",
+    "ingredients": [
+      "mud",
+      "wheat",
+      "clay_ball"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "woven_rush": {
+    "kind": "block",
+    "ingredients": [
+      "sugar_cane",
+      "bamboo"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "mossy_footing": {
+    "kind": "block",
+    "ingredients": [
+      "stone_bricks",
+      "moss_block"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "soot_chimney": {
+    "kind": "block",
+    "ingredients": [
+      "bricks",
+      "charcoal"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "storm_shingles": {
+    "kind": "block",
+    "ingredients": [
+      "cut_copper",
+      "spruce_planks"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "rush_thatch": {
+    "kind": "block",
+    "ingredients": [
+      "hay_block",
+      "spruce_planks"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "moon_ridge": {
+    "kind": "block",
+    "ingredients": [
+      "deepslate_tiles",
+      "amethyst_shard"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "amber_lattice": {
+    "kind": "block",
+    "ingredients": [
+      "glass_pane",
+      "glowstone_dust",
+      "spruce_planks"
+    ],
+    "light": 10,
+    "count": 4
+  },
+  "briar_trellis": {
+    "kind": "block",
+    "ingredients": [
+      "vine",
+      "oak_fence"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "apothecary_shelf": {
+    "kind": "block",
+    "ingredients": [
+      "barrel",
+      "glass_bottle",
+      "spruce_slab"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "herbalists_table": {
+    "kind": "block",
+    "ingredients": [
+      "crafting_table",
+      "spruce_slab",
+      "fern"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "court_inlay": {
+    "kind": "block",
+    "ingredients": [
+      "polished_blackstone",
+      "gold_nugget",
+      "redstone"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "reed_still": {
+    "kind": "block",
+    "ingredients": [
+      "@marsh_ampoule",
+      "cauldron"
+    ],
+    "light": 6,
+    "count": 1
+  },
+  "tallow_cluster": {
+    "kind": "block",
+    "ingredients": [
+      "@braided_wick",
+      "candle"
+    ],
+    "light": 14,
+    "count": 1
+  },
+  "briar_cradle": {
+    "kind": "block",
+    "ingredients": [
+      "@root_spool",
+      "flower_pot"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "widows_mirror": {
+    "kind": "block",
+    "ingredients": [
+      "@mirror_shard",
+      "glass"
+    ],
+    "light": 5,
+    "count": 1
+  },
+  "vesper_bell": {
+    "kind": "block",
+    "ingredients": [
+      "@bell_blank",
+      "gold_ingot"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "storm_roost": {
+    "kind": "block",
+    "ingredients": [
+      "@copper_vane",
+      "lightning_rod"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "midnight_orrery": {
+    "kind": "block",
+    "ingredients": [
+      "@star_lens",
+      "clock"
+    ],
+    "light": 12,
+    "count": 1
+  },
+  "marsh_ampoule": {
+    "kind": "item",
+    "ingredients": [
+      "glass_bottle",
+      "seagrass"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "braided_wick": {
+    "kind": "item",
+    "ingredients": [
+      "string",
+      "honeycomb"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "root_spool": {
+    "kind": "item",
+    "ingredients": [
+      "stick",
+      "hanging_roots"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "mirror_shard": {
+    "kind": "item",
+    "ingredients": [
+      "glass",
+      "quartz"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "bell_blank": {
+    "kind": "item",
+    "ingredients": [
+      "gold_nugget",
+      "iron_ingot"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "copper_vane": {
+    "kind": "item",
+    "ingredients": [
+      "copper_ingot",
+      "feather"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "star_lens": {
+    "kind": "item",
+    "ingredients": [
+      "amethyst_shard",
+      "glowstone_dust"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "bog_cauldron": {
+    "kind": "block",
+    "ingredients": [
+      "cauldron",
+      "slime_ball",
+      "charcoal"
+    ],
+    "light": 11,
+    "count": 1
+  },
+  "ember_cauldron": {
+    "kind": "block",
+    "ingredients": [
+      "cauldron",
+      "magma_cream",
+      "charcoal"
+    ],
+    "light": 11,
+    "count": 1
+  },
+  "kettle_corner": {
+    "kind": "block",
+    "ingredients": [
+      "iron_ingot",
+      "blackstone",
+      "copper_ingot"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "kettle_rim": {
+    "kind": "block",
+    "ingredients": [
+      "iron_ingot",
+      "blackstone",
+      "bone"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "midnight_brew": {
+    "kind": "block",
+    "ingredients": [
+      "cauldron",
+      "amethyst_shard",
+      "soul_sand"
+    ],
+    "light": 14,
+    "count": 1
+  },
+  "hanging_vials": {
+    "kind": "block",
+    "ingredients": [
+      "chain",
+      "glass_bottle",
+      "glass_bottle",
+      "glow_berries"
+    ],
+    "light": 6,
+    "count": 1
+  },
+  "bone_chimes": {
+    "kind": "block",
+    "ingredients": [
+      "bone",
+      "bone",
+      "string",
+      "copper_ingot"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "rib_fence": {
+    "kind": "block",
+    "ingredients": [
+      "bone_block",
+      "bone",
+      "spruce_fence"
+    ],
+    "light": 0,
+    "count": 3
+  },
+  "skull_altar": {
+    "kind": "block",
+    "ingredients": [
+      "bone_block",
+      "blackstone",
+      "redstone"
+    ],
+    "light": 4,
+    "count": 1
+  },
+  "shrunken_head": {
+    "kind": "block",
+    "ingredients": [
+      "carved_pumpkin",
+      "string",
+      "brown_wool"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "thorn_head": {
+    "kind": "block",
+    "ingredients": [
+      "carved_pumpkin",
+      "string",
+      "moss_block"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "drying_herbs": {
+    "kind": "block",
+    "ingredients": [
+      "string",
+      "fern",
+      "sweet_berries"
+    ],
+    "light": 0,
+    "count": 2
+  },
+  "spirit_lantern": {
+    "kind": "block",
+    "ingredients": [
+      "soul_lantern",
+      "bone",
+      "chain"
+    ],
+    "light": 12,
+    "count": 1
+  },
+  "poppet_shrine": {
+    "kind": "block",
+    "ingredients": [
+      "@stitched_poppet",
+      "dark_oak_planks"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "stitched_poppet": {
+    "kind": "item",
+    "ingredients": [
+      "wheat",
+      "string",
+      "red_wool"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "bone_rattle": {
+    "kind": "item",
+    "ingredients": [
+      "bone",
+      "dried_kelp",
+      "gold_nugget"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "ward_bundle": {
+    "kind": "item",
+    "ingredients": [
+      "leather",
+      "feather",
+      "lapis_lazuli"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "ghost_vial": {
+    "kind": "item",
+    "ingredients": [
+      "glass_bottle",
+      "glow_berries",
+      "sugar"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "briar_vial": {
+    "kind": "item",
+    "ingredients": [
+      "glass_bottle",
+      "sweet_berries",
+      "sugar"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "dream_vial": {
+    "kind": "item",
+    "ingredients": [
+      "glass_bottle",
+      "amethyst_shard",
+      "sugar"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "tooth_necklace": {
+    "kind": "item",
+    "ingredients": [
+      "bone",
+      "leather",
+      "string"
+    ],
+    "light": 0,
+    "count": 1
+  },
+  "blood_ashlar": {
+    "kind": "block",
+    "ingredients": [
+      "deepslate_bricks",
+      "red_dye"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "blood_flagstone": {
+    "kind": "block",
+    "ingredients": [
+      "polished_deepslate",
+      "red_dye"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "blood_column": {
+    "kind": "block",
+    "ingredients": [
+      "polished_basalt",
+      "blackstone"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "blood_capital": {
+    "kind": "block",
+    "ingredients": [
+      "polished_basalt",
+      "gold_nugget"
+    ],
+    "light": 0,
+    "count": 4
+  },
+  "blood_channel": {
+    "kind": "block",
+    "ingredients": [
+      "redstone",
+      "polished_deepslate",
+      "flint"
+    ],
+    "light": 3,
+    "count": 4
+  },
+  "blood_elbow": {
+    "kind": "block",
+    "ingredients": [
+      "redstone",
+      "polished_deepslate",
+      "brick"
+    ],
+    "light": 3,
+    "count": 4
+  },
+  "blood_seal": {
+    "kind": "block",
+    "ingredients": [
+      "redstone",
+      "gold_nugget",
+      "polished_deepslate"
+    ],
+    "light": 6,
+    "count": 1
+  },
+  "blood_font": {
+    "kind": "block",
+    "ingredients": [
+      "cauldron",
+      "redstone_block",
+      "gold_nugget"
+    ],
+    "light": 10,
+    "count": 1
+  },
+  "blood_sconce": {
+    "kind": "block",
+    "ingredients": [
+      "redstone_torch",
+      "iron_nugget",
+      "blackstone"
+    ],
+    "light": 12,
+    "count": 2
+  },
+  "blood_reliquary": {
+    "kind": "block",
+    "ingredients": [
+      "bone_block",
+      "gold_nugget",
+      "redstone"
+    ],
+    "light": 7,
+    "count": 1
+  },
+  "blood_standard": {
+    "kind": "block",
+    "ingredients": [
+      "red_wool",
+      "string",
+      "gold_nugget"
+    ],
+    "light": 0,
+    "count": 2
+  },
+  "blood_oculus": {
+    "kind": "block",
+    "ingredients": [
+      "red_stained_glass",
+      "glowstone_dust",
+      "blackstone"
+    ],
+    "light": 9,
+    "count": 2
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "structures": [
+    {
+      "structure": "seven_kettles:mother_midnight_hut",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 26,
+    "separation": 10,
+    "salt": 712040,
+    "exclusion_zone": {
+      "other_set": "minecraft:swamp_huts",
+      "chunk_count": 6
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      31.860000000000003,
+      41.89,
+      91.45
+    ],
+    "target": [
+      0,
+      29.5,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "2890017e-5c9e-5893-8331-8f7ad98ccde3",
+        "name": "animation.wizard.idle",
+        "length": 3.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "7f3d7a96-c603-56a2-b70f-7ae70ba9c3f7",
+        "name": "animation.wizard.walk",
+        "length": 1.2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "62a9a71d-c97a-5004-a4c5-2cda3330e548",
+        "name": "animation.wizard.run",
+        "length": 0.8,
+        "loop": "loop"
+      },
+      {
+        "uuid": "5927d026-e5f0-5c41-a064-50a851bc18b3",
+        "name": "animation.wizard.hurt",
+        "length": 0.5,
+        "loop": "once"
+      },
+      {
+        "uuid": "79aacf07-0ae6-5b35-99a9-d79d6bd458fe",
+        "name": "animation.wizard.death",
+        "length": 1.4,
+        "loop": "once"
+      },
+      {
+        "uuid": "26e0f37a-9483-5799-bd81-f6db15448e24",
+        "name": "animation.wizard.attack",
+        "length": 1.25,
+        "loop": "once"
+      },
+      {
+        "uuid": "fe00c5d2-d126-5f21-8e3e-48225a026053",
+        "name": "animation.wizard.look_at",
+        "length": 4,
+        "loop": "loop"
+      },
+      {
+        "uuid": "5cb82bed-d755-5c36-950a-bad73f991518",
+        "name": "animation.wizard.fidget",
+        "length": 2,
+        "loop": "loop"
+      },
+      {
+        "uuid": "7eb88e6b-eec1-5d7e-8fba-cf6108818db7",
+        "name": "animation.wizard.work_table",
+        "length": 1.5,
+        "loop": "loop"
+      },
+      {
+        "uuid": "623c789a-dc45-55ba-9a5e-734d304cc815",
+        "name": "animation.wizard.cast",
+        "length": 2.65,
+        "loop": "once"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "2be67c41-9c8f-59c4-897e-4280c8d5deca",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.wizard.idle",
+  "time": 0
+}

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/ashlar"
+    },
+    "facing=east": {
+      "model": "veilstone:block/ashlar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/ashlar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/ashlar",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/ashlar",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/ashlar",
+      "x": 90
+    }
+  }
+}

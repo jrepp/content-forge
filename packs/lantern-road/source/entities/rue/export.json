@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "f546b592",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "rue",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "files": {
+    "source.bbmodel": "99977fe47d816ae9d8f26103ed6f54ead18d4d3350a09c6f5a919feef5cf189a",
+    "fixture.geo.json": "b924e9e0755ee71a1417792a46cd22c214a849a9db1330d632b231171230951c",
+    "fixture.animation.json": "104760e4890f404d03111c09346aad94b3b7cac3877adfbdbdd7e043329a2aaa",
+    "studio.png": "13b7f14965e1b7b82bf3e18d320b5c8023d3caa415806bbf6398182d5ec647db",
+    "studio.json": "71c736dd044d50e18b8af792d92cc3b220ee06031e2a5b558338f9149601f75e",
+    "textures/texture-01.png": "f5036d5d22cf72e0b988c500ac7d82da7f02f7040ef69eb06f5cf64da32108ad"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/moth"
+    },
+    "facing=east": {
+      "model": "veilstone:block/moth",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/moth",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/moth",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/moth",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/moth",
+      "x": 90
+    }
+  }
+}

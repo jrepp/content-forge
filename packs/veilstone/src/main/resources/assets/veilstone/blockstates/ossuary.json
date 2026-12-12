@@ -1,0 +1,27 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "veilstone:block/ossuary"
+    },
+    "facing=east": {
+      "model": "veilstone:block/ossuary",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "veilstone:block/ossuary",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "veilstone:block/ossuary",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "veilstone:block/ossuary",
+      "x": 270
+    },
+    "facing=down": {
+      "model": "veilstone:block/ossuary",
+      "x": 90
+    }
+  }
+}

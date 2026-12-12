@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "revision": "6210eec8",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "clover",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "files": {
+    "source.bbmodel": "54830044189602076a01b1d7efb161a1a77ba5af0e52cc21e9d198d5dd444de0",
+    "fixture.geo.json": "6e68901a811cd5a3e3209b3f1523cb365598b4fc05ce3d2df6af8a2830217de4",
+    "fixture.animation.json": "4facd0bfcf245926d35c4b6ccbbbc7cc4b7c1b305243bad5d7e238d7fe7487cd",
+    "studio.png": "81f47d67df05d7117f1d77bf7a934b741f715dc7c5126601a856b2f50fb53340",
+    "studio.json": "bf6f6e8462960b142e10edff5a626bf95aafd0693c93b0c6db1155619fe8bbaf",
+    "textures/texture-01.png": "7cf1e38f3323233a6b42c8922dc67ef594bfa39e0cbd376f3308656cf8594336"
+  }
+}

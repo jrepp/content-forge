@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "school": "Blood ritual magic",
+  "silhouette": "Ritual horns, crimson stole and orbiting blood vials",
+  "behavior": "Siphon pulses, three tolls and interruptible self-healing",
+  "palette": {
+    "robe": "#321f35",
+    "hat": "#8f293a",
+    "accent": "#df7890"
+  }
+}
