@@ -159,9 +159,9 @@ async function review(data,params,sample,ticket,inventory){
     const site=!sample&&params.get('site');
     const go=(name,i,track)=>route({...(sample?{sample:id,mode:data.mode||''}:{pack,id}),...reviewContext(params),clip:name,...(track?{track}:{}),...(i===undefined?{}:{pose:i})});
     const c=params.get('clip')?clips.find(x=>x.name===params.get('clip')):clips.find(x=>pretty(x.name)==='walk')??clips[0];
-    const head=(site?'<p>Related template · '+esc(site)+' · Your placement settings remain in the original tab.</p>':'')+
+    const head=(site?'<p>Related template · '+esc(site)+'</p>':'')+
         `<div class="between review-title"><div><div class="eyebrow">${sample?'Practice · no workspace writes':'Live review'} · ${esc(pack)} / ${esc(id)} · ${esc(source.slice(0,10))}</div>
-        <h1>${esc(c?pretty(c.name):'Preview unavailable')}</h1></div><div class="row">${sample?link('#start','Exit sample'): '<a class="btn" id="backQueue" href="#queue">Review queue</a>'+(pack===draftPack?'':link('/assets'+route({pack,kind:'geometries',character:id}),'Asset details'))}</div></div>`;
+        <h1>${esc(c?pretty(c.name):'Preview unavailable')}</h1></div><div class="row">${sample?link('#start','Exit sample'): '<a class="btn" id="backQueue" href="#queue">Review queue</a>'+link(studioURL(pack,'motion'),'Studies')+([draftPack,'core'].includes(pack)?'':link('/assets'+route({pack,kind:'geometries',character:id}),'Asset details'))}</div></div>`;
     if(!c){
         main.innerHTML=head+'<p>Check the retained source and render the current revision. Earlier decisions remain available below.</p><div class="row">'+
             clips.map(x=>link(go(x.name),pretty(x.name))).join('')+'</div><div id="renders"></div><div id="history"></div>';
@@ -360,7 +360,8 @@ async function show(){
     clearInterval(timer);clearTimeout(poll);timer=null;
     const root=location.pathname==='/';
     const hash=location.hash.slice(1)||(root?'workspace':'queue'),params=new URLSearchParams(hash);
-    if(root && location.hash){
+    const studioPage=hash==='workspace'||params.has('studio');
+    if(root && location.hash&&!studioPage){
         if(!params.has('id')&&!['queue','filter','import','invite','packs','world','sample','try','map','start'].some(k=>params.has(k))){
             location.replace('/assets'+location.hash);
             return;
@@ -368,7 +369,7 @@ async function show(){
         history.replaceState(null,'','/journey'+location.hash);
     }
     const guide=hash==='map'||hash==='start'||params.has('try')||params.has('sample');
-    const active=guide?'/docs':root&&!location.hash?'/':hash==='world'?'/journey#world':'/journey#queue';
+    const active=guide?'/docs':studioPage?'/':hash==='world'?'/journey#world':'/journey#queue';
     for(const a of document.querySelectorAll('nav a'))a.classList.toggle('active',a.getAttribute('href')===active);
     main.innerHTML='<p>Opening workspace…</p>';
     main.focus({preventScroll:true});scrollTo(0,0);
@@ -377,8 +378,8 @@ async function show(){
         if(version!==ticket)return;
         person=identity.person;
         $('#account').textContent=person?person.name+' · Sign out':'Sign in';
-        if(!identity.authenticated&&!person&&hash==='workspace')return location.replace('/assets');
-        if(hash==='workspace'&&person)return workspace(ticket);
+        if(!identity.authenticated&&!person&&studioPage)return location.replace('/assets');
+        if(studioPage&&person)return await workspace(ticket,params);
         if(hash==='map')return mapScreen();
         if(params.has('try'))return practice(params.get('try'));
         if(hash==='start'||params.has('sample')){

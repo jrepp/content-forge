@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import {sha256} from '../asset-files.mjs';
 import {loadConfig} from '../config.mjs';
 import {selectContentPack} from '../content-packs.mjs';
-import {renderCharacterSheets} from './character-sheets.mjs';
+import {renderCharacterSheets} from './sheet-renderer.mjs';
 import {keyPlan} from '../review/animation-keys.mjs';
 import {composeNative} from '../review/minosoft-sheets.mjs';
 import {NativeRender,character,inputs,bounded} from './native-render.mjs';
@@ -26,7 +26,8 @@ function nativeInputs(pack,actor){
     return bundle;
 }
 function sheetFiles(data){
-    return [data.turnaround,...data.clips,...data.clips.flatMap(c=>c.keys?[c.keys]:[])];
+    return [data.turnaround,...data.clips,...data.clips.flatMap(c=>c.keys?[c.keys]:[]),
+        ...data.clips.filter(c=>c.playback).map(c=>({sheet:c.playback.file,sha256:c.playback.sha256}))];
 }
 function verify(data,actor,backend,pack){
     check(data.schema===1&&data.pack===actor.pack&&data.id===actor.id&&data.backend===backend,'Wrong sheet identity');
@@ -77,10 +78,26 @@ export class CharacterReview {
             version=bounded(root,pointer,128).toString();
             check(new RegExp('^'+backend+'-[0-9a-f-]{36}$').test(version),'Invalid version');
         }
-        const path=join(root,version);
-        if(!existsSync(path))return null;
-        const data=JSON.parse(bounded(path,'manifest.json',524288));
-        return {path,data:verify(data,actor,backend,owner)};
+        const local=join(root,version);
+        const published=join(this.config.repoRoot,'published-studies',actor.pack,actor.id,backend);
+        const producer=join(this.config.repoRoot,'producers/blockbench/entities',actor.id,'previews',backend==='minosoft'?'minosoft':'');
+        // Releases supersede legacy seeded caches. A render made on this host
+        // takes precedence until its source or export becomes stale.
+        const paths=owner.kind==='draft'?[local]:existsSync(join(local,'workspace-render'))?
+            [local,published]:[published,local];
+        if(owner.kind==='mod')paths.push(producer);
+        let error;
+        for(const path of paths){
+            if(!existsSync(join(path,'manifest.json')))continue;
+            try{return {path,data:this.verifyStudy(ctx,backend,path)};}
+            catch(e){error??=e;}
+        }
+        if(error)throw error;
+        return null;
+    }
+    files(data){return sheetFiles(data);}
+    verifyStudy({actor,owner},backend,path){
+        return verify(JSON.parse(bounded(path,'manifest.json',524288)),actor,backend,owner);
     }
     list({pack,id}){
         const ctx=this.lookup(pack,id),sheets=[],issues=[];
@@ -93,7 +110,9 @@ export class CharacterReview {
     image({pack,id,backend,sheet,sha256:expected}){
         const current=this.current(this.lookup(pack,id),backend);
         check(current,'No current preview');
-        const {data,path}=current;
+        return this.readImage(current,sheet,expected);
+    }
+    readImage({data,path},sheet,expected){
         check(sheetFiles(data).some(s=>s.sheet===sheet&&s.sha256===expected),'Unknown or outdated sheet');
         const bytes=bounded(path,sheet,16777216);
         check(bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a'&&sha256(bytes)===expected,'Invalid sheet bytes');
@@ -128,6 +147,10 @@ export class CharacterReview {
         const result=JSON.parse(bounded(output,'manifest.json',524288));
         verify(result,this.lookup(actor.pack,actor.id).actor,backend,owner);
         for(const f of sheetFiles(result))check(sha256(bounded(output,f.sheet,16777216))===f.sha256,'Sheet hash mismatch');
+        this.activate(ctx,backend,version);
+    }
+    activate({root},backend,version){
+        writeFileSync(join(root,version,'workspace-render'),'');
         const temp=join(root,version+'.tmp');
         writeFileSync(temp,version);renameSync(temp,join(root,backend+'.current'));
     }

@@ -160,6 +160,28 @@ try{
     assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
     assert.equal(await e('!!document.querySelector("#importer, #wizard, .map")'),false);
     assert.ok(await e('!!document.querySelector("#collections a[href*=structures]")'));
+    await click('#studioNav a[href*="studio=ashen_winter"]');await wait('.shelf');
+    assert.equal(await e("$('#studioTitle').textContent"),'Ashen Winter');
+    await click('#studioNav a[href*="area=motion"]');await wait('.studyLine canvas');
+    await until(()=>e("document.querySelector('.studyLine canvas')?.getContext('2d').getImageData(0,0,144,144).data.some(x=>x)"),'loaded study',90);
+    await e("$('#studySearch').value='slash';$('#studySearch').dispatchEvent(new Event('input'))");
+    assert.match(await e("$('#strips').textContent"),/ash regent.*slash/i);
+    for(const width of [320,768,1366]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
+        assert.equal(await e('document.documentElement.scrollWidth'),width);
+    }
+    await click('.poses a:nth-child(4)');await wait('#play:enabled');
+    assert.match(await e('location.hash'),/ash_regent.*slash.*pose=3/);
+    await send('Page.navigate',{url:new URL('/#studio=ashen_winter&area=build',url).href});
+    await wait('#focus .shelf');
+    assert.match(await e("$('#focus').textContent"),/geckolib/);
+    await click('#studioNav a[href*="area=world"]');await wait('.site');
+    assert.match(await e("$('.site').textContent"),/ash regent/);
+    await until(()=>e("$('.examples img')?.naturalWidth>0"),'arena preview',120);
+    await click('#studioNav a[href*="area=art"]');await wait('#focus a[href*=textures]');
+    await until(()=>e("$('.examples img')?.naturalWidth>0"),'texture preview',120);
+    await click('#studioNav a[href*="area=quality"]');await wait('#focus a[href*=ungraded]');
+    await click('#studioNav a[href*="area=overview"]');await wait('.cast a');
     await click('.cast a');await wait('#play:enabled');
     assert.match(await e('location.href'),/journey#pack=.*&id=.*&clip=/);
     await click('nav a[href="/docs"]');await wait('#motion h2');

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {catalogOptions,discoverContentPacks,selectContentPack,contentRequests} from '../content-packs.mjs';
 import {sample} from '../placement.mjs';
+import {studio} from './studio.mjs';
 import {Registry} from './registry.mjs';
 import {ModAudit,csv} from './mod-audit.mjs';
 import {worldgenPanel,saveWorldgen,exportWorldgen,placements,exportPlacements} from './worldgen.mjs';
@@ -22,6 +23,7 @@ import {randomUUID} from 'node:crypto';
 const staticFiles = new Map([['/registry.js',['registry.js','text/javascript']],['/audit.js',['audit.js','text/javascript']],['/worldgen.js',['worldgen.js','text/javascript']],['/assets', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']], ['/style.css', ['style.css', 'text/css']]]);
 for(const [path,file,type] of [
     ['/review-board.js','review-board.js','text/javascript'],['/review-board.css','review-board.css','text/css'],
+    ['/studio.js','studio.js','text/javascript'],
     ['/','journey.html','text/html'],['/workspace.js','workspace.js','text/javascript'],
     ['/docs','../../docs/animation-journey/guides.html','text/html'],
     ['/docs/','../../docs/animation-journey/guides.html','text/html'],
@@ -120,6 +122,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             if (req.method === 'GET' && path === '/api/construction') return send(200, constructionDashboard(store.repoRoot));
             const constructionReview = path.match(/^\/api\/construction\/reviews\/([a-z0-9-]+)$/);
             if (req.method === 'GET' && constructionReview) return send(200, constructionReport(store.repoRoot, constructionReview[1]).bytes, 'text/html', {'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; object-src 'none'"});
+            if(req.method==='GET'&&path==='/api/design-areas'){identity();return send(200,studio(packConfig));}
             if(req.method==='GET' && path==='/api/content-packs')return send(200,{schema:1,packs:discoverContentPacks(packConfig).map(({id,kind,name})=>({id,kind,name}))});
             if(req.method==='GET' && path==='/api/content-requests') {
                 const id=new URL(req.url,`http://${host}`).searchParams.get('pack') || 'core';

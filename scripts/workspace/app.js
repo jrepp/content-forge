@@ -326,6 +326,11 @@ function initAssetSheet() {
             status.textContent = data.total ? `${data.pack || 'core'} · ${offset + 1}–${offset + data.assets.length} of ${data.total.toLocaleString()} assets` : 'No assets match. Clear or adjust filters.';
             previous.disabled = offset === 0; next.disabled = offset + data.assets.length >= data.total;
             const share = currentFilters(); share.delete('offset'); if(!document.querySelector('#mod-audit details[open],#registry details[open]'))history.replaceState(null, '', '#' + share);
+            if(initial.has('target')&&data.pack===initial.get('pack')){
+                const match=data.assets.find(a=>a.target===initial.get('target'));
+                initial.delete('target');
+                if(match)show(match);
+            }
             const requested=initial.get('character');
             if(requested&&data.pack===initial.get('pack')){
                 const match=data.assets.find(a=>a.family===requested&&['geometries','animations'].includes(a.kind));

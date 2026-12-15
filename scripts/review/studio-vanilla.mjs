@@ -1,6 +1,10 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 
 const materials = {
+    blue_ice:0x608ac8,packed_ice:0x96b9dc,snow_block:0xeaf1f4,snow:0xeaf1f4,
+    obsidian:0x211c32,crying_obsidian:0x4d326e,basalt:0x474958,blackstone:0x292630,
+    polished_blackstone_bricks:0x38323f,deepslate_tiles:0x292933,bone_block:0xd3ceb7,
+    smooth_quartz:0xeae7dd,quartz_block:0xded9ce,calcite:0xc6c8ce,soul_lantern:0x39465a,
     bricks:0x995c4d,moss_block:0x56663b,azalea:0x58703e,flowering_azalea:0x865e77,
     polished_deepslate:0x47434c,dark_oak_wood:0x422c20,water:0x325461,dirt:0x805c41,
     grass_block:0x73824c,dark_oak_fence:0x493225,dark_oak_fence_gate:0x5f4433,
@@ -30,6 +34,12 @@ export function renderVanillaState({Name,Properties={}},textures) {
         }));
         return {from,to,faces,apply:{y:yaw}};
     };
+    if(id==='snow')return [box([0,0,0],[16,2*Number(Properties.layers??1),16])];
+    if(id==='soul_lantern'){
+        const y=Properties.hanging==='true'?5:0;
+        return [box([5,y,5],[11,y+2,11]),box([5,y+2,5],[11,y+7,11],0x65f0f0),
+            box([5,y+7,5],[11,y+9,11]),box([7,y+9,7],[9,y+11,9])];
+    }
     if (id==='dark_oak_fence') {
         const parts=[box([6,0,6],[10,16,10])];
         for (const y of [6,12]) {

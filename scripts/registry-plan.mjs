@@ -23,7 +23,7 @@ export function registryPlan(config){
         else {
             mods.push(p.id);
             const artifact=read(join(p.root,'content-pack.json')).artifact;
-            sources.set(p.id,artifact?{kind:'mod',path:containedPath(p.root,artifact)}:{kind:'resources',id:p.id,path:p.resources});
+            sources.set(p.id,artifact?{kind:'mod',id:p.id,path:containedPath(p.root,artifact)}:{kind:'resources',id:p.id,path:p.resources});
         }
     }
     const ids=new Set();

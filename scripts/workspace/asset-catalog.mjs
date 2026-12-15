@@ -276,3 +276,14 @@ export class AssetCatalog {
         });
     }
 }
+
+export function coreKindCounts(config){
+    const kinds={};
+    const path=join(config.repoRoot,'db/asset-index.db');
+    if(!existsSync(path))throw Error('Core index unavailable');
+    const db=new DatabaseSync(path,{readOnly:true});
+    try{
+        for(const {kind,count} of db.prepare('SELECT kind,count(*) count FROM assets GROUP BY kind').all())kinds[kind]=count;
+    }finally{db.close();}
+    return kinds;
+}

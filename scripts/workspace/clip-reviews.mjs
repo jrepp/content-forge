@@ -96,6 +96,11 @@ export class ClipReviews{
         const {sheets,issues,job}=this.characters.list({pack,id});
         const history=this.history(pack,id);
         const clips=clipsFor(sheets,actor.sourceSha256);
+        // Optional playback is a convenience copy, never part of review evidence.
+        for(const clip of clips){
+            const play=sheets.find(s=>s.backend==='blockbench')?.clips.find(c=>c.name===clip.name)?.playback;
+            if(play)clip.movie={backend:'blockbench',sheet:play.file,sha256:play.sha256};
+        }
         const assignments=new Map(this.db.prepare('SELECT clip,record FROM clip_assignments WHERE pack=? AND actor=?')
             .all(pack,id).map(r=>[r.clip,JSON.parse(r.record)]));
         for(const c of clips){
@@ -127,7 +132,8 @@ export class ClipReviews{
                 for(const id of ids){
                     try{
                         const {clips,issues,job}=this.actor(p.id,id);
-                        items.push({pack:p.id,id,issues,job,clips:clips.map(({name,status,paired,head,assignment,changed,views})=>({
+                        items.push({pack:p.id,id,issues,job,clips:clips.map(({name,status,paired,head,assignment,changed,views,keyViews,movie})=>({movie,
+                            keyViews:keyViews?.map(({backend,sheet,sha256,times})=>({backend,sheet,sha256,times})),
                             name,status,paired,head,assignment,changed,
                             views:views.map(({backend,sheet,sha256,times,length})=>({backend,sheet,sha256,times,length}))
                         }))});
