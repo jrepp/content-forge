@@ -109,6 +109,18 @@ export class AssetCatalog {
         check(row, `Unknown indexed asset: ${target}`);
         return {...JSON.parse(row.record), properties: JSON.parse(row.properties), tags: JSON.parse(row.tags)};
     }
+    imageBytes(target){
+        check(typeof target==='string'&&target.endsWith('.png'),'Image target must be a catalog PNG');
+        if(this.contentPack?.kind==='mod')this.asset(target);
+        else{
+            // Each gallery page requests dozens of images. Check membership
+            // directly without restatting the entire core library per image.
+            const db=new DatabaseSync(this.indexPath,{readOnly:true});
+            try{check(db.prepare('SELECT 1 FROM assets WHERE target=?').get(target),'Unknown indexed asset: '+target);}
+            finally{db.close();}
+        }
+        return this.bytes(target);
+    }
     bytes(target) {
         const path = containedPath(this.outDir, target), rel = relative(realpathSync(this.outDir), realpathSync(path));
         check(rel && !rel.startsWith('../') && rel !== '..', 'Asset escapes output root');
@@ -277,12 +289,17 @@ export class AssetCatalog {
     }
 }
 
-export function coreKindCounts(config){
+export function coreKindCounts(config,textures){
     const kinds={};
     const path=join(config.repoRoot,'db/asset-index.db');
     if(!existsSync(path))throw Error('Core index unavailable');
     const db=new DatabaseSync(path,{readOnly:true});
     try{
+        if(textures){
+            for(const {target,family} of db.prepare("SELECT target,family FROM assets WHERE kind='textures' ORDER BY target").iterate()){
+                textures.push({target,family:family||target.split('/').at(-1).replace(/\.png$/,'')});
+            }
+        }
         for(const {kind,count} of db.prepare('SELECT kind,count(*) count FROM assets GROUP BY kind').all())kinds[kind]=count;
     }finally{db.close();}
     return kinds;

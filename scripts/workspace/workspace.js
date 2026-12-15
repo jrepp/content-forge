@@ -3,16 +3,24 @@ async function workspace(ticket,params){
     const resume=localStorage.getItem('forge.resume.'+person.id);
     const scope=params.get('studio')||'';
     const area=params.get('area')||'overview';
+    const actions={
+        overview:['/journey'+route({queue:scope}),'Review animations'],
+        art:['/assets#families','Edit asset families'],
+        build:['/assets#registry','Mod registry'],
+        quality:['/journey'+route({queue:scope,filter:'Mine'}),'My assignments'],
+        motion:['/journey'+route({queue:scope}),'Review queue']
+    };
+    const [url,action]=Object.hasOwn(actions,area)?actions[area]:actions.overview;
     main.innerHTML=`<div class="between"><h1 id="studioTitle">Workspace</h1><div class="row">
-        ${person.role==='author'?link('/journey#import','Import .bbmodel'):''}
-        <a class="btn primary" href="/journey${esc(route({queue:scope}))}">Review animations →</a></div></div>
+        ${person.role==='author'&&['overview','motion'].includes(area)?link('/journey#import','Import .bbmodel'):''}
+        ${area==='world'?'':`<a class="btn primary" href="${esc(url)}">${action} →</a>`}</div></div>
         <div id="studioNav"></div><div id="focus"></div>
         <section id="motion" aria-label="Animation previews"><p role="status">Loading characters…</p></section>
         <section id="collections"></section>
         <div class="row">${link('/assets','Asset library')}${link('/assets#families','Asset families')}
         ${link('/assets#registry','Mod registry')}${link('/assets#audit','Inventory and audits')}</div>`;
     let data,model;
-    try{[data,model]=await Promise.all([request('/api/clips'),request('/api/design-areas')]);}
+    try{[data,model]=await Promise.all([request('/api/clips'),request('/api/design-areas?'+new URLSearchParams({area}))]);}
     catch(error){
         if(ticket===version){
             $('#motion').innerHTML='<p role="alert">'+esc(error.message)+'</p><button>Retry</button>';

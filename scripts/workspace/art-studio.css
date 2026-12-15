@@ -1,0 +1,14 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+.art-query{width:280px;padding:10px;border-radius:8px;border:1px solid var(--edge);background:var(--tile);color:var(--ink);font:inherit}
+.art-grid.examples{grid-template-columns:repeat(auto-fill,minmax(min(144px,100%),1fr));gap:12px}
+.art-tile,.art-compare-card{position:relative;min-width:0;border:1px solid var(--edge);border-radius:8px;padding:8px;background:var(--tile)}
+.art-tile:has(:checked){border-color:var(--mint);background:var(--deep)}
+.art-tile a,.art-tile small,.art-tile strong{display:block;overflow-wrap:anywhere}
+.art-tile strong{margin-top:8px}
+.art-select{position:absolute;right:8px;top:8px;background:var(--tile);padding:4px;border-radius:4px;cursor:pointer}
+.art-select input{width:18px;height:18px;accent-color:var(--mint)}
+.art-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:12px;margin:16px 0}
+.art-compare-card img{width:100%;height:180px;object-fit:contain;image-rendering:pixelated;background:var(--bg)}
+.art-palette{display:flex;gap:4px;flex-wrap:wrap}
+.art-palette span{width:20px;height:20px;border-radius:10px;border:1px solid var(--muted)}
+.art-more{margin:16px 0}

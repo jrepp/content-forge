@@ -1,0 +1,25 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+.motionControls{align-items:center;margin:12px 0}
+.motionControls label{display:flex;align-items:center;gap:8px;min-width:min(360px,65vw)}
+#motionScrub{width:min(320px,50vw);accent-color:var(--mint)}
+#rendererFilter{font:inherit;color:var(--ink);background:var(--tile);border:1px solid var(--edge);border-radius:8px;padding:8px;max-width:100%}
+.poses a.is-current{outline:2px solid var(--mint);outline-offset:1px}
+.studyLine small{display:block;margin-bottom:6px}
+@media(max-width:620px){.motionControls{align-items:stretch;flex-wrap:wrap}.motionControls label{width:100%;min-width:0}#motionScrub{flex:1;min-width:0}}
+.motionCurrent{width:min(180px,48vw);margin:8px 0;background:var(--bg);border-radius:8px;overflow:hidden}
+.motionCurrent canvas{display:block;width:100%;height:auto;aspect-ratio:1}
+
+@media(min-width:960px){
+    .studyLine{display:grid;grid-template-columns:156px minmax(0,1fr);column-gap:16px;align-items:center}
+    .studyLine small{grid-column:1/-1}
+    .motionCurrent{width:100%;margin:0}
+}
+.compareGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(256px,100%),1fr));gap:12px}
+.compareGrid .study{display:flex;flex-direction:column;padding:12px;margin-bottom:0}
+.compareGrid .studyLine{display:block}
+.compareGrid .motionCurrent{width:100%;max-width:240px;margin:auto}
+.compareGrid .poses{display:none}
+.compareGrid .between{display:contents}
+.compareGrid .between .row{order:1;gap:6px;margin-top:12px}
+.compareGrid .between .btn{padding:4px 6px}
+#motionLayout[aria-pressed=true]{color:var(--mint);border-color:var(--mint)}

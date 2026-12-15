@@ -132,7 +132,7 @@ export class ClipReviews{
                 for(const id of ids){
                     try{
                         const {clips,issues,job}=this.actor(p.id,id);
-                        items.push({pack:p.id,id,issues,job,clips:clips.map(({name,status,paired,head,assignment,changed,views,keyViews,movie})=>({movie,
+                        items.push({pack:p.id,id,issues,job,clips:clips.map(({name,status,paired,head,assignment,changed,views,keyViews,movie,fingerprint})=>({movie,fingerprint,
                             keyViews:keyViews?.map(({backend,sheet,sha256,times})=>({backend,sheet,sha256,times})),
                             name,status,paired,head,assignment,changed,
                             views:views.map(({backend,sheet,sha256,times,length})=>({backend,sheet,sha256,times,length}))

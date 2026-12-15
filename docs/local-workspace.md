@@ -246,18 +246,25 @@ characters and modpack memberships together. Choose **All packs** to
 compare the same type of work across owners. These areas change the tools
 in view. Workspace permissions still control writes.
 
-- **Animator** shows matched strips, authored keys, turns and any available
-  playback. Search for a motion such as walk, then select a frame to open
-  review at that sample. Use the review queue to assign a pose or record a
-  decision.
-- **Asset artist** opens textures, geometry, block states and grades.
-- **World builder** connects structure previews, placement settings and the
-  actors declared for a site.
-- **Reviewer** collects assignments, requested changes, rechecks and asset
-  grades. A clip decision and an asset grade remain separate records.
-- **Pack maintainer** resolves configured bundle membership and shared
-  sources. Use the registry scan to check actual installed versions and
-  dependencies.
+- **Animator** opens strips with individual pose links. Choose a motion
+  chip for an exact match across characters. Use **Compare grid** and
+  **Play all** to watch the displayed samples together. One comparison
+  cycle lasts 2.4 seconds regardless of the original clip duration. Open
+  **Review** to inspect actual timing, authored keys or a turnaround.
+- **Asset artist** lets you search textures, select up to four across
+  packs and compare their dimensions and sampled colors. Sampling skips
+  nearly transparent pixels and uses at most 128 × 128 samples. Open
+  a tile for its catalog record or **Models and grades** for pack tools.
+- **World builder** lists the indexed structures, including sites without
+  actors. Search for a character or structure, switch between exterior
+  and cutaway views, or sort by block count or height. Each site links
+  to its grade and any actors declared for review.
+- **Reviewer** prioritizes assignments, session drafts and requested
+  changes. Choose a status to narrow the list, then open a row to review
+  its evidence. Asset grades are separate from clip decisions.
+- **Pack maintainer** compares configured source membership between two
+  builds. Select a source to see which builds include it. Run a registry
+  scan to check actual installed versions and dependencies.
 
 The command below renders a fresh study into a new output directory and
 registers the verified result in the local workspace automatically.

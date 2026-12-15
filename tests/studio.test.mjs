@@ -45,3 +45,16 @@ test('only verified, referenced studies publish and a failed import leaves the c
     assert.equal(review.current(ctx,'blockbench').path,current);
     assert.throws(()=>registerStudy(review,pack,'raven',source),/identity/);
 });
+
+test('only the artist view loads the texture directory and preserves exact pack targets',()=>{
+    const config={repoRoot};
+    assert.ok(studio(config).packs.every(p=>p.textures===undefined));
+    const art=studio(config,'art');
+    const winter=art.packs.find(p=>p.id==='ashen_winter');
+    assert.equal(winter.textures.length,winter.kinds.textures);
+    assert.ok(winter.textures.some(t=>t.target==='assets/ashen_winter/textures/entity/raven.png'));
+    for(const p of art.packs)for(const t of p.textures){
+        assert.match(t.target,/^assets\/[^/]+\/textures\/.+\.png$/);
+        assert.ok(t.family);
+    }
+});

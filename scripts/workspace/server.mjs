@@ -24,6 +24,13 @@ const staticFiles = new Map([['/registry.js',['registry.js','text/javascript']],
 for(const [path,file,type] of [
     ['/review-board.js','review-board.js','text/javascript'],['/review-board.css','review-board.css','text/css'],
     ['/studio.js','studio.js','text/javascript'],
+    ['/motion-studies.js','motion-studies.js','text/javascript'],
+    ['/art-studio.js','art-studio.js','text/javascript'],
+    ['/build-studio.js','build-studio.js','text/javascript'],
+    ['/workbenches.js','workbenches.js','text/javascript'],
+    ['/art-studio.css','art-studio.css','text/css'],
+    ['/motion-studies.css','motion-studies.css','text/css'],
+    ['/workbenches.css','workbenches.css','text/css'],
     ['/','journey.html','text/html'],['/workspace.js','workspace.js','text/javascript'],
     ['/docs','../../docs/animation-journey/guides.html','text/html'],
     ['/docs/','../../docs/animation-journey/guides.html','text/html'],
@@ -122,7 +129,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             if (req.method === 'GET' && path === '/api/construction') return send(200, constructionDashboard(store.repoRoot));
             const constructionReview = path.match(/^\/api\/construction\/reviews\/([a-z0-9-]+)$/);
             if (req.method === 'GET' && constructionReview) return send(200, constructionReport(store.repoRoot, constructionReview[1]).bytes, 'text/html', {'Content-Security-Policy': "default-src 'self' data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; frame-ancestors 'none'; object-src 'none'"});
-            if(req.method==='GET'&&path==='/api/design-areas'){identity();return send(200,studio(packConfig));}
+            if(req.method==='GET'&&path==='/api/design-areas'){identity();return send(200,studio(packConfig,url.searchParams.get('area')));}
             if(req.method==='GET' && path==='/api/content-packs')return send(200,{schema:1,packs:discoverContentPacks(packConfig).map(({id,kind,name})=>({id,kind,name}))});
             if(req.method==='GET' && path==='/api/content-requests') {
                 const id=new URL(req.url,`http://${host}`).searchParams.get('pack') || 'core';
@@ -239,7 +246,9 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 const params=new URL(req.url,`http://${host}`).searchParams, target=params.get('target'), assets=scopedAssets(params.get('pack') || 'core');
                 const evidence = assets.evidence(target);
                 if(evidence.asset.views?.length) {
-                    try {return send(200,assets.studio(evidence,evidence.asset.views[0]).bytes,'image/png');}
+                    const view=params.get('view')||evidence.asset.views[0];
+                    if(!evidence.asset.views.includes(view))return send(400,{error:'Invalid preview view'});
+                    try {return send(200,assets.studio(evidence,view).bytes,'image/png');}
                     catch(error) {if(evidence.asset.kind==='structures')return send(422,{error:error.message});}
                 }
                 const image = [...evidence.files].find(([name]) => name.endsWith('.png'));
@@ -248,9 +257,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             }
             if (req.method === 'GET' && path === '/api/asset-images') {
                 const params=new URL(req.url,`http://${host}`).searchParams, target=params.get('target'), assets=scopedAssets(params.get('pack') || 'core');
-                assets.asset(target);
-                if (!target.endsWith('.png')) throw new Error('Image target must be a catalog PNG');
-                const bytes = assets.bytes(target);
+                const bytes = assets.imageBytes(target);
                 if (bytes.subarray(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('Invalid PNG');
                 return send(200, bytes, 'image/png');
             }
