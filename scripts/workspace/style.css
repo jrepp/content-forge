@@ -126,3 +126,18 @@ body {max-width: 1600px;}
 .character-preview-proof figcaption {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 18px; padding: 10px 12px; border-bottom: 1px solid var(--divider);}
 .character-preview-proof code {display: block; color: var(--muted); font-size: .75rem; overflow-wrap: anywhere;}
 .character-preview-proof img {display: block; width: 100%; height: auto; image-rendering: pixelated;}
+
+body{padding-top:0}
+header{margin-bottom:18px;border-bottom:1px solid var(--divider)}
+.bar,.bar nav,.wordmark,#identity{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{min-height:76px;justify-content:space-between;font-size:14px;padding:10px 0;box-sizing:border-box}
+.bar a{color:var(--secondary);text-decoration:none}
+.bar a:hover,.bar a[aria-current]{color:var(--accent);text-decoration:underline;text-underline-offset:8px}
+.bar .wordmark{color:var(--text);font-weight:700;font-size:18px}
+#identity p{margin:0}
+#identity button{padding:6px 12px;background:var(--panel);color:var(--text)}
+#asset-browser h1{font-size:26px}
+.extra-filters{margin:0 0 12px;padding:0;border:none}
+.extra-filters .asset-filters{position:static}
+.asset-filters select,.asset-filters input{min-height:40px}
+@media(max-width:960px){.bar nav{order:3;width:100%}}

@@ -28,6 +28,15 @@ export class WorkspaceSessions {
         });
         return {id, name: name.trim(), role, token: secret, expiresInMinutes: 15};
     }
+    renew(id) {
+        const secret=token();
+        return this.store.transaction(()=>{
+            const person=this.person(id);
+            this.db.prepare('DELETE FROM workspace_invites WHERE person=?').run(id);
+            this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret),id,now()+15*60*1000);
+            return {id,name:person.name,role:person.role,token:secret,expiresInMinutes:15};
+        });
+    }
     login(secret) {
         requireValue(typeof secret === 'string', 'Enter an access token');
         return this.store.transaction(() => {
@@ -42,6 +51,21 @@ export class WorkspaceSessions {
     person(id) {
         const person = this.db.prepare('SELECT * FROM workspace_people WHERE id = ?').get(id);
         requireValue(person && !person.revoked, 'Workspace access has been revoked'); return person;
+    }
+    federated({issuer,subject,name,role,lifetime}){
+        requireValue(issuer&&subject&&name&&['author','reviewer'].includes(role)&&Number.isInteger(lifetime)&&lifetime>0&&lifetime<=43200,'Invalid identity');
+        const id='oidc-'+sha256(JSON.stringify([issuer,subject])),secret=token();
+        return this.store.transaction(()=>{
+            this.db.prepare('INSERT INTO workspace_people VALUES (?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name, role=excluded.role')
+                .run(id,name,role);
+            this.person(id);
+            this.db.prepare('DELETE FROM workspace_logins WHERE expires<=?').run(now());
+            this.db.prepare('INSERT INTO workspace_logins VALUES (?,?,?)').run(sha256(secret),id,now()+lifetime*1000);
+            return secret;
+        });
+    }
+    logout(secret){
+        this.db.prepare('DELETE FROM workspace_logins WHERE hash=?').run(sha256(secret||''));
     }
     authenticate(secret) {
         const login = this.db.prepare('SELECT * FROM workspace_logins WHERE hash = ?').get(sha256(secret || ''));

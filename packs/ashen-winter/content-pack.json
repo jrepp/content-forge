@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "kind": "mod",
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "sourceIndex": "sources.json",
+  "modelBudget": {
+    "model": {
+      "max_triangles": 30000,
+      "max_bones": 128,
+      "max_cubes": 2500
+    },
+    "texture": {
+      "max_width": 1024,
+      "max_height": 1024,
+      "max_estimatedRgbaBytes": 4194304
+    },
+    "animation": {
+      "max_animationClips": 32,
+      "max_keyframes": 8192
+    }
+  },
+  "id": "ashen_winter",
+  "name": "Ashen Winter",
+  "namespaces": [
+    "ashen_winter"
+  ],
+  "reviewActors": {
+    "ashen_winter:winter_arena": [
+      "ash_regent",
+      "raven",
+      "frost_scorpion"
+    ]
+  },
+  "provenance": "ashen-winter-provenance.json",
+  "artifact": "build/libs/ashen-winter-0.1.0.jar",
+  "generators": {
+    "structures/": "generate.py"
+  },
+  "authoringTools": [
+    "generate.py",
+    "tools/stage.py",
+    "tools/package.py",
+    "tools/fauna.py"
+  ],
+  "assetDependencies": {
+    "assets/ashen_winter/geo/ash_regent.geo.json": [
+      "assets/ashen_winter/textures/entity/ash_regent.png"
+    ],
+    "assets/ashen_winter/animations/ash_regent.animation.json": [
+      "assets/ashen_winter/textures/entity/ash_regent.png"
+    ],
+    "assets/ashen_winter/geo/raven.geo.json": [
+      "assets/ashen_winter/textures/entity/raven.png"
+    ],
+    "assets/ashen_winter/animations/raven.animation.json": [
+      "assets/ashen_winter/textures/entity/raven.png"
+    ],
+    "assets/ashen_winter/geo/frost_scorpion.geo.json": [
+      "assets/ashen_winter/textures/entity/frost_scorpion.png"
+    ],
+    "assets/ashen_winter/animations/frost_scorpion.animation.json": [
+      "assets/ashen_winter/textures/entity/frost_scorpion.png"
+    ]
+  }
+}

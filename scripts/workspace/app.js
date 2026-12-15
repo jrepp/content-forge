@@ -226,7 +226,7 @@ async function load(notice = '') {
         };
         root.append(build, message);
     }
-    document.querySelector('#loading').textContent = notice || (data.families.length ? `${data.families.length} retained asset family` : 'No families imported. Run npm run workspace:init to add the retained sources.');
+    document.querySelector('#loading').textContent = notice || (data.families.length ? `${data.families.length} retained asset ${data.families.length===1?'family':'families'}` : 'No families imported. Run npm run workspace:init to add the retained sources.');
 }
 identity().then(() => load()).catch(error => { document.querySelector('#loading').textContent = error.message; });
 
@@ -235,7 +235,7 @@ function initAssetSheet() {
     if (sheetInitialized) return;
     sheetInitialized = true;
     const root = document.querySelector('#asset-browser');
-    root.append(el('h2', 'Asset sheet'), el('p', 'Select a mod pack to review generated structures, edit placement rules and inspect studio previews.'));
+    root.append(el('h1', 'Asset library'));
     const controls = el('div', undefined, 'asset-filters'), grid = el('div', undefined, 'asset-grid'), status = el('p', '', 'asset-count');
     status.setAttribute('role', 'status');
     const filters = {}, initial = new URLSearchParams(location.hash.slice(1));
@@ -267,12 +267,19 @@ function initAssetSheet() {
     zoom.oninput = () => grid.style.setProperty('--asset-size', `${zoom.value}px`);
     const zoomLabel = el('label','Tile size'); zoomLabel.append(zoom); controls.append(zoomLabel);
     const clear = el('button', 'Clear filters'); clear.type = 'button'; controls.append(clear);
+    const more=el('details',undefined,'extra-filters'),extra=el('div',undefined,'asset-filters');
+    for(const name of ['family','tag','classification','property']){
+        extra.append(filters[name].parentElement);
+        if(initial.get(name))more.open=true;
+    }
+    extra.append(sizeLabel,zoomLabel);
+    more.append(el('summary','More filters and display options'),extra);
     const previous = el('button','Previous sheet'), next = el('button','Next sheet'), paging = el('div', undefined, 'actions'); paging.append(previous, next);
     const detail = el('div', undefined, 'asset-detail');
     const cli = el('code');
     const world=typeof worldgenControls==='function'?worldgenControls(root,detail,refresh):{host:el('div'),load() {}};
     packSelect.addEventListener('change',()=>world.load(packSelect.value,null,true));
-    root.append(controls, world.host, detail, status, grid, paging, el('p', 'Export these filters for batch grading:'), cli);
+    root.append(controls, more, world.host, detail, status, grid, paging, el('p', 'Export these filters for batch grading:'), cli);
     let offset = 0, timer, controller;
     const currentFilters = () => {
         const params = new URLSearchParams({limit:pageSize.value, offset:String(offset)});

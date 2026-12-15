@@ -498,13 +498,16 @@ def orc_costume(rig, p, shoulder, front, face_width):
         box("head","chief_beard",(-3.39,h-7.36,2.43),(6.78,1.47,1.06),p.hair,"hair")
 
 
-def locomotion(rig, stride, rise, accessory, arms=True):
+def locomotion(rig, stride, rise, accessory, arms=True, walk=None):
     rig.clip("idle", 64, {
         ("torso","rotation"): [(0,ZERO),(19,(-1.2,1,-.7)),(42,(1.1,-1,.8)),(64,ZERO)],
         ("head","rotation"): [(0,ZERO),(19,(1,-5,2)),(31,(3,-7,2)),(48,(0,4,-1)),(64,ZERO)],
         (accessory,"rotation"): [(0,ZERO),(23,(3,0,-1)),(46,(-1,0,1)),(64,ZERO)],
     }, True)
     for name, length, angle in (("walk",24,stride),("run",16,stride*1.55)):
+        if name == "walk" and walk is not None:
+            rig.clip(name, length, walk, True)
+            continue
         frames = {( "root","position"): [(0,ZERO),(length//4,(0,rise,0)),(length//2,ZERO),
                                          (length*3//4,(0,rise,0)),(length,ZERO)],
                   ("torso","rotation"): [(0,(0,4,1)),(length//2,(0,-4,-1)),(length,(0,4,1))]}
@@ -539,6 +542,29 @@ def attack(rig, length):
     })
 
 
+def wizard_walk():
+    # Contacts at ticks 0 and 12, then transfer weight onto the planted leg
+    # while the other boot passes it at ticks 6 and 18.
+    def cycle(contact, passing, opposite_contact, opposite_passing):
+        return list(zip((0, 6, 12, 18, 24),
+                        (contact, passing, opposite_contact, opposite_passing, contact)))
+
+    return {
+        ("root", "position"): cycle((0, -1, 0), (.86, 0, 0), (0, -1, 0), (-.86, 0, 0)),
+        ("torso", "rotation"): cycle((2, 5, 0), (3, 1, -3.5), (2, -5, 0), (3, -1, 3.5)),
+        ("head", "rotation"): cycle((-1, -2, 0), (-2, 0, 2), (-1, 2, 0), (-2, 0, -2)),
+        ("leg_left", "rotation"): cycle((-24, 0, 0), ZERO, (22, 0, 0), (-13, 0, 0)),
+        ("leg_right", "rotation"): cycle((22, 0, 0), (-13, 0, 0), (-24, 0, 0), ZERO),
+        ("leg_left", "position"): cycle(ZERO, ZERO, ZERO, (0, 1.45, .75)),
+        ("leg_right", "position"): cycle(ZERO, (0, 1.45, .75), ZERO, ZERO),
+        ("robe_hem", "rotation"): cycle((-3, -4, 0), (-7, 1, 2), (3, 4, 0), (-7, -1, -2)),
+        ("robe_hem", "position"): cycle(ZERO, (0, 1.4, -.45), ZERO, (0, 1.4, -.45)),
+        ("mantle", "rotation"): cycle((2, -2, 0), (4, 1, 1), (0, 2, 0), (4, -1, -1)),
+        ("arm_left", "rotation"): cycle((-8, 0, 4), (-4, 0, 5), (8, 0, 4), (3, 0, 3)),
+        ("staff_grip", "rotation"): cycle((12, 0, 1), (4, 0, 2), (-13, 0, 2), (-5, 0, 1)),
+    }
+
+
 def wizard():
     raw = (REPO/WIZARD_SOURCE).read_bytes()
     source = json.loads(raw)
@@ -569,17 +595,29 @@ def wizard():
         group = old_groups[node["uuid"]]
         name = renames.get(group["name"],group["name"])
         rig.group(name, ZERO if name == "root" else transform(group["origin"]), parent, group.get("rotation",ZERO))
+        if name == "torso":
+            rig.group("robe_hem", (0, 18.4, 0), name)
+        if name == "arm_left":
+            # Keep the crystal outside the brim at rest, including clip boundaries.
+            rig.group("staff_grip", (5.64, 13.9, 0), name, (0, 0, -10))
         for part in node["children"]:
             if isinstance(part,dict):
-                convert(part,name)
+                child = old_groups[part["uuid"]]["name"]
+                convert(part, "staff_grip" if child == "sparkles" and name == "arm_left" else name)
                 continue
             cube = old_cubes[part]
             element = cube["name"]
             material = cube["faces"]["south"]["texture"]
             patterns = {0:"cloth",1:"cloth",3:"grain",4:"glass",6:"glass",7:"hair",11:"metal",12:"stone"}
             start, end = transform(cube["from"]), transform(cube["to"])
+            bone = name
+            if element == "robe_skirt":
+                bone = "robe_hem"
+                start = (start[0], 4.3, start[2])
+            elif element in ("staff", "orb"):
+                bone = "staff_grip"
             dims = tuple(round(b-a,4) for a,b in zip(start,end))
-            rig.box(name, element, start, dims, palette[material], patterns.get(material,"plain"),
+            rig.box(bone, element, start, dims, palette[material], patterns.get(material,"plain"),
                     rotation=cube.get("rotation"),pivot=transform(cube.get("origin",cube["from"])))
     convert(source["outliner"][0])
     box = rig.box
@@ -594,9 +632,9 @@ def wizard():
     box("torso","book_leaf_edges",(-4.26,14.69,2.81),(1.75,2.88,.24),LINEN,"plaid")
     for i in range(7):
         x = -4.18+1.19*i
-        box("torso",f"lower_robe_fold_{i}",(x,.38,3.42),(.81,15.5-(i%3)*1.11,.29+(i%2)*.12),
+        box("robe_hem",f"lower_robe_fold_{i}",(x,4.55,3.42),(.81,11.33-(i%3)*1.11,.29+(i%2)*.12),
             shade_hex(coat,(i%3-1)*11),"cloth")
-        box("torso",f"lower_robe_stitch_{i}",(x,.98,3.79),(.82,.48,.17),braid,"trim",silver)
+        box("robe_hem",f"lower_robe_stitch_{i}",(x,5.15,3.79),(.82,.48,.17),braid,"trim",silver)
     for i in range(7):
         box("head",f"divided_beard_lock_{i}",(-2.83+i*.82,17.4+abs(3-i)*1.24,5.48),
             (.77,9.3, .27+(i%2)*.21),shade_hex(palette[7],-9+(i%3)*8),"hair")
@@ -609,19 +647,19 @@ def wizard():
         box(arm,f"hand_{i}",(x+.36,12.77,-1.36),(2.19,2.02,2.7),palette[2])
         for j in range(4):
             box(arm, f"hand_{i}_digit_{j}", (x+.43+j*.52,12.74,1.06),(.42,1.22,.51),palette[2])
-        box(f"leg_{side}",f"walking_boot_{i}",(-3.68 if sign<0 else .34,.02,-1.62),
-            (3.34,2.1,4.16),LEATHER,"grain")
+        box(f"leg_{side}",f"walking_boot_{i}",(-3.68 if sign<0 else .34,.02,-1.65),
+            (3.34,2.1,5.05),LEATHER,"grain")
         box("head",f"ear_{i}",(-5.04 if sign<0 else 4.28,32.05,-1.2),(.76,1.86,1.7),palette[2])
     box("head","weathered_hat_band",(-4.07,42.21,-4.42),(8.14,.79,8.84),braid,"trim",silver)
     box("head","hat_band_buckle",(-1.23,42.03,4.31),(2.46,1.28,.39),silver,"metal")
     for i in range(9):
         box("head",f"brim_edge_seam_{i}",(-5.55+1.24*i,40.56,6.48),(1.04,.52,.22),braid,"trim",silver)
     for i in range(4):
-        box("arm_left",f"staff_ring_{i}",(4.81,33.54+i*1.08,-1.14),(1.87,.31,2.28),
+        box("staff_grip",f"staff_ring_{i}",(4.81,33.54+i*1.08,-1.14),(1.87,.31,2.28),
             "#a49671","metal")
     for i,x in enumerate((3.96,7.1)):
-        box("arm_left",f"staff_orb_setting_{i}",(x,38.17,-1.98),(.72,3.60,3.96),BRASS,"metal")
-    locomotion(rig,19,.56,"mantle",arms=False)
+        box("staff_grip",f"staff_orb_setting_{i}",(x,38.17,-1.98),(.72,3.60,3.96),BRASS,"metal")
+    locomotion(rig,19,.56,"mantle",arms=False,walk=wizard_walk())
     attack(rig,25)
     rig.clip("look_at", 80, {("head","rotation"): [(0,ZERO),(21,(5,-24,4)),(42,(5,-24,4)),
                                                     (60,(4,19,-4)),(80,ZERO)],
@@ -633,6 +671,8 @@ def wizard():
                                ("arm_right","rotation"): [(0,(-76,0,0)),(15,(-62,-14,2)),(30,(-76,0,0))],
                                ("head","rotation"): [(0,(12,-3,0)),(15,(19,7,0)),(30,(12,-3,0))]},True)
     rig.clip("cast",53,{("arm_left","rotation"): [(0,ZERO),(15,(-28,0,14)),(34,(-51,3,22)),(53,ZERO)],
+                        ("staff_grip","rotation"): [(0,ZERO),(15,(6,0,-15)),(26,(10,0,-21)),
+                                                     (34,(8,0,-21)),(53,ZERO)],
                         ("sparkles","rotation"): [(0,ZERO),(17,(0,40,12)),(37,(0,270,24)),(53,(0,360,0))],
                         ("sparkles","scale"): [(0,(1,1,1)),(22,(1.4,1.4,1.4)),(53,(1,1,1))],
                         ("head","rotation"): [(0,ZERO),(22,(-6,17,-4)),(53,ZERO)]})

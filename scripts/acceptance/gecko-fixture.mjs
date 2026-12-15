@@ -21,7 +21,11 @@ const SCALE_CASES = [
 const [output, option, sourcePath, ...extra] = process.argv.slice(2);
 const studio = option === '--source' && extra[0] === '--studio';
 if (studio) extra.shift();
-if (!output || extra.length || (option === '--source' ? !sourcePath : sourcePath || (option && option !== '--ladder' && option !== '--cutout' && option !== '--rotation-ladder' && option !== '--scale-ladder'))) throw new Error('Usage: node scripts/acceptance/gecko-fixture.mjs OUTPUT_DIRECTORY [--source PROJECT.bbmodel [--studio] | --ladder | --cutout | --rotation-ladder | --scale-ladder]');
+const wide = studio && extra[0] === '--wide';
+if (wide) extra.shift();
+const portraits = studio && extra[0] === '--portraits';
+if (portraits) extra.shift();
+if (!output || extra.length || (option === '--source' ? !sourcePath : sourcePath || (option && option !== '--ladder' && option !== '--cutout' && option !== '--rotation-ladder' && option !== '--scale-ladder'))) throw new Error('Usage: node scripts/acceptance/gecko-fixture.mjs OUTPUT_DIRECTORY [--source PROJECT.bbmodel [--studio [--wide] [--portraits]] | --ladder | --cutout | --rotation-ladder | --scale-ladder]');
 const cutout = option === '--cutout';
 const scaleLadder = option === '--scale-ladder';
 const rotationLadder = option === '--rotation-ladder' || scaleLadder;
@@ -168,12 +172,24 @@ try {
         const low = Math.min(...model.elements.map(e=>e.from[1])), high = Math.max(...model.elements.map(e=>e.to[1]));
         const h=high-low, y=(low+high)/2;
         if (!(h>0 && h<1024)) throw Error('Invalid studio bounds');
-        const camera={projection:'perspective',position:[h*.54,y+h*.21,h*1.55],target:[0,y,0],focal_length:35};
+        const span=wide?Math.max(h,...model.elements.flatMap(c=>[0,2].map(axis=>2*Math.max(Math.abs(c.from[axis]),Math.abs(c.to[axis]))))):h;
+        const camera={projection:'perspective',position:[span*.54,y+span*(wide ? .36 : .21),span*1.55],target:[0,y,0],focal_length:35};
         const env=await page.evaluate('ForgeAnimationRender.setup('+JSON.stringify({width:512,height:512,camera})+')');
         const idle=env.animations.find(a=>a.name.endsWith('.idle')) || env.animations[0];
         const image=await page.evaluate('ForgeAnimationRender.frame('+JSON.stringify(idle.uuid)+',0)');
         if(!image.startsWith('data:image/png;base64,'))throw Error('Invalid studio frame');
         files.push(['studio.png',Buffer.from(image.split(',')[1],'base64')]);
+        if (portraits) {
+            for (const [view, degrees] of Object.entries({front:0, quarter:28, profile:90, back:180})) {
+                const angle=degrees*Math.PI/180;
+                const lens={...camera, position:[h*4*Math.sin(angle),y+h*.25,h*4*Math.cos(angle)],focal_length:101};
+                const settings={width:1280,height:1280,camera:lens};
+                await page.evaluate('ForgeAnimationRender.setup('+JSON.stringify(settings)+')');
+                const png=await page.evaluate('ForgeAnimationRender.frame('+JSON.stringify(idle.uuid)+',0)');
+                if(!png.startsWith('data:image/png;base64,'))throw Error('Invalid portrait');
+                files.push([view+'.png',Buffer.from(png.split(',')[1],'base64')],[view+'.json',JSON.stringify(settings)]);
+            }
+        }
         files.push(['studio.json',JSON.stringify({camera,environment:env,clip:idle.name,time:0},null,2)]);
     }
     const textures = generated.textures.map((texture, index) => {

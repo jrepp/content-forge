@@ -19,7 +19,7 @@ const option = (name, fallback) => {
 };
 const allowed = new Set(['--port', '--author', '--role', '--person']);
 for (let i = 0; i < args.length; i += 2) if (!allowed.has(args[i])) throw new Error(`Unknown option ${args[i]}`);
-if (!['init', 'catalog', 'serve', 'invite', 'revoke-person'].includes(command)) throw new Error('Usage: workspace.mjs init|catalog|serve|invite|revoke-person [--author NAME] [--port N]');
+if (!['init', 'catalog', 'serve', 'invite', 'renew', 'revoke-person'].includes(command)) throw new Error('Usage: workspace.mjs init|catalog|serve|invite|renew|revoke-person [--author NAME] [--port N]');
 const store = new WorkspaceStore({repoRoot});
 if (command === 'serve') {
     const port = Number(option('--port', '8767'));
@@ -36,6 +36,7 @@ if (command === 'serve') {
     try {
         const sessions = new WorkspaceSessions(store, null);
         const result = command === 'catalog' ? store.catalog() : command === 'invite' ? sessions.invite({name: option('--author', ''), role: option('--role', 'reviewer')})
+            : command === 'renew' ? sessions.renew(option('--person',''))
             : command === 'revoke-person' ? sessions.revokePerson(option('--person', '')) : store.initialize({author: option('--author', null) ||
             execFileSync('git', ['config', 'user.name'], {cwd: repoRoot, encoding: 'utf8'}).trim()});
         console.log(JSON.stringify(result, null, 2));

@@ -1,6 +1,9 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Animated source and APNG review
 
+See the [live review journey](content-forge-design.md#try-the-workspace)
+for the paired viewer, practice exercises, clip history and recheck rules.
+
 The wizard's `.bbmodel` is the editable authority. Importing, editing and building
 previews never regenerate or overwrite the repository source. Workspace saves
 retain complete source revisions, parent lineage and embedded texture hashes.
@@ -91,6 +94,10 @@ Authors can request a fresh render. The panel polls while a job runs and keeps t
 | Minosoft | Published Gecko geometry, animation and one static PNG atlas, eight neutral yaws and eight timed samples per animation. An orthographic native skeletal shader capture checks the exported character. |
 
 The two renderers use different cameras and poses. Neither provides live gameplay, controller transitions, emissive layers, shader-pack fidelity or human approval. For example, identical tiles can reveal zero-motion animation clips. Refresh the source export when a receipt differs. The original core wizard remains a separate Blockbench-only subject. Its retained project and a saved workspace revision may differ.
+
+### Paired timings
+
+For exported mod characters, both renderers sample at fractions 0/8 through 7/8 of each clip duration, including one-shot actions. The final timestamp is before the endpoint. If older sheets show different times, rerender Blockbench using the commands below. Standalone one-shot studies retain their endpoint. The paired review checks all eight times within one millisecond. Core and imported drafts remain studio-only.
 
 ### Batch rendering
 

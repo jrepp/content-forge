@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "ashen_winter",
+  "version": "0.1.0",
+  "name": "Ashen Winter",
+  "description": "The Ash Regent stalks the frozen wastes.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["forge.ashenwinter.AshenWinter"],
+    "client": ["forge.ashenwinter.AshenWinterClient"]
+  },
+  "depends": {
+    "minecraft": "1.20.4",
+    "java": ">=17",
+    "fabricloader": ">=0.15.11",
+    "fabric-api": ">=0.97.3",
+    "geckolib": "4.4.4"
+  }
+}

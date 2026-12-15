@@ -76,7 +76,7 @@ export class NativeRender {
         mkdirSync(join(candidate,'textures'),{recursive:true,mode:0o700});
         for(const [name,data] of Object.entries(bundle.bytes))writeFileSync(containedPath(candidate,name),data);
         writeFileSync(join(candidate,'manifest.json'),JSON.stringify(bundle.manifest));
-        try{await this.request({op:'render',job,front:actor.front});}
+        try{await this.request({op:'render',job,front:actor.front,keys:true});}
         catch(error){throw Error(error.message+' ('+job+')');}
         return {job,candidate,native:join(dir,'native')};
     }

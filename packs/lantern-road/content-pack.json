@@ -9,6 +9,11 @@
   "resources": "src/main/resources",
   "sources": "source",
   "requests": "requests",
+  "reviewActors": {
+    "lantern_road:aldersluice_mill": ["wizard", "pip", "clover", "bramble", "fen", "rue", "moss", "lark"],
+    "lantern_road:brackenbank_home": ["wizard", "pip", "clover", "bramble", "fen", "rue", "moss", "lark"],
+    "lantern_road:copperkettle_inn": ["wizard", "pip", "clover", "bramble", "fen", "rue", "moss", "lark"]
+  },
   "assetDependencies": {
     "assets/lantern_road/geo/wizard.geo.json": [
       "assets/lantern_road/textures/entity/wizard.png"

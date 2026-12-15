@@ -1,0 +1,174 @@
+// Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import {mkdtempSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {repoRoot} from '../config.mjs';
+import {WorkspaceStore} from './store.mjs';
+import {WorkspaceSessions} from './sessions.mjs';
+import {createWorkspaceServer} from './server.mjs';
+import {launchChrome,until,delay} from './chrome.mjs';
+
+const profile=mkdtempSync(join(tmpdir(),'forge-journey-'));
+const store=new WorkspaceStore({repoRoot,path:':memory:'});
+const server=createWorkspaceServer(store,{authenticated:true});
+const sessions=new WorkspaceSessions(store,null);
+const {token,id:reviewer}=sessions.invite({name:'Review test',role:'reviewer'});
+await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+const url='http://127.0.0.1:'+server.address().port+'/journey';
+let chrome,page;
+try{
+    chrome=await launchChrome(profile,url);
+    page=await chrome.page(target=>target.url.startsWith(url));
+    const {evaluate:e,send}=page;
+    const wait=s=>until(()=>e('!!document.querySelector('+JSON.stringify(s)+')'),s,60);
+    const click=async s=>{await wait(s);await e('document.querySelector('+JSON.stringify(s)+').click()');};
+    const go=async hash=>{await e('location.hash='+JSON.stringify(hash));await delay(100);};
+    const note=text=>e('(()=>{const n=document.querySelector("textarea");n.value='+JSON.stringify(text)+';n.dispatchEvent(new Event("input"))})()');
+    await wait('form');
+    for(const width of [375,1280]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:930,deviceScaleFactor:1,mobile:false});
+        for(const [hash,selector] of [['start','#wizard'],['map','.inspect'],['sample','#play:enabled']]){
+            await go(hash);await wait(selector);
+            assert.equal(await e('document.documentElement.scrollWidth'),width,hash);
+        }
+    }
+    await click('[data-frame="3"]');await note('Keep my draft');
+    await e("$('#findClip').value='walk';$('#findClip').dispatchEvent(new Event('input'))");
+    await click('#sheetMode');
+    assert.equal(await e('document.querySelectorAll(".contact-card").length'),2);
+    await e("$('#scrub').value='6';$('#scrub').dispatchEvent(new Event('input'))");
+    await click('#detailMode');
+    assert.equal(await e("$('#position').textContent"),'7 / 8');
+    await click('#nextClip');await wait('#play:enabled');
+    assert.match(await e('location.hash'),/glass_widow.*q=walk/);
+    await click('#previousClip');await wait('#play:enabled');
+    assert.equal(await e("$('#note').value"),'Keep my draft');
+    assert.match(await e("$('#anchor').textContent"),/0.450/);
+    await note('');
+    await click('#keyPoses');await wait('.key-film');await wait('#play:enabled');
+    await click('[data-frame="4"]');
+    assert.equal(await e("$('#clock0').textContent"),'1.200 s');
+    await go('map');await wait('.inspect');
+    const branches=await e('Array.from(document.querySelectorAll(".node"),b=>b.dataset.node)');
+    assert.equal(branches.length,18);
+    for(const step of branches){
+        await click('.node[data-node="'+step+'"]');
+        await click('.inspect .row a:nth-child(2)');
+        await until(()=>e('!!document.querySelector("main h1")&&!document.querySelector(".map")'),step,40);
+        assert.doesNotMatch(await e('document.querySelector("h1").textContent'),/Could not/);
+        await go('map');await wait('.inspect');
+    }
+    await go('sample=wizard&mode=fix&pose=3');await wait('#play:enabled');
+    await click('#comparison summary');
+    await until(()=>e("$('#comparison figcaption').textContent.includes('Current')"),'archive',30);
+    assert.match(await e("$('#comparison figcaption').textContent"),/0.750.*0.450/);
+    await e("$('#blend').value='Difference';$('#blend').dispatchEvent(new Event('change'))");
+    assert.equal(await e("$('#mix').disabled"),true);
+    await click('[data-decision^=Pass]');
+    assert.match(await e('document.querySelector("#status").textContent'),/Confirm/);
+    await click('#resolve');await click('[data-decision^=Pass]');await wait('#again');
+    await go('sample');await wait('#play:enabled');
+    await click('#play');await delay(350);await click('[data-frame="3"]');
+    await note('Check the staff');await click('#next');await click('[data-decision="Needs work"]');await wait('#again');
+    assert.match(await e('document.querySelector("#receipt").textContent'),/0.450/);
+    assert.equal(await e('fetch("/api/clips").then(r=>r.status)'),401);
+    await go('pack=lantern_road&id=wizard&clip=animation.wizard.walk&pose=3');
+    await wait('form');
+    const login=value=>e('document.querySelector("input").value='+JSON.stringify(value)+'; document.querySelector("form").requestSubmit()');
+    await login('invalid');await delay(150);assert.match(await e('document.querySelector("form p").innerText'),/expired/);
+    await login(token);await wait('#play:enabled');
+    assert.equal(await e('document.querySelector("#position").textContent'),'4 / 8');
+    assert.equal(await e('!!document.querySelector("[data-engine]")'),false);
+    await note('Check <staff>');await click('#next');
+    await click('[data-decision="Needs work"]');await wait('#again');
+    await click('#again');await wait('#history details');await wait('#old0 canvas');
+    assert.equal(await e('!!document.querySelector("[data-decision^=Pass]")'),false);
+    await click('#comparison summary');
+    await until(()=>e("$('#comparison figcaption').textContent.includes('Archive ·')"),'proof',30);
+    await go('filter=Needs+work');await wait('.queue-item');
+    assert.match(await e('document.querySelector(".queue-item").textContent'),/wizard/);
+    await go('pack=core&id=wizard&clip=walk');await wait('#play:enabled');
+    assert.equal(await e('!!document.querySelector("[data-decision^=Pass]")'),false);
+    await go('pack=seven_kettles&id=glass_widow&clip=animation.glass_widow.hurt');
+    await wait('[data-decision^=Pass]:enabled');await click('#play');
+    await until(()=>e('document.querySelector("#play").textContent==="Play samples"'),'one-shot playback',30);
+    assert.equal(await e('document.querySelector("#position").textContent'),'8 / 8');
+    await go('pack=seven_kettles&id=glass_widow&clip=animation.glass_widow.walk');
+    await wait('#play:enabled');await click('[data-decision="Pass clip"]');await wait('#again');
+    assert.equal(store.db.prepare('SELECT count(*) AS n FROM clip_events').get().n,2);
+    const author=sessions.invite({name:'Author test',role:'author'});
+    await e('request("/api/login",{token:'+JSON.stringify(author.token)+'}).then(()=>true)');
+    await go('pack=lantern_road&id=wizard');await wait('[data-engine]');
+    assert.equal(await e('fetch(document.querySelector("#renders a").href).then(r=>r.status)'),200);
+    await click('[data-frame="5"]');
+    await click('section details:has(form) summary');
+    await wait('form select option:nth-child(2)');
+    await e('document.querySelector("form select").value='+JSON.stringify(reviewer)+';document.querySelector("form textarea").value="Check the coat";document.querySelector("form").requestSubmit()');
+    await wait('aside .banner');
+    await go('import');await wait('#importer');
+    await e('document.querySelector("#importer input").value="study"');
+    const {root}=await send('DOM.getDocument');
+    const {nodeId}=await send('DOM.querySelector',{nodeId:root.nodeId,selector:'input[type=file]'});
+    await send('DOM.setFileInputFiles',{nodeId,files:[join(repoRoot,'packs/lantern-road/source/entities/wizard/model.bbmodel')]});
+    await click('#importer button');await click('#inspection button');await wait('#renders a');
+    assert.match(await e('location.hash'),/draft/);
+    assert.equal(await e('!!document.querySelector("[data-engine=minosoft]")'),false);
+    await go('world');await wait('.cards');
+    assert.match(await e('document.querySelector(".cards").textContent'),/Placement settings/);
+    const renewal=sessions.renew(reviewer);
+    await e('request("/api/login",{token:'+JSON.stringify(renewal.token)+'}).then(()=>true)');
+    await go('filter=Mine');await click('.queue-item');await wait('aside .banner');
+    assert.equal(await e('document.querySelector("#position").textContent'),'6 / 8');
+    assert.match(await e('document.querySelector("aside .banner").textContent'),/Check the coat/);
+    await go('pack=seven_kettles&id=glass_widow&clip=animation.glass_widow.drink&track=keys');
+    await wait('.key-film');await wait('#play:enabled');
+    await click('.key-film button:last-child');
+    assert.equal(await e("$('#clock0').textContent"),'1.600 s');
+    assert.equal(await e("$('#clock1').textContent"),'1.600 s');
+    await note('Check recovery');await click('#samples');await wait('.film:not(.key-film)');await wait('#play:enabled');
+    assert.match(await e("$('#anchor').textContent"),/Key · 1.600/);
+    await click('[data-decision="Needs work"]');await wait('#again');
+    assert.match(await e("$('#receipt').textContent"),/1.600/);
+    await click('#again');await wait('#old0 canvas');
+    await click('#history a[href*="track=keys"]');await wait('.key-film');await wait('#play:enabled');
+    assert.equal(await e("$('#clock0').textContent"),'1.600 s');
+    await go('pack=seven_kettles&id=mother_midnight&clip=animation.mother_midnight.signature&track=keys&q=signature');
+    await wait('#play:enabled');await click('[data-frame="3"]');await click('#pinReference');await click('#next');
+    assert.match(await e("$('#comparison figcaption').textContent"),/Reference · 0.600.*0.750/);
+    await note('Keep this key');await click('#sheetMode');
+    assert.equal(await e("$('#scrub').value"),'1');
+    await click('#detailMode');assert.equal(await e("$('#clock0').textContent"),'0.750 s');
+    await click('#sheetMode');
+    await e("$('#scrub').value='6';$('#scrub').dispatchEvent(new Event('input'))");
+    await click('#detailMode');
+    assert.equal(await e("$('#clock0').textContent"),'3.000 s');
+    assert.match(await e("$('#anchor').textContent"),/0.750/);
+    await click('#nextClip');await until(()=>e("location.hash.includes('id=reedwife')&&!!document.querySelector('.key-film button')"),'key navigation',40);
+    await click('#previousClip');await until(()=>e("document.querySelector('#note')?.value==='Keep this key'"),'draft restored',40);
+    for(const width of [320,375,768,1366]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
+        assert.equal(await e('document.documentElement.scrollWidth'),width);
+        if(width===375){
+            assert.equal(await e("$('#showQueue').getAttribute('aria-expanded')"),'false');
+            assert.ok(await e("$('#play').getBoundingClientRect().bottom<=innerHeight"));
+            await click('#showQueue');await click('#showQueue');
+        }
+    }
+    await send('Page.navigate',{url:new URL('/',url).href});
+    await wait('.cast a');
+    assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
+    assert.equal(await e('!!document.querySelector("#importer, #wizard, .map")'),false);
+    assert.ok(await e('!!document.querySelector("#collections a[href*=structures]")'));
+    await click('.cast a');await wait('#play:enabled');
+    assert.match(await e('location.href'),/journey#pack=.*&id=.*&clip=/);
+    await click('nav a[href="/docs"]');await wait('#motion h2');
+    assert.equal(await e('document.scripts.length'),0);
+    assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
+    console.log('Journey passed · public sample, desktop/mobile, expired link, pose, history, queue, studio-only guard and paired pass');
+}catch(error){
+    if(page)console.error(await page.evaluate('document.querySelector("main").innerText.slice(0,500)'));
+    throw error;
+}finally{
+    await chrome?.close();server.close();await server.shutdown();store.close();rmSync(profile,{recursive:true,force:true});
+}

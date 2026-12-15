@@ -29,6 +29,9 @@ case "$action" in
     reference)
         address="$(uv run --locked --project "$pack/../.." python -c 'import json,sys; print(json.load(open(sys.argv[1]))["server"])' "$run/run.json")"
         [[ "$address" == 127.0.0.1:* ]] || usage
+        if [[ -n "${LANTERN_ROAD_JAR:-}" ]]; then
+            core+=("-PlanternRoadJar=$LANTERN_ROAD_JAR")
+        fi
         iris_libs="$deps/antlr4-runtime-4.13.1.jar:$deps/glsl-transformer-2.0.1.jar:$deps/jcpp-1.4.14.jar"
         exec "${DOJO_GRADLE:?Set DOJO_GRADLE to the Gradle 9.5 launcher or Minosoft gradlew}" -p "$pack" "${core[@]}" \
             "-PsevenKettlesMclibJar=$deps/mclib-20.jar" \

@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "frost_scorpion",
+  "source": "model.bbmodel",
+  "generator": "packs/ashen-winter/tools/fauna.py",
+  "acceptance": {
+    "schema": 1,
+    "revision": "9cfd5735",
+    "plugins": [],
+    "generator": "scripts/acceptance/gecko-fixture.mjs",
+    "sourceMode": "project",
+    "fixtureKind": "standard",
+    "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+    "editorVersion": "5.2.4",
+    "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+    "textures": [
+      {
+        "path": "textures/texture-01.png",
+        "name": "frost_scorpion",
+        "width": 256,
+        "height": 256
+      }
+    ],
+    "files": {
+      "source.bbmodel": "5691ec220cab8d8478715d4a11e48e391d70234d7c7dc19764a676b915af7018",
+      "fixture.geo.json": "aad9bd76e67eefcae4e103a538423ef020b4a6af0d3cc05ec1d1f46d2f1d932b",
+      "fixture.animation.json": "800841102f52c20d56b7d5a3398de3d733f1db6549c30184d2a982d37bea2895",
+      "studio.png": "2058435c0a8a0605500d824e25341dc5e6cbf7cb831f245af4370ecadc884014",
+      "studio.json": "4bf5a7563ebd317358c2902d3151ec7f007bb702530e91ac1106bc61f3a0dd68",
+      "textures/texture-01.png": "23166d620281cd97fede796d016afc865f5b763f15121b13a47e6d99fd5fd0dd"
+    }
+  },
+  "files": {
+    "geometry": "assets/ashen_winter/geo/frost_scorpion.geo.json",
+    "animation": "assets/ashen_winter/animations/frost_scorpion.animation.json",
+    "texture": "assets/ashen_winter/textures/entity/frost_scorpion.png"
+  },
+  "sha256": {
+    "geometry": "aad9bd76e67eefcae4e103a538423ef020b4a6af0d3cc05ec1d1f46d2f1d932b",
+    "animation": "800841102f52c20d56b7d5a3398de3d733f1db6549c30184d2a982d37bea2895",
+    "texture": "23166d620281cd97fede796d016afc865f5b763f15121b13a47e6d99fd5fd0dd"
+  }
+}

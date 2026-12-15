@@ -100,8 +100,6 @@ final class DojoCapture {
         Path png = directory.resolve("screenshots").resolve(id + ".png");
         Path details = directory.resolve(id + ".json");
         if (Files.exists(png) || Files.exists(details)) throw new IOException("Capture ID already exists");
-        Class<?> api = Class.forName(IRIS);
-        Object iris = api.getMethod("getInstance").invoke(null);
         var state = new LinkedHashMap<String, Object>();
         var p = client.player;
         state.put("camera", new double[]{p.getX(), p.getY(), p.getZ(), p.getYaw(), p.getPitch()});
@@ -109,7 +107,15 @@ final class DojoCapture {
         state.put("worldTick", client.world.getTime());
         state.put("fov", client.options.getFov().getValue());
         state.put("frustum", new int[]{client.getFramebuffer().textureWidth, client.getFramebuffer().textureHeight});
-        state.put("irisActive", api.getMethod("isShaderPackInUse").invoke(iris));
+        boolean irisInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
+        state.put("irisInstalled", irisInstalled);
+        if (irisInstalled) {
+            Class<?> api = Class.forName(IRIS);
+            Object iris = api.getMethod("getInstance").invoke(null);
+            state.put("irisActive", api.getMethod("isShaderPackInUse").invoke(iris));
+        } else {
+            state.put("irisActive", false);
+        }
         var glowDraws = new LinkedHashMap<String, GlowDraw>();
         GLOW_DRAWS.forEach((tier, draw) -> {
             if (draw.tick() <= client.world.getTime() && client.world.getTime() - draw.tick() <= 20) glowDraws.put(tier, draw);

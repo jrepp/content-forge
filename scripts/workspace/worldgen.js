@@ -46,7 +46,9 @@ function worldgenControls(browser,detail,refresh) {
         image.decoding='async';
         backend.append(...Object.entries(backends).map(([key,label])=>option(key,label)));
         backendLabel.append(backend);sheetLabel.append(sheet);
-        controls.append(backendLabel,sheetLabel);
+        const compare=el('a','Review motion ↗');
+        compare.target='_blank';compare.rel='noopener';
+        controls.append(backendLabel,sheetLabel,compare);
         summary.append(title,source);caption.append(summary,full);proof.append(caption,image);
         panel.append(heading,controls,status,proof,issues);
         proof.hidden=true;issues.hidden=true;sheet.disabled=true;
@@ -91,6 +93,7 @@ function worldgenControls(browser,detail,refresh) {
             sheet.selectedIndex=index;
             sheet.disabled=!choices.length;
             const current=choices[index];
+            compare.href='/journey#'+new URLSearchParams({pack:owner,id,clip:current?.name??'@turn'});
             proof.hidden=!current;
             if(current) {
                 const url='/api/character-sheet.png?'+new URLSearchParams({
@@ -337,7 +340,9 @@ function worldgenControls(browser,detail,refresh) {
     function mount(s,open) {
         const owner=pack;
         const panel=el('details'),heading=el('summary','World generation · '+s.templates.length+' templates · revision '+s.revision);
-        panel.open=open;panel.append(heading);
+        const actors=el('a','Review pack characters in a new tab ↗');
+        actors.target='_blank';actors.rel='noopener';actors.href='/journey#queue='+encodeURIComponent(owner);
+        panel.open=open;panel.append(heading,actors);
         const selector=el('select');selector.setAttribute('aria-label','Structure set');
         for(const path of s.sets)selector.append(el('option',path));
         selector.value=s.target;selector.onchange=()=>load(owner,selector.value,true);
@@ -359,6 +364,17 @@ function worldgenControls(browser,detail,refresh) {
             const weight=field('Weight',s.values.weights[i],'number'),info=el('small');
             weight.input.min='0';weight.input.max='150';
             card.append(choice,info,weight.wrapper);cards.append(card);
+            if(t.reviewActors?.length){
+                const links=el('details');
+                links.append(el('summary','Related characters · '+t.reviewActors.length));
+                for(const id of t.reviewActors){
+                    const link=el('a',id.replaceAll('_',' ')+' ↗');
+                    link.target='_blank';link.rel='noopener';
+                    link.href='/journey#'+new URLSearchParams({pack:owner,id,site:t.id});
+                    links.append(link,el('br'));
+                }
+                card.append(links);
+            }
             return {weight:weight.input,info,t};
         });
         const actions=el('div',undefined,'actions');
@@ -371,7 +387,11 @@ function worldgenControls(browser,detail,refresh) {
             const v=values(),dirty=JSON.stringify(v)!==JSON.stringify(s.values);
             const weights=rows.map(({t},i)=>v.passedOnly&&(t.grade!=='pass'||t.stale)?0:Math.max(0,v.weights[i]||0));
             const total=weights.reduce((a,b)=>a+b,0);
-            rows.forEach(({info,t},i)=>info.textContent=(t.stale?'stale · ':'')+t.grade+' · '+(total?(100*weights[i]/total).toFixed(1):0)+'%');
+            rows.forEach(({info,t},i)=>{
+                const why=!v.weights[i]?'zero weight':t.stale?'stale grade':'passing grade required';
+                info.textContent=(t.stale?'stale · ':'')+t.grade+' · '+(weights[i]?
+                    weights[i]+' of '+total+' · '+(100*weights[i]/total).toFixed(1)+'%':'excluded · '+why);
+            });
             download.hidden=dirty||s.stale||!total;
             notice.textContent=(!total?'No eligible templates. ':dirty?'Save changes to export. ':'')+
                 'Percentages show relative pool weights. The ZIP applies to new terrain with this mod installed.';

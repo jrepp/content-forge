@@ -9,6 +9,15 @@
   "resources": "src/main/resources",
   "sources": "source",
   "requests": "requests",
+  "reviewActors": {
+    "seven_kettles:huts/reedwife": ["reedwife"],
+    "seven_kettles:huts/tallow_aunt": ["tallow_aunt"],
+    "seven_kettles:huts/briar_midwife": ["briar_midwife"],
+    "seven_kettles:huts/glass_widow": ["glass_widow"],
+    "seven_kettles:huts/bellweather": ["bellweather"],
+    "seven_kettles:huts/housewalker": ["housewalker"],
+    "seven_kettles:huts/mother_midnight": ["mother_midnight"]
+  },
   "assetDependencies": {
     "assets/seven_kettles/geo/reedwife.geo.json": [
       "assets/seven_kettles/textures/entity/reedwife.png"

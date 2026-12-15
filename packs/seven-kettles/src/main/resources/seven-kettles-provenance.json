@@ -4,100 +4,100 @@
   "bedrockExport": "scripts/acceptance/gecko-fixture.mjs --source",
   "rigs": {
     "reedwife": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "bd1eb1bb1146a8c66197c2c1adcb2a1bdded5ab89f4996925e169a08c5629dcf",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "c42ff3e285c9fe3acbdb4a6bfe2ce83d0dce667603650a95826611eb00327956",
       "sourcePath": "source/entities/reedwife/model.bbmodel",
       "textureRecipeSha256": "58c42f8586f6b2e8a732692d03dc709794b50e1b0e683685177ef715bca90586",
       "originalAtlasSha256": "07432a9f9a63658086491ea4704aa17710e74674e84c014a59c2212884cc589d",
       "exports": {
         "geo/reedwife.geo.json": "3eaa08394161fa2f37090bc099c65dbcca5dd369aa66ea2abf5503c7e31e0111",
-        "animations/reedwife.animation.json": "40b588a36602cca36f6cddfc00ef5566b5e39bea5d61f4e0f0a974ac162ef500",
+        "animations/reedwife.animation.json": "9ad51f43287133327c7de0ad9f62e05c4792dcb47464e20dcf51c09bd92d08a8",
         "textures/entity/reedwife.png": "07432a9f9a63658086491ea4704aa17710e74674e84c014a59c2212884cc589d"
       }
     },
     "tallow_aunt": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "f6aca98a9cef1acada18525a369bca7e50d40faa1c691a4411d4d623795b77bd",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "5cf91f81fec5e40d7ecf3bb07bec7b03da539c2425f1d43fa95d74d1bda3e377",
       "sourcePath": "source/entities/tallow_aunt/model.bbmodel",
       "textureRecipeSha256": "f05bf3d3c2c0760f798348b59826081e2fc2ed8e9c3cbf71cf534dc83df799ec",
       "originalAtlasSha256": "13ba0ca11e45ebea18d74d1116f35d0c1f8cfabd3a07f7f15f1c1a450ae8d809",
       "exports": {
         "geo/tallow_aunt.geo.json": "353421ecfbfdec2c717f0bd3bfee0ac4e6eef39603eefca7fa9d91227d11f5e1",
-        "animations/tallow_aunt.animation.json": "d67de2c1f882798244cd20293913551f70702c37abab4125c563a7612f2637cf",
+        "animations/tallow_aunt.animation.json": "cace3008ca93c0695428fc7c86c7ef4edf6a53a1c04effceb6a434b42e28a0ab",
         "textures/entity/tallow_aunt.png": "13ba0ca11e45ebea18d74d1116f35d0c1f8cfabd3a07f7f15f1c1a450ae8d809"
       }
     },
     "briar_midwife": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "be2bd3d4f2fba2f987738f632f427f8d416886a96c92fc14d2159bef08942dad",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "ea3aa81226057e82c5994a91f435524306213be6a574ceddc56639b31263f4b5",
       "sourcePath": "source/entities/briar_midwife/model.bbmodel",
       "textureRecipeSha256": "78b77df8a400ad0ea598658cfc54cc4a740015370429ac8d127f962905700cdc",
       "originalAtlasSha256": "43b206dd9088670bc753e76daf702b9c1c11136ab068a235c6f7ebea9848c96a",
       "exports": {
         "geo/briar_midwife.geo.json": "0ff8e152bda3d03c6000e6b4498888c6b21c318bc0aea96ac3c4cef17364ad96",
-        "animations/briar_midwife.animation.json": "91a2742465b0deb25b3ce7ba45e738437474d20b25f62e8b29c1afb62a3a9a48",
+        "animations/briar_midwife.animation.json": "2379cc2830ad0c4e2e3594d77c026ce12dc08957f914514199c514d0680ad952",
         "textures/entity/briar_midwife.png": "43b206dd9088670bc753e76daf702b9c1c11136ab068a235c6f7ebea9848c96a"
       }
     },
     "glass_widow": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "66c7430a184bd1b42e97dee56247436caad27c3e9d6e5652fca7f47b0c6be642",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "7b8bebe2141be59afaacf7df6ae5c2e3458eac8aa6c082670ac5f0f28d4c09e5",
       "sourcePath": "source/entities/glass_widow/model.bbmodel",
       "textureRecipeSha256": "24376f3c826d5c52f9e3330a04872bbe7bb815701479b8f2267ee6b341ec1804",
       "originalAtlasSha256": "7c5ffcf1b96538ba2fbe492183358f66ff3c1b57bcc15b77661784c3fbbf9a0e",
       "exports": {
         "geo/glass_widow.geo.json": "ecd65fcb8169d978797bf93f35a9bade9a94a4f52643c523fd676b3fab2cd789",
-        "animations/glass_widow.animation.json": "0fdc8f90a6cea6c0ae1c3b9446738d29eff4c690afaeb2bb71fa6f40df01da34",
+        "animations/glass_widow.animation.json": "774956c358b1f02411edd6fec97c632c16943b96bbc0f36a4c7c991b8b0ece49",
         "textures/entity/glass_widow.png": "7c5ffcf1b96538ba2fbe492183358f66ff3c1b57bcc15b77661784c3fbbf9a0e"
       }
     },
     "bellweather": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "2f9f06d55c2ea4b0abc9e034a82a05d13c3daf0cdef850f4aa2cd9c81d5f276c",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "af751aeaa82180d68464d465389f784cdfccfd99a8bc44f74d257b299fa9f99b",
       "sourcePath": "source/entities/bellweather/model.bbmodel",
       "textureRecipeSha256": "00df753093c2569c20ae3299a098767ab53959f5521ba97d66f4dfc628c03b84",
       "originalAtlasSha256": "0f41894f0016551f42b3706a1d99d231393e1d8448b0e5e3b6baeb69beb6fb96",
       "exports": {
         "geo/bellweather.geo.json": "02db5aeaa4434cd50e8a596489d75aff693b3bedcb005ea41beae4ffeae8d64d",
-        "animations/bellweather.animation.json": "fac01089bc7589c9a588e40f647758dc43177017f52159d2eb531b9639f6f299",
+        "animations/bellweather.animation.json": "49f2b0743f22f1b122c6b23444bc632a7120e2d8be48361f76b95c368c5d501e",
         "textures/entity/bellweather.png": "0f41894f0016551f42b3706a1d99d231393e1d8448b0e5e3b6baeb69beb6fb96"
       }
     },
     "housewalker": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "697234e2bc13290d62dff9b6ac0eed61f45671489c94c581cfd7f8a3da7e03df",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "390e116bee540278ef78e8616a4f1a197450a115a5e6b0376d4aa87f0b0a77d8",
       "sourcePath": "source/entities/housewalker/model.bbmodel",
       "textureRecipeSha256": "b96eaaf61e1d3c9c5e92f871a9637dbbcb0df15f62336cf5c38f2c7596faace7",
       "originalAtlasSha256": "ec68d0166d927610d8089914c0486e945e52910612abc19ed66c119f8a7ed832",
       "exports": {
         "geo/housewalker.geo.json": "bbb97fde50104f7105f828ccfa11fcccc94b9e71792ca9c14030f25a241c9c8a",
-        "animations/housewalker.animation.json": "a812e97a375fa6c8839e7444264da87c5c95ddcca3891b13f4199086b7bf07e0",
+        "animations/housewalker.animation.json": "0a432c5f62feb8eeb3b97b40e9f141f6cceb695037454b314096a9d51af7966f",
         "textures/entity/housewalker.png": "ec68d0166d927610d8089914c0486e945e52910612abc19ed66c119f8a7ed832"
       }
     },
     "mother_midnight": {
-      "editorBuild": "f1fe9cb9ef4805490c30a75368ef3263d81ac516357fd58d5537d9b1f1ec61a4",
-      "editorVersion": "5.1.6",
-      "editorCommit": "92fe9bb5f94102efe8f1e477f1ed2ae44caf9094",
-      "sourceSha256": "a10cf492856ac82ac503172cba3356b3e83547bd80a9e54c32f1e75954e5ac6a",
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorVersion": "5.2.4",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "sourceSha256": "aefb0dcd0239b91fe37dd0a9c40b27af69d5577ba618408ab8d41c3a69d0ea72",
       "sourcePath": "source/entities/mother_midnight/model.bbmodel",
       "textureRecipeSha256": "1a5fde2a2826589e85d97f2d15557fce469dd9e362a624a09959b367d894b669",
       "originalAtlasSha256": "25d893ae97dd56ddeb02c426d4576d037223a08b71eab7e81f1dda2acb99892f",
       "exports": {
         "geo/mother_midnight.geo.json": "e36df051680a14aae77b0669f0a6f2a95c20b93cc0f238129bd7d491d37ea680",
-        "animations/mother_midnight.animation.json": "8cdeb91a221ebb8bec28bff38a9b1074830354559f2213b370565e0775a26783",
+        "animations/mother_midnight.animation.json": "32371d0f96b1e80c5f662274ff0bcf007047e7764644761485f9b7fd108eb15a",
         "textures/entity/mother_midnight.png": "25d893ae97dd56ddeb02c426d4576d037223a08b71eab7e81f1dda2acb99892f"
       }
     },
@@ -215,19 +215,19 @@
     }
   },
   "files": {
-    "assets/seven_kettles/animations/bellweather.animation.json": "fac01089bc7589c9a588e40f647758dc43177017f52159d2eb531b9639f6f299",
-    "assets/seven_kettles/animations/briar_midwife.animation.json": "91a2742465b0deb25b3ce7ba45e738437474d20b25f62e8b29c1afb62a3a9a48",
+    "assets/seven_kettles/animations/bellweather.animation.json": "49f2b0743f22f1b122c6b23444bc632a7120e2d8be48361f76b95c368c5d501e",
+    "assets/seven_kettles/animations/briar_midwife.animation.json": "2379cc2830ad0c4e2e3594d77c026ce12dc08957f914514199c514d0680ad952",
     "assets/seven_kettles/animations/dawn_spindle.animation.json": "6d8cc94f9ba3fb3c885587fcd7341ce0ef55ab1ebb43addf628594b3fe2145b3",
     "assets/seven_kettles/animations/everfull_kettle.animation.json": "b27768e9e7f0cc7f3c7be13326f56eab8b1eec337cf8b3e16bb059dd1ad01f04",
-    "assets/seven_kettles/animations/glass_widow.animation.json": "0fdc8f90a6cea6c0ae1c3b9446738d29eff4c690afaeb2bb71fa6f40df01da34",
+    "assets/seven_kettles/animations/glass_widow.animation.json": "774956c358b1f02411edd6fec97c632c16943b96bbc0f36a4c7c991b8b0ece49",
     "assets/seven_kettles/animations/hobble.animation.json": "763a6bef5abe778ec276192026d002df5139a2a2cff4c564ac76980f0c69ee1b",
-    "assets/seven_kettles/animations/housewalker.animation.json": "a812e97a375fa6c8839e7444264da87c5c95ddcca3891b13f4199086b7bf07e0",
+    "assets/seven_kettles/animations/housewalker.animation.json": "0a432c5f62feb8eeb3b97b40e9f141f6cceb695037454b314096a9d51af7966f",
     "assets/seven_kettles/animations/midnight_crown.animation.json": "bf7778fa71a06d255700f7d2584254e2a1b3551822f00fdf84a9c540ebc87536",
-    "assets/seven_kettles/animations/mother_midnight.animation.json": "8cdeb91a221ebb8bec28bff38a9b1074830354559f2213b370565e0775a26783",
+    "assets/seven_kettles/animations/mother_midnight.animation.json": "32371d0f96b1e80c5f662274ff0bcf007047e7764644761485f9b7fd108eb15a",
     "assets/seven_kettles/animations/mute_bobbin.animation.json": "2ad41effa54b11d136457712eee147214641761395ef8cb7961a1e70087ec295",
-    "assets/seven_kettles/animations/reedwife.animation.json": "40b588a36602cca36f6cddfc00ef5566b5e39bea5d61f4e0f0a974ac162ef500",
+    "assets/seven_kettles/animations/reedwife.animation.json": "9ad51f43287133327c7de0ad9f62e05c4792dcb47464e20dcf51c09bd92d08a8",
     "assets/seven_kettles/animations/snuffer.animation.json": "9f5d208bd7c4ba67bb5244991a8adbe05a6fb90f027962b277cdc643b0a5523f",
-    "assets/seven_kettles/animations/tallow_aunt.animation.json": "d67de2c1f882798244cd20293913551f70702c37abab4125c563a7612f2637cf",
+    "assets/seven_kettles/animations/tallow_aunt.animation.json": "cace3008ca93c0695428fc7c86c7ef4edf6a53a1c04effceb6a434b42e28a0ab",
     "assets/seven_kettles/animations/trueglass.animation.json": "31a9bdea1331c33002db188de46566dc31a65625490bd4e540c8e9cb7a8468f4",
     "assets/seven_kettles/animations/unpicker.animation.json": "73f7128a90e6045444bf76186eec0c4ab7cbc1c232bb50eb264d1fca82ec9a95",
     "assets/seven_kettles/blockstates/amber_lattice.json": "cecf6d87c74c469120b95d0b959042e4ddcf64fcd774ffd9bd6d8f9211f2965b",

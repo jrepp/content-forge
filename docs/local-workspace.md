@@ -24,10 +24,11 @@ Create a reviewer invitation from another terminal:
 
 ```sh
 node scripts/workspace.mjs invite --author "Reviewer name" --role reviewer
+node scripts/workspace.mjs renew --person PERSON_ID
 node scripts/workspace.mjs revoke-person --person PERSON_ID
 ```
 
-Invitations are single-use and stored as hashes. Use a separate browser profile
+Renewal replaces unused invitations for the same identity and preserves its assignments. Invitations are single-use and stored as hashes. Use a separate browser profile
 for the reviewer during a two-person demonstration. Revoked identities lose
 access to the catalog, downloads, editor actions, and review/build operations.
 The operator manages invitations locally; this server binds only to loopback.

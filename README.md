@@ -4,6 +4,10 @@ Content Forge connects Blockbench asset production to Minosoft consumer demand.
 It provides a searchable asset catalog, batch grading, retained editable sources,
 bounded review sheets, consumer evidence, and reproducible approved pack builds.
 
+Open the workspace to review live characters, browse assets or configure a pack.
+**Docs** opens the static guides, with links to the journey map and practice sessions. See the [review walkthrough](docs/content-forge-design.md#try-the-workspace)
+and [product design](docs/content-forge-design.md).
+
 Start with the [agent user guide](docs/agent-user-guide.md) for current CLI and
 HTTP interfaces, identifiers, filtering, grading, and evidence requirements.
 

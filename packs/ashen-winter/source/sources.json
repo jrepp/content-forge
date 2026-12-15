@@ -1,0 +1,39 @@
+{
+  "schema": 1,
+  "pack": "ashen_winter",
+  "entities": {
+    "ash_regent": {
+      "nativeFront": 180,
+      "blockbench": "entities/ash_regent/model.bbmodel",
+      "atlas": "entities/ash_regent/textures/ash_regent.png",
+      "studio": "entities/ash_regent/studio.png",
+      "textureRecipe": "entities/ash_regent/texture-recipe.json",
+      "textureLayers": [
+        "entities/ash_regent/textures/base.png",
+        "entities/ash_regent/textures/details.png"
+      ]
+    },
+    "raven": {
+      "nativeFront": 180,
+      "blockbench": "entities/raven/model.bbmodel",
+      "atlas": "entities/raven/textures/raven.png",
+      "studio": "entities/raven/studio.png",
+      "textureRecipe": "entities/raven/texture-recipe.json",
+      "textureLayers": [
+        "entities/raven/textures/base.png",
+        "entities/raven/textures/details.png"
+      ]
+    },
+    "frost_scorpion": {
+      "nativeFront": 180,
+      "blockbench": "entities/frost_scorpion/model.bbmodel",
+      "atlas": "entities/frost_scorpion/textures/frost_scorpion.png",
+      "studio": "entities/frost_scorpion/studio.png",
+      "textureRecipe": "entities/frost_scorpion/texture-recipe.json",
+      "textureLayers": [
+        "entities/frost_scorpion/textures/base.png",
+        "entities/frost_scorpion/textures/details.png"
+      ]
+    }
+  }
+}

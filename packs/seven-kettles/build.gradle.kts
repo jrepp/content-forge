@@ -14,6 +14,7 @@ dependencies {
     modImplementation("net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4")
     modImplementation(files(providers.gradleProperty("sevenKettlesGeckoJar").get()))
     providers.gradleProperty("sevenKettlesMclibJar").orNull?.let { runtimeOnly(files(it)) }
+    providers.gradleProperty("lanternRoadJar").orNull?.let { modRuntimeOnly(files(it)) }
     providers.gradleProperty("sevenKettlesIrisLibraries").orNull?.let { runtimeOnly(files(it.split(File.pathSeparator))) }
     for (mod in listOf("Iris", "Sodium")) {
         providers.gradleProperty("sevenKettles${mod}Jar").orNull?.let { modRuntimeOnly(files(it)) }

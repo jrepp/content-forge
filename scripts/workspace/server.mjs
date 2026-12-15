@@ -6,6 +6,8 @@ import {Registry} from './registry.mjs';
 import {ModAudit,csv} from './mod-audit.mjs';
 import {worldgenPanel,saveWorldgen,exportWorldgen,placements,exportPlacements} from './worldgen.mjs';
 import {CharacterReview} from './character-review.mjs';
+import {ClipReviews} from './clip-reviews.mjs';
+import {CharacterDrafts,DRAFT_PACK} from './character-drafts.mjs';
 import {AssetCatalog} from './asset-catalog.mjs';
 import {loadConfig} from '../config.mjs';
 import {createServer} from 'node:http';
@@ -17,8 +19,19 @@ import {captureCandidate} from './minosoft.mjs';
 import {constructionDashboard,constructionReport} from './construction.mjs';
 import {randomUUID} from 'node:crypto';
 
-const staticFiles = new Map([['/registry.js',['registry.js','text/javascript']],['/audit.js',['audit.js','text/javascript']],['/worldgen.js',['worldgen.js','text/javascript']],['/', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']], ['/style.css', ['style.css', 'text/css']]]);
-export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null, assetOutDir = loadConfig().outDir} = {}) {
+const staticFiles = new Map([['/registry.js',['registry.js','text/javascript']],['/audit.js',['audit.js','text/javascript']],['/worldgen.js',['worldgen.js','text/javascript']],['/assets', ['index.html', 'text/html']], ['/app.js', ['app.js', 'text/javascript']], ['/style.css', ['style.css', 'text/css']]]);
+for(const [path,file,type] of [
+    ['/review-board.js','review-board.js','text/javascript'],['/review-board.css','review-board.css','text/css'],
+    ['/','journey.html','text/html'],['/workspace.js','workspace.js','text/javascript'],
+    ['/docs','../../docs/animation-journey/guides.html','text/html'],
+    ['/docs/','../../docs/animation-journey/guides.html','text/html'],
+    ['/journey','journey.html','text/html'],['/journey.js','journey.js','text/javascript'],
+    ['/practice.js','practice.js','text/javascript'],['/journey-author.js','journey-author.js','text/javascript'],['/journey-map.js','journey-map.js','text/javascript'],
+    ['/journey.css','../../docs/animation-journey/journey.css','text/css'],
+    ['/sample.json','../../docs/animation-journey/sample.json','text/plain']
+])staticFiles.set(path,[file,type]);
+export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null, assetOutDir = loadConfig().outDir, access = null} = {}) {
+    if(access&&(!authenticated||new URL(access.origin).protocol!=='https:'))throw Error('Hosted access requires authenticated HTTPS');
     const sessions = new WorkspaceSessions(store, editor);
     const assets = new AssetCatalog({repoRoot: store.repoRoot, outDir: assetOutDir});
     const packCatalogs=new Map([['core',assets]]), packConfig={repoRoot:store.repoRoot,outDir:assetOutDir};
@@ -26,8 +39,9 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
         if(packCatalogs.has(id))return packCatalogs.get(id);
         const catalog=new AssetCatalog(catalogOptions(packConfig,id));packCatalogs.set(id,catalog);return catalog;
     };
-    const characters=new CharacterReview(packConfig);
-    let audit, registry;
+    const drafts=new CharacterDrafts(store);
+    const characters=new CharacterReview(packConfig,drafts);
+    let audit, registry, clips;
     let activeCapture = null, captureController = null;
     const server = createServer(async (req, res) => {
         const send = (status, body, type = 'application/json', headers = {}) => {
@@ -37,17 +51,30 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             res.end(type === 'application/json' ? JSON.stringify(body) : body);
         };
         try {
-            const host = `127.0.0.1:${server.address().port}`;
-            if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== `http://${host}`)) return send(403, {error: 'Use the local workspace origin'});
-            const path = new URL(req.url, `http://${host}`).pathname;
-            const cookie = req.headers.cookie?.split(';').map(s => s.trim()).find(s => s.startsWith('forge_login='))?.slice(12);
+            const origin=access?.origin??`http://127.0.0.1:${server.address().port}`;
+            const host=new URL(origin).host;
+            if (req.headers.host !== host || (req.headers.origin && req.headers.origin !== origin)) return send(403, {error: 'Use the workspace origin'});
+            const url=new URL(req.url,origin);
+            if(url.origin!==origin)return send(403,{error:'Invalid origin'});
+            const path=url.pathname;
+            const key=access?'__Host-forge=':'forge_login=';
+            const cookie = req.headers.cookie?.split(';').map(s => s.trim()).find(s => s.startsWith(key))?.slice(key.length);
             const identity = () => sessions.authenticate(cookie);
             const readJSON = async () => {
-                if (req.headers.origin !== `http://${host}` || req.headers['content-type'] !== 'application/json') throw new Error('Operation requires same-origin JSON');
+                if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/json') throw new Error('Operation requires same-origin JSON');
                 const chunks = []; let size = 0;
                 for await (const chunk of req) { size += chunk.length; if (size > 24 * 1024 * 1024) throw new Error('Request exceeds 24 MiB'); chunks.push(chunk); }
                 return JSON.parse(Buffer.concat(chunks).toString('utf8'));
             };
+            if(access){
+                if(path==='/api/login')return send(403,{error:'Use single sign-on'});
+                if(path==='/api/logout'&&req.method==='POST'){
+                    await readJSON();
+                    sessions.logout(cookie);
+                    return send(200,{},'application/json',{'Set-Cookie':'__Host-forge=; Secure; HttpOnly; SameSite=Lax; Path=/; Max-Age=0'});
+                }
+                if(await access.handle({req,url,send,identity,sessions}))return;
+            }
             if (req.method === 'POST' && path === '/api/login') {
                 const {person, secret} = sessions.login((await readJSON()).token);
                 return send(200, {person}, 'application/json', {'Set-Cookie': `forge_login=${secret}; HttpOnly; SameSite=Strict; Path=/; Max-Age=43200`});
@@ -59,7 +86,9 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             if (req.method === 'POST' && path === '/api/logout') { await readJSON(); return send(200, {}, 'application/json', {'Set-Cookie': 'forge_login=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0'}); }
             if (req.method === 'GET' && staticFiles.has(path)) {
                 const [file, type] = staticFiles.get(path);
-                return send(200, readFileSync(new URL(file, import.meta.url)), type);
+                return send(200, readFileSync(new URL(file, import.meta.url)), type,type==='text/html'&&path!=='/assets'?{
+                    'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+                }:{});
             }
             if (authenticated) { try { identity(); } catch (error) { return send(401, {error: error.message}); } }
             if (req.method === 'GET' && path.startsWith('/editor/')) {
@@ -134,6 +163,29 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     }
                     if(path.endsWith('/edit'))return send(200,audit.organize(input,person));
                 }
+            }
+            if(path==='/api/character-drafts'&&req.method==='POST'){
+                return send(200,drafts.importSource(await readJSON(),identity(),characters));
+            }
+            if(path==='/api/character-source'&&req.method==='GET'){
+                if(identity().role!=='author')return send(403,{error:'Author access required'});
+                const query=new URL(req.url,'http://'+host).searchParams;
+                const actor=query.get('pack')===DRAFT_PACK?drafts.read(query.get('id'),Number(query.get('revision'))):
+                    characters.lookup(query.get('pack'),query.get('id')).actor;
+                if(actor.sourceSha256!==query.get('source'))return send(409,{error:'Source changed. Refresh the review.'});
+                return send(200,actor.source,'application/octet-stream',{
+                    'Content-Disposition':'attachment; filename="'+actor.pack+'-'+actor.id+'.bbmodel"'
+                });
+            }
+            if(['/api/clips','/api/clip-proof.png','/api/clip-review','/api/clip-assignment'].includes(path)){
+                const input=req.method==='POST'?await readJSON():Object.fromEntries(new URL(req.url,'http://'+host).searchParams);
+                const person=identity();
+                clips??=new ClipReviews(store,characters);
+                if(path==='/api/clip-assignment'&&req.method==='GET')return send(200,clips.people(person));
+                if(path==='/api/clip-assignment'&&req.method==='POST')return send(200,clips.assign(input,person));
+                if(path==='/api/clip-proof.png'&&req.method==='GET')return send(200,clips.proof(input.hash),'image/png');
+                if(path==='/api/clips'&&req.method==='GET')return send(200,input.id?clips.actor(input.pack,input.id):clips.list());
+                if(path==='/api/clip-review'&&req.method==='POST')return send(201,clips.record(input,person));
             }
             if(path==='/api/character-sheets' && req.method==='POST') {
                 return send(202,characters.start(await readJSON(),identity()));
@@ -254,7 +306,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             }
             const save = path.match(/^\/api\/families\/([a-z0-9-]+)\/revisions$/);
             if (req.method === 'POST' && save) {
-                if (req.headers.origin !== `http://${host}` || req.headers['content-type'] !== 'application/json') return send(403, {error: 'Save requires same-origin JSON'});
+                if (req.headers.origin !== origin || req.headers['content-type'] !== 'application/json') return send(403, {error: 'Save requires same-origin JSON'});
                 const chunks = []; let size = 0;
                 for await (const chunk of req) {
                     size += chunk.length;

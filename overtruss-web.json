@@ -6,5 +6,5 @@
   "border-radii": ["4px", "6px", "8px", "10px", "12px"],
   "grid-ratios": [1, 2],
   "color-palette": ["#fff", "#ffffff", "white", "transparent", "currentcolor", "inherit"],
-  "exclude": [".ci", ".forge-workspace", ".overtruss", ".venv", "node_modules", "out", "out-survival", "work", "renders", "packs/veilstone/build", "packs/seven-kettles/build", "packs/lantern-road/build", "platform/kit/build", "clusters-review.html", "organic-review.html", "stone-review.html", "tools-review.html"]
+  "exclude": [".ci", ".forge-workspace", ".overtruss", ".venv", "node_modules", "out", "out-survival", "work", "renders", "packs/veilstone/build", "packs/seven-kettles/build", "packs/lantern-road/build", "packs/ashen-winter/build", "platform/kit/build", "clusters-review.html", "organic-review.html", "stone-review.html", "tools-review.html"]
 }

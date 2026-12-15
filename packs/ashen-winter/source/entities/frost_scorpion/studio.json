@@ -1,0 +1,44 @@
+{
+  "camera": {
+    "projection": "perspective",
+    "position": [
+      6.48,
+      7.985,
+      18.6
+    ],
+    "target": [
+      0,
+      3.665,
+      0
+    ],
+    "focal_length": 35
+  },
+  "environment": {
+    "browser": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/159.0.0.0 Safari/537.36",
+    "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+    "animations": [
+      {
+        "uuid": "07614a23-15a0-5b49-a549-33aa94743d25",
+        "name": "animation.frost_scorpion.idle",
+        "length": 2.4,
+        "loop": "loop"
+      },
+      {
+        "uuid": "6ed2eb52-06e4-502a-8121-ab01d79d12e3",
+        "name": "animation.frost_scorpion.walk",
+        "length": 1.2,
+        "loop": "loop"
+      }
+    ],
+    "textures": [
+      {
+        "uuid": "102bbc2e-6e3c-5e33-8306-42bdeda793fc",
+        "fps": 7,
+        "renderMode": "default",
+        "interpolate": false
+      }
+    ]
+  },
+  "clip": "animation.frost_scorpion.idle",
+  "time": 0
+}

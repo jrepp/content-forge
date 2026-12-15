@@ -5,13 +5,13 @@
       "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
       "editorVersion": "5.2.4",
       "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
-      "revision": "050954c5",
-      "sourceSha256": "9622e99db055edbeb9667623a2acca9c23d4e95c9e114cde0cc22f04c14d50fa",
-      "studioSha256": "fb12103d6157d33a14bb39e66294faa038d306951a5deb2cd85a78ed160d9753",
+      "revision": "6c940eb2",
+      "sourceSha256": "edd9f86a159683507fe1dd31fc5754f68d0110996b3f413cea1647ed5060e9c2",
+      "studioSha256": "5612d7f72608a6785705b22d0e476921ae6147fd60f0436b6fb1cb7c8acf1309",
       "exports": {
-        "assets/lantern_road/geo/wizard.geo.json": "06218010d029165fb4438e72de226bc58db22230611d47a650800fcb225f89c4",
-        "assets/lantern_road/animations/wizard.animation.json": "0e90d8d2a3dddb31f554a9e0459d8d08f07a3812bab35a99a5a83267ecd6ac15",
-        "assets/lantern_road/textures/entity/wizard.png": "041ea11c11f95fa751e268e9153d69ab176b287aafa73d874207d3577eb53666"
+        "assets/lantern_road/geo/wizard.geo.json": "19b93ce24b81c7f01557689d71a59fb180c51d3eee91148af007a7200deeab27",
+        "assets/lantern_road/animations/wizard.animation.json": "d62de2d2836ba08f0e4c50b49f1cb94aedf4ce210f01df91aa6069b088d0d27c",
+        "assets/lantern_road/textures/entity/wizard.png": "d7f02b93087b235ca3b0650c4cf78519a73ef22df69b45721179553350c72d25"
       }
     },
     "pip": {
@@ -170,7 +170,7 @@
     "assets/lantern_road/animations/orc_scout.animation.json": "8bb1d43dc61cf06afc6ee8f5e00b1aef66c86f20f875ece01dbc354448450469",
     "assets/lantern_road/animations/pip.animation.json": "0c642c26c6c729f842f34326fa89dcfe732eb8115e7525e7578b65d1518bc4a5",
     "assets/lantern_road/animations/rue.animation.json": "104760e4890f404d03111c09346aad94b3b7cac3877adfbdbdd7e043329a2aaa",
-    "assets/lantern_road/animations/wizard.animation.json": "0e90d8d2a3dddb31f554a9e0459d8d08f07a3812bab35a99a5a83267ecd6ac15",
+    "assets/lantern_road/animations/wizard.animation.json": "d62de2d2836ba08f0e4c50b49f1cb94aedf4ce210f01df91aa6069b088d0d27c",
     "assets/lantern_road/blockstates/brass_lantern.json": "ff18b441ada748edc78df7cf3657c5b1a79b8e3fc744b923c2cd0f2997c6eaf8",
     "assets/lantern_road/blockstates/clay_eave.json": "9658020c1156e919f162bfb4063065cc45d9c5093773e7029707d98bf351cecc",
     "assets/lantern_road/blockstates/door_lintel.json": "44bb06849433d8fc54c2df0d28c72b23e04b8f2c21e4b3856979b8f28e25ff01",
@@ -206,7 +206,7 @@
     "assets/lantern_road/geo/orc_scout.geo.json": "44132757ba7f0e9047e18eaa995050c5f014235cdf7ebc5dbebb6925bf692700",
     "assets/lantern_road/geo/pip.geo.json": "b6caa5acbb10b907ff62f41f9b585a3f409a985d366f0cf6cb79af4af2eec96a",
     "assets/lantern_road/geo/rue.geo.json": "b924e9e0755ee71a1417792a46cd22c214a849a9db1330d632b231171230951c",
-    "assets/lantern_road/geo/wizard.geo.json": "06218010d029165fb4438e72de226bc58db22230611d47a650800fcb225f89c4",
+    "assets/lantern_road/geo/wizard.geo.json": "19b93ce24b81c7f01557689d71a59fb180c51d3eee91148af007a7200deeab27",
     "assets/lantern_road/lang/en_us.json": "71660fa75d51cbc11816f9c19eb38fe1db81d2faf36df9e99300885a4e8806db",
     "assets/lantern_road/models/block/brass_lantern.json": "3fd5861062736d40f5a2f6eb713807915021b928e92dc8b477609042f1f8a83e",
     "assets/lantern_road/models/block/clay_eave.json": "4fff23359d9e04af9ad7dc4632fb17b23eb0ed212cbaadab7201b001157ee2fd",
@@ -280,7 +280,7 @@
     "assets/lantern_road/textures/entity/orc_scout.png": "fda3408bbfdf69f63006e107beff7af52f843785dec3362b3ab54be2fa425ffb",
     "assets/lantern_road/textures/entity/pip.png": "61e47d47324ba9942aa425e089d5ca2d398a91ec1654e5f15136bba830f29bfc",
     "assets/lantern_road/textures/entity/rue.png": "f5036d5d22cf72e0b988c500ac7d82da7f02f7040ef69eb06f5cf64da32108ad",
-    "assets/lantern_road/textures/entity/wizard.png": "041ea11c11f95fa751e268e9153d69ab176b287aafa73d874207d3577eb53666",
+    "assets/lantern_road/textures/entity/wizard.png": "d7f02b93087b235ca3b0650c4cf78519a73ef22df69b45721179553350c72d25",
     "data/lantern_road/loot_tables/blocks/brass_lantern.json": "dcf11c7295dc0c3fc0af9adf8b7616fb92ae0b9c1f12a9b8c64090dd35034adf",
     "data/lantern_road/loot_tables/blocks/clay_eave.json": "6b2210450c85c56cd3d35134a05d3780323e277cbee8fc689f03231a41918142",
     "data/lantern_road/loot_tables/blocks/door_lintel.json": "e61797606d0a1e6d056ef03e5c45f33596cca459904415efe69048643ef3e50e",

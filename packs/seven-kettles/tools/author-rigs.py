@@ -4,6 +4,7 @@
 
 import base64
 import json
+from math import cos, dist, radians, sin
 from pathlib import Path
 import struct
 import sys
@@ -333,41 +334,242 @@ def witch(name, colors):
     if name=="mother_midnight":
         for index,(x,z) in enumerate(((-9,-5),(1,-9),(8,-5),(8,4),(0,8),(-9,4))):
             for j in range(3):box(f"roof_{index+1}",f"village_window_{index}_{j}",(x-.8+j*.8,33.6,z-1.16),(.5,.7,.2),accent,"glass")
-    zero = (0,0,0)
+    animate_witch(rig, signature, scale)
+    return rig
+
+
+ZERO = (0, 0, 0)
+
+
+def recover(length, *frames):
+    return [(0, ZERO), *frames, (length, ZERO)]
+
+
+def hover_walk(name):
+    midnight = name == "mother_midnight"
+    height = (5, 8, 6, 4, 5) if midnight else (2, 3.4, 2.4, 1.4, 2)
+    trailing = "village" if midnight else "veil"
+    return {
+        ("root", "position"): [(tick, (0, y, 0)) for tick, y in zip(range(0, 21, 5), height)],
+        ("torso", "rotation"): [(0, (5, 0, -5)), (5, (7, 2, 0)), (10, (5, 0, 5)),
+                                (15, (3, -2, 0)), (20, (5, 0, -5))],
+        ("skirt", "rotation"): [(0, (-8, -4, 4)), (5, (-13, 0, 1)), (10, (-9, 4, -4)),
+                                (15, (-5, 0, -1)), (20, (-8, -4, 4))],
+        (trailing, "rotation"): [(0, (3, -8, -5)), (5, (-1, -3, -2)), (10, (-4, 7, 4)),
+                                 (15, (0, 3, 1)), (20, (3, -8, -5))],
+        ("leg_right", "rotation"): [(0, (-12, 0, -4)), (10, (-18, 2, -5)), (20, (-12, 0, -4))],
+        ("leg_left", "rotation"): [(0, (-19, -2, 5)), (10, (-11, 0, 4)), (20, (-19, -2, 5))],
+    }
+
+
+def drink_motion():
+    # Fold the wrist inward with the collar raised and the bottle tipped toward
+    # the lips. The sip peaks in the middle third, leaving time to lower the arm.
+    return {
+        ("arm_right", "rotation"): recover(32, (4, (14, -2, -2)), (8, (58, -16, -7)),
+            (13, (87, -27, -11)), (16, (87, -27, -11)), (19, (86, -26, -11)),
+            (23, (65, -18, -9)), (28, (24, -5, -3))),
+        ("hand_right", "rotation"): recover(32, (7, (0, 0, -4)), (13, (0, 0, -25)),
+            (17, (0, 0, -25)), (20, (0, 0, -23)), (26, (0, 0, -8))),
+        ("bottle", "rotation"): recover(32, (8, (2, 0, -3)), (13, (6, 3, -20)),
+            (16, (8, 3, -21)), (19, (7, 3, -20)), (24, (3, 2, -10))),
+        ("head", "rotation"): recover(32, (8, (4, -3, -1)), (13, (0, 0, 0)),
+            (18, (-3, 0, 0)), (22, (2, 1, 0)), (27, (1, 0, 0))),
+    }
+
+
+def signature_motion(rig, focus):
+    # The tell gathers until the server's release at tick 60. Each prop gets
+    # its own arc, while the body carries the tell through to recovery.
+    focus_poses = {
+        "bottle": ((-15, -6, 13), (11, 18, 17), (29, -19, -21)),
+        "candles": ((-8, 13, 5), (9, -14, -7), (-15, 0, 10)),
+        "heart_root": ((-24, 10, 11), (8, 17, -18), (35, -9, 13)),
+        "veil": ((-9, 19, -11), (14, -23, 15), (-22, 28, -17)),
+        "clapper": ((-15, 0, -27), (13, 0, 23), (-18, 0, -32)),
+        "planted_foot": ((-12, 0, 4), (11, 8, -5), (-16, 0, 1)),
+        "village": ((-8, 19, -5), (11, 36, 7), (-14, 58, -6)),
+    }
+    gather, draw, release = focus_poses[focus]
+    arm = "arm_right" if focus == "bottle" else "arm_left"
+    side = -1 if arm == "arm_right" else 1
+    channels = {
+        (focus, "rotation"): recover(80, (8, (3, 4, 5)), (24, gather), (39, draw),
+            (51, gather), (56, tuple(round(v * .55, 2) for v in release)), (60, release),
+            (66, tuple(round(v * .65, 2) for v in release)), (73, (4, 2, -5))),
+        (arm, "rotation"): recover(80, (10, (17, -6 * side, -9 * side)),
+            (25, (48, 6 * side, 16 * side)), (41, (59, -8 * side, 26 * side)),
+            (52, (38, -13 * side, 23 * side)), (56, (52, -10 * side, 16 * side)),
+            (60, (79, 6 * side, 8 * side)), (65, (68, 9 * side, 5 * side)),
+            (73, (21, 4 * side, 2 * side))),
+        ("torso", "rotation"): recover(80, (12, (-6, -9 * side, -4 * side)),
+            (26, (3, 9 * side, 6 * side)), (41, (6, 4 * side, 4 * side)),
+            (53, (-11, -12 * side, -5 * side)), (60, (13, 9 * side, 4 * side)),
+            (69, (5, 4 * side, 1 * side))),
+        ("head", "rotation"): recover(80, (15, (4, -9 * side, 3 * side)),
+            (32, (-3, 4 * side, -2 * side)), (49, (6, -7 * side, 4 * side)),
+            (60, (-7, 4 * side, 0)), (68, (2, 2 * side, -1 * side))),
+    }
+    if rig.name in {"glass_widow", "mother_midnight"}:
+        height = 6 if rig.name == "mother_midnight" else 2.5
+        channels[("root", "position")] = recover(80, (15, (0, height, 0)),
+            (31, (0, height * .7, 0)), (47, (0, height * 1.4, 0)),
+            (55, (0, height * .85, 0)), (60, (0, height * 1.6, 0)), (68, (0, height, 0)))
+    return channels
+
+
+def midnight_specials():
+    return {
+        "still_bell": (80, {
+            ("village", "rotation"): recover(80, (12, (3, -13, 4)), (29, (9, 21, 8)),
+                (44, (-8, 39, -8)), (52, (-12, 24, -11)), (60, (13, 53, 9)),
+                (69, (6, 33, 4)), (76, (0, 8, 0))),
+            ("arm_left", "rotation"): recover(80, (13, (29, -11, -7)), (29, (54, -8, -19)),
+                (42, (72, 7, -24)), (53, (51, 14, -31)), (60, (91, 10, -16)),
+                (66, (63, 6, -14)), (75, (19, 0, -4))),
+            ("torso", "rotation"): recover(80, (16, (-9, -6, 4)), (34, (-3, 10, -5)),
+                (49, (-9, -14, 4)), (60, (9, 10, -3)), (70, (2, 3, 0))),
+            ("root", "position"): recover(80, (17, (0, 7, 0)), (34, (0, 10, 0)),
+                (51, (0, 6, 0)), (60, (0, 13, 0)), (68, (0, 8, 0))),
+        }),
+        "stitch_dawn": (80, {
+            ("cauldron", "rotation"): recover(80, (13, (8, 0, -9)), (26, (16, -18, 9)),
+                (43, (-9, 22, 16)), (55, (12, 31, -11)), (60, (30, 17, 13)),
+                (69, (13, 8, -5)), (76, (2, 1, 0))),
+            ("arm_left", "rotation"): recover(80, (11, (20, -8, 11)), (24, (63, -12, -12)),
+                (38, (47, 12, 28)), (51, (58, -6, -26)), (60, (87, 6, 18)),
+                (67, (51, 2, 12)), (74, (15, 0, 2))),
+            ("arm_right", "rotation"): recover(80, (11, (23, 10, -12)), (26, (42, -10, 17)),
+                (42, (61, 7, -21)), (53, (38, -10, 24)), (60, (81, -6, -17)),
+                (68, (44, -3, -9)), (76, (9, 0, 0))),
+            ("skirt", "rotation"): recover(80, (18, (-6, -8, 4)), (32, (-9, 7, -4)),
+                (48, (-7, -10, 5)), (60, (-14, 7, -4)), (71, (-4, 2, 1))),
+            ("root", "position"): recover(80, (15, (0, 5, 0)), (29, (0, 9, 0)),
+                (50, (0, 5, 0)), (60, (0, 14, 0)), (70, (0, 6, 0))),
+        }),
+        "ascend": (40, {
+            ("root", "position"): recover(40, (4, (0, -1, 0)), (9, (0, 3, 0)),
+                (14, (0, 11, 0)), (20, (0, 19, 0)), (24, (0, 21, 0)),
+                (29, (0, 17, 0)), (34, (0, 7, 0)), (38, (0, 1, 0))),
+            ("torso", "rotation"): recover(40, (5, (6, 0, 0)), (14, (-9, -6, -3)),
+                (22, (-13, 4, 3)), (29, (-5, 7, 4)), (35, (4, 2, 0))),
+            ("skirt", "rotation"): recover(40, (7, (3, 0, 0)), (16, (-16, -4, 2)),
+                (24, (-21, 1, -3)), (31, (-8, 5, -1)), (36, (2, 0, 0))),
+            ("village", "rotation"): recover(40, (9, (3, -10, -4)), (18, (-9, 12, 6)),
+                (26, (-4, 24, -5)), (33, (4, 11, 3)), (38, (0, 3, 0))),
+            ("arm_left", "rotation"): recover(40, (8, (8, 0, 10)), (17, (31, -5, 26)),
+                (24, (46, -9, 39)), (30, (35, -4, 24)), (37, (9, 0, 6))),
+            ("arm_right", "rotation"): recover(40, (7, (8, 0, -12)), (16, (29, 5, -28)),
+                (25, (50, 9, -36)), (31, (31, 4, -22)), (36, (8, 0, -5))),
+        }),
+    }
+
+
+def sample(frames, tick):
+    for (start, a), (end, b) in zip(frames, frames[1:]):
+        if tick <= end:
+            blend = (tick - start) / (end - start)
+            return tuple(x + (y - x) * blend for x, y in zip(a, b))
+    return frames[-1][1]
+
+
+def rotate(point, angles):
+    # Blockbench's Bedrock bones use ZYX Euler order.
+    x, y, z = point
+    a, b, c = map(radians, angles)
+    y, z = y * cos(a) - z * sin(a), y * sin(a) + z * cos(a)
+    x, z = x * cos(b) + z * sin(b), -x * sin(b) + z * cos(b)
+    return x * cos(c) - y * sin(c), x * sin(c) + y * cos(c), z
+
+
+def validate_witch_motion(rig, name, length, channels, scale):
+    def require(condition, issue):
+        if not condition:
+            raise ValueError(f"{rig.name}/{name}: {issue}")
+
+    for (bone, channel), frames in channels.items():
+        ticks = [tick for tick, _ in frames]
+        require(ticks == sorted(set(ticks)) and ticks[0] == 0 and ticks[-1] == length,
+                f"{bone}/{channel} needs ordered, unique keys spanning the clip")
+        if name in {"walk", "idle"}:
+            require(frames[0][1] == frames[-1][1], f"{bone}/{channel} loop seam")
+    if name not in {"drink", "signature", "still_bell", "stitch_dawn", "ascend", "walk"}:
+        return
+    if name != "walk":
+        require(all(frames[-1][1] == ZERO for frames in channels.values()), "missing recovery")
+        for (bone, channel), frames in channels.items():
+            limit = 15 if channel == "rotation" else 2
+            require(all(dist(a, b)/(end-start) <= limit for (start, a), (end, b) in zip(frames, frames[1:])),
+                    f"{bone}/{channel} moves too far in one tick")
+        last_motion = 0
+        for tick in range(1, length + 1):
+            if any(dist(sample(frames, tick), sample(frames, last_motion)) >= .5 for frames in channels.values()):
+                last_motion = tick
+            require(tick - last_motion < 8, f"pose stops moving near tick {tick}")
+    if name == "drink":
+        stopper = next(cube for cube in rig.elements if cube["name"] == "stopper")
+        face = next(cube for cube in rig.elements if cube["name"] == "face")
+        cap = tuple((a + b)/2 for a, b in zip(stopper["from"], stopper["to"]))
+        cap = (cap[0], stopper["to"][1], cap[2])
+        lips = (0, face["from"][1] + .85 * scale, face["from"][2] - .9 * scale)
+        for tick in range(13, 20):
+            tip = cap
+            for bone in ("bottle", "hand_right", "arm_right"):
+                pivot = rig.groups[bone][0]["origin"]
+                angles = sample(channels[(bone, "rotation")], tick)
+                offset = rotate(tuple(a - b for a, b in zip(tip, pivot)), angles)
+                tip = tuple(a + b for a, b in zip(pivot, offset))
+            require(dist(tip, lips) <= 1.2 * scale, f"bottle cap misses lips at tick {tick}")
+    if name == "ascend" or (name == "walk" and rig.name in {"glass_widow", "mother_midnight"}):
+        heights = [value[1] for _, value in channels[("root", "position")]]
+        minimum = 5 * scale if name == "ascend" else .7 * scale
+        require(max(heights) - min(heights) >= minimum, "root needs visible vertical travel")
+        if name == "walk":
+            require(min(heights) > 0, "hover walk touches ground")
+            require(any(len(set(value for _, value in frames)) >= 3
+                        for (bone, channel), frames in channels.items()
+                        if bone in {"skirt", "village", "veil"} and channel == "rotation"),
+                    "hover walk needs secondary motion")
+
+
+def animate_witch(rig, signature, scale):
+    name = rig.name
     for clip, length in CLIPS.items():
         if clip == "idle":
-            channels = {("head", "rotation"): [(0, zero), (20, (1,5,2)), (40, zero)]}
-            if name in ("glass_widow","mother_midnight"):
-                channels[("root","position")]=[(0,zero),(20,(0,1 if scale==1 else 3,0)),(40,zero)]
-                channels[("veil" if name=="glass_widow" else "village","rotation")]=[(0,(0,-8,-3)),(20,(0,8,3)),(40,(0,-8,-3))]
-            if name=="bellweather":
-                for side,sign in (("left",-1),("right",1)):
-                    channels[("blood_orbit_"+side,"position")]=[(0,zero),(20,(sign,1,-1)),(40,zero)]
+            channels = {("head", "rotation"): recover(40, (20, (1, 5, 2)))}
+            if name in {"glass_widow", "mother_midnight"}:
+                channels[("root", "position")] = [(0, (0, 1 * scale, 0)),
+                    (20, (0, 2 * scale, 0)), (40, (0, 1 * scale, 0))]
+                trailing = "veil" if name == "glass_widow" else "village"
+                channels[(trailing, "rotation")] = [(0, (0, -8, -3)), (20, (0, 8, 3)), (40, (0, -8, -3))]
+            if name == "bellweather":
+                for side, sign in (("left", -1), ("right", 1)):
+                    channels[("blood_orbit_" + side, "position")] = recover(40, (20, (sign, 1, -1)))
         elif clip == "walk":
-            stride={"tallow_aunt":12,"briar_midwife":8,"glass_widow":0,"housewalker":48,"mother_midnight":0}.get(name,22)
-            channels = {(f"leg_{side}", "rotation"): [(0,(stride*sign,0,0)), (10,(-stride*sign,0,0)), (20,(stride*sign,0,0))]
-                        for side, sign in (("right", 1), ("left", -1))}
+            if name in {"glass_widow", "mother_midnight"}:
+                channels = hover_walk(name)
+            else:
+                stride = {"tallow_aunt": 12, "briar_midwife": 8, "housewalker": 48}.get(name, 22)
+                channels = {(f"leg_{side}", "rotation"): [(0, (stride * sign, 0, 0)),
+                    (10, (-stride * sign, 0, 0)), (20, (stride * sign, 0, 0))]
+                    for side, sign in (("right", 1), ("left", -1))}
+        elif clip == "drink":
+            channels = drink_motion()
         elif clip == "signature":
-            channels = {(signature,"rotation"): [(0,zero), (4,(0,0,9)), (20,(-18,15,20)),
-                        (59,(-18,15,20)), (60, (30,-20,-25)), (80,zero)],
-                        ("arm_left","rotation"): [(0,zero),(20,(-60,0,-18)),(59,(-60,0,-18)),(80,zero)]}
+            channels = signature_motion(rig, signature)
         else:
             bone, peak = {
-                "drink": ("arm_right", (-115,0,-20)), "throw": ("arm_right", (-135,0,12)),
-                "break_ward": ("torso", (-14,-22,9)), "hurt": ("torso", (12,0,-9)),
-                "death": ("root", (0,0,84)),
+                "throw": ("arm_right", (-135, 0, 12)), "break_ward": ("torso", (-14, -22, 9)),
+                "hurt": ("torso", (12, 0, -9)), "death": ("root", (0, 0, 84)),
             }[clip]
-            apex = 16 if clip == "throw" else (length-1 if clip in {"drink", "death"} else length//2)
-            channels = {(bone,"rotation"): [(0,zero),(apex,peak),(length,peak if clip=="death" else zero)]}
+            apex = {"throw": 16, "death": length - 1}.get(clip, length // 2)
+            channels = {(bone, "rotation"): [(0, ZERO), (apex, peak), (length, peak if clip == "death" else ZERO)]}
+        validate_witch_motion(rig, clip, length, channels, scale)
         rig.clip(clip, length, channels, clip in {"idle", "walk"})
     if name == "mother_midnight":
-        for clip, bone, length, motion in (
-            ("still_bell", "village", 80, (0,45,8)),
-            ("stitch_dawn", "cauldron", 80, (25,0,15)),
-            ("ascend", "hat", 40, (-12,25,0)),
-        ):
-            rig.clip(clip, length, {(bone,"rotation"): [(0,zero),(length//4,motion),(length*3//4,motion),(length,zero)]})
-    return rig
+        for clip, (length, channels) in midnight_specials().items():
+            validate_witch_motion(rig, clip, length, channels, scale)
+            rig.clip(clip, length, channels)
 
 
 ITEM_SILHOUETTES = {'reed_wick': ['         #', '        #', '      ###', '      #', '   #####', '   #', ' ##'], 'cold_tallow': ['   ###', '  #####', ' #######', ' #######', '  #####'], 'heart_knot': ['  ##  ##', ' ########', ' ########', '  ######', '   ####', '    ##'], 'silvered_tear': ['     #', '    ###', '   ####', '  #####', '  #####', '   ###'], 'silent_tongue': ['  ###', '   #', '   #', '  ###', ' #####', ' #####', '  ###'], 'threshold_key': ['  ####', ' ##  ##', '  ####', '    #', '    ###', '    #', '    ###'], 'snuffer': ['   ##', '  ####', ' ######', ' ######', '  ####', '   ##', '    ##', '     ##', '      ##'], 'unpicker': ['     ##', '    ##', ' ## ##', ' ####', '  ##', '   ##', '    ##', '     ##', '      ##'], 'trueglass': ['   ####', '  ######', ' ##    ##', ' ##    ##', '  ######', '   ####', '      ##', '       ##'], 'mute_bobbin': ['  ######', '   ####', '   ####', '   ####', '  ######'], 'hobble': [' ##   ##', ' ##   ##', ' ##   ##', ' ## # ##', '  #####', '   ###'], 'dawn_spindle': ['      #', '     ###', '    #####', '     ###', '    ##', '   ##', '  ##', ' ##'], 'midnight_crown': [' #   #   #', ' ##  #  ##', ' ## ### ##', ' #########', '  #######', '  #######'], 'everfull_kettle': ['    ###', '   #####', '  #######', ' ##########', ' #########', '  ########', '   ######']}

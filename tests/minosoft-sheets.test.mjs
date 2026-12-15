@@ -104,3 +104,28 @@ test('rejects changed candidate inputs and native frame bytes before creating ou
     assert.throws(() => composeNative(changedFrame), /Hash mismatch for yaw-0\.png/);
     assert.equal(existsSync(changedFrame.output), false);
 });
+
+test('authored sheets require complete source times including the endpoint', t=>{
+    const {args,capture,name}=fixture(t,8,8);
+    const source=JSON.stringify({animations:[{name,length:2,animators:{hand:{keyframes:[{time:.375}]}}}]});
+    const manifest=JSON.parse(readFileSync(join(args.candidate,'manifest.json')));
+    manifest.files['source.bbmodel']=capture.inputs['source.bbmodel']=hash(source);
+    writeFileSync(join(args.candidate,'source.bbmodel'),source);
+    writeFileSync(join(args.candidate,'manifest.json'),JSON.stringify(manifest));
+    capture.candidateManifestSha256=hash(JSON.stringify(manifest));
+    for(const seconds of [2,0,.375]){
+        const image='key-'+Math.round(seconds*1000)+'.png';
+        const png=encodePNG(1,1,[50,10,0,255]);
+        writeFileSync(join(args.native,image),png);
+        capture.views.push({image,seconds,authoredKey:true,clip:name,yawDegrees:180});
+        capture.images[image]=hash(png);
+    }
+    const save=()=>writeFileSync(join(args.native,'manifest.json'),JSON.stringify(capture));
+    capture.views.at(-1).seconds=.4;save();
+    assert.throws(()=>composeNative(args),/mismatched Minosoft key poses/);
+    capture.views.at(-1).seconds=.375;save();
+    const result=composeNative(args);
+    assert.equal(result.clips[0].samples.length,8);
+    assert.deepEqual(result.clips[0].keys.times,[0,.375,2]);
+    assert.equal(hash(readFileSync(join(args.output,'keys-1.png'))),result.clips[0].keys.sha256);
+});

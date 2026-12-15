@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "rigs": {
+    "ash_regent": {
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "editorVersion": "5.2.4",
+      "revision": "fd0a2efc",
+      "sourceSha256": "99c8de4ba406944205ab795b9bb5a6df38ac6b41e10ba5623fac730cf0f7989f",
+      "studioSha256": "15781f98cfbc12996bd99d8b25523f91e4005a16ca31438bf238196a2e7e2cdd",
+      "exports": {
+        "assets/ashen_winter/geo/ash_regent.geo.json": "3683ef3e12400bb2e9a779f3bc836983351f4379744b5526efe5ea0ed9c41502",
+        "assets/ashen_winter/animations/ash_regent.animation.json": "a9405d9e855c9e1b9a1ac9f56dd65c16eb97386d460611aae8225297960c12fe",
+        "assets/ashen_winter/textures/entity/ash_regent.png": "5f19e73c2c19c7726a6713b769a170c4ac3a0fc77acb50880302572a1d2914b5"
+      }
+    },
+    "raven": {
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "editorVersion": "5.2.4",
+      "revision": "f62e652a",
+      "sourceSha256": "362750647f4fa3b549e4867a0c885b78727fc462472abe72da9d6650e23f66ba",
+      "studioSha256": "1c787df904c55627864e8bf32aae7f5374789f1e08466ba67dba5338d59e8d80",
+      "exports": {
+        "assets/ashen_winter/geo/raven.geo.json": "f475ac5fc6961b146ac1f1f8745cf2433e476cbcc7a23ecda42ebfd2cdc87401",
+        "assets/ashen_winter/animations/raven.animation.json": "99134111916a4c546db26a4f368915141721ab6c99ebfd3e743828cd919cea6b",
+        "assets/ashen_winter/textures/entity/raven.png": "65e9d91b664fffe5d920064c83657bd52d43f82f1de88ad8b6aaadfa8b3c502a"
+      }
+    },
+    "frost_scorpion": {
+      "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+      "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+      "editorVersion": "5.2.4",
+      "revision": "9cfd5735",
+      "sourceSha256": "5691ec220cab8d8478715d4a11e48e391d70234d7c7dc19764a676b915af7018",
+      "studioSha256": "2058435c0a8a0605500d824e25341dc5e6cbf7cb831f245af4370ecadc884014",
+      "exports": {
+        "assets/ashen_winter/geo/frost_scorpion.geo.json": "aad9bd76e67eefcae4e103a538423ef020b4a6af0d3cc05ec1d1f46d2f1d932b",
+        "assets/ashen_winter/animations/frost_scorpion.animation.json": "800841102f52c20d56b7d5a3398de3d733f1db6549c30184d2a982d37bea2895",
+        "assets/ashen_winter/textures/entity/frost_scorpion.png": "23166d620281cd97fede796d016afc865f5b763f15121b13a47e6d99fd5fd0dd"
+      }
+    }
+  },
+  "files": {
+    "assets/ashen_winter/animations/ash_regent.animation.json": "a9405d9e855c9e1b9a1ac9f56dd65c16eb97386d460611aae8225297960c12fe",
+    "assets/ashen_winter/animations/frost_scorpion.animation.json": "800841102f52c20d56b7d5a3398de3d733f1db6549c30184d2a982d37bea2895",
+    "assets/ashen_winter/animations/raven.animation.json": "99134111916a4c546db26a4f368915141721ab6c99ebfd3e743828cd919cea6b",
+    "assets/ashen_winter/geo/ash_regent.geo.json": "3683ef3e12400bb2e9a779f3bc836983351f4379744b5526efe5ea0ed9c41502",
+    "assets/ashen_winter/geo/frost_scorpion.geo.json": "aad9bd76e67eefcae4e103a538423ef020b4a6af0d3cc05ec1d1f46d2f1d932b",
+    "assets/ashen_winter/geo/raven.geo.json": "f475ac5fc6961b146ac1f1f8745cf2433e476cbcc7a23ecda42ebfd2cdc87401",
+    "assets/ashen_winter/lang/en_us.json": "fd480e2566bc81601b36a7f4f8db43d7e99e73461edc7ff6383875ff5537f943",
+    "assets/ashen_winter/models/item/ash_regent_spawn_egg.json": "d2d67b22443c23da9188100f1a63ddf1f7ec4e0e4a3dcc4e6a1d04d87b2213ef",
+    "assets/ashen_winter/textures/entity/ash_regent.png": "5f19e73c2c19c7726a6713b769a170c4ac3a0fc77acb50880302572a1d2914b5",
+    "assets/ashen_winter/textures/entity/frost_scorpion.png": "23166d620281cd97fede796d016afc865f5b763f15121b13a47e6d99fd5fd0dd",
+    "assets/ashen_winter/textures/entity/raven.png": "65e9d91b664fffe5d920064c83657bd52d43f82f1de88ad8b6aaadfa8b3c502a",
+    "data/ashen_winter/functions/arena.mcfunction": "b8f81cad8bf06de80419737eb1ec2572bbbad9c046825c628db7120bd3b9a842",
+    "data/ashen_winter/functions/challenge.mcfunction": "7850883c3ed51d7bdf45cb1e44c89e187125a363e85ed467c661be7df7a91b8c",
+    "data/ashen_winter/functions/roost.mcfunction": "d8a2657b1276b78dfc6979b483d54da9fa7929006e4a0a5920c82920ebec4278",
+    "data/ashen_winter/predicates/rare_scorpion.json": "28f24d008c226f322ba0730f42e8ea9efc9203116a75a538225966a7104899e1",
+    "data/ashen_winter/structures/winter_arena.nbt": "44823806795240c435fe9bc35285f3fb936f4f63c3e9b609a6a7967648027c72"
+  }
+}

@@ -105,14 +105,14 @@ export class WorkspaceStore {
             .run(id, familyId, parent, JSON.stringify(record), source, familyBytes, provenance);
         return record;
     }
-    initialize({author}) {
+    initialize({author,baseCommit=execFileSync('git', ['rev-parse', 'HEAD'], {cwd: this.repoRoot, encoding: 'utf8'}).trim()}) {
         requireValue(typeof author === 'string' && author.trim() && author.length <= 200, 'A local author name is required');
         const paths = ['items', 'entities'].flatMap(kind => {
             const root = join(this.repoRoot, 'producers/blockbench', kind);
             return existsSync(root) ? readdirSync(root, {withFileTypes: true}).filter(d => d.isDirectory())
                 .map(d => join('producers/blockbench', kind, d.name, 'family.json')).filter(p => existsSync(join(this.repoRoot, p))) : [];
         }).sort();
-        const baseCommit = execFileSync('git', ['rev-parse', 'HEAD'], {cwd: this.repoRoot, encoding: 'utf8'}).trim();
+        requireValue(/^[0-9a-f]{40,64}$/.test(baseCommit),'Invalid source revision');
         return this.transaction(() => paths.map(path => {
             const familyBytes = readFileSync(localFile(this.repoRoot, path)), family = JSON.parse(familyBytes);
             validateWorkspaceFamily(family);

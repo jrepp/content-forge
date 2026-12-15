@@ -36,7 +36,7 @@ function inspect(catalog,target) {
         check(!asset.metrics?.palette?.['minecraft:jigsaw'],'Template contains branching jigsaw connectors');
         const record=catalog.db.prepare('SELECT record FROM catalog_grades WHERE target=?').get(path);
         const grade=record?JSON.parse(record.record):null;
-        return {id,path,weight,metrics:asset.metrics,fingerprint,issues,grade:grade?.grade||'ungraded',
+        return {id,path,weight,reviewActors:catalog.contentPack.reviewActors?.[id]??[],metrics:asset.metrics,fingerprint,issues,grade:grade?.grade||'ungraded',
             stale:!!grade && grade.fingerprint!==fingerprint,version:grade?.version||0};
     });
     check(new Set(templates.map(t=>t.id)).size===templates.length,'Duplicate template references');

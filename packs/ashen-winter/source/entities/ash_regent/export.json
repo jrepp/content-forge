@@ -1,0 +1,35 @@
+{
+  "schema": 1,
+  "revision": "fd0a2efc",
+  "plugins": [],
+  "generator": "scripts/acceptance/gecko-fixture.mjs",
+  "sourceMode": "project",
+  "fixtureKind": "standard",
+  "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+  "editorVersion": "5.2.4",
+  "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+  "textures": [
+    {
+      "path": "textures/texture-01.png",
+      "name": "ash_regent",
+      "width": 1024,
+      "height": 1024
+    }
+  ],
+  "files": {
+    "source.bbmodel": "99c8de4ba406944205ab795b9bb5a6df38ac6b41e10ba5623fac730cf0f7989f",
+    "fixture.geo.json": "3683ef3e12400bb2e9a779f3bc836983351f4379744b5526efe5ea0ed9c41502",
+    "fixture.animation.json": "a9405d9e855c9e1b9a1ac9f56dd65c16eb97386d460611aae8225297960c12fe",
+    "studio.png": "15781f98cfbc12996bd99d8b25523f91e4005a16ca31438bf238196a2e7e2cdd",
+    "front.png": "e8be767bf1ba19408c284fc44ab556f6f5f7078642ac2cc3e4e4637163d57141",
+    "front.json": "c1cf809e137a19e015f18ef37bfd47337ae9336588222e42dba1f673f836cb93",
+    "quarter.png": "753fea20cd10894cb742284998edceeeec8c33def270b67dfa6959115cdda1a4",
+    "quarter.json": "735564a68d45a6db2ca5b5a34d5a9d6599829bd04364416af7aa1726834cc84e",
+    "profile.png": "cb5ac40b48a868dd420ceb48c6a923c7e0a00b0f0085128a31e989b541216855",
+    "profile.json": "c878c584bd27303a0481d0fea51cfa232f1741691a9918cf6c267523fc210c9a",
+    "back.png": "cea6787577ee909f0ca5c696e3c956eb459ad8334c116abc2b261bc90cd77266",
+    "back.json": "fdadb7005947a0e46aaae37e16c5efcf98ba46ac08818d86033ed537776e4761",
+    "studio.json": "ea5c7e5edf0ad534ed0ef9ad2abf16ae9745d362e1ad7ea2d30810e0dd0583e1",
+    "textures/texture-01.png": "5f19e73c2c19c7726a6713b769a170c4ac3a0fc77acb50880302572a1d2914b5"
+  }
+}

@@ -162,6 +162,15 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         controllers.add(new AnimationController<CourtWitch>(this, "pose", 0, state -> {
             String action = action();
             String base = action.equals("idle") && state.isMoving() ? "walk" : action;
+            // Ease between airborne locomotion and the planted casting stance.
+            // The running cast still samples the server clock below. Frozen studies
+            // and impact reactions must enter their requested pose immediately.
+            boolean airborne = tier == Tier.GLASS || tier == Tier.MIDNIGHT;
+            boolean blend = airborne && dataTracker.get(POSE_TICK) < 0 && switch (base) {
+                case "idle", "walk", "signature", "still_bell", "stitch_dawn", "ascend", "drink", "throw" -> true;
+                default -> false;
+            };
+            state.getController().setTransitionLength(blend ? 3 : 0);
             String name = "animation." + tier.id + "." + base;
             return state.setAndContinue(base.equals("idle") || base.equals("walk")
                     ? RawAnimation.begin().thenLoop(name) : RawAnimation.begin().thenPlayAndHold(name));

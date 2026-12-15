@@ -64,8 +64,8 @@ try {
     await until(() => evaluate('document.querySelector(".asset-count").textContent.startsWith("seven_kettles") && document.querySelectorAll(".asset-tile").length>0 && [...document.querySelectorAll(".asset-tile")].every(t=>t.title.startsWith("assets/seven_kettles/"))'), 'mod pack asset sheet');
     assert.equal(await evaluate('fetch("/api/content-requests?pack=seven_kettles").then(r=>r.json()).then(d=>d.requests.length)'),24);
     await evaluate(`(()=>{const p=document.querySelector('[aria-label="Content pack"]');p.value='lantern_road';p.dispatchEvent(new Event('change'));})()`);
-    await until(()=>evaluate('document.querySelector(".asset-count").textContent.startsWith("lantern_road") && document.querySelectorAll(".generation details").length===2'),'Lantern Road controls');
-    await evaluate('document.querySelectorAll(".generation details")[1].open=true');
+    await until(()=>evaluate('document.querySelector(".asset-count").textContent.startsWith("lantern_road") && document.querySelectorAll(".generation > details").length===2'),'Lantern Road controls');
+    await evaluate('document.querySelectorAll(".generation > details")[1].open=true');
     await until(()=>evaluate('document.querySelectorAll(".placement-row").length>=11'),'placement comparison');
     await evaluate(`[...document.querySelectorAll('.generation button')].find(b=>b.textContent==='Preview saved rules').click()`);
     await until(()=>evaluate('document.querySelector(".candidate-map")?.hidden===false'),'candidate map');

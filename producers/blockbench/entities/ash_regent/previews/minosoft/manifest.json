@@ -1,0 +1,327 @@
+{
+  "schema": 1,
+  "pack": "ashen_winter",
+  "id": "ash_regent",
+  "backend": "minosoft",
+  "sourceSha256": "99c8de4ba406944205ab795b9bb5a6df38ac6b41e10ba5623fac730cf0f7989f",
+  "inputs": {
+    "source.bbmodel": "99c8de4ba406944205ab795b9bb5a6df38ac6b41e10ba5623fac730cf0f7989f",
+    "fixture.geo.json": "3683ef3e12400bb2e9a779f3bc836983351f4379744b5526efe5ea0ed9c41502",
+    "fixture.animation.json": "a9405d9e855c9e1b9a1ac9f56dd65c16eb97386d460611aae8225297960c12fe",
+    "textures/texture-01.png": "5f19e73c2c19c7726a6713b769a170c4ac3a0fc77acb50880302572a1d2914b5"
+  },
+  "renderer": "Apple M5 Max",
+  "candidateManifestSha256": "0f95234dac063c1d36ab3f499e8934e5f653d4c409ff5c8be2f409b05a94fc82",
+  "nativeManifestSha256": "6693309f9a659396446f81336579d53195d0214667f0d54b7ad2c60ea71aa27d",
+  "clips": [
+    {
+      "name": "animation.ash_regent.idle",
+      "length": 4,
+      "sheet": "clip-1.png",
+      "sha256": "97892b25db0b27255e78f2d326a12d2cb1e40a61bb3d9b7af0c162ff09248f67",
+      "samples": [
+        {
+          "seconds": 0,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.5,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.5,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 2,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 2.5,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 3,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 3.5,
+          "yawDegrees": 180
+        }
+      ],
+      "keys": {
+        "sheet": "keys-1.png",
+        "sha256": "ec3fcb3d770b6f285d5b1609ce3ae2788e32a0cda041b4b65ffc876882f19bc6",
+        "times": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ]
+      }
+    },
+    {
+      "name": "animation.ash_regent.walk",
+      "length": 1.6,
+      "sheet": "clip-2.png",
+      "sha256": "47e14ddb78b8c62c9533dc385553fe586ae672a5276fdf15c619ab78c97c4d96",
+      "samples": [
+        {
+          "seconds": 0,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.2,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.4,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.6,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.8,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.2,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.4,
+          "yawDegrees": 180
+        }
+      ],
+      "keys": {
+        "sheet": "keys-2.png",
+        "sha256": "bc35d9d9a1fd9d0eba5b6565e4f81a4cad1441ed7c35c2c6036e1fa374c14370",
+        "times": [
+          0,
+          0.1,
+          0.2,
+          0.3,
+          0.4,
+          0.5,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1,
+          1.1,
+          1.2,
+          1.3,
+          1.4,
+          1.5,
+          1.6
+        ]
+      }
+    },
+    {
+      "name": "animation.ash_regent.slash",
+      "length": 1.8,
+      "sheet": "clip-3.png",
+      "sha256": "b0962a7d9e2e9779adff2ddab3aec9150c8d52681a474c22f782b0d59032725c",
+      "samples": [
+        {
+          "seconds": 0,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.225,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.45,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.67499995,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.9,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.125,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.3499999,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.5749999,
+          "yawDegrees": 180
+        }
+      ],
+      "keys": {
+        "sheet": "keys-3.png",
+        "sha256": "8d9028d70e2249dc94fd9dd4bd43df3bc16a360c216984808ec77aef18c5f1ee",
+        "times": [
+          0,
+          0.2,
+          0.45,
+          0.6,
+          0.7,
+          0.8,
+          0.9,
+          1,
+          1.15,
+          1.4,
+          1.65,
+          1.8
+        ]
+      }
+    },
+    {
+      "name": "animation.ash_regent.guard",
+      "length": 1.6,
+      "sheet": "clip-4.png",
+      "sha256": "d087cc906b25cd52c109ae5a57201b342e545a77afeb6ae35d2f3f08a0417e71",
+      "samples": [
+        {
+          "seconds": 0,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.2,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.4,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.6,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.8,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.2,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.4,
+          "yawDegrees": 180
+        }
+      ],
+      "keys": {
+        "sheet": "keys-4.png",
+        "sha256": "6f48e59999fa539f0394198a060a9f3d837fd1be2eba6bb84e8204a91da1a294",
+        "times": [
+          0,
+          0.4,
+          0.8,
+          1.2,
+          1.6
+        ]
+      }
+    },
+    {
+      "name": "animation.ash_regent.cast",
+      "length": 2.2,
+      "sheet": "clip-5.png",
+      "sha256": "d47bb7c8308060fe9ee24d72416b0ccf2c0b2d3f8a43014dc5cff58ad4cafc99",
+      "samples": [
+        {
+          "seconds": 0,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.275,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.55,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 0.82500005,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.1,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.375,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.6500001,
+          "yawDegrees": 180
+        },
+        {
+          "seconds": 1.9250001,
+          "yawDegrees": 180
+        }
+      ],
+      "keys": {
+        "sheet": "keys-5.png",
+        "sha256": "49383d83b43d18a44181f424b9eb5bf54384d359c8e6719ea5d0a642dac8d471",
+        "times": [
+          0,
+          0.25,
+          0.55,
+          0.8,
+          1.05,
+          1.15,
+          1.2,
+          1.3,
+          1.5,
+          1.85,
+          2.2
+        ]
+      }
+    }
+  ],
+  "turnaround": {
+    "sheet": "turnaround.png",
+    "sha256": "6bc30d1d1645d5d4f3ca5fc9f416f663ab1f8b5ce918e17dcc5cf4ca95231986",
+    "yaws": [
+      180,
+      225,
+      270,
+      315,
+      0,
+      45,
+      90,
+      135
+    ]
+  },
+  "openGlVersion": "4.1 Metal - 90.5",
+  "scope": "Isolated Minosoft native skeletal shader, one static texture, neutral views and sampled local animation poses",
+  "camera": "Orthographic, looking toward negative Z, fixed across all views and centered on the union of sampled mesh bounds; longest extent occupies 85% of frame",
+  "notAssessed": [
+    "upstream renderer vertices",
+    "upstream animation parity",
+    "controller timing and events",
+    "unsampled animation times",
+    "multiple textures and materials",
+    "shader packs",
+    "Minecraft framebuffer parity",
+    "artistic approval"
+  ],
+  "front": 180,
+  "job": "882cd6778645408a882c493efa7daaaf"
+}

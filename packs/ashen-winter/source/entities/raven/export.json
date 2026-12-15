@@ -1,0 +1,43 @@
+{
+  "schema": 1,
+  "id": "raven",
+  "source": "model.bbmodel",
+  "generator": "packs/ashen-winter/tools/fauna.py",
+  "acceptance": {
+    "schema": 1,
+    "revision": "f62e652a",
+    "plugins": [],
+    "generator": "scripts/acceptance/gecko-fixture.mjs",
+    "sourceMode": "project",
+    "fixtureKind": "standard",
+    "editorBuild": "e81cf560f33a5503c4c89ce27d15fa23b7797e39c0fba09b4e736a6ab3f0ef26",
+    "editorVersion": "5.2.4",
+    "editorCommit": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
+    "textures": [
+      {
+        "path": "textures/texture-01.png",
+        "name": "raven",
+        "width": 256,
+        "height": 256
+      }
+    ],
+    "files": {
+      "source.bbmodel": "362750647f4fa3b549e4867a0c885b78727fc462472abe72da9d6650e23f66ba",
+      "fixture.geo.json": "f475ac5fc6961b146ac1f1f8745cf2433e476cbcc7a23ecda42ebfd2cdc87401",
+      "fixture.animation.json": "99134111916a4c546db26a4f368915141721ab6c99ebfd3e743828cd919cea6b",
+      "studio.png": "1c787df904c55627864e8bf32aae7f5374789f1e08466ba67dba5338d59e8d80",
+      "studio.json": "ac31f18cba9b7e9327657d73271ade688752f73a84146d151cce1729db670b2b",
+      "textures/texture-01.png": "65e9d91b664fffe5d920064c83657bd52d43f82f1de88ad8b6aaadfa8b3c502a"
+    }
+  },
+  "files": {
+    "geometry": "assets/ashen_winter/geo/raven.geo.json",
+    "animation": "assets/ashen_winter/animations/raven.animation.json",
+    "texture": "assets/ashen_winter/textures/entity/raven.png"
+  },
+  "sha256": {
+    "geometry": "f475ac5fc6961b146ac1f1f8745cf2433e476cbcc7a23ecda42ebfd2cdc87401",
+    "animation": "99134111916a4c546db26a4f368915141721ab6c99ebfd3e743828cd919cea6b",
+    "texture": "65e9d91b664fffe5d920064c83657bd52d43f82f1de88ad8b6aaadfa8b3c502a"
+  }
+}

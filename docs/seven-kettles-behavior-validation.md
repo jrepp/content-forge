@@ -146,3 +146,15 @@ it changes the test player's health/status/position and returns it to Creative.
 Keep the test world and logs separate from player worlds. Extract a retained
 JSONL snapshot from `SK_EVENT` lines before starting another interactive
 encounter, then run the strict validator against that immutable snapshot.
+
+### Continuous client capture
+
+With the isolated reference client joined, run the following from the repository root. This resets the selected practice stations, so use a dedicated dojo. Omit the tier list for all seven.
+
+```sh
+uv run --locked python packs/seven-kettles/tools/probe-continuity.py DOJO NEW_OUTPUT --tiers 4 7
+```
+
+The probe requests 111 consecutive screenshots per station. It matches the encounter ID in the server log and checks warning, reveal, release and recovery at ticks 4, 20, 60 and 80 relative to the tell. Each JSON record includes the server JAR hash, camera coordinates, renderer, events and PNG hashes. Screenshot paths are relative to DOJO. A gap or repeated tick causes a nonzero exit. Repeat that station into a new directory and retain the failed capture separately.
+
+Glass Widow and Mother Midnight blend over three ticks when entering locomotion, brewing and ritual clips. The running controller still follows server time. Frozen poses and impact reactions bypass blending. Compare the lead-in and recovery in context. Each client tick samples one framebuffer, so these recordings cannot establish display refresh smoothness or network parity.

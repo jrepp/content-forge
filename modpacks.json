@@ -31,6 +31,10 @@
     "iris": {
       "kind": "mod",
       "path": "work/seven-kettles-creative/dependencies/iris-1.7.2+mc1.20.4.jar"
+    },
+    "ashen_winter_bundle": {
+      "kind": "mrpack",
+      "path": "packs/ashen-winter/build/libs/ashen-winter-0.1.0.mrpack"
     }
   },
   "packs": [
@@ -108,6 +112,22 @@
         "geckolib",
         "lantern_road",
         "seven_kettles"
+      ]
+    },
+    {
+      "id": "ashen_winter",
+      "sources": [
+        "minecraft",
+        "fabric",
+        "geckolib",
+        "ashen_winter"
+      ]
+    },
+    {
+      "id": "ashen_winter_distribution",
+      "sources": [
+        "minecraft",
+        "ashen_winter_bundle"
       ]
     }
   ]

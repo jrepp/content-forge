@@ -1,0 +1,29 @@
+{
+  "minecraft_java": "1.20.4",
+  "data_version": 3700,
+  "pack_format": 26,
+  "dimensions": [
+    49,
+    25,
+    37
+  ],
+  "block_count": 14478,
+  "palette_count": 18,
+  "structure_sha256": "44823806795240c435fe9bc35285f3fb936f4f63c3e9b609a6a7967648027c72",
+  "safe_player_spawn_local": [
+    24,
+    1,
+    30
+  ],
+  "boss_throne_local": [
+    24,
+    3,
+    9
+  ],
+  "boss_spawn_local": [
+    24,
+    1,
+    18
+  ],
+  "placement_origin": "northwest bottom corner; x east, z south; entrance at z=36"
+}

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": "050954c5",
+  "revision": "6c940eb2",
   "plugins": [],
   "generator": "scripts/acceptance/gecko-fixture.mjs",
   "sourceMode": "project",
@@ -17,11 +17,11 @@
     }
   ],
   "files": {
-    "source.bbmodel": "9622e99db055edbeb9667623a2acca9c23d4e95c9e114cde0cc22f04c14d50fa",
-    "fixture.geo.json": "06218010d029165fb4438e72de226bc58db22230611d47a650800fcb225f89c4",
-    "fixture.animation.json": "0e90d8d2a3dddb31f554a9e0459d8d08f07a3812bab35a99a5a83267ecd6ac15",
-    "studio.png": "fb12103d6157d33a14bb39e66294faa038d306951a5deb2cd85a78ed160d9753",
+    "source.bbmodel": "edd9f86a159683507fe1dd31fc5754f68d0110996b3f413cea1647ed5060e9c2",
+    "fixture.geo.json": "19b93ce24b81c7f01557689d71a59fb180c51d3eee91148af007a7200deeab27",
+    "fixture.animation.json": "d62de2d2836ba08f0e4c50b49f1cb94aedf4ce210f01df91aa6069b088d0d27c",
+    "studio.png": "5612d7f72608a6785705b22d0e476921ae6147fd60f0436b6fb1cb7c8acf1309",
     "studio.json": "098b72d4777f780dfed57dc9c9d861fabef447fb18e7a1bca74eb030e818a6b1",
-    "textures/texture-01.png": "041ea11c11f95fa751e268e9153d69ab176b287aafa73d874207d3577eb53666"
+    "textures/texture-01.png": "d7f02b93087b235ca3b0650c4cf78519a73ef22df69b45721179553350c72d25"
   }
 }

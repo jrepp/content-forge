@@ -105,6 +105,7 @@ test('seven separate witch plans, their biome dependencies and weighted blood si
     for(const target of court.sets.filter(x=>x!==court.target)){
         const s=worldgenPanel(c,target);
         assert.equal(s.templates.length,1);
+        assert.deepEqual(s.templates[0].reviewActors,[s.templates[0].id.split('/').at(-1)]);
         homes.add(s.templates[0].id);
         const review=c.review(s.templates[0].path);
         assert.deepEqual(review.issues,[]);
@@ -131,6 +132,8 @@ test('kit overlays pin grade revisions, preserve defaults and reject cyclic or a
     assert.deepEqual(errors,[]);
     assert.equal(rows.length,11);
     const home=rows.find(x=>x.id==='lantern_road:brackenbank_home');
+    assert.deepEqual(worldgenPanel(road,home.target).templates[0].reviewActors,
+        ['wizard','pip','clover','bramble','fen','rue','moss','lark']);
     const hut=rows.find(x=>x.id==='seven_kettles:witch_hut');
     const selected={...home,avoid:hut.id,radius:5};
     const build=(...selection)=>exportPlacements(scoped,selection);

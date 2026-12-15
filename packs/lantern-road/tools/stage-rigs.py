@@ -19,12 +19,23 @@ inputs = Path('source')
 resources = Path('src/main/resources')
 assets = resources/'assets/lantern_road'
 index = read(inputs/'sources.json')
-lang = read('source/croft/translations.json')
+provenance = resources/'lantern-road-provenance.json'
+selection = sys.argv[2:]
+require(len(selection) <= 1 and all(id in index['entities'] for id in selection), inputs)
+previous = read(provenance) if selection else {}
+lang_path = assets/'lang/en_us.json'
+lang = read(lang_path if selection else 'source/croft/translations.json')
 lang.update({'command.lantern_road.company.success':'The travelling company has arrived.',
              'command.lantern_road.company.failed':'Find open ground away from other companies.'})
-rigs, copies = {}, {}
+rigs = previous.get('rigs', {})
+copies = {}
 require(set(index['entities']) == {p.stem.removesuffix('_spawn_egg') for p in (assets/'models/item').glob('*_spawn_egg.json')},inputs)
 for id,row in index['entities'].items():
+    if selection and id not in selection:
+        continue
+    name = 'The Wayfarer' if id=='wizard' else id.replace('_', ' ').title()
+    lang['entity.lantern_road.'+id] = name
+    lang[f'item.lantern_road.{id}_spawn_egg'] = name+' Spawn Egg'
     root = Path(sys.argv[1])/id
     receipt = read(root/'manifest.json')
     require(receipt['sourceMode']=='project' and len(receipt['textures'])==1,root)
@@ -50,15 +61,19 @@ for id,row in index['entities'].items():
     rigs[id] = {**{k:receipt[k] for k in ('editorBuild','editorVersion','editorCommit','revision')},
                 'sourceSha256':sha(src),'studioSha256':receipt['files']['studio.png'],
                 'exports':{str(p.relative_to(resources)):sha(root/f) for f,p in exports.items()}}
-    name = 'The Wayfarer' if id=='wizard' else id.replace('_',' ').title()
-    lang['entity.lantern_road.'+id] = name
-    lang[f'item.lantern_road.{id}_spawn_egg'] = name+' Spawn Egg'
 for path,source in copies.items():
     path.parent.mkdir(parents=True,exist_ok=True)
     shutil.copyfile(source,path)
 write('source/sources.json',index)
-write(assets/'lang/en_us.json',lang)
-files = {str(p.relative_to(resources)):sha(p) for p in sorted(resources.rglob('*'))
-         if p.is_file() and p.name not in ('fabric.mod.json','lantern-road-provenance.json','.DS_Store')}
-write(resources/'lantern-road-provenance.json',dict(schema=1,rigs=rigs,files=files))
-print(len(rigs),'published rigs,',len(files),'resources')
+write(lang_path,lang)
+if selection:
+    files = previous['files']
+    for path in (*copies, lang_path):
+        if path.is_relative_to(resources):
+            files[str(path.relative_to(resources))] = sha(path)
+    files = dict(sorted(files.items()))
+else:
+    files = {str(p.relative_to(resources)):sha(p) for p in sorted(resources.rglob('*'))
+             if p.is_file() and p.name not in ('fabric.mod.json','lantern-road-provenance.json','.DS_Store')}
+write(provenance,dict(schema=1,rigs=rigs,files=files))
+print(len(selection) if selection else len(rigs),'published rigs,',len(files),'resources')

@@ -219,7 +219,11 @@ test('HTTP catalog, exact revision downloads, conflicts, retries and local-origi
     assert.equal((await fetch(`${base}/api/families/wrong/revisions/${draft.revision}/source`)).status, 400);
     assert.equal((await fetch(base + '/.forge-workspace/workspace.sqlite')).status, 404);
     const page = await fetch(base); assert.match(page.headers.get('content-security-policy'), /frame-ancestors 'none'/);
-    assert.match(await page.text(), /Asset families/);
+    assert.match(await page.text(), /workspace.js/);
+    assert.match(await (await fetch(base+'/assets')).text(), /Asset families/);
+    const guides=await (await fetch(base+'/docs')).text();
+    assert.match(guides,/Documentation/);
+    assert.doesNotMatch(guides,/<script|\/api\//);
 });
 
 test('authenticated editor sessions bind owner, build, instance, generation, project and opened revision', t => {
