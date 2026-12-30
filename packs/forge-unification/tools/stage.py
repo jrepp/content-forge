@@ -513,6 +513,23 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:chapter_seal_core", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "chapter_seal_tech": [f"{NS}:chapter_seal_core", f"{NS}:unification_pedestal", "minecraft:redstone_block"],
+        "chapter_seal_logistics": [f"{NS}:chapter_seal_tech", f"{NS}:universal_alloy_blend", "minecraft:hopper"],
+        "chapter_seal_magic": [f"{NS}:chapter_seal_logistics", "minecraft:enchanting_table", "minecraft:ender_eye"],
+        "chapter_seal_endgame": [f"{NS}:chapter_seal_magic", f"{NS}:trophy_plinth_gold", "minecraft:nether_star"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(DATA / "recipes" / f"{name}.json", recipe)
 

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_unification:chapter_seal_core"
+    },
+    {
+      "item": "forge_unification:unification_pedestal"
+    },
+    {
+      "item": "minecraft:redstone_block"
+    }
+  ],
+  "result": {
+    "item": "forge_unification:chapter_seal_tech",
+    "count": 1
+  }
+}

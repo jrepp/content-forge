@@ -185,6 +185,11 @@ public final class ${className} implements ModInitializer {
 `;
 }
 
+// Registry data is generated, but a pack may have replaced its initial code with live behavior.
+function seedSource(path, text) {
+    if (!existsSync(path)) writeFileSync(path, text, {flag: 'wx'});
+}
+
 export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = {}) {
     const packs = discoverContentPacks(config).filter(p => p.kind === 'mod' && p.id.startsWith('forge_'));
     const results = [];
@@ -218,19 +223,23 @@ export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = 
                 description: curFabric.description || `${info.name} for Minecraft 1.20.4`,
                 environment: '*',
                 license: 'GPL-3.0-or-later',
+                ...curFabric,
                 entrypoints: {
-                    main: [`${javaPkg}.${className}`]
+                    ...curFabric.entrypoints,
+                    main: curFabric.entrypoints?.main ?? [`${javaPkg}.${className}`]
                 },
                 depends: {
                     minecraft: '1.20.4',
                     fabricloader: '>=0.15.11',
                     'fabric-api': '*',
-                    java: '>=17'
+                    java: '>=17',
+                    ...curFabric.depends
                 }
             }, null, 2) + '\n');
 
             // 3. Ensure itemGroup.<ns>.main exists in en_us.json
             const langPath = join(pack.resources, `assets/${ns}/lang/en_us.json`);
+            mkdirSync(dirname(langPath), {recursive: true});
             const lang = existsSync(langPath) ? JSON.parse(readFileSync(langPath, 'utf8')) : {};
             if (!lang[`itemGroup.${ns}.main`]) {
                 lang[`itemGroup.${ns}.main`] = info.name;
@@ -240,7 +249,7 @@ export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = 
             // 4. Write Java ModInitializer source
             const javaFile = join(pack.root, `src/main/java/forge/${shortSlug}/${className}.java`);
             mkdirSync(dirname(javaFile), {recursive: true});
-            writeFileSync(javaFile, buildModJavaSource({
+            seedSource(javaFile, buildModJavaSource({
                 javaPkg,
                 className,
                 ns,
@@ -249,9 +258,9 @@ export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = 
             }));
 
             // 5. Write Gradle Loom 1.20.4 build files matching veilstone
-            writeFileSync(join(pack.root, 'gradle.properties'), 'org.gradle.jvmargs=-Xmx2G -XX:+UseParallelGC\n');
-            writeFileSync(join(pack.root, 'settings.gradle.kts'), `pluginManagement {\n    repositories { maven("https://maven.fabricmc.net/"); gradlePluginPortal(); mavenCentral() }\n}\nrootProject.name = "${pack.root.split('/').pop()}"\n`);
-            writeFileSync(join(pack.root, 'build.gradle.kts'), `plugins { id("fabric-loom") version "1.17.17" }\n\ngroup = "${javaPkg}"\nversion = "0.1.0"\nrepositories { mavenCentral(); maven("https://maven.fabricmc.net/") }\n\ndependencies {\n    minecraft("com.mojang:minecraft:1.20.4")\n    mappings("net.fabricmc:yarn:1.20.4+build.3:v2")\n    modImplementation("net.fabricmc:fabric-loader:0.15.11")\n    modImplementation("net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4")\n}\ntasks.withType<JavaCompile>().configureEach { options.release.set(17) }\n`);
+            seedSource(join(pack.root, 'gradle.properties'), 'org.gradle.jvmargs=-Xmx2G -XX:+UseParallelGC\n');
+            seedSource(join(pack.root, 'settings.gradle.kts'), `pluginManagement {\n    repositories { maven("https://maven.fabricmc.net/"); gradlePluginPortal(); mavenCentral() }\n}\nrootProject.name = "${pack.root.split('/').pop()}"\n`);
+            seedSource(join(pack.root, 'build.gradle.kts'), `plugins { id("fabric-loom") version "1.17.17" }\n\ngroup = "${javaPkg}"\nversion = "0.1.0"\nrepositories { mavenCentral(); maven("https://maven.fabricmc.net/") }\n\ndependencies {\n    minecraft("com.mojang:minecraft:1.20.4")\n    mappings("net.fabricmc:yarn:1.20.4+build.3:v2")\n    modImplementation("net.fabricmc:fabric-loader:0.15.11")\n    modImplementation("net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4")\n}\ntasks.withType<JavaCompile>().configureEach { options.release.set(17) }\n`);
             if (!existsSync(join(pack.root, '.gitignore'))) {
                 writeFileSync(join(pack.root, '.gitignore'), '.gradle/\nbuild/\n');
             }

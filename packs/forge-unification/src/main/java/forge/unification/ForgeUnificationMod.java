@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.event.RegistryEvent;
+import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import static net.minecraftforge.common.MinecraftForge.EVENT_BUS;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
@@ -28,6 +32,9 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKeys;
+import net.neoforged.neoforge.registries.RegisterEvent;
+import net.neoforged.bus.api.IEventBus;
 import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
@@ -72,44 +79,76 @@ public final class ForgeUnificationMod implements ModInitializer {
         List<String> items;
     }
 
+    private final Map<String, Block> registeredBlocks = new LinkedHashMap<>();
+    private final List<Item> creativeEntries = new ArrayList<>();
+    private RegistrySpec spec;
+
+    @SubscribeEvent
+    public void registerBlocks(RegistryEvent.Register<Block> event) {
+        if (spec.blocks == null) return;
+        for (RegistrySpec.BlockSpec b : spec.blocks) {
+            boolean wood = "wood".equals(b.material);
+            AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
+                .luminance(state -> b.luminous ? 12 : 0);
+            Block block;
+            if ("slab".equals(b.kind)) {
+                block = new SlabBlock(settings);
+            } else if ("stairs".equals(b.kind)) {
+                Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
+                block = new StairsBlock(base.getDefaultState(), settings);
+            } else if ("facing".equals(b.kind)) {
+                block = new MachineFacingBlock(b.luminous, wood);
+            } else {
+                block = new Block(settings);
+            }
+            Identifier id = new Identifier("forge_unification", b.id);
+            Registry.register(event.getRegistry(), id, block);
+            registeredBlocks.put(b.id, block);
+        }
+    }
+
+    private void registerItems(RegisterEvent event) {
+        event.register(RegistryKeys.ITEM, helper -> {
+            for (var entry : registeredBlocks.entrySet()) {
+                var id = new Identifier("forge_unification", entry.getKey());
+                var item = new BlockItem(entry.getValue(), new Item.Settings());
+                helper.register(id, item);
+                creativeEntries.add(item);
+            }
+            if (spec.items == null) return;
+            for (String name : spec.items) {
+                var item = new Item(new Item.Settings());
+                helper.register(new Identifier("forge_unification", name), item);
+                creativeEntries.add(item);
+            }
+        });
+    }
+
     @Override
     public void onInitialize() {
-        final Map<String, Block> registeredBlocks = new LinkedHashMap<>();
-        final List<Item> creativeEntries = new ArrayList<>();
+        FabricPortEvents.configure();
+        PortLabProbe.configure();
+        RuntimeRegistryExport.configure();
         try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/forge_unification-registry.json"))) {
-            RegistrySpec spec = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), RegistrySpec.class);
-            if (spec.blocks != null) {
-                for (RegistrySpec.BlockSpec b : spec.blocks) {
-                    boolean wood = "wood".equals(b.material);
-                    AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
-                        .luminance(state -> b.luminous ? 12 : 0);
-                    Block block;
-                    if ("slab".equals(b.kind)) {
-                        block = new SlabBlock(settings);
-                    } else if ("stairs".equals(b.kind)) {
-                        Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
-                        block = new StairsBlock(base.getDefaultState(), settings);
-                    } else if ("facing".equals(b.kind)) {
-                        block = new MachineFacingBlock(b.luminous, wood);
-                    } else {
-                        block = new Block(settings);
-                    }
-                    Identifier id = new Identifier("forge_unification", b.id);
-                    Registry.register(Registries.BLOCK, id, block);
-                    registeredBlocks.put(b.id, block);
-                    Item blockItem = Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-                    creativeEntries.add(blockItem);
-                }
-            }
-            if (spec.items != null) {
-                for (String itemName : spec.items) {
-                    Identifier id = new Identifier("forge_unification", itemName);
-                    Item item = Registry.register(Registries.ITEM, id, new Item(new Item.Settings()));
-                    creativeEntries.add(item);
-                }
-            }
+            spec = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), RegistrySpec.class);
         } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize forge_unification registry", e);
+        }
+        EVENT_BUS.register(this);
+        try {
+            for (var port : FabricLoader.getInstance().getEntrypoints("content-forge:ports", PortInitializer.class))
+                port.subscribe(EVENT_BUS);
+            var modBuses = new ArrayList<IEventBus>();
+            NeoPortInitializer own = bus -> bus.addListener(RegisterEvent.class, this::registerItems);
+            modBuses.add(own.initializeBus());
+            for (var port : FabricLoader.getInstance().getEntrypoints("content-forge:neoports", NeoPortInitializer.class))
+                modBuses.add(port.initializeBus());
+            EVENT_BUS.post(new RegistryEvent.Register<>(Block.class, Registries.BLOCK));
+            for (var bus : modBuses) bus.post(new RegisterEvent(Registries.BLOCK));
+            EVENT_BUS.post(new RegistryEvent.Register<>(Item.class, Registries.ITEM));
+            for (var bus : modBuses) bus.post(new RegisterEvent(Registries.ITEM));
+        } finally {
+            EVENT_BUS.unregister(this);
         }
 
         Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_unification", "guild_stone_bricks")).orElse(

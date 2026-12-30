@@ -60,7 +60,10 @@ const pages={
     'scripts/workspace/paint.html':'/paint',
     'docs/animation-journey/guides.html':'/docs'
 };
-const exclude=[".ci", ".forge-workspace", ".overtruss", ".venv", "node_modules", "out", "out-survival", "work", "renders", "packs/veilstone/build", "packs/seven-kettles/build", "packs/lantern-road/build", "packs/ashen-winter/build", "platform/kit/build", "clusters-review.html", "organic-review.html", "stone-review.html", "tools-review.html"];
+// Loom emits standalone HTML diagnostics and JUnit CSS alongside each pack.
+const gradleReports=globSync('packs/forge-*/build.gradle.kts',{cwd:repoRoot})
+    .map(file=>file.replaceAll('\\','/').replace(/build\.gradle\.kts$/,'build/reports')).sort();
+const exclude=[".ci", ".forge-workspace", ".overtruss", ".venv", "node_modules", "out", "out-survival", "work", "renders", ...gradleReports, "packs/veilstone/build", "packs/seven-kettles/build", "packs/lantern-road/build", "packs/ashen-winter/build", "platform/kit/build", "clusters-review.html", "organic-review.html", "stone-review.html", "tools-review.html"];
 const config={...designRules(),exclude};
 const policy='{\n'+Object.entries(config).map(([k,v])=>'  "'+k+'": '+JSON.stringify(v).replaceAll(',',', ')).join(',\n')+'\n}\n';
 

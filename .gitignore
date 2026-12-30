@@ -75,3 +75,9 @@ __pycache__/
 /work/seven-kettles-*/dependencies/
 /work/ashen-winter-creative/
 /producers/blockbench/entities/ash_regent/Ash-Regent.zip
+/work/e2-1204/
+/work/e2-1204-tech/
+# Hydrated third-party client reference, including its manifest and overrides
+/work/enigmatica2-1.79/
+
+/packs/forge-unification/logs/

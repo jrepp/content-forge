@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:coal"
+    },
+    {
+      "item": "forge_machinery:crushed_iron_dust"
+    }
+  ],
+  "result": {
+    "item": "forge_machinery:steel_ingot",
+    "count": 1
+  }
+}
