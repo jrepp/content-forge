@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "ECE",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "item": "forge_unification:guild_stone_bricks"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "C": {
+      "item": "minecraft:compass"
+    }
+  },
+  "result": {
+    "item": "forge_unification:wayfinder_obelisk",
+    "count": 1
+  }
+}

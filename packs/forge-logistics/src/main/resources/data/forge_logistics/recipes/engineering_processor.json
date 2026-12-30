@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "forge_logistics:certus_quartz_crystal"
+    }
+  ],
+  "result": {
+    "item": "forge_logistics:engineering_processor",
+    "count": 1
+  }
+}

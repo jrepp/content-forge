@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:tier_2_masonry_worldgen",
+  "display": {
+    "icon": {
+      "item": "forge_unification:chapter_seal_tech"
+    },
+    "title": {
+      "text": "Chapter III: Tech Processing"
+    },
+    "description": {
+      "text": "Unify steel, bronze, and ore-doubling tiers across Forge Machinery & Smeltery."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_pedestal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:unification_pedestal"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

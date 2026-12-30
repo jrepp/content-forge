@@ -75,6 +75,10 @@ function matchesReviewFilter(row,filter,storage){
 }
 
 function reviewBoard(data,params,active=null){
+    return ContentForge.mount('review-board',main,{data,params,active});
+}
+ContentForge.register('review-board',(api,{data,params,active})=>{
+    const {root:main,find:$}=api;
     const sample=!!active?.sample,storage=draftStore(sample),images=boardImages();
     const rows=data.items.flatMap(a=>(a.clips.length?a.clips:[{name:'',status:'Blocked',views:[]}])
         .map(c=>({...c,id:a.id,pack:a.pack,key:noteKey(sample,a.pack,a.id,c.name)})));
@@ -85,27 +89,28 @@ function reviewBoard(data,params,active=null){
         ['','Mine','Draft','Changed','Ready','Partial','Different times','Turnaround','Blocked','Needs work','Recheck','Pass clip','Defer'];
     const options=(items,label)=>items.map(value=>`<option value="${esc(value)}">${esc(value||label)}</option>`).join('');
     const resume=!sample&&localStorage.getItem('forge.resume.'+person.id);
-    main.innerHTML=`<div class="between board-head"><div class="tools">
+    main.innerHTML=`<div class="board-layout"><div data-bar class="between board-head"><div class="dock-buttons"></div><div class="tools">
         <button id="detailMode">Detail</button><button id="sheetMode">Sheet</button>
         ${!active&&resume?.startsWith('#pack=')?link(resume,'Resume last pose'):''}
         <span class="stamp" id="draftCount"></span></div>
         <div class="tools"><button id="previousClip">↑ Previous</button><span class="mono" id="order"></span><button id="nextClip">Next ↓</button>
-        <button id="shortcuts" aria-controls="keys" aria-expanded="false">Keys ?</button></div></div>
+        <button id="shortcuts" aria-controls="keys" aria-expanded="false">Keys ?</button></div>
         <p class="hint" id="keys" hidden>J / K switch clips · ← / → step poses · Space plays or pauses · S switches views · ? shows shortcuts</p>
-        <div class="board-layout"><section class="rail" aria-label="Filtered reviews">
+        </div><section data-dock="left" class="rail" aria-label="Filtered reviews">
         <div class="between"><h3>Review queue</h3><small id="count" role="status"></small>
         <button id="showQueue" aria-label="Browse review queue" aria-controls="queueControls" aria-expanded="false">Browse</button></div>
         <div id="queueControls">
         <input id="findClip" type="search" aria-label="Search clips" placeholder="Actor, pack or clip">
-        <div class="filters"><select aria-label="Pack" id="scope">${options(['',...new Set(rows.map(r=>r.pack))],'All packs')}</select>
-        <select aria-label="Status" id="state">${options(statuses,'All statuses')}</select></div>
+        <div class="filters"><select data-domain="pack" aria-label="Pack" id="scope">${options(['',...new Set(rows.map(r=>r.pack))],'All packs')}</select>
+        <select data-domain="status" aria-label="Status" id="state">${options(statuses,'All statuses')}</select></div>
         <div class="row">${sample?'':'<button id="mine">Mine</button><button id="changed">Changed</button>'}<button id="clearFilters">Clear</button></div>
         <div id="list"></div></div></section>
-        <div class="board-body"><div id="workspaceDetail"></div>
+        <div data-stage class="board-body"><div id="workspaceDetail"></div>
         <section id="contact" hidden><div class="between"><h1>Motion sheet</h1>
         <label>Pose <input id="scrub" type="range" min="0" max="7" step="1"><span class="mono" id="scrubLabel"></span></label></div>
         <p class="hint">Each card shows the same sample number. Timing and camera angles vary by clip. ${active?.track==='keys'?'Scrub to jump to the nearest key in Detail.':''}</p>
         <div id="grid"></div></section></div></div>`;
+    api.mount('shell',main.firstElementChild,{name:'reviews'});
     const detail=$('#workspaceDetail'),contact=$('#contact'),grid=$('#grid'),list=$('#list');
     const search=$('#findClip'),state=$('#state'),scope=$('#scope'),scrub=$('#scrub');
     const browse=$('#showQueue');
@@ -252,15 +257,17 @@ function reviewBoard(data,params,active=null){
         if(state.value==='Draft'&&current&&matches.includes(current)!==!!storage.getItem(current.key))refresh();
         else badges();
     }
-    return {close:()=>images.close(),sync,draftChanged,move,toggle:()=>toggle(!sheet),isSheet:()=>sheet,
+    api.cleanup(()=>images.close());
+    api.listen(window,'keydown',boardKeys);
+    return {sync,draftChanged,move,toggle:()=>toggle(!sheet),isSheet:()=>sheet,
         complete(decision){
             const next=adjacent(1,true);
             if(current){current.status=decision;current.changed=false;}
             refresh();
             return next&&link(target(next),'Next · '+next.id+' / '+pretty(next.name));
         }};
-}
-window.addEventListener('keydown',e=>{
+});
+function boardKeys(e){
     if(!board||e.metaKey||e.ctrlKey||e.altKey||e.target.matches('input,select,textarea,[contenteditable]'))return;
     if(e.key==='?')$('#shortcuts').click();
     if(e.key==='s')board.toggle();
@@ -268,17 +275,17 @@ window.addEventListener('keydown',e=>{
     if(board.isSheet())return;
     if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();$(e.key==='ArrowLeft'?'#prev':'#next').click();}
     if(e.key===' '&&!e.target.matches('button,a,summary')){e.preventDefault();$('#play').click();}
-});
+}
 
 // Compare within one renderer. Archived proofs contain the full sheet.
 function comparison(data,clip,images,index){
     const records=data.history.filter(r=>r.name===clip.name&&(r.track??'samples')===clip.track);
     const panel=$('#comparison');
     panel.innerHTML=`<summary>Compare poses and revisions</summary>
-        <div class="row"><select id="compareEngine" aria-label="Renderer">${clip.views.map((v,i)=>`<option value="${i}">${engine(v)}</option>`).join('')}</select>
-        <select id="baseline" aria-label="Reference"></select></div>
+        <div class="row"><select data-domain="runtime" id="compareEngine" aria-label="Renderer">${clip.views.map((v,i)=>`<option value="${i}">${engine(v)}</option>`).join('')}</select>
+        <select data-domain="reference" id="baseline" aria-label="Reference"></select></div>
         <figure class="slot"><canvas width="256" height="256" aria-label="Pose comparison"></canvas><figcaption></figcaption></figure>
-        <div class="row"><select id="blend" aria-label="Comparison mode"><option>Swipe</option><option>Overlay</option><option>Difference</option></select>
+        <div class="row"><select data-domain="filter" id="blend" aria-label="Comparison mode"><option>Swipe</option><option>Overlay</option><option>Difference</option></select>
         <label>Current <input id="mix" type="range" value="50" min="0" max="100"></label></div>`;
     const renderer=$('#compareEngine'),baseline=$('#baseline'),blend=$('#blend'),mix=$('#mix');
     const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),caption=panel.querySelector('figcaption');

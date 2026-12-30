@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "forge_machinery:steel_casing"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:steel_casing_slab",
+    "count": 6
+  }
+}

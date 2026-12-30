@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "forge_cybernetics:orbital_telemetry_station",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 44,
+    "separation": 17,
+    "salt": 841208
+  }
+}

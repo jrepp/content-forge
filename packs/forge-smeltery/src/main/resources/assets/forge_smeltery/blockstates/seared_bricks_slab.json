@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forge_smeltery:block/seared_bricks_slab"
+    },
+    "type=top": {
+      "model": "forge_smeltery:block/seared_bricks_slab_top"
+    },
+    "type=double": {
+      "model": "forge_smeltery:block/seared_bricks"
+    }
+  }
+}

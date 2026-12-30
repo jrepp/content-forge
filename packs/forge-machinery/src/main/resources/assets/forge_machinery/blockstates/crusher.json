@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_machinery:block/crusher"
+    },
+    "facing=east": {
+      "model": "forge_machinery:block/crusher",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_machinery:block/crusher",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_machinery:block/crusher",
+      "y": 270
+    }
+  }
+}

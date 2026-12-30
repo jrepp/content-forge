@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GDG",
+    "CPC",
+    "GDG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "forge_cybernetics:compressed_iron_ingot"
+    },
+    "P": {
+      "item": "forge_cybernetics:printed_circuit_board"
+    }
+  },
+  "result": {
+    "item": "forge_cybernetics:microchip_tier3",
+    "count": 1
+  }
+}

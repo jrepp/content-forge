@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "id": "e2-forge-logistics-001",
+  "title": "Enigmatica 2 Stack · Forge Logistics (ME Network & Drawers)",
+  "description": "3D studio cohort for the forge_logistics replacement pack covering ME network controllers, cell drives, recessed oak/compacting drawers, fluix cables, and digital storage cells.",
+  "entries": [
+    {
+      "id": "forge_logistics:me_controller",
+      "kind": "block",
+      "focus": "Dark sky-stone frame with luminous cyan/violet ME channel bus.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_logistics:me_drive",
+      "kind": "block",
+      "focus": "10-bay storage cell rack front with status indicator LEDs.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_logistics:crafting_terminal",
+      "kind": "block",
+      "focus": "Illuminated cyan crafting grid monitor mounted on ME housing.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_logistics:item_drawer_oak",
+      "kind": "block",
+      "focus": "3D recessed front drawer face with protruding 1px oak trim border.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_logistics:compacting_drawer",
+      "kind": "block",
+      "focus": "3D recessed stone/iron compacting drawer with 3-tier slot read.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_logistics:fluix_glass_cable",
+      "kind": "block",
+      "focus": "3D 6..10 multipart fluix fiber hub with directional bus arms.",
+      "states": [
+        { "label": "Hub Only", "properties": { "north": "false", "east": "false", "south": "false", "west": "false" } },
+        { "label": "4-Way Bus", "properties": { "north": "true", "east": "true", "south": "true", "west": "true" } }
+      ]
+    },
+    {
+      "id": "forge_logistics:certus_quartz_crystal",
+      "kind": "item",
+      "focus": "Faceted pale ice-blue certus quartz crystal cluster."
+    },
+    {
+      "id": "forge_logistics:fluix_crystal",
+      "kind": "item",
+      "focus": "Faceted violet-magenta charged fluix crystal."
+    },
+    {
+      "id": "forge_logistics:logic_processor",
+      "kind": "item",
+      "focus": "Gold-trace logic processor silicon die."
+    },
+    {
+      "id": "forge_logistics:engineering_processor",
+      "kind": "item",
+      "focus": "Diamond-cyan engineering processor silicon die."
+    },
+    {
+      "id": "forge_logistics:storage_cell_1k",
+      "kind": "item",
+      "focus": "1k ME digital storage cartridge with status window."
+    },
+    {
+      "id": "forge_logistics:storage_cell_4k",
+      "kind": "item",
+      "focus": "4k ME digital storage cartridge with upgraded tier badge."
+    }
+  ]
+}

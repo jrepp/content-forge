@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_logistics:block/me_drive"
+    },
+    "facing=east": {
+      "model": "forge_logistics:block/me_drive",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_logistics:block/me_drive",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_logistics:block/me_drive",
+      "y": 270
+    }
+  }
+}

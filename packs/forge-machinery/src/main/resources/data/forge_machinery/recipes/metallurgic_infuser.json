@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OCO",
+    "RSR",
+    "OCO"
+  ],
+  "key": {
+    "O": {
+      "item": "forge_machinery:osmium_ingot"
+    },
+    "C": {
+      "item": "forge_machinery:basic_control_circuit"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "S": {
+      "item": "forge_machinery:steel_casing"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:metallurgic_infuser",
+    "count": 1
+  }
+}

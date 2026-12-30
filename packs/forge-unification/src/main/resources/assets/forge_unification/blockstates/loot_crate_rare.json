@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_unification:block/loot_crate_rare"
+    },
+    "facing=east": {
+      "model": "forge_unification:block/loot_crate_rare",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_unification:block/loot_crate_rare",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_unification:block/loot_crate_rare",
+      "y": 270
+    }
+  }
+}

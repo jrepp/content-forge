@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "forge_utilities",
+  "version": "0.1.0",
+  "name": "Forge Utilities",
+  "description": "Forge Utilities — Extra Utilities 2 / Iron Chests / OpenBlocks / Draconic Evolution replacement for Minosoft 1.20.4",
+  "environment": "*",
+  "license": "GPL-3.0-or-later",
+  "entrypoints": {
+    "main": [
+      "forge.utilities.ForgeUtilitiesMod"
+    ]
+  },
+  "depends": {
+    "minecraft": "1.20.4",
+    "fabricloader": ">=0.15.11",
+    "fabric-api": "*",
+    "java": ">=17"
+  }
+}

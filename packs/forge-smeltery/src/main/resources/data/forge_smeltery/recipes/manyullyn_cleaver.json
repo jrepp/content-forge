@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CA ",
+    "CA ",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "forge_smeltery:cobalt_ingot"
+    },
+    "A": {
+      "item": "forge_smeltery:ardite_ingot"
+    },
+    "S": {
+      "item": "forge_smeltery:seared_brick"
+    }
+  },
+  "result": {
+    "item": "forge_smeltery:manyullyn_cleaver",
+    "count": 1
+  }
+}

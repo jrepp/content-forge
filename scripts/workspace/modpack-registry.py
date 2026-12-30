@@ -9,6 +9,7 @@ import re
 import stat
 import sys
 import tempfile
+import tomllib
 import zipfile
 import zlib
 from collections import defaultdict
@@ -22,10 +23,11 @@ MAX_METADATA = MIB
 MAX_NESTED = 64 * MIB
 MAX_CENTRAL_DIRECTORY = 64 * MIB
 MAX_DEPTH = 5
-MAX_MEMBERS = 200_000
+MAX_MEMBERS = 600_000
 MAX_PACK_BYTES = 8 * 1024 * MIB
 MAX_ARCHIVES = 4_000
 MOD_ID = re.compile(r"[a-z][a-z0-9_-]{1,63}")
+FORGE_MOD_ID = re.compile(r"[a-zA-Z][a-zA-Z0-9_.-]{0,63}")
 TAG_TARGET = re.compile(r"data/[^/]+/tags/.+\.json")
 SEMANTIC = re.compile(
     r"([0-9]{1,10}(?:\.[0-9]{1,10})*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*|))?"
@@ -117,6 +119,78 @@ def matches(version, ranges):
         terms = [predicate_term(version, item.strip()) for item in alternative.split(" ") if item.strip()]
         results.append(None if not terms or None in terms else all(terms))
     return True if True in results else None if None in results else False
+
+
+def normalize_forge_id(raw):
+    if not isinstance(raw, str):
+        return None
+    cleaned = raw.strip()
+    if not FORGE_MOD_ID.fullmatch(cleaned):
+        return None
+    return cleaned.lower().replace(".", "_")
+
+
+def parse_manifest_headers(raw_bytes):
+    text = raw_bytes.decode("utf-8", errors="replace")
+    unfolded = re.sub(r"\r?\n ", "", text)
+    headers = {}
+    for line in unfolded.splitlines():
+        if ":" in line:
+            key, val = line.split(":", 1)
+            headers[key.strip()] = val.strip()
+    return headers
+
+
+def maven_matches(version, range_spec):
+    if not range_spec or range_spec in ("*", "ANY"):
+        return True
+    if not version or not isinstance(range_spec, str):
+        return None
+    spec = range_spec.strip()
+    if not (spec[0] in "[(" and spec[-1] in "])"):
+        return matches(version, spec)
+    installed = semantic(version.split("-")[0]) or semantic(version)
+    if installed is None:
+        return None
+    # Maven ranges can contain comma-separated intervals such as [1.0,2.0),[2.1,)
+    intervals = re.findall(r"[\[\(][^\]\)]+[\]\)]", spec)
+    if not intervals:
+        return None
+    for interval in intervals:
+        inc_low = interval[0] == "["
+        inc_high = interval[-1] == "]"
+        inner = interval[1:-1]
+        if "," not in inner:
+            ref = semantic(inner.strip().split("-")[0]) or semantic(inner.strip())
+            if ref is None:
+                continue
+            cnt = max(len(installed[0]), len(ref[0]), 2)
+            l_num = installed[0] + (0,) * (cnt - len(installed[0]))
+            r_num = ref[0] + (0,) * (cnt - len(ref[0]))
+            if inc_low and inc_high and l_num == r_num:
+                return True
+            continue
+        low_s, high_s = [p.strip() for p in inner.split(",", 1)]
+        ok = True
+        if low_s:
+            low = semantic(low_s.split("-")[0]) or semantic(low_s)
+            if low is None:
+                return None
+            cnt = max(len(installed[0]), len(low[0]), 2)
+            l_num = installed[0] + (0,) * (cnt - len(installed[0]))
+            r_num = low[0] + (0,) * (cnt - len(low[0]))
+            ok = ok and (l_num >= r_num if inc_low else l_num > r_num)
+        if high_s:
+            high = semantic(high_s.split("-")[0]) or semantic(high_s)
+            if high is None:
+                return None
+            cnt = max(len(installed[0]), len(high[0]), 2)
+            l_num = installed[0] + (0,) * (cnt - len(installed[0]))
+            r_num = high[0] + (0,) * (cnt - len(high[0]))
+            ok = ok and (l_num <= r_num if inc_high else l_num < r_num)
+        if ok:
+            return True
+    return False
 
 
 class Inventory:
@@ -253,24 +327,34 @@ class Inventory:
         mod_id = "minecraft" if kind == "core" else fallback_id
         version = self.spec["minecraft"] if kind == "core" else None
         valid_id = False
+        declared_id = metadata.get("id")
+        loader_type = metadata.get("_loader", "fabric")
         if kind != "core":
-            declared_id = metadata.get("id")
-            if isinstance(declared_id, str) and MOD_ID.fullmatch(declared_id):
+            if loader_type in ("forge", "neoforge"):
+                norm = normalize_forge_id(declared_id)
+                if norm:
+                    mod_id = norm
+                    valid_id = True
+            elif isinstance(declared_id, str) and MOD_ID.fullmatch(declared_id):
                 mod_id = declared_id
                 valid_id = True
             declared_version = metadata.get("version")
             if isinstance(declared_version, str) and declared_version.strip():
                 version = declared_version
         aliases = metadata.get("provides", [])
-        if not isinstance(aliases, list) or not all(isinstance(item, str) and MOD_ID.fullmatch(item) for item in aliases):
+        if not isinstance(aliases, list) or not all(
+            isinstance(item, str) and (MOD_ID.fullmatch(item) or (loader_type in ("forge", "neoforge") and normalize_forge_id(item)))
+            for item in aliases
+        ):
             self.issue(label, "invalid Fabric provides declaration")
             aliases = []
         environment = metadata.get("environment", "*")
         if environment not in ("*", "client", "server"):
             self.issue(label, "unsupported Fabric environment")
-        self.add_mod(mod_id, version, source, digest, self.dependencies(metadata, label),
+        deps = metadata.get("_parsed_deps") if "_parsed_deps" in metadata else self.dependencies(metadata, label)
+        self.add_mod(mod_id, version, source, digest, deps,
                      content, aliases, active=valid_id and environment in ("*", "client"))
-        self.mods[-1].update(origin=label, nested=depth > 0, environment=environment)
+        self.mods[-1].update(origin=label, nested=depth > 0, environment=environment, loader=loader_type)
 
     def archive_entries(self, infos, label):
         entries = defaultdict(list)
@@ -308,7 +392,14 @@ class Inventory:
                     self.issue(label, "client version.json disagrees with configured Minecraft version")
             return
         descriptors = entries.get("fabric.mod.json", [])
-        if len(descriptors) != 1:
+        if len(descriptors) > 1:
+            self.issue(label, "expected exactly one fabric.mod.json")
+            return
+        if len(descriptors) == 0:
+            if self.read_toml_mod(archive, entries, label, metadata, depth):
+                return
+            if self.read_forge_legacy_mod(archive, entries, label, metadata):
+                return
             self.issue(label, "expected exactly one fabric.mod.json")
             return
         parsed = self.metadata(archive, descriptors[0], label)
@@ -347,6 +438,153 @@ class Inventory:
                 self.issue(nested_label, str(error))
             except READ_ERRORS:
                 self.issue(nested_label, "unreadable nested JAR")
+
+    def manifest_version(self, archive, entries):
+        mf = entries.get("META-INF/MANIFEST.MF", [])
+        if len(mf) != 1:
+            return {}
+        try:
+            with io.BytesIO() as buf:
+                self.archive_member(archive, mf[0], MAX_METADATA, buf)
+                return parse_manifest_headers(buf.getvalue())
+        except READ_ERRORS:
+            return {}
+
+    def read_toml_mod(self, archive, entries, label, metadata, depth):
+        toml_key = (
+            "META-INF/neoforge.mods.toml" if "META-INF/neoforge.mods.toml" in entries
+            else "META-INF/mods.toml" if "META-INF/mods.toml" in entries
+            else None
+        )
+        if toml_key is None or len(entries[toml_key]) != 1:
+            return False
+        headers = self.manifest_version(archive, entries)
+        try:
+            with io.BytesIO() as buf:
+                self.archive_member(archive, entries[toml_key][0], MAX_METADATA, buf)
+                doc = tomllib.loads(buf.getvalue().decode("utf-8-sig", errors="replace"))
+        except (READ_ERRORS, tomllib.TOMLDecodeError, UnicodeDecodeError):
+            self.issue(label, f"unreadable or invalid {toml_key}")
+            return True
+        mods_list = doc.get("mods")
+        if not isinstance(mods_list, list) or not mods_list or not isinstance(mods_list[0], dict):
+            self.issue(label, f"missing [[mods]] in {toml_key}")
+            return True
+        primary = mods_list[0]
+        mod_id = normalize_forge_id(primary.get("modId"))
+        raw_ver = str(primary.get("version") or "").strip()
+        if not raw_ver or "${" in raw_ver:
+            raw_ver = headers.get("Implementation-Version") or headers.get("Specification-Version") or "0.0.0"
+        provides = [normalize_forge_id(m.get("modId")) for m in mods_list[1:] if isinstance(m, dict)]
+        deps = []
+        dep_tables = doc.get("dependencies")
+        if isinstance(dep_tables, dict):
+            for _, items in sorted(dep_tables.items()):
+                if not isinstance(items, list):
+                    continue
+                for item in items:
+                    if not isinstance(item, dict):
+                        continue
+                    dep_id = normalize_forge_id(item.get("modId"))
+                    if not dep_id:
+                        continue
+                    dtype = str(item.get("type") or "").lower()
+                    mandatory = item.get("mandatory")
+                    is_req = dtype == "required" or (mandatory is True and dtype != "optional")
+                    is_incompat = dtype in ("incompatible", "discouraged")
+                    kind = "conflicts" if is_incompat else "depends" if is_req else "suggests"
+                    vrange = str(item.get("versionRange") or "*").strip() or "*"
+                    deps.append({"id": dep_id, "kind": kind, "range": vrange})
+        metadata.update(
+            _loader="neoforge" if "neoforge" in toml_key else "forge",
+            id=mod_id or "",
+            version=raw_ver,
+            provides=[p for p in provides if p],
+            _parsed_deps=deps,
+        )
+        # JarJar nested libraries in NeoForge / modern Forge
+        jarjar = entries.get("META-INF/jarjar/metadata.json", [])
+        if len(jarjar) == 1 and depth < MAX_DEPTH:
+            jj = self.metadata(archive, jarjar[0], label)
+            for item in (jj.get("jars") if isinstance(jj, dict) and isinstance(jj.get("jars"), list) else []):
+                npath = item.get("path") if isinstance(item, dict) else None
+                if isinstance(npath, str) and relative_member(npath) and npath.endswith(".jar") and len(entries.get(npath, [])) == 1:
+                    nsrc = PurePosixPath(npath).name
+                    nlabel = f"{label} > {nsrc}"
+                    try:
+                        with tempfile.TemporaryFile() as data:
+                            digest, _ = self.archive_member(archive, entries[npath][0], MAX_NESTED, data)
+                            data.seek(0)
+                            self.archive(data, nsrc, nlabel, "mod", PurePosixPath(npath).stem, digest, depth + 1)
+                    except (InventoryLimit, *READ_ERRORS) as err:
+                        self.issue(nlabel, str(err))
+        return True
+
+    def read_forge_legacy_mod(self, archive, entries, label, metadata):
+        mcmod = entries.get("mcmod.info", [])
+        headers = self.manifest_version(archive, entries)
+        has_coremod_header = any(k in headers for k in ("FMLCorePlugin", "FMLAT", "TweakClass"))
+        if len(mcmod) != 1 and not has_coremod_header:
+            return False
+        records = []
+        if len(mcmod) == 1:
+            try:
+                with io.BytesIO() as buf:
+                    self.archive_member(archive, mcmod[0], MAX_METADATA, buf)
+                    cleaned = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", " ", buf.getvalue().decode("utf-8-sig", errors="replace"))
+                    cleaned = re.sub(r",\s*([\]}])", r"\1", cleaned)
+                    parsed = json.loads(cleaned, strict=False)
+                    if isinstance(parsed, list):
+                        records = [r for r in parsed if isinstance(r, dict)]
+                    elif isinstance(parsed, dict):
+                        records = [r for r in parsed.get("modList", [parsed]) if isinstance(r, dict)]
+            except (READ_ERRORS, ValueError):
+                if not has_coremod_header:
+                    self.issue(label, "unreadable or invalid mcmod.info")
+                    return True
+        primary = records[0] if records else {}
+        mod_id = normalize_forge_id(primary.get("modid"))
+        if not mod_id:
+            stem = re.split(r"[-_][0-9]", PurePosixPath(label).stem)[0]
+            mod_id = normalize_forge_id(stem) or "forge_coremod"
+        raw_ver = str(primary.get("version") or "").strip()
+        if not raw_ver or "${" in raw_ver:
+            raw_ver = headers.get("Implementation-Version") or headers.get("Specification-Version") or "1.0"
+        provides = [normalize_forge_id(r.get("modid")) for r in records[1:] if isinstance(r, dict)]
+        dep_map = {}
+        for rec in records:
+            for req in (rec.get("requiredMods") or []):
+                for token in str(req).split(";"):
+                    token = token.strip()
+                    if not token:
+                        continue
+                    body = token.split(":", 1)[1] if ":" in token and token.split(":", 1)[0] in ("required-after", "required-before", "after", "before") else token
+                    did, vrange = (body.split("@", 1) if "@" in body else (body, "*"))
+                    nid = normalize_forge_id(did)
+                    if nid and nid not in ("forge", "fml", "minecraft", mod_id):
+                        dep_map[nid] = {"id": nid, "kind": "depends", "range": vrange.strip() or "*"}
+            if rec.get("useDependencyInformation"):
+                for dep in (rec.get("dependencies") or []):
+                    for token in str(dep).split(";"):
+                        token = token.strip()
+                        if not token:
+                            continue
+                        prefix = token.split(":", 1)[0] if ":" in token else ""
+                        is_req = prefix.startswith("required")
+                        body = token.split(":", 1)[1] if prefix in ("required-after", "required-before", "after", "before") else token
+                        did, vrange = (body.split("@", 1) if "@" in body else (body, "*"))
+                        nid = normalize_forge_id(did)
+                        if nid and nid not in ("forge", "fml", "minecraft", mod_id):
+                            if nid not in dep_map or is_req:
+                                dep_map[nid] = {"id": nid, "kind": "depends" if is_req else "suggests", "range": vrange.strip() or "*"}
+        metadata.update(
+            _loader="forge",
+            id=mod_id,
+            version=raw_ver,
+            provides=[p for p in provides if p and p != mod_id],
+            _parsed_deps=sorted(dep_map.values(), key=lambda d: (d["kind"], d["id"])),
+        )
+        return True
 
     def file_archive(self, path, kind, configured_id=None):
         source = path.name
@@ -559,6 +797,8 @@ class Inventory:
         kind = spec["kind"]
         if kind == "resources":
             self.loose_files(path, spec.get("id"))
+        elif kind == "curseforge":
+            self.curseforge_pack(path)
         elif kind == "directory":
             try:
                 jars = sorted(path.iterdir(), key=lambda item: item.name)
@@ -571,9 +811,57 @@ class Inventory:
         else:
             self.file_archive(path, kind, spec.get("id"))
 
+    def curseforge_pack(self, root):
+        manifest_path = root / "manifest.json"
+        if not manifest_path.is_file():
+            self.issue(root.name, "missing CurseForge manifest.json")
+            return
+        try:
+            raw = manifest_path.read_bytes()
+            digest = hashlib.sha256(raw).hexdigest()
+            manifest = json.loads(raw.decode("utf-8"))
+        except (OSError, ValueError):
+            self.issue(root.name, "unreadable CurseForge manifest.json")
+            return
+        bundle = {
+            "source": manifest_path.name,
+            "sha256": digest,
+            "name": manifest.get("name") or root.name,
+            "version": manifest.get("version") or "unknown",
+            "files": [],
+        }
+        self.bundles.append(bundle)
+        mods_dir = root / "mods"
+        resolved_path = root / "resolved-manifest.json"
+        if resolved_path.is_file():
+            try:
+                resolved = json.loads(resolved_path.read_text(encoding="utf-8"))
+                for entry in resolved.get("files", []):
+                    fname = entry.get("fileName") or f"{entry.get('projectID')}.jar"
+                    local_jar = mods_dir / fname
+                    bundle["files"].append({
+                        "path": f"mods/{fname}",
+                        "kind": "curseforge",
+                        "size": entry.get("fileLength"),
+                        "status": "verified" if local_jar.is_file() else "unresolved",
+                    })
+            except (OSError, ValueError):
+                pass
+        if mods_dir.is_dir():
+            for jar in sorted(mods_dir.iterdir(), key=lambda item: item.name):
+                if jar.suffix.lower() == ".jar" and not jar.is_dir():
+                    self.file_archive(jar, "mod")
+        overrides_res = root / "overrides/resources"
+        if overrides_res.is_dir():
+            self.loose_files(overrides_res, f"{spec_slug(bundle['name'])}_overrides")
+
     def finish(self):
         self.candidates["minecraft"] = [self.spec["minecraft"]]
-        self.candidates["fabricloader"] = [self.spec["loader"]]
+        loader_ver = str(self.spec["loader"])
+        self.candidates["fabricloader"] = [loader_ver]
+        self.candidates["forge"] = [loader_ver.removeprefix("forge-")]
+        self.candidates["fml"] = [loader_ver.removeprefix("forge-")]
+        self.candidates["neoforge"] = [loader_ver.removeprefix("neoforge-")]
         self.candidates["java"] = [self.spec["java"]]
         by_id = defaultdict(list)
         by_target = defaultdict(list)
@@ -610,13 +898,15 @@ class Inventory:
                 "nestedCandidates": self.nested_candidates}
 
     def resolve_dependencies(self, mod):
+        use_maven = mod.get("loader") in ("forge", "neoforge")
+        matcher = maven_matches if use_maven else matches
         for dep in mod["dependencies"]:
             versions = self.candidates[dep["id"]]
             negative = dep["kind"] in ("breaks", "conflicts")
             if not versions:
                 status = "satisfied" if negative else "missing"
             else:
-                results = {matches(version, dep["range"]) for version in versions}
+                results = {matcher(version, dep["range"]) for version in versions}
                 if None in results or len(results) > 1:
                     status = "unknown"
                 else:
@@ -624,6 +914,11 @@ class Inventory:
             dep["status"] = status
             if status != "satisfied" and (dep["kind"] in ("depends", "recommends", "breaks", "conflicts")):
                 self.issue(mod["id"], f"{dep['kind']} {dep['id']}: {status}")
+
+
+def spec_slug(name):
+    cleaned = re.sub(r"[^a-z0-9_]+", "_", str(name or "pack").lower()).strip("_")
+    return cleaned if cleaned and cleaned[0].isalpha() else f"pack_{cleaned or 'overrides'}"
 
 
 def scan(payload):

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TYT",
+    "GYG",
+    "TYT"
+  ],
+  "key": {
+    "T": {
+      "item": "forge_reactors:thorium_ingot"
+    },
+    "Y": {
+      "item": "forge_reactors:yellorium_fuel_pellet"
+    },
+    "G": {
+      "item": "forge_reactors:graphite_bar"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:fission_fuel_rod",
+    "count": 1
+  }
+}

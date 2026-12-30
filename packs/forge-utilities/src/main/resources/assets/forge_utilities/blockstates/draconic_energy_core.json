@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_utilities:block/draconic_energy_core"
+    }
+  }
+}

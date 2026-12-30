@@ -30,3 +30,8 @@ a pinned reference GeckoLib/Minecraft environment and Minosoft. Blockbench
 previews and successful exports do not prove consumer fidelity, general GeckoLib
 compatibility or artistic approval. Keep any consumer captures and review
 records bound to the exact source, export, environment and profile.
+
+When promoting staged production exports into `out/`, record `{producer, recipe}`
+lineage in `out/.producers.json`, run `npm run pipeline -- seal` (`publish` →
+`audit` → `db index`), and build or refresh a 3D cohort review sheet (`npm run
+review:cohort`) following `.agents/skills/content-generation-pipeline/SKILL.md`.

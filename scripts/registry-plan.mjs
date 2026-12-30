@@ -14,7 +14,7 @@ export function registryPlan(config){
     const overrides=existsSync(local)?read(local):{};
     const sources=new Map(), mods=[];
     for(const [id,s] of Object.entries({...manifest.sources,...overrides.sources})){
-        if(!valid(id)||!['core','directory','mod','resources','mrpack'].includes(s.kind)||!s.path)throw Error('Invalid source '+id);
+        if(!valid(id)||!['core','directory','mod','resources','mrpack','curseforge'].includes(s.kind)||!s.path)throw Error('Invalid source '+id);
         sources.set(id,{id,kind:s.kind,path:s.path.startsWith('~/')?resolve(homedir(),s.path.slice(2)):resolve(root,s.path)});
     }
     for(const p of discoverContentPacks(config)){

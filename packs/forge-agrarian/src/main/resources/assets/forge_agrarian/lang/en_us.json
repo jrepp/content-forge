@@ -1,0 +1,21 @@
+{
+  "block.forge_agrarian.apiary_hive": "Apiary Hive",
+  "block.forge_agrarian.carpenter_bench": "Carpenter Bench",
+  "block.forge_agrarian.thermionic_fabricator": "Thermionic Fabricator",
+  "block.forge_agrarian.seed_reprocessor": "Seed Reprocessor",
+  "block.forge_agrarian.cooking_pot": "Cooking Pot",
+  "block.forge_agrarian.presser_vat": "Presser Vat",
+  "block.forge_agrarian.treated_wood_planks": "Treated Wood Planks",
+  "block.forge_agrarian.essence_farmland": "Essence Farmland",
+  "item.forge_agrarian.beeswax_comb": "Beeswax Comb",
+  "item.forge_agrarian.royal_jelly": "Royal Jelly",
+  "item.forge_agrarian.propolis_drop": "Propolis Drop",
+  "item.forge_agrarian.seed_oil_bottle": "Seed Oil Bottle",
+  "item.forge_agrarian.impregnated_stick": "Impregnated Stick",
+  "item.forge_agrarian.inferium_essence": "Inferium Essence",
+  "item.forge_agrarian.prudentium_essence": "Prudentium Essence",
+  "item.forge_agrarian.harvest_feast_stew": "Harvest Feast Stew",
+  "block.forge_agrarian.treated_wood_slab": "Treated Wood Slab",
+  "block.forge_agrarian.treated_wood_stairs": "Treated Wood Stairs",
+  "itemGroup.forge_agrarian.main": "Forge Agrarian"
+}

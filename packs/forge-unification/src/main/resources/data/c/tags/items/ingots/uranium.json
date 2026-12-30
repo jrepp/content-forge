@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_reactors:uranium_ingot",
+      "required": false
+    },
+    {
+      "id": "forge_machinery:uranium_ingot",
+      "required": false
+    }
+  ]
+}

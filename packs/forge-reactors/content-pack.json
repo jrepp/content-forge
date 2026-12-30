@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "kind": "mod",
+  "id": "forge_reactors",
+  "name": "Forge Reactors",
+  "namespaces": [
+    "forge_reactors"
+  ],
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "generators": {
+    "structures/": "tools/stage.py",
+    "worldgen/": "tools/stage.py",
+    "recipes/": "tools/stage.py",
+    "loot_tables/": "tools/stage.py"
+  },
+  "authoringTools": [
+    "tools/stage.py",
+    "tools/assets.mjs"
+  ],
+  "modelBudget": {
+    "model": {
+      "max_triangles": 12000,
+      "max_bones": 128,
+      "max_cubes": 1000
+    },
+    "texture": {
+      "max_width": 1024,
+      "max_height": 1024,
+      "max_estimatedRgbaBytes": 4194304
+    },
+    "animation": {
+      "max_animationClips": 32,
+      "max_keyframes": 8192
+    }
+  }
+}

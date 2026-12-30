@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_smeltery:cobalt_ingot",
+      "required": false
+    },
+    {
+      "id": "forge_reactors:cobalt_ingot",
+      "required": false
+    }
+  ]
+}

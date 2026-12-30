@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_logistics:block/compacting_drawer"
+    },
+    "facing=east": {
+      "model": "forge_logistics:block/compacting_drawer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_logistics:block/compacting_drawer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_logistics:block/compacting_drawer",
+      "y": 270
+    }
+  }
+}

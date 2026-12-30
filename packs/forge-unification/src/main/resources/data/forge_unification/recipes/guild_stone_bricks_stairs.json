@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "forge_unification:guild_stone_bricks"
+    }
+  },
+  "result": {
+    "item": "forge_unification:guild_stone_bricks_stairs",
+    "count": 4
+  }
+}

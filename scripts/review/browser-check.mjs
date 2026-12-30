@@ -4,7 +4,7 @@
 import {writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import assert from 'node:assert/strict';
-const port=Number(process.env.REVIEW_CDP_PORT || 9334),base=process.env.REVIEW_BASE_URL || 'http://127.0.0.1:8766';
+const port=Number(process.env.REVIEW_CDP_PORT || 9334),base=process.env.REVIEW_BASE_URL || 'http://127.0.0.1:8771';
 const page=(await fetch(`http://127.0.0.1:${port}/json/list`).then(r=>r.json())).find(t=>t.type==='page'&&t.url.startsWith(base));
 if(!page)throw new Error('No review page in the dedicated browser');
 const ws=new WebSocket(page.webSocketDebuggerUrl);await new Promise((r,j)=>{ws.onopen=r;ws.onerror=j;});
@@ -15,7 +15,7 @@ const evaluate=async expression=>{const r=await send('Runtime.evaluate',{express
 try {
     await send('Emulation.setDeviceMetricsOverride',{width:1400,height:1200,deviceScaleFactor:1,mobile:false});
     for(const name of ['survival-stone','survival-plants','items-ingots','camera-breadth']) {
-        await send('Page.navigate',{url:`${base}/${name}.html`});
+        await send('Page.navigate',{url:`${base}/reviews/${name}.html`});
         let ready=false;for(let i=0;i<100;i++){ready=await evaluate('document.body?.dataset.ready === "true"');if(ready)break;await new Promise(r=>setTimeout(r,100));}assert.ok(ready,name+' ready');
         const counts=await evaluate('({cards:document.querySelectorAll(".card").length,rendered:document.querySelectorAll(".card[data-rendered=true]").length,errors:[...document.querySelectorAll(".error")].map(e=>e.textContent)})');
         assert.equal(counts.cards,name==='items-ingots'?2:name==='camera-breadth'?12:6);assert.equal(counts.rendered,counts.cards,JSON.stringify(counts.errors));

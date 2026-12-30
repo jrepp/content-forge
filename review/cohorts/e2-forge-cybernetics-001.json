@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "e2-forge-cybernetics-001",
+  "title": "Enigmatica 2 Stack · Forge Cybernetics (Computers, Pneumatics, & Orbital)",
+  "description": "3D studio cohort for the forge_cybernetics pack covering tier-3 computer towers, voxel hologram emitters, autonomous mining turtles, pneumatic air compressors, and orbital launchpads.",
+  "entries": [
+    {
+      "id": "forge_cybernetics:computer_case_tier3",
+      "kind": "block",
+      "focus": "3D brushed charcoal-and-gold OpenComputers tower with terminal screen and disk bay.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_cybernetics:hologram_projector",
+      "kind": "block",
+      "focus": "3D stepped emitter plinth, cyan lens ring, and floating holographic voxel projection.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_cybernetics:mining_turtle_unit",
+      "kind": "block",
+      "focus": "3D yellow-and-slate autonomous cube robot with track treads and diamond tool mount.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_cybernetics:pressure_chamber_wall",
+      "kind": "block",
+      "focus": "Heavy riveted compressed-iron PneumaticCraft pressure vessel wall.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_cybernetics:air_compressor",
+      "kind": "block",
+      "focus": "3D finned compressed-iron pneumatic compressor with brass intake and dial manometer.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_cybernetics:pneumatic_pressure_tube",
+      "kind": "block",
+      "focus": "3D central pressure manifold hub and vertical/horizontal pipes with brass collars.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_cybernetics:orbital_guidance_computer",
+      "kind": "block",
+      "focus": "3D Advanced Rocketry aerospace flight telemetry console with blue trajectory CRT.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_cybernetics:rocket_launch_pad",
+      "kind": "block",
+      "focus": "3D 5px scorched hazard-striped yellow/black steel launchpad deck.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_cybernetics:lua_floppy_disk",
+      "kind": "item",
+      "focus": "Blue 3.5-inch bootable Lua OS floppy diskette."
+    },
+    {
+      "id": "forge_cybernetics:microchip_tier3",
+      "kind": "item",
+      "focus": "Gold-pinned tier-3 integrated circuit processor."
+    },
+    {
+      "id": "forge_cybernetics:pressure_gauge",
+      "kind": "item",
+      "focus": "Round brass dial manometer with red pressure indicator needle."
+    },
+    {
+      "id": "forge_cybernetics:pneumatic_wrench",
+      "kind": "item",
+      "focus": "Orange-and-gunmetal compressed-air engineering wrench."
+    }
+  ]
+}

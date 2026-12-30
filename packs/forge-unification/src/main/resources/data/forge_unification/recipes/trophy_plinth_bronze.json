@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "C C",
+    "CCC",
+    " S "
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "S": {
+      "item": "forge_unification:guild_stone_bricks"
+    }
+  },
+  "result": {
+    "item": "forge_unification:trophy_plinth_bronze",
+    "count": 1
+  }
+}

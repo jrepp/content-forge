@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " G ",
+    "RUR",
+    " T "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "U": {
+      "item": "forge_reactors:uranium_ingot"
+    },
+    "T": {
+      "item": "forge_reactors:thorium_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:radiation_dosimeter",
+    "count": 1
+  }
+}

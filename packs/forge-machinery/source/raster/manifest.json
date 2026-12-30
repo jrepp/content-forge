@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "pack": "forge_machinery",
+  "updatedAt": "2026-12-27T22:17:45.578Z",
+  "targets": {
+    "assets/forge_machinery/textures/block/steel_casing.png": {
+      "target": "assets/forge_machinery/textures/block/steel_casing.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/steel_casing.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+      "outputSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2026-12-27T22:17:45.576Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2026-12-27T22:15:57.509Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "none",
+          "pbrMaterial": null,
+          "sourceSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "previousOutputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": []
+        },
+        {
+          "revision": 2,
+          "at": "2026-12-27T22:16:30.300Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "previousOutputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_casing_n.png",
+              "sha256": "7688057aa82a8a8431f6a53b82a4df2254df3bd66d9409ee0c699e661a9e3915"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_casing_s.png",
+              "sha256": "7ee47c01a56ca35db8d6f97c984e5f26e6d0a490369cbcfbecd140d1d1e5854e"
+            }
+          ]
+        },
+        {
+          "revision": 3,
+          "at": "2026-12-27T22:16:44.522Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "previousOutputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_casing_n.png",
+              "sha256": "7688057aa82a8a8431f6a53b82a4df2254df3bd66d9409ee0c699e661a9e3915"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_casing_s.png",
+              "sha256": "7ee47c01a56ca35db8d6f97c984e5f26e6d0a490369cbcfbecd140d1d1e5854e"
+            }
+          ]
+        },
+        {
+          "revision": 4,
+          "at": "2026-12-27T22:17:45.576Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+          "previousOutputSha256": "7aa9156dcfad7a0300a49880dcea946f13546e6731b6a92dae9225870296f175",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value separation against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_casing_n.png",
+              "sha256": "65435de0fe982fd3f8c316ef9df578755f66a3ab4e693065bf0db8d0794859a1"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_casing_s.png",
+              "sha256": "1b67c5dcdc3bb48df3a76e8270075813726d2de2d772bb88b0aad1e052b89d10"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

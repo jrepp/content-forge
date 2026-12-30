@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-// Pack composition comparison renderer. Uses studio.js globals.
-function buildStudio(panel,model,scope,params){
+ContentForge.register('build',(api,{model,scope,params})=>{
+    const {root:panel}=api;
     const all=model.bundles||[];
     const scoped=all.filter(item=>!scope||item.members.includes(scope));
     const byId=new Map((model.packs||[]).map(pack=>[pack.id,pack]));
@@ -17,7 +17,7 @@ function buildStudio(panel,model,scope,params){
     const packLink=id=>byId.has(id)?link(studioURL(id,'overview'),byId.get(id).name):`<span>${safe(id)}</span>`;
     const sourceChip=id=>link(studioURL('', 'build',{member:id,compare:first,with:second}),id);
     const comparisonBundles=all;
-    const pick=(key,current,label)=>`<label>${label} <select data-compare="${key}">${comparisonBundles.map(item=>
+    const pick=(key,current,label)=>`<label>${label} <select data-domain="pack" data-compare="${key}">${comparisonBundles.map(item=>
         `<option value="${safe(item.id)}" ${item.id===current?'selected':''}>${safe(pretty(item.id))}</option>`).join('')}</select></label>`;
     const left=all.find(item=>item.id===first),right=all.find(item=>item.id===second);
     const leftSet=new Set(left?.members||[]),rightSet=new Set(right?.members||[]);
@@ -57,6 +57,6 @@ function buildStudio(panel,model,scope,params){
             const other=all.find(item=>item.id!==select.value);
             if(other)state.set(select.dataset.compare==='compare'?'with':'compare',other.id);
         }
-        location.hash=state.toString();
+        api.navigate('#'+state);
     });
-}
+});

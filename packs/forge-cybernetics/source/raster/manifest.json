@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "pack": "forge_cybernetics",
+  "updatedAt": "2026-12-27T23:26:25.215Z",
+  "targets": {
+    "assets/forge_cybernetics/textures/block/pressure_chamber_wall.png": {
+      "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall.png",
+      "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/pressure_chamber_wall.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+      "outputSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2026-12-27T23:26:25.213Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2026-12-27T23:26:25.213Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+          "previousOutputSha256": "014aa8cc626f3006dbbfc3e15de707b52d3887b845f98f9b1c9d1d9131ffdcf7",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Lifted OKLCH value by +0.14 to separate from deepslate_bricks foundation in Asset Corners",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall_n.png",
+              "sha256": "cb59b0e00b55180194460315959c8d062cd797d3fddb437c0884248d4866c5a8"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall_s.png",
+              "sha256": "66a5d59f9e9495f7da04e2aa18c31074de78fa9a06e841bfe0018c4d0aea3938"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

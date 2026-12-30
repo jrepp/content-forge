@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ISI",
+    "P P",
+    "PPP"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "forge_agrarian:impregnated_stick"
+    },
+    "P": {
+      "item": "forge_agrarian:treated_wood_planks"
+    }
+  },
+  "result": {
+    "item": "forge_agrarian:presser_vat",
+    "count": 1
+  }
+}

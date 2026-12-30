@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:root",
+  "display": {
+    "icon": {
+      "item": "forge_unification:chapter_seal_core"
+    },
+    "title": {
+      "text": "Chapter I: Core Survival"
+    },
+    "description": {
+      "text": "Establish early shelter, tools, and your Guild Quest Lectern."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_lectern": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:quest_lectern"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

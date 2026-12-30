@@ -1,0 +1,21 @@
+{
+  "block.forge_unification.quest_lectern": "Quest Lectern",
+  "block.forge_unification.unification_pedestal": "Unification Pedestal",
+  "block.forge_unification.trophy_plinth_bronze": "Bronze Trophy Plinth",
+  "block.forge_unification.trophy_plinth_gold": "Gold Trophy Plinth",
+  "block.forge_unification.wayfinder_obelisk": "Wayfinder Obelisk",
+  "block.forge_unification.loot_crate_common": "Guild Supply Crate",
+  "block.forge_unification.loot_crate_rare": "Gilded Vault Crate",
+  "block.forge_unification.guild_stone_bricks": "Guild Stone Bricks",
+  "item.forge_unification.quest_tome": "Enigmatica Quest Tome",
+  "item.forge_unification.chapter_seal_core": "Core Survival Chapter Seal",
+  "item.forge_unification.chapter_seal_tech": "Tech Processing Chapter Seal",
+  "item.forge_unification.chapter_seal_logistics": "ME Logistics Chapter Seal",
+  "item.forge_unification.chapter_seal_magic": "Coven Magic Chapter Seal",
+  "item.forge_unification.chapter_seal_endgame": "Ashen Endgame Chapter Seal",
+  "item.forge_unification.universal_alloy_blend": "Universal Alloy Blend",
+  "item.forge_unification.unification_tuning_fork": "Unification Tuning Fork",
+  "block.forge_unification.guild_stone_bricks_slab": "Guild Stone Brick Slab",
+  "block.forge_unification.guild_stone_bricks_stairs": "Guild Stone Brick Stairs",
+  "itemGroup.forge_unification.main": "Forge Unification"
+}

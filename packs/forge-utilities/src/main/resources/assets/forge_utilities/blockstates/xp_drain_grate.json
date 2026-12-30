@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_utilities:block/xp_drain_grate"
+    }
+  }
+}

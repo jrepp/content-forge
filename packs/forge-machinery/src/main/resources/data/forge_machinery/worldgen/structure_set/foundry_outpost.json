@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "forge_machinery:foundry_outpost",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 32,
+    "separation": 12,
+    "salt": 841201
+  }
+}

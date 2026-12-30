@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_unification:block/trophy_plinth_bronze"
+    },
+    "facing=east": {
+      "model": "forge_unification:block/trophy_plinth_bronze",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_unification:block/trophy_plinth_bronze",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_unification:block/trophy_plinth_bronze",
+      "y": 270
+    }
+  }
+}

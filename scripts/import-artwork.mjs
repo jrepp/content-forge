@@ -46,7 +46,7 @@ export function neutralChannels(data) {
     return {normal,specular};
 }
 
-export function importArtwork({batch, out, build=false, retainedRoot=join(repoRoot,'producers/raster/artwork/20261209')}) {
+export function importArtwork({batch, out, build=false, update=false, retainedRoot=join(repoRoot,'producers/raster/artwork/20261209')}) {
     const prompts=JSON.parse(readFileSync(join(batch,'prompts.json'))).prompts;
     if(existsSync(join(batch,'block-prompts.json')))prompts.push(...JSON.parse(readFileSync(join(batch,'block-prompts.json'))).prompts);
     if(existsSync(join(batch,'special-prompts.json')))prompts.push(...JSON.parse(readFileSync(join(batch,'special-prompts.json'))).prompts);
@@ -63,8 +63,8 @@ export function importArtwork({batch, out, build=false, retainedRoot=join(repoRo
             const bytes=readFileSync(original), image=decodePNG(bytes), normalized=spec.kind==='tile'?sampleTile(image):sampleSprite(image);
             const png=encodePNG(16,16,normalized.data), source=join(retained,'originals',spec.name+'.png');
             mkdirSync(dirname(source),{recursive:true});
-            if(existsSync(source)&&sha256(readFileSync(source))!==sha256(bytes))throw Error('Retained original differs; use a new variant');
-            if(!existsSync(source))copyFileSync(original,source);
+            if(!update&&existsSync(source)&&sha256(readFileSync(source))!==sha256(bytes))throw Error('Retained original differs; use a new variant');
+            if(update||!existsSync(source))copyFileSync(original,source);
             const channels=neutralChannels(normalized.data);
             const files=[{target:spec.target,bytes:png,channel:'diffuse'},
                 {target:spec.target.replace(/\.png$/,'_n.png'),bytes:encodePNG(16,16,channels.normal),channel:'normal'},
@@ -74,15 +74,16 @@ export function importArtwork({batch, out, build=false, retainedRoot=join(repoRo
             if(spec.scope)entry.scope=spec.scope;
             entry.companions=files.slice(1).map(f=>({target:f.target,sha256:sha256(f.bytes),channel:f.channel}));
             if(build){
-                for(const file of files){const path=containedPath(out,file.target);if(existsSync(path)&&sha256(readFileSync(path))!==sha256(file.bytes))throw Error('Existing texture differs; preserved output: '+file.target);}
+                if(!update)for(const file of files){const path=containedPath(out,file.target);if(existsSync(path)&&sha256(readFileSync(path))!==sha256(file.bytes))throw Error('Existing texture differs; preserved output: '+file.target);}
                 let added=0;
                 for(const file of files){
                     const path=containedPath(out,file.target);
-                    if(existsSync(path))continue;
-                    mkdirSync(dirname(path),{recursive:true});writeFileSync(path,file.bytes,{flag:'wx'});added++;
+                    if(!update&&existsSync(path))continue;
+                    if(existsSync(path)&&sha256(readFileSync(path))===sha256(file.bytes))continue;
+                    mkdirSync(dirname(path),{recursive:true});writeFileSync(path,file.bytes,update?undefined:{flag:'wx'});added++;
                     lineage[file.target]={producer:'imagegen-artwork',recipe:(file.channel==='diffuse'?'imagegen-'+entry.kind+'-v1:':'neutral-'+file.channel+':')+spec.name,source,source_sha256:entry.sourceSha256};
                 }
-                entry.status=added?'imported':'existing';
+                entry.status=added?(update?'updated':'imported'):'existing';
             }
             entries.push(entry);
         }catch(error){entries.push({name:spec.name,target:spec.target,status:'failed',error:error.message});}
@@ -114,7 +115,7 @@ export function importArtwork({batch, out, build=false, retainedRoot=join(repoRo
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){
     const batch=resolve(process.argv.find(a=>a.startsWith('--batch='))?.slice(8)||'work/artwork/20261209');
-    const report=importArtwork({batch,out:loadConfig().outDir,build:process.argv.includes('--build')});
+    const report=importArtwork({batch,out:loadConfig().outDir,build:process.argv.includes('--build'),update:process.argv.includes('--update')});
     console.log(JSON.stringify({counts:report.counts,batch},null,2));
     if(report.counts.failed)process.exitCode=1;
 }

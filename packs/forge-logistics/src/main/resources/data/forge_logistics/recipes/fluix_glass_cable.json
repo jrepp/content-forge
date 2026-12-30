@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GGG",
+    "FFF",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "F": {
+      "item": "forge_logistics:fluix_crystal"
+    }
+  },
+  "result": {
+    "item": "forge_logistics:fluix_glass_cable",
+    "count": 4
+  }
+}

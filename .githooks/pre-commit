@@ -1,0 +1,31 @@
+#!/bin/sh
+# Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+set -eu
+
+# Git runs pre-commit at the worktree root. Include local toolchains for GUI clients.
+root=$(git rev-parse --show-toplevel)
+PATH="$PATH:$root/.forge-workspace/toolchain/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin"
+export PATH
+for tool in node overtruss-web; do
+    if ! command -v "$tool" >/dev/null 2>&1; then
+        echo "Content Forge requires $tool for pre-commit. See docs/structure.md." >&2
+        exit 1
+    fi
+done
+if [ ! -d "$root/node_modules" ]; then
+    echo 'Install Content Forge dependencies with npm ci before committing.' >&2
+    exit 1
+fi
+
+# Honor GIT_INDEX_FILE, including partial commits. Never stash or rewrite the worktree.
+stage=$(mktemp -d "${TMPDIR:-/tmp}/forge-pre-commit.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+git checkout-index --all --prefix="$stage/"
+ln -s "$root/node_modules" "$stage/node_modules"
+echo 'Content Forge · checking staged modules and OverTruss Web rules'
+(
+    cd "$stage"
+    export OVERTRUSS_POINT=pre-commit
+    node scripts/structure.mjs && node scripts/web-constraints.mjs
+)

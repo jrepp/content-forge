@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "BDB",
+    "CGC"
+  ],
+  "key": {
+    "C": {
+      "item": "forge_reactors:reactor_casing"
+    },
+    "G": {
+      "item": "forge_reactors:cyanite_reprocessed_ingot"
+    },
+    "B": {
+      "item": "minecraft:blue_ice"
+    },
+    "D": {
+      "item": "forge_reactors:dimensional_shard"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:cryotheum_cooler",
+    "count": 1
+  }
+}

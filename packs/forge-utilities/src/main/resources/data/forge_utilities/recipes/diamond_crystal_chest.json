@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GDG",
+    "DCD",
+    "GDG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "C": {
+      "item": "forge_utilities:iron_storage_chest"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:diamond_crystal_chest",
+    "count": 1
+  }
+}

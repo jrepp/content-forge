@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "OSO",
+    "CRC"
+  ],
+  "key": {
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "O": {
+      "item": "forge_machinery:osmium_ingot"
+    },
+    "S": {
+      "item": "forge_machinery:steel_casing"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:flux_cell",
+    "count": 1
+  }
+}

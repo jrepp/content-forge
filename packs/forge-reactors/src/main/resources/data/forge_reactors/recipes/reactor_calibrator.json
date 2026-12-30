@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  D",
+    " T ",
+    "G  "
+  ],
+  "key": {
+    "D": {
+      "item": "forge_reactors:dimensional_shard"
+    },
+    "T": {
+      "item": "forge_reactors:thorium_ingot"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:reactor_calibrator",
+    "count": 1
+  }
+}

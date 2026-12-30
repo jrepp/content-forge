@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_logistics:certus_quartz_crystal",
+      "required": false
+    }
+  ]
+}

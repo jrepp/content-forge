@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "namespace": "forge_unification",
+  "blocks": [
+    {
+      "id": "guild_stone_bricks",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "loot_crate_common",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "loot_crate_rare",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "quest_lectern",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "trophy_plinth_bronze",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "trophy_plinth_gold",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "unification_pedestal",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "wayfinder_obelisk",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "guild_stone_bricks_slab",
+      "kind": "slab",
+      "baseBlock": "guild_stone_bricks",
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "guild_stone_bricks_stairs",
+      "kind": "stairs",
+      "baseBlock": "guild_stone_bricks",
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "chapter_seal_core",
+    "chapter_seal_endgame",
+    "chapter_seal_logistics",
+    "chapter_seal_magic",
+    "chapter_seal_tech",
+    "quest_tome",
+    "unification_tuning_fork",
+    "universal_alloy_blend"
+  ]
+}

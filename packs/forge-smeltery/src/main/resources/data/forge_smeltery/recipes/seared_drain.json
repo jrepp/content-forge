@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    "I I",
+    "B B"
+  ],
+  "key": {
+    "B": {
+      "item": "forge_smeltery:seared_bricks"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_smeltery:seared_drain",
+    "count": 1
+  }
+}

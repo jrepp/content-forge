@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "G G",
+    "GUG",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "U": {
+      "item": "forge_unification:universal_alloy_blend"
+    }
+  },
+  "result": {
+    "item": "forge_unification:unification_tuning_fork",
+    "count": 1
+  }
+}

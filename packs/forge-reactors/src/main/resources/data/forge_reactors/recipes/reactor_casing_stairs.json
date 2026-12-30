@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "forge_reactors:reactor_casing"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:reactor_casing_stairs",
+    "count": 4
+  }
+}

@@ -11,7 +11,7 @@ and [product design](docs/content-forge-design.md).
 Start with the [agent user guide](docs/agent-user-guide.md) for current CLI and
 HTTP interfaces, identifiers, filtering, grading, and evidence requirements.
 
-[Modpack registry and audits](docs/mod-audits.md) · [Architecture checks](docs/structure.md) · [Seven Kettles](docs/seven-kettles-cabin.md) · [The Lantern Road and placement rules](docs/lantern-road.md) · [Character preview sheets](docs/animation-review.md#character-sheets-and-minosoft-serve)
+[Domain & composable interaction model](docs/domain-and-interaction-model.md) · [Content generation pipeline](docs/content-generation-pipeline.md) · [Multi-mod author journeys](docs/multi-mod-author-journeys.md) · [Modpack registry and audits](docs/mod-audits.md) · [Architecture checks](docs/structure.md) · [Seven Kettles](docs/seven-kettles-cabin.md) · [The Lantern Road and placement rules](docs/lantern-road.md) · [Character preview sheets](docs/animation-review.md#character-sheets-and-minosoft-serve)
 
 ## Start locally
 
@@ -25,17 +25,21 @@ Run `npm ci`, then inspect
 npm run db -- index                 # rebuild the full asset index
 npm run catalog -- list --limit 60  # inspect targets and available facets
 npm run workspace:init             # import retained families without replacing drafts
-npm run workspace                  # http://127.0.0.1:8767; prints a sign-in token
+npm run workspace                  # unified studio, asset workspace, 3D cohorts & docs
 ```
 
 For hosted editing, run `npm run workspace:editor-build` before starting the
-workspace. Browsing and grading do not require the editor build.
+workspace. Browsing, 3D cohort inspection (`/assets#cohorts`, `/reviews/<id>.html`),
+Enigmatica 2 reference indexing (`npm run enigmatica`), runtime controls (`npm run runtimes`),
+and agent directives (`npm run directives`) all run inside the single workspace server.
 
 ## Find the right context
 
 | Work | Guide |
 | --- | --- |
 | Browse assets, filter properties/tags, grade batches, use APIs | [Agent user guide](docs/agent-user-guide.md) |
+| Route demand, run the 10 producer lanes, use workspace generation skills, seal provenance | [Content generation pipeline](docs/content-generation-pipeline.md) |
+| Manage target mod stacks, trace cross-pack dependencies, queue agent tasks | [Multi-mod author journeys](docs/multi-mod-author-journeys.md) · [Mod audits](docs/mod-audits.md) |
 | Edit sources, handle conflicts, review candidates, build approved packs | [Local workspace](docs/local-workspace.md) · [Architecture](docs/workspace-architecture.md) |
 | Inspect models, textures, and bounded cohorts | [Item families and reviews](docs/item-family-review.md) · [Asset style standard](docs/asset-style-standards.md) |
 | Produce construction assets from properties and demand | [Construction workflow](docs/construction-workflow.md) · [Wood structure coverage](docs/wood-structure-coverage.md) |

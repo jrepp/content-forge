@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_logistics:block/item_drawer_oak"
+    },
+    "facing=east": {
+      "model": "forge_logistics:block/item_drawer_oak",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_logistics:block/item_drawer_oak",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_logistics:block/item_drawer_oak",
+      "y": 270
+    }
+  }
+}

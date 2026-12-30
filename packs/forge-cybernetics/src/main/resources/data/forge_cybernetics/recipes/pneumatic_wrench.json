@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " C ",
+    " GC",
+    "O  "
+  ],
+  "key": {
+    "C": {
+      "item": "forge_cybernetics:compressed_iron_ingot"
+    },
+    "G": {
+      "item": "forge_cybernetics:pressure_gauge"
+    },
+    "O": {
+      "item": "minecraft:orange_dye"
+    }
+  },
+  "result": {
+    "item": "forge_cybernetics:pneumatic_wrench",
+    "count": 1
+  }
+}

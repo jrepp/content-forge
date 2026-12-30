@@ -81,6 +81,13 @@ export function dataRefs(target,bytes,namespaces) {
         const {metrics}=decodeStructure(bytes);
         for(const name of Object.keys(metrics.palette))add(name,'blockstates');
         for(const id of metrics.items)add(id,'models/item');
+    } else if(target.endsWith('.mcfunction')) {
+        for(const line of bytes.toString('utf8').split(/\r?\n/)) {
+            const trimmed=line.trim();
+            if(!trimmed||trimmed.startsWith('#'))continue;
+            const m=trimmed.match(/(?:^|\s)function\s+([a-z0-9_.-]+:[a-z0-9_./-]+)/);
+            if(m)add(m[1],'functions','mcfunction');
+        }
     } else {
         const doc=JSON.parse(bytes);
         if(target.includes('/worldgen/structure_set/')) {

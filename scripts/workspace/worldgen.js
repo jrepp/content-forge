@@ -1,14 +1,10 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 // Loaded before app.js. All workspace identity and pack state comes from the active sheet.
-async function workspaceGet(path,params) {
-    const response=await fetch(path+'?'+new URLSearchParams(params));
-    const result=await response.json();
-    if(!response.ok)throw Error(result.error||'Could not load resource');
-    return result;
-}
-
-function worldgenControls(browser,detail,refresh) {
-    const host=el('section',undefined,'generation');
+ContentForge.register('worldgen',(tool,{detail,refresh})=>{
+    const {root:host,request:api,ui}=tool;
+    const workspaceGet=(path,params)=>api(path+'?'+new URLSearchParams(params));
+    host.className='generation';
+    tool.on('pack:changed',({pack,open})=>load(pack,null,open));
     let pack,sequence=0,selection=0,updateGrade=()=>{};
     function field(label,value,type='text') {
         const wrapper=el('label',label),input=el('input');
@@ -26,12 +22,19 @@ function worldgenControls(browser,detail,refresh) {
         const panel=el('section',undefined,'character-preview');
         const heading=el('h3','Character previews');
         const controls=el('div',undefined,'character-preview-controls');
-        const backendLabel=el('label','Renderer'),backend=el('select');
-        const sheetLabel=el('label','Preview'),sheet=el('select');
+        const backendLabel=el('label','Renderer'),backend=ContentForge.createPicker('runtime');
+        const sheetLabel=el('label','Preview'),sheet=ContentForge.createPicker('world-scene');
         const status=el('p','Loading character previews…','character-preview-status');
         const issues=el('ul',undefined,'character-preview-issues');
         const proof=el('figure',undefined,'character-preview-proof');
         const image=el('img');
+        const mediaBox=el('div',undefined,'cf-media-frame cf-media-sheet');
+        mediaBox.append(image);
+        const mediaCtrl=ui.wireAssetMedia(mediaBox,image,{
+            fallbackLabel:'The preview image could not be loaded.',
+            keepMediaOnError:true,
+            onError:()=>{if(isCurrent())showStatus('The preview image could not be loaded.',true);}
+        });
         const caption=el('figcaption'),summary=el('div');
         const title=el('strong'),source=el('code'),full=el('a','Open full resolution');
         const duration=new Intl.NumberFormat(undefined,{maximumFractionDigits:3});
@@ -49,7 +52,7 @@ function worldgenControls(browser,detail,refresh) {
         const compare=el('a','Review motion ↗');
         compare.target='_blank';compare.rel='noopener';
         controls.append(backendLabel,sheetLabel,compare);
-        summary.append(title,source);caption.append(summary,full);proof.append(caption,image);
+        summary.append(title,source);caption.append(summary,full);proof.append(caption,mediaBox);
         panel.append(heading,controls,status,proof,issues);
         proof.hidden=true;issues.hidden=true;sheet.disabled=true;
 
@@ -99,7 +102,10 @@ function worldgenControls(browser,detail,refresh) {
                 const url='/api/character-sheet.png?'+new URLSearchParams({
                     pack:owner,id,backend:backend.value,sheet:current.sheet,sha256:current.sha256,
                 });
-                if(image.getAttribute('src')!==url)image.src=url;
+                if(image.getAttribute('src')!==url){
+                    mediaCtrl.markLoading();
+                    image.src=url;
+                }
                 full.href=url;
                 image.alt=backends[backend.value]+' preview · '+current.label;
                 title.textContent=current.label;
@@ -140,39 +146,56 @@ function worldgenControls(browser,detail,refresh) {
             }
         }
         backend.onchange=()=>{selectedBackend=true;draw();};
-        image.onerror=()=>{if(isCurrent())showStatus('The preview image could not be loaded.',true);};
         drawControls();
         void load();
         return panel;
     }
     async function review(target) {
         const ticket=++selection, owner=pack;
-        detail.replaceChildren(el('p','Loading evidence…'));
+        detail.setAttribute('aria-busy','true');
+        detail.replaceChildren(el('p','Loading evidence…'),...ui.skeletonCards(2,{lines:3,withMedia:true}));
         try {
             const r=await workspaceGet('/api/asset-review',{pack:owner,target});
             if(ticket!==selection)return;
+            detail.removeAttribute('aria-busy');
             const {asset,grading,previews,fingerprint}=r;
             const title=el('div',undefined,'actions');
             title.append(el('h3',target),button('Close',()=>{selection++;detail.replaceChildren();}));
+            if(target.endsWith('.png'))title.append(paintLink(tool,owner,target));
+            const stackLink=el('a','Trace in Multi-mod author →');
+            stackLink.href='/#'+new URLSearchParams({studio:owner,area:'stack',sub:'deps',pkg:owner});
+            const taskJump=el('a','Queue agent task ↗');
+            taskJump.href='/#'+new URLSearchParams({
+                studio:owner,area:'stack',sub:'directives',compose:'1',
+                dpack:owner,dscope:asset.kind==='worldgen'?'worldgen':'asset',dtarget:target,
+                drole:asset.kind==='worldgen'?'worldgen':'generation',
+                dfinding:asset.kind==='worldgen'?'worldgen-balance':'visual-defect'
+            });
+            title.append(taskJump,stackLink);
             const left=el('div'),right=el('div'),layout=el('div',undefined,'review-layout');
             const images=el('div',undefined,'studio-views');
             for(const frame of previews) {
                 if(frame.error){left.append(el('p',frame.error,'state'));continue;}
-                const link=el('a'),img=el('img');
-                link.href=img.src='/api/studio?'+new URLSearchParams({pack:owner,target,view:frame.view,fingerprint});
-                link.target='_blank';img.alt=asset.name+' · '+frame.view;
-                link.append(img,el('span',frame.view+' · '+short(frame.sha256)));images.append(link);
+                const url='/api/studio?'+new URLSearchParams({pack:owner,target,view:frame.view,fingerprint});
+                const link=el('a');link.href=url;link.target='_blank';
+                const media=ui.mediaFrame({src:url,alt:asset.name+' · '+frame.view,variant:'studio',fallbackLabel:'Studio preview unavailable'});
+                link.append(media.frame,el('span',frame.view+' · '+short(frame.sha256)));images.append(link);
             }
             if(images.children.length) {
                 left.prepend(images);
                 left.append(el('p','Studio geometry uses simplified materials for vanilla landscape blocks. Check entities, particles, lighting and terrain in game.'));
             } else if(r.dependencies.some(d=>d.target.endsWith('.png'))) {
-                const img=el('img');img.alt='Source texture';img.className='source-proof';
-                img.src='/api/asset-thumbnail?'+new URLSearchParams({pack:owner,target});
-                left.append(img,el('p','Source texture'));
+                const media=ui.mediaFrame({
+                    src:'/api/asset-thumbnail?'+new URLSearchParams({pack:owner,target}),
+                    alt:'Source texture',
+                    variant:'studio',
+                    imgClassName:'source-proof',
+                    fallbackLabel:'Source texture unavailable'
+                });
+                left.append(media.frame,el('p','Source texture'));
             }
             if(r.previous.length) {
-                const compare=el('details'),options=el('select'),pair=el('div',undefined,'studio-views');
+                const compare=el('details'),options=ContentForge.createPicker('world-scene'),pair=el('div',undefined,'studio-views');
                 compare.append(el('summary','Compare with an earlier preview'),options,pair);
                 options.setAttribute('aria-label','Previous studio preview');
                 for(const frame of r.previous)options.append(el('option',frame.created.slice(0,19)+' UTC · '+frame.view+' · '+short(frame.fingerprint)));
@@ -180,12 +203,12 @@ function worldgenControls(browser,detail,refresh) {
                     const f=r.previous[options.selectedIndex];
                     pair.replaceChildren();
                     for(const old of [true,false]) {
-                        const a=el('a'),img=el('img');
-                        a.target='_blank';
-                        img.alt=old?'Earlier preview':'Current preview';
-                        a.href=img.src='/api/studio?'+new URLSearchParams({pack:owner,target,view:f.view,
+                        const a=el('a'),label=old?'Earlier preview':'Current preview';
+                        const url='/api/studio?'+new URLSearchParams({pack:owner,target,view:f.view,
                             fingerprint:old?f.fingerprint:fingerprint,archive:old?'1':'0'});
-                        a.append(img,el('span',img.alt));pair.append(a);
+                        a.target='_blank';a.href=url;
+                        const media=ui.mediaFrame({src:url,alt:label,variant:'studio',fallbackLabel:label+' unavailable'});
+                        a.append(media.frame,el('span',label));pair.append(a);
                     }
                 };
                 compare.ontoggle=()=>{if(compare.open)show();};options.onchange=show;left.append(compare);
@@ -196,7 +219,7 @@ function worldgenControls(browser,detail,refresh) {
             for(const issue of r.issues)left.append(el('p',issue,'error'));
             right.append(el('h3',grading?(grading.stale?'Stale grade · ':'Current grade · ')+grading.grade:'Ungraded'));
             if(currentPerson) {
-                const grade=el('select'),label=el('label','Catalog grade');
+                const grade=ContentForge.createPicker('status'),label=el('label','Catalog grade');
                 for(const [value,text] of [['','Select a grade'],['pass','Pass'],['needs-work','Needs work'],['reject','Reject']]) {
                     const option=el('option',text);option.value=value;grade.append(option);
                 }
@@ -228,7 +251,12 @@ function worldgenControls(browser,detail,refresh) {
                 ?[characterPreview(owner,asset.family,()=>ticket===selection)]:[];
             layout.append(left,right);detail.replaceChildren(title,...character,layout,meta);
             detail.scrollIntoView({block:'start',behavior:'smooth'});
-        } catch(error){if(ticket===selection)detail.replaceChildren(el('p',error.message,'error'));}
+        } catch(error){
+            if(ticket===selection){
+                detail.removeAttribute('aria-busy');
+                detail.replaceChildren(ui.loadState({state:'error',title:'Could not load asset evidence',detail:error.message,onRetry:()=>review(target)}));
+            }
+        }
     }
 
     function candidateMap(items) {
@@ -297,7 +325,7 @@ function worldgenControls(browser,detail,refresh) {
                         r.eligible+' eligible · '+r.span+' blocks across · '+v.spacing+' / '+v.separation+' chunks · salt '+v.salt+
                         ' · '+(1000/v.spacing**2).toFixed(2)+' candidates · '+v.biomes.join(', ')+
                         ' · Y '+v.min+'…'+v.max+' '+(r.relative||'absolute')));
-                    const avoid=el('select'),radius=field('Radius in chunks',r.exclusion?.chunk_count||4,'number');
+                    const avoid=ContentForge.createPicker('world-biome'),radius=field('Radius in chunks',r.exclusion?.chunk_count||4,'number');
                     if(author){
                         const actions=el('div',undefined,'actions');
                         if(!r.stale)actions.append(button('Copy spacing and separation',()=>{
@@ -343,7 +371,7 @@ function worldgenControls(browser,detail,refresh) {
         const actors=el('a','Review pack characters in a new tab ↗');
         actors.target='_blank';actors.rel='noopener';actors.href='/journey#queue='+encodeURIComponent(owner);
         panel.open=open;panel.append(heading,actors);
-        const selector=el('select');selector.setAttribute('aria-label','Structure set');
+        const selector=ContentForge.createPicker('world-scene');selector.setAttribute('aria-label','Structure set');
         for(const path of s.sets)selector.append(el('option',path));
         selector.value=s.target;selector.onchange=()=>load(owner,selector.value,true);
         const message=el('p','','message');
@@ -357,10 +385,14 @@ function worldgenControls(browser,detail,refresh) {
         const gate=field('Only current passing templates',s.values.passedOnly,'checkbox');
         const cards=el('div',undefined,'asset-grid pool-cards');
         const rows=s.templates.map((t,i)=>{
-            const card=el('div',undefined,'pool-card'),img=el('img');
-            img.loading='lazy';img.alt=t.id;
-            img.src='/api/asset-thumbnail?'+new URLSearchParams({target:t.path,pack:owner});
-            const choice=button(t.id.split(':')[1],()=>review(t.path));choice.prepend(img);
+            const card=el('div',undefined,'pool-card');
+            const media=ui.mediaFrame({
+                src:'/api/asset-thumbnail?'+new URLSearchParams({target:t.path,pack:owner}),
+                alt:t.id,
+                variant:'tile',
+                fallbackLabel:'No preview'
+            });
+            const choice=button(t.id.split(':')[1],()=>review(t.path));choice.prepend(media.frame);
             const weight=field('Weight',s.values.weights[i],'number'),info=el('small');
             weight.input.min='0';weight.input.max='150';
             card.append(choice,info,weight.wrapper);cards.append(card);
@@ -414,7 +446,7 @@ function worldgenControls(browser,detail,refresh) {
                 }catch(error){message.textContent=error.message;save.disabled=false;}
             });
             actions.append(save,button('Pack defaults',()=>apply(s.defaults)));
-            const history=el('select');history.setAttribute('aria-label','Load saved settings');
+            const history=ContentForge.createPicker('job');history.setAttribute('aria-label','Load saved settings');
             history.append(el('option','Load a revision…'));
             for(const r of s.history.filter(row=>row.fingerprint===s.fingerprint)){
                 const option=el('option','Revision '+r.revision+' · '+r.by+' · '+r.at.slice(0,10));
@@ -434,10 +466,15 @@ function worldgenControls(browser,detail,refresh) {
         const ticket=++sequence;selection++;pack=owner;updateGrade=()=>{};
         host.replaceChildren();detail.replaceChildren();
         if(owner==='core'||!owner)return;
+        host.replaceChildren(...ui.skeletonCards(1,{lines:2}));
         try {
             const data=await workspaceGet('/api/worldgen',{pack:owner,...target?{target}:{}});
-            if(ticket===sequence&&data.sets.length)mount(data,open);
-        }catch(error){if(ticket===sequence)host.replaceChildren(el('p',error.message,'error'));}
+            if(ticket!==sequence)return;
+            if(data.sets.length)mount(data,open);
+            else host.replaceChildren();
+        }catch(error){
+            if(ticket===sequence)host.replaceChildren(ui.loadState({state:'error',title:'World generation unavailable',detail:error.message,onRetry:()=>load(owner,target,open)}));
+        }
     }
     return {host,load,review};
-}
+});

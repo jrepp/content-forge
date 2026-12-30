@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "e2-forge-unification-001",
+  "title": "Enigmatica 2 Stack · Forge Unification (Quests & Cross-Mod Tags)",
+  "description": "3D studio cohort for the forge_unification pack covering 3D quest lecterns, transmutation pedestals, bronze/gold trophies, wayfinder obelisks, loot crates, and chapter seals.",
+  "entries": [
+    {
+      "id": "forge_unification:quest_lectern",
+      "kind": "block",
+      "focus": "3D stepped dark-oak & brass lectern with 22.5-degree angled open quest tome.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_unification:unification_pedestal",
+      "kind": "block",
+      "focus": "3D stepped stone and brass ore-dictionary transmutation pedestal.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_unification:trophy_plinth_bronze",
+      "kind": "block",
+      "focus": "3D carved plinth topped with a bronze progression chalice trophy.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_unification:trophy_plinth_gold",
+      "kind": "block",
+      "focus": "3D obsidian-and-gold plinth topped with a golden endgame star emblem.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_unification:wayfinder_obelisk",
+      "kind": "block",
+      "focus": "3D tapered slate monolith with luminous cyan compass rune core.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_unification:loot_crate_common",
+      "kind": "block",
+      "focus": "Iron-banded spruce quest reward crate with wax seal front.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_unification:loot_crate_rare",
+      "kind": "block",
+      "focus": "Gilded dark-prismarine vault crate with glowing ender seal.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_unification:guild_stone_bricks",
+      "kind": "block",
+      "focus": "Dressed slate and brass-inlay Guild Hall masonry.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_unification:quest_tome",
+      "kind": "item",
+      "focus": "Gilded leather-bound Enigmatica progression handbook."
+    },
+    {
+      "id": "forge_unification:chapter_seal_tech",
+      "kind": "item",
+      "focus": "Tech Processing chapter completion wax/brass seal."
+    },
+    {
+      "id": "forge_unification:chapter_seal_magic",
+      "kind": "item",
+      "focus": "Coven Magic chapter completion arcane seal."
+    },
+    {
+      "id": "forge_unification:unification_tuning_fork",
+      "kind": "item",
+      "focus": "Resonant brass-and-fluix tag unification tuning fork."
+    }
+  ]
+}

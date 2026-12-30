@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_unification:quest_lectern",
+      "required": false
+    },
+    {
+      "id": "forge_unification:unification_pedestal",
+      "required": false
+    },
+    {
+      "id": "forge_unification:wayfinder_obelisk",
+      "required": false
+    },
+    {
+      "id": "veilstone:carving_table",
+      "required": false
+    },
+    {
+      "id": "seven_kettles:altar_table",
+      "required": false
+    }
+  ]
+}

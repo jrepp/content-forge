@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "GTG",
+    "IGI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "G": {
+      "item": "forge_reactors:graphite_bar"
+    },
+    "T": {
+      "item": "forge_reactors:thorium_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:reactor_casing",
+    "count": 4
+  }
+}

@@ -1,8 +1,6 @@
 // Config loader for content-forge. Resolves the machine-local producer/consumer
-// paths with precedence: environment override > forge.config.json > sibling default.
-//
-// forge.config.json is git-ignored (machine-local); forge.config.example.json is the
-// tracked template. Relative paths in the config resolve against the repo root.
+// paths and local workspace overrides with precedence:
+// environment override > .forge-workspace/dev-access.json > forge.config.json > default.
 import { readFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,12 +17,35 @@ function abs(base, value, fallback) {
   return isAbsolute(v) ? v : resolve(base, v);
 }
 
+function parseBoolEnv(raw) {
+  if (raw === undefined || raw === '') return undefined;
+  const v = String(raw).trim().toLowerCase();
+  if (['1', 'true', 'yes', 'on', 'local-dev', 'passwordless'].includes(v)) return true;
+  if (['0', 'false', 'no', 'off', 'token'].includes(v)) return false;
+  return undefined;
+}
+
 export function loadConfig() {
   const configPath = process.env.FORGE_CONFIG ? resolve(process.env.FORGE_CONFIG) : join(repoRoot, 'forge.config.json');
   const configPresent = existsSync(configPath);
   const cfg = configPresent ? readJson(configPath) : {};
   const consumer = cfg.consumer ?? {};
   const producer = cfg.producer ?? {};
+  const workspace = cfg.workspace ?? {};
+
+  const devOverridePath = join(repoRoot, '.forge-workspace', 'dev-access.json');
+  const devOverride = existsSync(devOverridePath) ? readJson(devOverridePath) : {};
+  const envDevAuth = parseBoolEnv(process.env.FORGE_DEV_AUTH);
+  const cfgDevAuth = typeof workspace.devAuth === 'boolean' ? workspace.devAuth
+    : workspace.auth === 'local-dev' || workspace.auth === 'passwordless' ? true
+    : workspace.auth === 'token' ? false : undefined;
+
+  const devAuthEnabled = envDevAuth ?? (typeof devOverride.enabled === 'boolean' ? devOverride.enabled : (cfgDevAuth ?? false));
+  const devAuthRole = ['author', 'reviewer'].includes(devOverride.role) ? devOverride.role
+    : ['author', 'reviewer'].includes(workspace.role) ? workspace.role : 'author';
+  const devAuthAuthor = (typeof devOverride.author === 'string' && devOverride.author.trim())
+    || (typeof workspace.author === 'string' && workspace.author.trim())
+    || null;
 
   return {
     repoRoot,
@@ -42,6 +63,13 @@ export function loadConfig() {
     cdpPort: Number(process.env.BLOCKBENCH_CDP_PORT || producer.cdpPort || 9223),
     // Handoff output root (the loose-content resource pack the consumer ingests).
     outDir: abs(repoRoot, cfg.out, 'out'),
+    // Durable loopback passwordless local-dev access override.
+    workspace: {
+      devAuth: devAuthEnabled,
+      author: devAuthAuthor,
+      role: devAuthRole,
+      overridePath: devOverridePath,
+    },
   };
 }
 
@@ -55,6 +83,7 @@ export function describe(config = loadConfig()) {
     line('producerRoot', config.producerRoot),
     line('cdpPort', config.cdpPort),
     line('outDir', config.outDir),
+    line('devAuth', config.workspace.devAuth ? `enabled (${config.workspace.role}${config.workspace.author ? ' · ' + config.workspace.author : ''})` : 'disabled (token invitations)'),
   ].join('\n');
 }
 

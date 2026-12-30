@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "namespace": "forge_reactors",
+  "blocks": [
+    {
+      "id": "cryotheum_cooler",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fission_fuel_rod",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "graphite_moderator",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "reactor_casing",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "reactor_controller",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "reactor_glass",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "rf_power_tap",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "solar_array_panel",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "reactor_casing_slab",
+      "kind": "slab",
+      "baseBlock": "reactor_casing",
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "reactor_casing_stairs",
+      "kind": "stairs",
+      "baseBlock": "reactor_casing",
+      "luminous": true,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "cyanite_reprocessed_ingot",
+    "dimensional_shard",
+    "graphite_bar",
+    "radiation_dosimeter",
+    "reactor_calibrator",
+    "thorium_ingot",
+    "uranium_ingot",
+    "yellorium_fuel_pellet"
+  ]
+}

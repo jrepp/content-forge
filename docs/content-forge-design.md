@@ -5,6 +5,8 @@ Content Forge should let a person start with a question about a world, follow it
 
 **Status** — The live workspace supports character draft imports, review assignments, paired playback, clip history and rechecks. Practice exercises use separate data. Assignments apply within the current workspace. Related characters on placement templates are authoring references. Actual population and terrain behavior still require a game check.
 
+See the [visual system and enforcement guide](design-system.md) for shared navigation, components and OverTruss Web checks.
+
 ## Try the workspace
 
 The signed-in root opens live character previews, pack shortcuts and review filters. Use `/assets` for the catalog, `/journey` for the queue and `/journey#world` for placement. The local catalog without a login opens directly in Assets.

@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GCG",
+    "GGG"
+  ],
+  "key": {
+    "G": {
+      "item": "forge_reactors:graphite_bar"
+    },
+    "C": {
+      "item": "forge_reactors:cyanite_reprocessed_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:graphite_moderator",
+    "count": 2
+  }
+}

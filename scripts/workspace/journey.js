@@ -9,35 +9,30 @@ const pretty=name=>name==='@turn'?'Turnaround':name.split('.').at(-1).replaceAll
 const sampleActors={wizard:'lantern_road',glass_widow:'seven_kettles'};
 const sampleResults=new Map();
 let selected='sample',scenario=0,person,version=0,timer,poll,fixtures;
-async function request(path,body){
-    const response=await fetch(path,body===undefined?{}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
-    const result=await response.json();
-    if(!response.ok)throw Error(result.error||'Workspace unavailable');
-    return result;
-}
-function signIn(){
-    main.innerHTML=title('Workspace access','Continue with your invitation','Enter your one-time token. An expired token can be replaced here without losing your destination.')+
-        '<form class="box"><label>Workspace token <input type="password" required autocomplete="off"></label> <button class="primary">Sign in</button><p role="status"></p></form><div class="row">'+link('/docs','Documentation')+'</div>';
-    $('form').onsubmit=async e=>{
-        e.preventDefault();
-        try{
-            await request('/api/login',{token:$('input').value.trim()});
-            if(location.hash==='#invite')location.href='/';
-            else show();
-        }catch(error){$('form p').textContent=error.message+'. Ask the operator for a new token.';}
-    };
+const request=ContentForge.request;
+function signIn(destination=''){
+    ContentForge.auth.renderSignInCard(main,{
+        destination,
+        showPublicLinks:true,
+        onSuccess:()=>{
+            if(location.hash==='#invite')history.replaceState(null,'','/');
+            show();
+        }
+    });
 }
 function home(){
     main.innerHTML=`<section class="hero"><div><div class="eyebrow">Content Forge · Animation review</div><h1>Does the walk feel right?</h1>
     <p>Follow the wizard’s staff across a stride. Compare two renderers and leave a note on the exact pose you’d change.</p>
     <a class="btn primary" href="#sample">Try a sample review →</a><p class="hint">No sign-in · Practice decisions stay in this tab</p></div>
-    <div class="pair box">${Object.keys(sampleActors).map(id=>`<a href="#sample=${id}" class="slot"><canvas width="256" height="256" id="${id}"></canvas><figcaption>${pretty(id)}</figcaption></a>`).join('')}</div></section>
+    <div class="pair box">${Object.keys(sampleActors).map(id=>`<a href="#sample=${id}" class="slot"><div class="cf-media-frame cf-media-cast"><canvas width="256" height="256" id="${id}"></canvas></div><figcaption>${pretty(id)}</figcaption></a>`).join('')}</div></section>
     <div class="cards">${card('#packs','Start with a pack','Inspect an indexed mod, its sources or world generation.','Browse packs')}
     ${card('#queue','Review motion','Pick a clip, continue a draft or check a requested fix.','Open queue')}
     ${card('#map','Explore the journey','Try a first visit, an assignment or a world builder’s workflow.','Choose a path')}</div>`;
     for(const id of Object.keys(sampleActors)){
         const img=new Image(),canvas=$('#'+id);
-        img.onload=()=>crop(canvas,img,'blockbench',2);
+        const ctrl=ContentForge.wireAssetMedia(canvas.parentElement,canvas,{fallbackLabel:'Sample unavailable'});
+        img.onload=()=>{crop(canvas,img,'blockbench',2);ctrl.markReady();};
+        img.onerror=()=>ctrl.markEmpty('Sample unavailable');
         img.src=fixtures[id].blockbench.clips.walk.image;
     }
 }
@@ -48,7 +43,7 @@ function mapScreen(){
     main.innerHTML=journeyMap().replace('Proposed experience','Workspace');
     const jump=$('.inspect a');
     jump.href=destinations[selected];jump.textContent='Open '+nodes[selected][0].toLowerCase()+' →';
-    $('.inspect .row').insertAdjacentHTML('beforeend',link(practiceTarget(selected),'Practice this step'));
+    $('.inspect .row').insertAdjacentHTML('beforeend',link(practiceTarget(selected),'Practice this step')+link('/#area=quality','3D cohort reviews')+link('/assets#enigmatica','E2 1.79 index'));
     for(const b of main.querySelectorAll('button')){
         b.onclick=()=>{
             if(b.dataset.route){scenario=Number(b.dataset.route);selected=paths[scenario][1].split(' ')[0];}
@@ -60,7 +55,19 @@ function mapScreen(){
     }
     lines();
 }
-function packs(data,world){
+ContentForge.register('panel',async (api,{id,props})=>{
+    const main=api.root;
+    main.innerHTML=`<div><div data-bar><div class="dock-buttons"></div></div>
+        <div data-stage></div><nav data-dock="bottom" aria-label="Workspace links">
+        <div class="row">${link('/','Workspace')}${link('/assets','Asset library')}${link('/paint','Pixel painter')}</div></nav></div>`;
+    const shell=await api.mount('shell',main.firstElementChild,{name:id});
+    return shell.attach(id,'stage',props);
+});
+function openPanel(id,props){
+    return ContentForge.mount('panel',main,{id,props});
+}
+ContentForge.register('packs',(api,{data,world})=>{
+    const main=api.root;
     main.innerHTML=title('Workspace',world?'World generation':'Content packs','Choose a pack to inspect its retained actors or follow a template into placement settings.')+
         '<div class="tools">'+(person.role==='author'?link('#import','Import .bbmodel'):'')+link('/assets#registry','Scan installed mods')+link('/assets#audit','Audit builds')+link('/assets#families','Edit asset families')+'</div>'+
         '<div class="cards">'+data.packs.filter(p=>!world||!['core',draftPack].includes(p.id)).map(p=>{
@@ -71,9 +78,9 @@ function packs(data,world){
                 ${['core',draftPack].includes(p.id)?'':link('/assets'+route({pack:p.id,kind:'structures'}),'Placement settings')}</div></section>`;
         }).join('')+'</div><p>To connect a new authoring pack, add its content-pack.json and source index under packs/, then reload. Registry scans inspect installed files separately.</p>'+
         data.issues.map(i=>'<p class="warm">'+esc(i)+'</p>').join('');
-}
-function queue(data,params){
-    board=reviewBoard(data,params);
+});
+async function queue(data,params){
+    board=await reviewBoard(data,params);
 }
 function sampleData(id){
     if(!Object.hasOwn(sampleActors,id))throw Error('Unknown sample');
@@ -143,10 +150,12 @@ function historyPanel(data,c,go){
         el.ontoggle=()=>{
             if(!el.open||box.childNodes.length)return;
             for(const v of r.views){
+                const frame=document.createElement('div');frame.className='cf-media-frame cf-media-cast';
                 const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
                 canvas.setAttribute('aria-label',engine(v)+' · original pose '+(r.index+1));
-                box.append(canvas);
-                loadImage(proofURL(v)).then(img=>crop(canvas,img,v.backend,r.originalIndex??r.index)).catch(()=>canvas.replaceWith('Archived image unavailable'));
+                frame.append(canvas);box.append(frame);
+                const ctrl=ContentForge.wireAssetMedia(frame,canvas,{fallbackLabel:'Archived image unavailable'});
+                loadImage(proofURL(v)).then(img=>{crop(canvas,img,v.backend,r.originalIndex??r.index);ctrl.markReady();}).catch(()=>ctrl.markEmpty('Archived image unavailable'));
             }
         };
     });
@@ -194,17 +203,17 @@ async function review(data,params,sample,ticket,inventory){
         id==='glass_widow'&&pretty(name)==='walk'?'Check for a continuous hover and delayed veil motion.':
         'Check the feet, attachments and loop seam. Playback steps through eight samples.';
     main.innerHTML=head+`<div class="split"><section class="box">
-        <div class="between motion-select"><select aria-label="Animation">${clips.map((x,i)=>`<option value="${i}" ${x===c?'selected':''}>${esc(pretty(x.name))} · ${esc(x.status)}</option>`).join('')}</select>
+        <div class="between motion-select"><select data-domain="clip" aria-label="Animation">${clips.map((x,i)=>`<option value="${i}" ${x===c?'selected':''}>${esc(pretty(x.name))} · ${esc(x.status)}</option>`).join('')}</select>
         <span class="stamp">${turn?'Turnaround':views.length===1?'Single view':keys?'Matched keys':c.paired?'Matched samples':'Different times'}</span></div>
         <div class="row tracks">${c.keyViews?.length?`<button id="samples" aria-pressed="${!keys}">8 samples</button><button id="keyPoses" aria-pressed="${keys}">Key poses · ${c.keyViews[0].times.length}</button>`:turn?'':'<small>'+esc(c.keyIssue??'Render again to see authored keys.')+'</small>'}</div>
         ${(c.cues??[]).map(cue=>'<p class="warm">Check · '+esc(cue)+'</p>').join('')}
-        <div id="stage" class="${views.length>1?'pair':''}">${views.map((v,i)=>`<figure class="slot"><canvas width="256" height="256" aria-label="${engine(v)}"></canvas><figcaption>${engine(v)} · <span id="clock${i}"></span></figcaption></figure>`).join('')}</div>
+        <div id="stage" class="${views.length>1?'pair':''}">${views.map((v,i)=>`<figure class="slot"><div class="cf-media-frame cf-media-inline"><canvas width="256" height="256" aria-label="${engine(v)}"></canvas></div><figcaption>${engine(v)} · <span id="clock${i}"></span></figcaption></figure>`).join('')}</div>
         <div class="row transport"><button id="play" disabled>${playLabel}</button><button id="prev" aria-label="Previous pose">←</button><button id="next" aria-label="Next pose">→</button><span id="position" role="status" class="mono"></span>
         <button id="pinReference" aria-controls="comparison">Compare from here</button></div>
         <div class="film${keys?' key-film':''}">${views[0].times.map((_,i)=>`<button data-frame="${i}" aria-label="Pose ${i+1} of ${count}, ${time(views[0],i)}"><canvas aria-hidden="true" width="256" height="256"></canvas>${time(views[0],i)}</button>`).join('')}</div>
         <details id="comparison"></details>
         <div id="imageError" class="warm" role="status"></div>
-        ${sample?'':'<button id="share">Copy pose link</button>'}</section>
+        ${sample?'':'<div class="row"><button id="share" type="button">Copy pose link</button><button id="inspectClipJourney" type="button">Journey &amp; CLI</button><button id="assignClipAgent" type="button">Assign agent</button></div>'}</section>
         <aside class="box"><div class="eyebrow">${sample?'Practice decision':esc(c.status)}</div><h2>Review this pose</h2><p>${reason}</p>
         ${prior?`<p class="warm note">Earlier draft · pose ${draft.pin+1} · ${esc(draft.text)}</p>`:''}
         <label for="note">Feedback · <span id="anchor"></span></label>
@@ -307,6 +316,67 @@ async function review(data,params,sample,ticket,inventory){
         try{await navigator.clipboard.writeText(url);status.textContent='Pose link copied. Share a sign-in token separately.';}
         catch{status.textContent=url;}
     };
+    const clipForgeUri=`forge:clip/${pack}/${id}#${name}`;
+    if(!sample&&$('#inspectClipJourney'))$('#inspectClipJourney').onclick=()=>{
+        globalThis.ContentForgeInteraction?.openInspector(clipForgeUri);
+    };
+    if(!sample&&$('#assignClipAgent'))$('#assignClipAgent').onclick=()=>{
+        globalThis.ContentForgeInteraction?.openCommandPalette({
+            initialCommand:'directive.queue',
+            initialParams:{
+                agentRole:'generation',
+                finding:'visual-defect',
+                priority:'normal',
+                pose:String(pin??index),
+                track:anchorTrack(),
+                note:note.value.trim()||`Inspect ${pretty(name)} pose ${(pin??index)+1} (${time(anchorView(),pin??index)})`
+            },
+            overrideSelection:[clipForgeUri]
+        });
+    };
+    window.ForgeAnimation=Object.freeze({
+        getState:()=>({
+            sample:Boolean(sample),
+            pack,
+            id,
+            source,
+            clip:name,
+            forgeRef:clipForgeUri,
+            status:c.status,
+            paired:Boolean(c.paired),
+            passable:Boolean(c.passable),
+            canResolve:Boolean(c.canResolve),
+            track,
+            pose:index,
+            pinnedPose:pin,
+            poseCount:count,
+            currentTime:views[0]?.times?.[index]??null,
+            cues:c.cues||[],
+            note:note.value
+        }),
+        selectPose(i,nextTrack){
+            stop();
+            if(nextTrack&&nextTrack!==track&&$('#keyPoses')){
+                (nextTrack==='keys'?$('#keyPoses'):$('#samples'))?.click();
+                return index;
+            }
+            draw(Number(i));
+            return index;
+        },
+        setNote(text){
+            note.value=String(text??'');
+            note.dispatchEvent(new Event('input'));
+            return {pose:index,pinnedPose:pin,note:note.value};
+        },
+        async decide(decision,{resolve=false}={}){
+            if(resolve&&$('#resolve'))$('#resolve').checked=true;
+            const btn=[...main.querySelectorAll('[data-decision]')].find(b=>b.dataset.decision===decision);
+            if(!btn||btn.disabled)throw new Error(`Decision '${decision}' is unavailable on this clip`);
+            await btn.onclick();
+            return this.getState();
+        },
+        openJourney:()=>globalThis.ContentForgeInteraction?.openInspector(clipForgeUri)
+    });
     const buttons=main.querySelectorAll('[data-decision]');
     for(const button of buttons)button.onclick=async()=>{
         stop();
@@ -341,13 +411,19 @@ async function review(data,params,sample,ticket,inventory){
             const refresh=document.createElement('button');refresh.textContent='Refresh review';refresh.onclick=show;status.append(refresh);
         }
     };
-    board=reviewBoard(inventory,params,{sample,key,track,index:()=>index,stop,
+    board=await reviewBoard(inventory,params,{sample,key,track,index:()=>index,stop,
         sampleIndex:()=>keys?nearestPose(c.views[0].times,views[0].times[index]):index,
         selectSample:i=>draw(keys?nearestPose(views[0].times,c.views[0].times[i]):i)
     });
+    const stageCtrls=[...main.querySelectorAll('#stage canvas')].map(canvas=>
+        ContentForge.wireAssetMedia(canvas.parentElement,canvas,{keepMediaOnError:true,fallbackLabel:'Sheet unavailable'})
+    );
     const loaded=await Promise.allSettled(views.map(v=>loadImage(imageURL(data,v))));
     if(ticket!==version)return;
-    loaded.forEach((r,i)=>{if(r.status==='fulfilled')images[i]=r.value;});
+    loaded.forEach((r,i)=>{
+        if(r.status==='fulfilled'){images[i]=r.value;stageCtrls[i]?.markReady();}
+        else stageCtrls[i]?.markEmpty('Sheet unavailable');
+    });
     if(images[0])main.querySelectorAll('.film canvas').forEach((el,i)=>crop(el,images[0],views[0].backend,i));
     draw(index);
     if(loaded.some(r=>r.status==='rejected'))$('#imageError').textContent='A sheet failed verification or loading. Refresh or request a new render.';
@@ -355,12 +431,15 @@ async function review(data,params,sample,ticket,inventory){
     play.disabled=!images.some(Boolean);
 }
 async function show(){
-    board?.close();board=null;main.classList.remove('board');
     const ticket=++version;
+    await ContentForge.unmount(main);
+    if(ticket!==version)return;
+    board=null;main.classList.remove('board');
     clearInterval(timer);clearTimeout(poll);timer=null;
     const root=location.pathname==='/';
     const hash=location.hash.slice(1)||(root?'workspace':'queue'),params=new URLSearchParams(hash);
-    const studioPage=hash==='workspace'||params.has('studio');
+    const hasMagicInvite=Boolean(params.get('invite')||params.get('token'));
+    const studioPage=hash==='workspace'||params.has('studio')||params.has('area')||(root&&hasMagicInvite);
     if(root && location.hash&&!studioPage){
         if(!params.has('id')&&!['queue','filter','import','invite','packs','world','sample','try','map','start'].some(k=>params.has(k))){
             location.replace('/assets'+location.hash);
@@ -368,18 +447,23 @@ async function show(){
         }
         history.replaceState(null,'','/journey'+location.hash);
     }
-    const guide=hash==='map'||hash==='start'||params.has('try')||params.has('sample');
-    const active=guide?'/docs':studioPage?'/':hash==='world'?'/journey#world':'/journey#queue';
-    for(const a of document.querySelectorAll('nav a'))a.classList.toggle('active',a.getAttribute('href')===active);
-    main.innerHTML='<p>Opening workspace…</p>';
+    const isMultiMod=studioPage&&params.get('area')==='stack';
+    const gallery=isMultiMod&&params.get('sub')==='vistas';
+    ContentForge.syncNavigation();
+    main.innerHTML='<p class="text-sm text-muted">Opening workspace…</p>';
     main.focus({preventScroll:true});scrollTo(0,0);
     try{
-        const identity=await request('/api/identity');
+        const identity=await ContentForge.auth.refresh();
         if(version!==ticket)return;
         person=identity.person;
-        $('#account').textContent=person?person.name+' · Sign out':'Sign in';
+        const devMode=Boolean(identity.localDev?.enabled);
+        $('#account').textContent=person?(devMode?`Local dev · ${person.role}`:`${person.name} · Sign out`):'Sign in';
+        if($('#teamInvites'))$('#teamInvites').hidden=!((person&&person.role==='author')||devMode);
+        if(hasMagicInvite&&!person){
+            return signIn(studioPage?'Workspace':location.pathname);
+        }
         if(!identity.authenticated&&!person&&studioPage)return location.replace('/assets');
-        if(studioPage&&person)return await workspace(ticket,params);
+        if(studioPage&&person)return await ContentForge.mount(gallery?'vista-gallery':'studio',main,{params,person});
         if(hash==='map')return mapScreen();
         if(params.has('try'))return practice(params.get('try'));
         if(hash==='start'||params.has('sample')){
@@ -390,16 +474,16 @@ async function show(){
             const items=data.mode==='fix'?[data]:Object.keys(sampleActors).map(id=>preparePractice(sampleData(id),data.mode));
             return await review(data,params,true,ticket,{items});
         }
-        if(!person)return signIn();
-        if(params.has('import'))return importPage(params);
+        if(!person)return signIn(location.hash&&location.hash!=='#invite'?location.hash:'Workspace');
+        if(params.has('import'))return await openPanel('import',{params,person});
         if(params.has('id')){
             const [data,inventory]=await Promise.all([request('/api/clips?'+new URLSearchParams({pack:params.get('pack'),id:params.get('id')})),request('/api/clips')]);
             if(ticket===version)await review(data,params,false,ticket,inventory);
         }else{
             const data=await request('/api/clips');
             if(ticket!==version)return;
-            if(hash==='packs'||hash==='world')packs(data,hash==='world');
-            else queue(data,params);
+            if(hash==='packs'||hash==='world')return await openPanel('packs',{data,world:hash==='world'});
+            else await queue(data,params);
         }
     }catch(error){
         if(ticket===version)main.innerHTML=title('Workspace','Could not open this view',error.message)+
@@ -407,10 +491,22 @@ async function show(){
         if($('#retry'))$('#retry').onclick=show;
     }
 }
+if($('#teamInvites'))$('#teamInvites').onclick=()=>ContentForge.auth.openTeamDialog({onAuthChange:show});
 $('#account').onclick=async()=>{
-    if(person){await request('/api/logout',{});location.reload();}
-    else if(location.hash==='#invite')show();
-    else location.hash='invite';
+    if(ContentForge.auth.state.peek().localDev?.enabled){
+        ContentForge.auth.openTeamDialog({onAuthChange:show});
+        return;
+    }
+    if(person){
+        await ContentForge.auth.logout();
+        person=null;
+        await show();
+    }else{
+        const tokenField=document.getElementById('cf-workspace-token');
+        if(tokenField){tokenField.focus();return;}
+        if(location.hash==='#invite')show();
+        else location.hash='invite';
+    }
 };
 window.addEventListener('resize',lines);
 window.addEventListener('hashchange',show);

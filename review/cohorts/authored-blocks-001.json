@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "authored-blocks-001",
+  "title": "Authored block geometry · Legacy review refresh (1/2)",
+  "description": "Current 3D studio evidence for legacy 2026-08-08 approved block models lacking SHA-256 and preview evidence in db/reviews.json. Studio inspection prepares human release sign-off.",
+  "entries": [
+    {
+      "id": "minecraft:barrel",
+      "kind": "item",
+      "model": "minecraft:block/barrel",
+      "focus": "Top lid banding, stave alignment, and directional end-grain."
+    },
+    {
+      "id": "minecraft:bell",
+      "kind": "item",
+      "model": "minecraft:block/bell",
+      "focus": "Bell body silhouette, clapper proportions, and mounting yoke."
+    },
+    {
+      "id": "minecraft:cake",
+      "kind": "item",
+      "model": "minecraft:block/cake",
+      "focus": "Frosting overhang, sponge height, and berry accents."
+    },
+    {
+      "id": "minecraft:calibrated_sculk_sensor",
+      "kind": "item",
+      "model": "minecraft:block/calibrated_sculk_sensor",
+      "focus": "Amethyst calibration crystal alignment and tendril planes."
+    },
+    {
+      "id": "minecraft:chain",
+      "kind": "item",
+      "model": "minecraft:block/chain",
+      "focus": "Crossed iron link cutout thickness and axis centering."
+    },
+    {
+      "id": "minecraft:composter",
+      "kind": "item",
+      "model": "minecraft:block/composter",
+      "focus": "Hollow interior wall thickness and slatted timber exterior."
+    },
+    {
+      "id": "minecraft:enchanting_table",
+      "kind": "item",
+      "model": "minecraft:block/enchanting_table",
+      "focus": "Obsidian pedestal height (12px), diamond corners, and cloth drape."
+    },
+    {
+      "id": "minecraft:end_portal_frame",
+      "kind": "item",
+      "model": "minecraft:block/end_portal_frame",
+      "focus": "End-stone socket bevel and dark portal recess."
+    },
+    {
+      "id": "minecraft:grindstone",
+      "kind": "item",
+      "model": "minecraft:block/grindstone",
+      "focus": "Stone wheel width, pivot cheeks, and leg stance."
+    },
+    {
+      "id": "minecraft:hopper",
+      "kind": "item",
+      "model": "minecraft:block/hopper",
+      "focus": "Stepped funnel bowl, inner rim recess, and downward spout."
+    }
+  ]
+}

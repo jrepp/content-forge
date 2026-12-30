@@ -1,10 +1,13 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-function initRegistry(){
-    const root=document.querySelector('#registry');
-    if(root.childElementCount)return;
+ContentForge.register('registry',(tool,{currentPerson})=>{
+    const {root,request:api}=tool;
+    root.replaceChildren();
     const panel=el('details'),bar=el('div',undefined,'actions'),summary=el('p'),mods=el('div'),status=el('p'),scroll=el('div',undefined,'queue-scroll');
-    const scan=el('select'),pack=el('select'),mod=el('select'),search=el('input'),download=el('a','Export JSON');
+    scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Modpack registry files');
+    const scan=ContentForge.createPicker('job'),pack=ContentForge.createPicker('pack'),mod=ContentForge.createPicker('reference'),search=el('input'),download=el('a','Export JSON');
     const previous=el('button','Previous'),next=el('button','Next'),refresh=el('button','Scan modpacks');
+    const stackJump=el('a','Open Multi-mod dependency tracer →');stackJump.href='/#area=stack&sub=deps';
+    tool.cleanup(()=>{clearTimeout(timer);serial++;});
     let offset=0,serial=0,timer;
     const options=(field,items,empty)=>{
         const selected=field.value;
@@ -27,9 +30,8 @@ function initRegistry(){
     async function loadPage(){
         const token=++serial;
         try{
-            const r=await fetch('/api/registry?'+params()),data=await r.json();
+            const data=await api('/api/registry?'+params());
             if(token!==serial)return;
-            if(!r.ok)throw Error(data.error);
             if(!data.scan){status.textContent='No snapshots yet. An author can scan the configured packs.';return;}
             options(scan,data.scans.map(s=>[s.id,'#'+s.id+' · '+new Date(s.created).toLocaleString()]));
             options(pack,data.packs.map(p=>[p.id,p.id+' ('+p.mods.length+')']),'All modpacks');
@@ -75,7 +77,14 @@ function initRegistry(){
             table.append(heading);
             for(const row of data.rows){
                 const tr=el('tr');
-                for(const value of [row.pack,row.mod,row.target,row.size,row.sha256])tr.append(el('td',String(value)));
+                tr.append(el('td',String(row.pack)));
+                const modCell=el('td'),modTrace=el('a',String(row.mod));
+                modTrace.href='/#'+new URLSearchParams({area:'stack',sub:'deps',pkg:row.mod});
+                modCell.append(modTrace);tr.append(modCell);
+                const targetCell=el('td'),assetJump=el('a',String(row.target));
+                assetJump.href='/assets#'+new URLSearchParams({pack:row.mod==='minecraft'?'core':row.mod,q:row.target});
+                targetCell.append(assetJump);tr.append(targetCell);
+                tr.append(el('td',String(row.size)),el('td',String(row.sha256)));
                 table.append(tr);
             }
             scroll.replaceChildren(table);
@@ -86,11 +95,11 @@ function initRegistry(){
     }
     previous.onclick=()=>{offset=Math.max(0,offset-60);loadPage();};
     next.onclick=()=>{offset+=60;loadPage();};
-    panel.append(el('summary','Modpacks, Minecraft and dependencies'),bar,summary,mods,status,previous,next,download,scroll);
+    panel.append(el('summary','Modpacks, Minecraft and dependencies'),bar,summary,stackJump,mods,status,previous,next,download,scroll);
     root.append(panel);
     panel.ontoggle=()=>{
         if(panel.open){history.replaceState(null,'','#registry');loadPage();}
         else if(location.hash==='#registry')history.replaceState(null,'',location.pathname);
     };
     panel.open=location.hash==='#registry';
-}
+});

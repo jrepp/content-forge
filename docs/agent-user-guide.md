@@ -11,11 +11,14 @@ proposals, including the `forge review ...` commands, rather than installed tool
 
 | Task | Interface | Context |
 | --- | --- | --- |
+| Compose cross-domain queries, graph inspection, and batch actions (CLI & UI `⌘K`) | `npm run forge -- ...`; `/api/domain*`; UI Selection Tray & `⌘K` | [Domain & interaction model](domain-and-interaction-model.md) |
 | Find targets, filter properties/tags, export grading batches | `npm run catalog -- ...`; workspace asset sheet | [Browse and grade](#browse-and-grade-assets) |
+| Orchestrate target mod stacks, trace dependencies, and pull agent task queues | `npm run directives -- ...`; `npm run enigmatica -- ...`; Studio **Multi-mod author** (`/#area=stack`) | [Multi-mod author journeys](multi-mod-author-journeys.md) |
+| Manage local Minosoft, Minecraft Java, and Fabric/NeoForge servers | `npm run runtimes -- ...`; Studio **Runtimes & Servers** (`/#area=stack&sub=runtimes`) | [Multi-mod author journeys](multi-mod-author-journeys.md) |
 | Audit mod inventories, assign work, compare builds and tune generation | [Mod audits and world generation](mod-audits.md) |
 | Edit retained families, save drafts, export candidates | `npm run workspace`; hosted Blockbench editor | [Local workspace](local-workspace.md) |
-| Inspect rendered models, states, tiling, and design briefs | `review:cohort`; `review:serve` | [Cohorts and properties](#review-cohorts-and-design-properties) |
-| Plan production from consumer demand | `pull-queue`; `triage`; `items:plan`; construction tools | [Production](#plan-and-produce-content) |
+| Inspect rendered models, states, tiling, and design briefs | `review:cohort`; workspace `/assets#cohorts` & `/reviews/ID.html` | [Cohorts and properties](#review-cohorts-and-design-properties) |
+| Plan production from consumer demand | `npm run pipeline -- ...`; `npm run generate -- ...`; `pull-queue`; `triage`; construction tools | [Content generation pipeline](content-generation-pipeline.md) |
 | Track defects seen in Minosoft | `npm run feedback -- ...` | [Visual feedback contract](../contract/visual-feedback.md) |
 | Select an approved workspace pack | Workspace candidate review and pack-build actions | [Workspace editing and review](#edit-and-review-retained-families) |
 | Check or write the global release manifest | `gate`; `release` | [Global quality checks](#check-global-quality-and-release) |
@@ -200,13 +203,16 @@ npm run workspace -- --author "Author identity" --port 8767
 
 `init` imports retained families without replacing existing drafts. The server
 binds to `http://127.0.0.1:8767` and prints a single-use author invitation lasting
-15 minutes. Sign in to receive a 12-hour session. Use `127.0.0.1`, not `localhost`:
-the service checks the exact host and origin.
+15 minutes (unless durable passwordless loopback access is enabled via
+`node scripts/workspace.mjs dev-access --mode enable`, `forge.config.json`
+`workspace.devAuth: true`, or `FORGE_DEV_AUTH=1`). Sign in to receive a 12-hour
+session. Use `127.0.0.1`, not `localhost`: the service checks the exact host and origin.
 
-For a separate reviewer identity:
+For a separate reviewer or headless CLI/HTTP agent identity:
 
 ```sh
 node scripts/workspace.mjs invite --author "Reviewer identity" --role reviewer
+node scripts/workspace.mjs agent-token --author "Generation Agent 1" --role author --hours 168
 node scripts/workspace.mjs revoke-person --person PERSON_ID
 ```
 
@@ -245,11 +251,16 @@ capture prerequisites, storage, and deterministic pack details.
 
 ## Use the workspace HTTP interface
 
-The normal server requires a login cookie for catalog and artifact routes.
+The workspace authenticates either via browser cookie (`forge_login`, or durable
+loopback `localDev` override on `127.0.0.1`) or via scoped per-agent Bearer token
+(`Authorization: Bearer cf_...` minted with `workspace.mjs agent-token` or
+`POST /api/invitations/agent-token`).
 `POST /api/login` accepts `{"token":"INVITATION"}` and sets the HttpOnly
-`forge_login` cookie; preserve it in your HTTP client. JSON mutations require
-`Content-Type: application/json` exactly and an `Origin` matching the service's
-`http://127.0.0.1:PORT`. Login uses the same origin requirement. Keep invitations
+`forge_login` cookie. Browser cookie mutations require `Content-Type: application/json`
+and an `Origin` matching `http://127.0.0.1:PORT`; headless clients authenticating
+with a valid `Authorization: Bearer` header only need `Host: 127.0.0.1:PORT` and
+`Content-Type: application/json`. Binary asset routes emit SHA-256 `ETag` headers
+and support `If-None-Match` (`304 Not Modified`). Keep invitations, Bearer tokens,
 and cookies out of committed files and diagnostic output.
 
 These local endpoints are implemented in
@@ -258,10 +269,12 @@ These local endpoints are implemented in
 | Method and route | Purpose / input |
 | --- | --- |
 | `GET /api/identity` | Current person, authentication requirement, pinned editor ID. |
+| `POST /api/invitations/agent-token` | Author-only: mint a revocable CLI/HTTP `Bearer` token (`name`, `role`, `expiresInHours`). |
 | `POST /api/logout` | Send `{}`; clears the client cookie. |
+| `GET /api/events` | Real-time Server-Sent Events (`text/event-stream`) for job progress and multi-user invalidations (`job:updated`, `directive:updated`, `design:updated`, `catalog:updated`, `family:updated`, `registry:updated`, `audit:updated`). |
 | `GET /api/assets` | Full asset query; CLI filter names as query parameters, repeated `tag`/`property` supported. |
-| `GET /api/asset-thumbnail?target=...` | First available source PNG for an indexed target. |
-| `GET /api/asset-images?target=...` | Exact indexed PNG bytes. |
+| `GET /api/asset-thumbnail?target=...` | Studio preview or first source PNG (`ETag` + `304 Not Modified`). |
+| `GET /api/asset-images?target=...` | Exact indexed PNG bytes (`ETag` + `304 Not Modified`). |
 | `GET /api/catalog` | Retained editable families, heads, history, capabilities, conflicts, candidate state. |
 | `GET /api/families/FAMILY/revisions/REVISION/source` | Exact `.bbmodel` bytes; use `family` or `provenance` instead of `source` for those downloads. |
 | `POST /api/families/FAMILY/revisions` | Manual save: `expectedRevision`, canonical `sourceBase64`, stable `requestId`; authenticated author identity is applied by the server. |
@@ -269,15 +282,35 @@ These local endpoints are implemented in
 | `GET /api/candidates` | Candidate identities, artifacts, reviews, and attached evidence. |
 | `GET /api/candidates/CANDIDATE/artifacts/PATH` | Retained candidate artifact, including `review.html`. |
 | `POST /api/candidates/CANDIDATE/captures` | Send `{}`; returns a tracked job with HTTP 202. |
-| `GET /api/jobs` | Recent jobs; inspect `status`, progress, errors, and evidence ID. |
+| `GET /api/jobs` | Durable job history (`minosoft-capture`, `registry-scan`, `mod-audit-scan`, `enigmatica-index`) with startup crash recovery (`interrupted`). |
+| `POST /api/jobs` | Author-only: enqueue non-blocking background job (`kind`: `registry-scan`, `mod-audit-scan`, or `enigmatica-index`), returning HTTP 202. |
+| `POST /api/jobs/cancel` | Author-only: cancel an in-flight background job (`{"id":"JOB_ID"}`). |
 | `POST /api/candidates/CANDIDATE/evidence` | Attach a producer-generated Minosoft evidence bundle; schema and hashes are validated. |
 | `POST /api/candidates/CANDIDATE/reviews` | `snapshot`, `sheetSha256`, `decision`, nonempty `note`, and evidence IDs for approval. Decisions: `needs-work`, `reviewed`, `approved`. |
 | `POST /api/pack-builds` | `{"selection":["CANDIDATE_ID"]}`; validates approval and returns build metadata. |
 | `GET /api/pack-builds` | Retained builds. |
 | `GET /api/pack-builds/BUILD.zip` | Exact selected resource-pack archive. |
 | `GET /api/construction` | Construction execution dashboard. |
+| `GET /api/pipeline` / `/api/pipeline/route` / `/api/pipeline/plan` | Unified 10-lane content generation pipeline readiness, deterministic target-to-lane router, and lane-grouped work planner (`pack`, `lane`, `placeholders`, `limit`). |
 | `GET /api/construction/reviews/ID` | Retained construction report HTML. |
+| `GET /api/reviews` | List retained 3D Three.js cohort sheets (`q`, `group`, `issues`, `limit`, `offset`). |
+| `GET /reviews/ID.html` / `ID.json` | Validated 3D cohort review sheet and evidence sidecar served directly by the workspace. |
+| `GET/PUT /api/reviews/ID/design` | Read or save versioned `db/design-properties.json` briefs for cohort members. |
+| `GET/POST /api/asset-design` | Inspect or update cohort membership and `db/design-properties.json` for an asset target. |
+| `GET /api/enigmatica` / `/api/enigmatica/mod` / `/api/enigmatica/asset` | Query the 239-mod Enigmatica 2 (1.79) reference index and stream JAR textures/models on demand. |
 | `GET /api/animation-reviews/ID/manifest.json` | Retained animation review manifest; other manifest-listed files use the same prefix. |
+| `GET /api/multi-mod` | Unified package readiness, target stacks (`stack-targets.json`), dependency edges, cross-pack worldgen summary, and directive counts. |
+| `GET /api/directives` | Filterable agent directives (`status`, `pack`, `role`, `priority`, `scope`, `q`, or `id` for event history). |
+| `GET /api/directives.json` | Exportable agent work brief JSON with pack paths and verification commands. |
+| `POST /api/directives` | Queue an agent directive (`pack`, `scope`, `target`, `agentRole`, `priority`, `finding`, `note`). |
+| `POST /api/directives/update` | Update directive `status`, `priority`, `note`, or `resolutionNote` with optimistic `version` check. |
+| `GET /api/runtimes` | Inspect live Java/Gradle toolchains, integrated 3D cohort sheets, Blockbench editor/CDP, Minosoft trajectory readiness, and local Fabric/NeoForge Minecraft server instances. |
+| `GET /api/runtimes/logs` | Read tail of managed runtime logs (`?id=...&lines=120`). |
+| `POST /api/runtimes/control` | Author-only start/stop/compose/queue/diagnose controls for `minosoft`, `minecraft-server`, and `minecraft-java`. |
+| `POST /api/runtimes/rcon` | Author-only loopback RCON commands against a discovered Minecraft server (`id`, `command`). |
+| `GET /api/paint/inspect` / `POST /api/paint/apply` | Automated Pixel Painter telemetry (`asciiMap`, `bounds`, `eyeRow`, `tileSeamScore`, `frameMotion`) and deterministic JSON raster/flipbook operation runner with dry-run or LabPBR-synced pack commit. |
+| `GET /api/animation/inspect` / `POST /api/animation/edit` | Structured `.bbmodel` bone/keyframe/loop-seam/motion-cue diagnostics and non-destructive `@draft` keyframe authoring (`setKeyframe`, `offsetBone`, `closeLoopSeam`, `scaleTiming`, `cloneClip`). |
+| `GET /api/clip-pose.png` | Cropped `256×256` single-renderer or `512×256` paired Blockbench-vs-Minosoft pose frame PNG (`pack`, `id`, `clip`, `backend`, `track`, `pose`). |
 
 For example, in an authenticated browser on the workspace origin:
 
@@ -314,7 +347,6 @@ inspection, and portable snapshot notes:
 npm run review:cohort -- --cohort review/cohorts/survival-plants.json
 npm run review:cohort -- --cohort review/cohorts/survival-plants.json \
   --pack /path/to/pack --out work/reviews/survival-plants.html
-npm run review:serve
 npm run design:brief -- block minecraft:oak_stairs
 ```
 
@@ -325,8 +357,7 @@ The HTML and JSON sidecar retain matching sheet hashes and snapshot identities.
 Studio decisions such as `looks-good` remain portable review notes, separate
 from catalog grades and workspace approval.
 
-The review app runs at `http://127.0.0.1:8766`, separately from the workspace on
-8767. Its implemented routes are in [`vite.config.mjs`](../vite.config.mjs):
+All 3D cohort sheets are served directly by the unified workspace server (`/#area=review`, `/assets#cohorts`, and `/reviews/ID.html`) via [`scripts/workspace/cohort-reviews.mjs`](../scripts/workspace/cohort-reviews.mjs); a separate Vite review server on `:8766` is no longer needed:
 
 | Method and route | Purpose |
 | --- | --- |
@@ -334,7 +365,7 @@ The review app runs at `http://127.0.0.1:8766`, separately from the workspace on
 | `GET /reviews/ID.html` / `ID.json` | Validated sheet and evidence sidecar. |
 | `GET /api/reviews/ID/captures` | Matching discovered consumer captures. |
 | `GET /api/reviews/ID/design` | Versioned design records for cohort entries. |
-| `PUT /api/reviews/ID/design` | Save one member's design properties with optimistic version checking and matching local Origin. |
+| `PUT /api/reviews/ID/design` | Save one member's design properties with optimistic version checking and matching local Origin or Bearer token. |
 
 A design PUT body contains `key` (for example `block:minecraft:oak_stairs`),
 `version` (the current version, or 0 for a new record), and `properties`.
@@ -358,30 +389,45 @@ then pull its snapshot into this repository:
 # Back in Content Forge:
 npm run pull-queue
 npm run triage
-npm run generate -- --plan --limit 12
-npm run items:plan
+npm run pipeline -- status
+npm run pipeline -- route assets/minecraft/models/item/crossbow.json
+npm run generate -- --plan --limit 25
+npm run pipeline -- plan --include-placeholders --limit 25
 ```
 
-The generic `generate` command currently plans routing; its execution path is
-not wired to the producers and exits nonzero. Use the applicable implemented
-workflow instead of assuming a successful plan produced assets:
+All 10 producer lanes are cataloged in [`producers/index.mjs`](../producers/index.mjs)
+and orchestrated through [`scripts/pipeline.mjs`](../scripts/pipeline.mjs)
+(`npm run pipeline`) and [`scripts/generate.mjs`](../scripts/generate.mjs)
+(`npm run generate`). Follow [Content generation pipeline](content-generation-pipeline.md)
+and the matching workspace skill in `.agents/skills/`:
 
-- [Construction](construction-workflow.md): `construction:plan`, bounded
-  `construction:build`, `construction:status`, and offline
-  `construction:compose`. Property checks and mounted source order matter;
-  file presence alone does not establish state behavior.
-- [Wood structure coverage](wood-structure-coverage.md): `coverage:wood` follows
-  current consumer demand through templates and bounded candidates.
-- [Item families](item-family-review.md): retained `.bbmodel` sources and explicit
-  family exports through isolated Blockbench automation.
-- [Raster producers](../producers/raster/README.md): deterministic texture
-  synthesis and retained recipe inputs.
+- [Construction](construction-workflow.md) (`construction-compiler`): `construction:plan`,
+  bounded `construction:build`, `construction:assemble`, `construction:promote`,
+  and offline `construction:compose`. Property checks and mounted source order
+  matter; file presence alone does not establish state behavior.
+- [Special, static, & taxonomy models](content-generation-pipeline.md#the-10-producer-lanes)
+  (`model-special-items`, `model-static-remainder`, `model-taxonomy`): dedicated
+  stateful predicate/tint/3D items (`npm run special-items`), cutout coral/torch
+  templates, and flattened taxonomy synthesis (`missing-models.mjs`, `synth.mjs`).
+- [Item families](item-family-review.md) (`blockbench-families`): retained `.bbmodel`
+  sources and explicit family exports through isolated Blockbench automation
+  ([skill](../.agents/skills/blockbench-automation/SKILL.md)).
+- [Raster & artwork producers](../producers/raster/README.md) (`raster-procedural`,
+  `raster-artwork`, `raster-ml-pilot`): deterministic `texture-core.mjs` synthesis,
+  retained imagegen sampling (`import-artwork.mjs`), and local ML evaluation
+  ([skill](../.agents/skills/texture-and-material-authoring/SKILL.md)).
 - [Animation](animation-review.md), [characters](character-export.md), and
-  [GeckoLib acceptance](geckolib-acceptance.md): use the format-specific workflow
-  and keep synthetic fixtures separate from production candidates.
+  [GeckoLib acceptance](geckolib-acceptance.md) (`blockbench-characters`): use the
+  format-specific workflow and keep synthetic fixtures separate from production
+  candidates.
+- [Multi-mod & worldgen packs](mod-audits.md) (`mod-pack-worldgen`): `packs/*`
+  Python/Gradle generators, `.nbt` structures, model budgets, and runtime probes
+  ([skill](../.agents/skills/modpack-and-worldgen-authoring/SKILL.md)).
 
-`npm run publish` hashes existing output assets and writes pack/provenance data;
-it does not generate missing content or approve it. Preserve authoring inputs,
+After producing or updating assets under `out/`, run `npm run pipeline -- seal`
+(`publish` → `audit` → `db index`) to seal `out/provenance.json`, verify zero
+reference or lineage issues, and update `db/asset-index.db`. Sealing does not
+generate missing content or approve it. Preserve authoring inputs,
 producer lineage, and staging outputs before publication. Follow the
 [queue](../contract/queue.md) and [handoff](../contract/handoff.md) contracts when
 mounting the candidate in the consumer. Exported candidates under `work/` do not

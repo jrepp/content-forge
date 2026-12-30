@@ -49,6 +49,15 @@ export function resolveCohort(manifest, roots, {reviews={}, feedback=[]}={}) {
             const base=model.parent ? inherit(model.parent,[...seen,ref]) : {};
             return {...base,...model,textures:{...base.textures,...model.textures},display:{...base.display,...model.display}};
         };
+        const readOptionalPbr = target => {
+            for (let i=roots.length-1;i>=0;i--) {
+                const path=containedPath(roots[i],target);
+                if (!existsSync(path)) continue;
+                const bytes=readFileSync(path);
+                if (bytes.length>=33 && bytes.length<=8*1024*1024 && bytes.subarray(0,8).toString('hex')==='89504e470d0a1a0a') return bytes;
+            }
+            return null;
+        };
         const loadTexture = ref => {
             const target=resourceTarget(ref,'textures');
             if (textures.has(target)) return target;
@@ -57,7 +66,16 @@ export function resolveCohort(manifest, roots, {reviews={}, feedback=[]}={}) {
             const width=bytes.readUInt32BE(16),height=bytes.readUInt32BE(20);
             if (!width || !height || width*height > 4194304) throw new Error(`Invalid or oversized texture: ${target}`);
             if (read(target+'.mcmeta',true)) warnings.push(`Animated texture shown as a static image: ${ref}`);
-            textures.set(target,{target,width,height,sha256:sha256(bytes),data:'data:image/png;base64,'+bytes.toString('base64')});
+            const baseNoExt=target.replace(/\.png$/i,'');
+            const normBytes=readOptionalPbr(baseNoExt+'_n.png');
+            const specBytes=readOptionalPbr(baseNoExt+'_s.png');
+            textures.set(target,{
+                target,width,height,sha256:sha256(bytes),
+                hasPbr:Boolean(normBytes&&specBytes),
+                data:'data:image/png;base64,'+bytes.toString('base64'),
+                ...(normBytes?{normalData:'data:image/png;base64,'+normBytes.toString('base64')}:{}),
+                ...(specBytes?{specularData:'data:image/png;base64,'+specBytes.toString('base64')}:{})
+            });
             return target;
         };
         const resolveModel = apply => {
@@ -100,10 +118,122 @@ export function resolveCohort(manifest, roots, {reviews={}, feedback=[]}={}) {
             const alternatives=Array.isArray(apply)?apply:[apply];
             return alternatives.map((a,i)=>({label:label+(alternatives.length>1?` · alternative ${i+1}`:''),models:[resolveModel(a)]}));
         };
+        const defaultBiomeTintFor = id => {
+            const s = String(id || '');
+            if (s.includes('spruce') || s.includes('taiga') || s.includes('pine')) return [97, 153, 97];
+            if (s.includes('birch')) return [128, 167, 85];
+            if (s.includes('swamp') || s.includes('mangrove') || s.includes('marsh')) return [106, 138, 78];
+            if (s.includes('dark_oak')) return [88, 148, 68];
+            return [121, 192, 90];
+        };
+        const placementProtoCache = new Map();
+        const resolvePlacementModels = placement => {
+            const pKind = placement.kind || 'block';
+            const pos = placement.pos || [0, 0, 0];
+            if (!Array.isArray(pos) || pos.length !== 3 || pos.some(n => !Number.isFinite(n) || Math.abs(n) > 64)) {
+                throw new Error(`Invalid corner placement pos for ${placement.id}`);
+            }
+            const tint = Array.isArray(placement.tint) ? placement.tint
+                : Array.isArray(spec.biomeTint) ? spec.biomeTint
+                : defaultBiomeTintFor(placement.id);
+            const reqProps = placement.properties && typeof placement.properties === 'object' ? placement.properties : null;
+            const cacheKey = `${pKind}|${placement.id}|${placement.model || ''}|${placement.x || 0}|${placement.y || 0}|${placement.scale ?? ''}|${JSON.stringify(reqProps)}|${tint.join(',')}`;
+
+            let protos = placementProtoCache.get(cacheKey);
+            if (!protos) {
+                if (pKind === 'item') {
+                    const m = resolveModel({
+                        model: placement.model || String(placement.id).replace(':', ':item/'),
+                        x: placement.x || 0,
+                        y: placement.y || 0
+                    });
+                    protos = [{...m, previewTint: m.previewTint || tint, cornerScale: Number.isFinite(placement.scale) ? placement.scale : 0.58}];
+                } else {
+                    const state = json(resourceTarget(placement.id, 'blockstates'));
+                    if (state.variants) {
+                        const entries = Object.entries(state.variants);
+                        let matches = reqProps
+                            ? entries.filter(([key]) => matchesState(variantProperties(key), reqProps))
+                            : entries;
+                        if (!matches.length) matches = entries;
+                        const scoreKey = key => {
+                            const vp = variantProperties(key);
+                            let s = 0;
+                            if (reqProps) for (const [rk, rv] of Object.entries(reqProps)) if (String(vp[rk]) === String(rv)) s += 20;
+                            if (vp.half === 'bottom' || vp.half === 'lower' || vp.type === 'bottom') s += 5;
+                            if (vp.shape === 'straight') s += 4;
+                            if (vp.axis === 'y') s += 4;
+                            if (vp.facing === 'south' || vp.facing === 'east' || vp.facing === 'north') s += 3;
+                            if (vp.waterlogged === 'false' || vp.open === 'false' || vp.snowy === 'false') s += 2;
+                            return s;
+                        };
+                        matches.sort((a, b) => scoreKey(b[0]) - scoreKey(a[0]));
+                        const chosen = Array.isArray(matches[0][1]) ? matches[0][1][0] : matches[0][1];
+                        const resolved = resolveModel(chosen);
+                        protos = [{...resolved, previewTint: resolved.previewTint || tint}];
+                    } else if (state.multipart) {
+                        const defaults = {
+                            facing: 'south', axis: 'y', half: 'bottom', shape: 'straight', type: 'bottom',
+                            face: 'floor', attachment: 'floor', hinge: 'left', part: 'foot',
+                            open: 'false', extended: 'false', in_wall: 'false',
+                            up: 'true', down: 'false', north: 'false', south: 'false', east: 'false', west: 'false',
+                            powered: 'false', lit: 'true', waterlogged: 'false', snowy: 'false', age: '3', candles: '2',
+                            ...(reqProps || {})
+                        };
+                        const parts = state.multipart.filter(p => matchesState(p.when, defaults));
+                        const active = parts.length ? parts : [state.multipart[0]];
+                        protos = active.map(p => {
+                            const ap = Array.isArray(p.apply) ? p.apply[0] : p.apply;
+                            const resolved = resolveModel(ap);
+                            return {...resolved, previewTint: resolved.previewTint || tint};
+                        });
+                    } else {
+                        throw new Error(`Blockstate ${placement.id} has neither variants nor multipart`);
+                    }
+                }
+                placementProtoCache.set(cacheKey, protos);
+            }
+            return protos.map(m => ({...m, offset: pos}));
+        };
         try {
-            if (!['block','item','texture'].includes(spec.kind)) throw new Error(`Unsupported review kind: ${spec.kind}`);
+            if (!['block','item','texture','corner'].includes(spec.kind)) throw new Error(`Unsupported review kind: ${spec.kind}`);
             if (spec.kind==='texture') loadTexture(spec.id);
             else if (spec.kind==='item') views=modelSet({model:spec.model || spec.id.replace(':',':item/')},'Item');
+            else if (spec.kind==='corner') {
+                if (!Array.isArray(spec.placements) || spec.placements.length < 1 || spec.placements.length > 1536) {
+                    throw new Error('Asset corner requires 1–1536 block/item placements');
+                }
+                const resolvedPlacements = spec.placements.map(p => ({placement: p, models: resolvePlacementModels(p)}));
+                const assembled = resolvedPlacements.flatMap(r => r.models);
+                const xs = spec.placements.map(p => p.pos?.[0] ?? 0);
+                const ys = spec.placements.map(p => p.pos?.[1] ?? 0);
+                const zs = spec.placements.map(p => p.pos?.[2] ?? 0);
+                const maxY = Math.max(...ys);
+                const maxSpan = Math.max(Math.max(...xs) - Math.min(...xs) + 1, Math.max(...zs) - Math.min(...zs) + 1);
+                const explodeFactor = maxSpan >= 12 ? 1.18 : maxSpan >= 8 ? 1.26 : 1.42;
+                const cx = xs.reduce((s, v) => s + v, 0) / spec.placements.length;
+                const cy = ys.reduce((s, v) => s + v, 0) / spec.placements.length;
+                const cz = zs.reduce((s, v) => s + v, 0) / spec.placements.length;
+                const cutaway = resolvedPlacements
+                    .filter(({placement: p}) => !p.cutawayHide && !(maxY >= 2 && (p.pos?.[1] ?? 0) >= maxY - (maxSpan >= 10 ? 1 : 0) && (p.pos?.[0] ?? 0) > 0 && (p.pos?.[2] ?? 0) > 0))
+                    .flatMap(r => r.models);
+                const exploded = resolvedPlacements.flatMap(({models}) => models.map(m => {
+                    const [ox, oy, oz] = m.offset || [0, 0, 0];
+                    return {
+                        ...m,
+                        offset: [
+                            Math.round((cx + (ox - cx) * explodeFactor) * 1000) / 1000,
+                            Math.round((cy + (oy - cy) * explodeFactor) * 1000) / 1000,
+                            Math.round((cz + (oz - cz) * explodeFactor) * 1000) / 1000
+                        ]
+                    };
+                }));
+                views = [
+                    {label: 'Assembled corner', models: assembled},
+                    ...(cutaway.length && cutaway.length < assembled.length ? [{label: 'Interior cutaway', models: cutaway}] : []),
+                    {label: 'Exploded seams', models: exploded}
+                ];
+            }
             else {
                 const state=json(resourceTarget(spec.id,'blockstates'));
                 if (state.variants) {

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_machinery:osmium_ingot",
+      "required": false
+    },
+    {
+      "id": "forge_smeltery:osmium_ingot",
+      "required": false
+    }
+  ]
+}

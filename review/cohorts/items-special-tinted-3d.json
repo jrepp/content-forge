@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "id": "items-special-tinted-3d",
+  "title": "Special items · Multi-layer tintable items & dyed leather",
+  "description": "Newly authored layer0/layer1 tintable potions, tipped arrow, firework star, filled map, and dyed leather armor + horse armor with untinted trim overlays.",
+  "entries": [
+    {
+      "id": "minecraft:potion",
+      "kind": "item",
+      "focus": "layer0 grayscale liquid mask + layer1 glass flask."
+    },
+    {
+      "id": "minecraft:splash_potion",
+      "kind": "item",
+      "focus": "layer0 grayscale liquid mask + layer1 angled splash flask."
+    },
+    {
+      "id": "minecraft:lingering_potion",
+      "kind": "item",
+      "focus": "layer0 grayscale liquid mask + layer1 wide lingering flask."
+    },
+    {
+      "id": "minecraft:tipped_arrow",
+      "kind": "item",
+      "focus": "layer0 tintable arrowhead/droplets + layer1 wooden shaft & fletching."
+    },
+    {
+      "id": "minecraft:firework_star",
+      "kind": "item",
+      "focus": "layer0 charge core + layer1 tintable burst overlay."
+    },
+    {
+      "id": "minecraft:filled_map",
+      "kind": "item",
+      "focus": "layer0 map parchment + layer1 tintable route markings."
+    },
+    {
+      "id": "minecraft:leather_helmet",
+      "kind": "item",
+      "focus": "layer0 dyed leather cap + layer1 untinted rivet brow band."
+    },
+    {
+      "id": "minecraft:leather_chestplate",
+      "kind": "item",
+      "focus": "layer0 dyed leather tunic + layer1 untinted clasp placket."
+    },
+    {
+      "id": "minecraft:leather_leggings",
+      "kind": "item",
+      "focus": "layer0 dyed leather greaves + layer1 untinted brass belt buckle."
+    },
+    {
+      "id": "minecraft:leather_boots",
+      "kind": "item",
+      "focus": "layer0 dyed leather boots + layer1 untinted sole welt."
+    },
+    {
+      "id": "minecraft:leather_horse_armor",
+      "kind": "item",
+      "focus": "layer0 grayscale tintable horse barding + layer1 untinted brass saddle buckle."
+    }
+  ]
+}

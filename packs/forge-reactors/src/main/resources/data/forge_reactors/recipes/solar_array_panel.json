@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LLL",
+    "SDS",
+    " C "
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:lapis_lazuli"
+    },
+    "S": {
+      "item": "forge_reactors:thorium_ingot"
+    },
+    "D": {
+      "item": "forge_reactors:dimensional_shard"
+    },
+    "C": {
+      "item": "forge_reactors:reactor_casing"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:solar_array_panel",
+    "count": 1
+  }
+}

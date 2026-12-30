@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "forge_cybernetics",
+  "version": "0.1.0",
+  "name": "Forge Cybernetics",
+  "description": "Forge Cybernetics — OpenComputers / CC: Tweaked / PneumaticCraft / Advanced Rocketry replacement for Minosoft 1.20.4",
+  "environment": "*",
+  "license": "GPL-3.0-or-later",
+  "entrypoints": {
+    "main": [
+      "forge.cybernetics.ForgeCyberneticsMod"
+    ]
+  },
+  "depends": {
+    "minecraft": "1.20.4",
+    "fabricloader": ">=0.15.11",
+    "fabric-api": "*",
+    "java": ">=17"
+  }
+}

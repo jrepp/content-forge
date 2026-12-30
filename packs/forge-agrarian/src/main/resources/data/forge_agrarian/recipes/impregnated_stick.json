@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "P",
+    "P"
+  ],
+  "key": {
+    "P": {
+      "item": "forge_agrarian:treated_wood_planks"
+    }
+  },
+  "result": {
+    "item": "forge_agrarian:impregnated_stick",
+    "count": 4
+  }
+}

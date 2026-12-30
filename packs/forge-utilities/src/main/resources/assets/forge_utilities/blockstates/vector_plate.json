@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_utilities:block/vector_plate"
+    },
+    "facing=east": {
+      "model": "forge_utilities:block/vector_plate",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_utilities:block/vector_plate",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_utilities:block/vector_plate",
+      "y": 270
+    }
+  }
+}

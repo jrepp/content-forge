@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DLD",
+    "CPC",
+    "TTT"
+  ],
+  "key": {
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "L": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "forge_cybernetics:microchip_tier3"
+    },
+    "P": {
+      "item": "forge_cybernetics:printed_circuit_board"
+    },
+    "T": {
+      "item": "forge_cybernetics:titanium_aluminide_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_cybernetics:hologram_projector",
+    "count": 1
+  }
+}

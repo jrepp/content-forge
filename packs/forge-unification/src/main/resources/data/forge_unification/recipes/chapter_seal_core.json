@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " I ",
+    "IQI",
+    " I "
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "Q": {
+      "item": "forge_unification:quest_tome"
+    }
+  },
+  "result": {
+    "item": "forge_unification:chapter_seal_core",
+    "count": 1
+  }
+}

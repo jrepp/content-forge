@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GEG",
+    "PCP",
+    "GEG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "E": {
+      "item": "minecraft:ender_pearl"
+    },
+    "P": {
+      "item": "minecraft:dark_prismarine"
+    },
+    "C": {
+      "item": "forge_unification:loot_crate_common"
+    }
+  },
+  "result": {
+    "item": "forge_unification:loot_crate_rare",
+    "count": 1
+  }
+}

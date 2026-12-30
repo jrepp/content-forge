@@ -101,8 +101,9 @@ export function scanModAssets(pack,{measure=true}={}) {
             check(stat.size<=8388608,'Mod resource exceeds 8 MiB');stamps.push([target,stat.size,stat.mtimeMs]);
             if(parts[0]==='data') {
                 const template=parts[2]==='structures' && target.endsWith('.nbt');
-                if(!template && !target.endsWith('.json'))continue;
-                const name=parts.slice(3).join('/'),family=name.split('/').at(-1).replace(/\.(json|nbt)$/,'');
+                const mcfunc=parts[2]==='functions' && target.endsWith('.mcfunction');
+                if(!template && !mcfunc && !target.endsWith('.json'))continue;
+                const name=parts.slice(3).join('/'),family=name.split('/').at(-1).replace(/\.(json|nbt|mcfunction)$/,'');
                 const generator=generators.find(g=>parts.slice(2).join('/').startsWith(g.prefix));
                 const row={target,kind:parts[2],status:'development',category:parts.length>4?parts[3]:parts[2],
                     name,family,producer:generator?'generated':'mod-data',pack:pack.id,generator};

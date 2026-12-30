@@ -14,6 +14,14 @@ npm run structure
 npm run structure:map
 ```
 
+## Git pre-commit hook
+
+After installing dependencies and OverTruss Web, run `npm run hooks:install` once per clone. This sets the repository’s local `core.hooksPath` to `.githooks`, overriding any global hook directory for this repository. Run `npm run hooks:check` to invoke the installed hook without making a commit.
+
+The hook exports the Git index to a temporary directory, reuses the checkout’s installed dependencies and runs the same module and OverTruss Web checks as CI against the staged snapshot. The checks include generated design files and compiled Tailwind utilities when their checker is staged. Missing tools and failed checks block the commit. The hook removes its temporary reports on exit and leaves staged and unstaged changes alone.
+
+For persistent reports on the working tree, use `npm run structure`. If tokens or navigation changed, run `npm run design:sync` and stage the generated changes with the source.
+
 ## Ownership and enforcement
 
 | Layer | Owns | Constraint |

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forge_agrarian:block/treated_wood_slab"
+    },
+    "type=top": {
+      "model": "forge_agrarian:block/treated_wood_slab_top"
+    },
+    "type=double": {
+      "model": "forge_agrarian:block/treated_wood_planks"
+    }
+  }
+}

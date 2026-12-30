@@ -1,16 +1,25 @@
 <!doctype html>
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Documentation · Content Forge</title><link rel="stylesheet" href="/journey.css"></head>
+<title>Documentation · Content Forge</title><link rel="stylesheet" href="/journey.css"><link rel="stylesheet" href="/design-system.css"></head>
 <body>
-<header><div class="bar"><a class="wordmark" href="/docs">Content Forge / Docs</a>
-<nav aria-label="Guide topics"><a href="#motion">Animation</a><a href="#sources">Authoring</a><a href="#placement">Placement</a><a href="#inventory">Inventory</a></nav>
-<a class="btn primary" href="/">Open workspace →</a></div></header>
+<header class="cf-header"><div class="bar"><a class="wordmark" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="32" viewBox="0 0 28 32" aria-hidden="true"><path fill="var(--gold)" d="M14 0 28 8 14 16 0 8Z"/><path fill="var(--mint)" d="M0 10 13 18V32L0 24Z"/><path fill="var(--mint)" opacity=".65" d="M28 10 15 18V32L28 24Z"/></svg>Content Forge</a>
+<nav aria-label="Primary"><a data-tool="workspace" href="/">Workspace</a><a data-tool="stack" href="/#area=stack">Multi-mod</a><a data-tool="vistas" href="/#area=stack&amp;sub=vistas">Vistas</a><a data-tool="assets" href="/assets">Assets</a><a data-tool="paint" href="/paint">Pixel painter</a><a data-tool="review" href="/journey#queue">Review</a><a data-tool="world" href="/journey#world">World generation</a><a data-tool="docs" class="active" aria-current="page" href="/docs">Docs</a></nav><!-- actions --><div class="cf-header-actions"><a class="btn primary" href="/">← Back to Forge</a></div><!-- end actions --></div>
+<div class="cf-path" role="navigation" aria-label="Production stages"><a data-domain="reference" data-step="brief" href="/#area=stack&amp;sub=e2index" title="Open E2 reference"><span>01</span>Brief<small>E2 reference</small></a><a data-domain="design" data-step="author" href="/#area=art" title="Open Art studio"><span>02</span>Author<small>Art studio</small></a><a data-domain="corner" data-step="review" href="/#area=stack&amp;sub=corners" title="Open Asset corners"><span>03</span>Studio<small>Asset corners</small></a><a data-domain="world-scene" data-step="verify" href="/#area=stack&amp;sub=vistas" title="Open Biome vistas"><span>04</span>In-game<small>Biome vistas</small></a></div></header>
 <main>
-<div class="eyebrow">Content Forge</div><h1>Documentation</h1>
-<p>Choose a task below to work with your packs. To learn the controls without saving a review, open a practice session.</p>
-<div class="tools"><a class="btn" href="/journey#sample">Practice a review</a><a class="btn" href="/journey#map">Explore the journey map</a></div>
+<div class="eyebrow">Content Forge · Documentation</div><h1>Guides &amp; workflows</h1>
+<p>Choose a workflow below to jump directly into Content Forge, or open an offline practice session without modifying workspace data.</p>
+<div class="tools"><a class="btn primary" href="/">← Return to Workspace</a><a class="btn" href="/#area=stack">Multi-mod author</a><a class="btn" href="/assets">Asset library</a><a class="btn" href="/journey#sample">Practice a review</a><a class="btn" href="/journey#map">Journey map</a></div>
+<nav class="tools" aria-label="Guide topics"><a class="btn" href="#pipeline">Generation pipeline</a><a class="btn" href="#multi-mod">Multi-mod &amp; runtimes</a><a class="btn" href="#motion">Animation</a><a class="btn" href="#sources">Authoring</a><a class="btn" href="#placement">Placement</a><a class="btn" href="#inventory">Inventory</a><a class="btn" href="#visual-language">Visual language</a></nav>
 <div class="guide-grid">
+<section class="box" id="pipeline"><h2>Generate &amp; seal content</h2>
+<p>Route demand queues, placeholder upgrades, and open agent tasks across Content Forge's 10 producer lanes (<code>npm run pipeline</code> &amp; <code>npm run generate</code>) using the 4 workspace skills under <code>.agents/skills/</code>.</p>
+<p>Follow the 7-stage pipeline: pull demand, resolve design briefs, run the owning producer lane, seal <code>out/provenance.json</code> (<code>npm run pipeline -- seal</code>), verify in 3D cohorts, recapture in Minosoft, and separate catalog grades from human release sign-off.</p>
+<div class="row"><a class="btn" href="/#area=quality">3D Cohort Studio</a><a class="btn" href="/paint">Pixel painter</a></div></section>
+<section class="box" id="multi-mod"><h2>Orchestrate a multi-mod stack</h2>
+<p>Track Core asset replacement alongside target modpack parity, trace upstream and downstream package dependencies, inspect cross-pack worldgen salts, and queue tasks for generation and testing agents.</p>
+<p>Open Runtimes &amp; services to supervise Minosoft trajectories, Fabric and NeoForge Minecraft servers via loopback RCON, the Minecraft Java reference client, and the integrated 3D Cohort Review Studio.</p>
+<div class="row"><a class="btn" href="/#area=stack">Multi-mod cockpit</a><a class="btn" href="/#area=stack&amp;sub=runtimes">Runtimes &amp; services</a></div></section>
 <section class="box" id="motion"><h2>Review a clip</h2>
 <p>Open a character or filter the queue by assignment. Use Sheet to compare poses across clips. In Detail, press Space to play and the arrow keys to step through frames.</p>
 <p>Compare the feet, silhouette and attachments in each renderer. Pin the pose and describe the change. A clip decision applies to this revision only. Recheck a replacement before closing the request.</p>
@@ -27,4 +36,15 @@
 <p>Use the registry to inspect installed mods and dependencies. Authors can scan for a new snapshot. In Inventory and audits, pick the snapshot and a baseline to compare changes.</p>
 <p>Open the asset library to filter by pack, family or grade. Keep catalog grades, studio previews and in-game evidence separate when deciding what to release.</p>
 <div class="row"><a class="btn" href="/assets#registry">Registry</a><a class="btn" href="/assets#audit">Compare snapshots</a></div></section>
-</div></main></body></html>
+<section class="box" id="visual-language">
+<div class="cf-kicker">Workspace guide</div><h2>Reading the workspace</h2>
+<p>The numbered links across the top show your current stage. Jump from the E2 reference to Art Studio, inspect asset corners, then compare Minosoft captures in Vistas.</p>
+<div class="row"><span class="cf-badge">Unrated</span><span class="cf-badge" data-tone="mint">Check passed</span><span class="cf-badge" data-tone="gold">Review pending</span><span class="cf-badge" data-tone="danger">Blocked</span></div>
+<h3>Domain icons</h3>
+<p>The same symbol follows a content type through pickers, workbenches and the Journey Inspector.</p>
+<!-- domain key --><div class="domain-key"><span data-domain="pack">Content Pack</span><span data-domain="asset">Pack Asset</span><span data-domain="design">Design Brief</span><span data-domain="family">Editable Source Family</span><span data-domain="candidate">Export Candidate</span><span data-domain="cohort">3D Review Cohort</span><span data-domain="cohort-entry">3D Cohort Entry</span><span data-domain="stack-slot">Target Stack Capability Slot</span><span data-domain="directive">Agent Directive</span><span data-domain="reference">Reference Mod Object</span><span data-domain="runtime">Managed Runtime</span><span data-domain="job">Background Job</span><span data-domain="actor">Character Actor</span><span data-domain="clip">Animation Clip</span><span data-domain="world-biome">World Biome Ecology</span><span data-domain="world-scene">Generated World Scene</span><span data-domain="corner">Asset Corner</span></div><!-- end domain key -->
+<p>A development grade describes visual quality. Only a recorded human decision grants release approval.</p>
+</section>
+</div></main>
+<footer><a href="/">← Back to Content Forge</a> · <a href="/#area=stack">Multi-mod author</a> · <a href="/assets">Asset library</a> · <a href="/assets#registry">Mod registry</a> · <a href="/assets#audit">Inventory and audits</a></footer>
+</body></html>

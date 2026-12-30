@@ -1,0 +1,19 @@
+{
+  "block.forge_cybernetics.computer_case_tier3": "Computer Case (Tier 3)",
+  "block.forge_cybernetics.hologram_projector": "Hologram Projector",
+  "block.forge_cybernetics.mining_turtle_unit": "Mining Turtle Unit",
+  "block.forge_cybernetics.pressure_chamber_wall": "Pressure Chamber Wall",
+  "block.forge_cybernetics.air_compressor": "Air Compressor",
+  "block.forge_cybernetics.pneumatic_pressure_tube": "Pneumatic Pressure Tube",
+  "block.forge_cybernetics.orbital_guidance_computer": "Orbital Guidance Computer",
+  "block.forge_cybernetics.rocket_launch_pad": "Rocket Launch Pad",
+  "item.forge_cybernetics.lua_floppy_disk": "Lua Floppy Disk",
+  "item.forge_cybernetics.microchip_tier3": "Microchip (Tier 3)",
+  "item.forge_cybernetics.printed_circuit_board": "Printed Circuit Board",
+  "item.forge_cybernetics.pressure_gauge": "Pressure Gauge",
+  "item.forge_cybernetics.compressed_iron_ingot": "Compressed Iron Ingot",
+  "item.forge_cybernetics.pneumatic_wrench": "Pneumatic Wrench",
+  "item.forge_cybernetics.titanium_aluminide_ingot": "Titanium Aluminide Ingot",
+  "item.forge_cybernetics.orbital_tracking_chip": "Orbital Tracking Chip",
+  "itemGroup.forge_cybernetics.main": "Forge Cybernetics"
+}

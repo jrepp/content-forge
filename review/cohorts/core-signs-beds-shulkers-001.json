@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "core-signs-beds-shulkers-001",
+  "title": "Core runtime closure · 3D signs, dyed beds, shulker boxes & item frames",
+  "description": "Newly closed blockstates and 3D block geometry for standing/wall signs, directional shulker shells, head/foot dyed beds, and leather/glow item frames.",
+  "entries": [
+    {
+      "id": "minecraft:oak_sign",
+      "kind": "block",
+      "focus": "Standing oak signboard + log post geometry."
+    },
+    {
+      "id": "minecraft:crimson_wall_sign",
+      "kind": "block",
+      "focus": "Wall-mounted crimson plank signboard with 4-way facing variants."
+    },
+    {
+      "id": "minecraft:bamboo_sign",
+      "kind": "block",
+      "focus": "Standing bamboo plank signboard + bamboo block post."
+    },
+    {
+      "id": "minecraft:shulker_box",
+      "kind": "block",
+      "focus": "Purpur crenellated carapace shell + 6-way facing rotations."
+    },
+    {
+      "id": "minecraft:cyan_shulker_box",
+      "kind": "block",
+      "focus": "Dyed cyan shulker shell + LabPBR normal/specular companions."
+    },
+    {
+      "id": "minecraft:magenta_shulker_box",
+      "kind": "block",
+      "focus": "Dyed magenta shulker shell + crenellated lid seam."
+    },
+    {
+      "id": "minecraft:red_bed",
+      "kind": "block",
+      "focus": "3D oak bedframe, red wool mattress, raised white pillow (head & foot states)."
+    },
+    {
+      "id": "minecraft:blue_bed",
+      "kind": "block",
+      "focus": "3D dyed blue wool mattress + oak corner legs."
+    },
+    {
+      "id": "minecraft:white_bed",
+      "kind": "block",
+      "focus": "3D white wool mattress + oak bedframe."
+    },
+    {
+      "id": "minecraft:item_frame",
+      "kind": "block",
+      "focus": "Birch wood border + stitched leather backing (normal and map=true full-face)."
+    },
+    {
+      "id": "minecraft:glow_item_frame",
+      "kind": "block",
+      "focus": "Birch wood border + emissive prismarine-flecked glow backing."
+    },
+    {
+      "id": "minecraft:water",
+      "kind": "block",
+      "focus": "Translucent caustic water surface blockstate + LabPBR dielectric specular."
+    }
+  ]
+}

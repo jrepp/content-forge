@@ -55,7 +55,7 @@ export function measureAsset(target,bytes,{load=null,seen=new Set()}={}) {
  if(Array.isArray(value.elements))return {...result,kind:'model',format:'java',bones:0,...geometry(value.elements,{java:true})};
  if(typeof value.parent==='string') {
   const parent=value.parent.includes(':')?value.parent:'minecraft:'+value.parent;
-  if(parent.includes('builtin/')||['minecraft:item/generated','minecraft:item/template_spawn_egg','minecraft:item/handheld','minecraft:builtin/generated'].includes(parent))return {...result,kind:'model',format:'java',geometryStatus:'runtime-generated',triangles:null,quads:null,bones:0};
+  if(parent.includes('builtin/')||['minecraft:item/generated','minecraft:item/template_spawn_egg','minecraft:item/handheld','minecraft:item/handheld_rod','minecraft:builtin/generated'].includes(parent))return {...result,kind:'model',format:'java',geometryStatus:'runtime-generated',triangles:null,quads:null,bones:0};
   const [namespace,path]=parent.split(':');const dependency=`assets/${namespace}/models/${path}.json`;
   if(!load)return {...result,kind:'model',format:'java',geometryStatus:'unresolved-parent',parent,triangles:null,quads:null,bones:0};
   check(seen.size<32&&!seen.has(dependency),'Cyclic or excessive model parent chain');const next=new Set(seen);next.add(dependency);

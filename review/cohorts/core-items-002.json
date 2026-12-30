@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "id": "core-items-002",
+  "title": "Core expansion · Mace, candles, furniture icons, & eggs",
+  "description": "3D studio cohort showcasing newly filled-in core item sprites and models including mace, broken elytra, warped fungus on a stick, sniffer/spawn eggs, and furniture items.",
+  "entries": [
+    { "id": "minecraft:mace", "kind": "item", "focus": "Breeze-rod shaft and studded heavy-core head." },
+    { "id": "minecraft:broken_elytra", "kind": "item", "focus": "Tattered split glider wings." },
+    { "id": "minecraft:goat_horn", "kind": "item", "focus": "Curved ridged charcoal ram horn." },
+    { "id": "minecraft:warped_fungus_on_a_stick", "kind": "item", "focus": "Diagonal rod dangling teal orange-spotted warped fungus." },
+    { "id": "minecraft:sniffer_egg", "kind": "item", "focus": "Remediated 10x13 crimson-terracotta blocky-ovoid egg with mossy lichen." },
+    { "id": "minecraft:lantern", "kind": "item", "focus": "Iron-framed amber hanging lantern icon." },
+    { "id": "minecraft:soul_lantern", "kind": "item", "focus": "Iron-framed soul-cyan hanging lantern icon." },
+    { "id": "minecraft:brewing_stand", "kind": "item", "focus": "Blaze rod column, 3 potion arms, and cobble base." },
+    { "id": "minecraft:bell", "kind": "item", "focus": "Golden bell suspended from oak beam." },
+    { "id": "minecraft:campfire", "kind": "item", "focus": "Crossed logs and blazing campfire icon." },
+    { "id": "minecraft:candle", "kind": "item", "focus": "Beeswax taper candle icon with cotton wick." },
+    { "id": "minecraft:torch", "kind": "item", "focus": "Upright oak stick with glowing flame icon." }
+  ]
+}

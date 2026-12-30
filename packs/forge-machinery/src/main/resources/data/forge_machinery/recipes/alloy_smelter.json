@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SCS",
+    "BFB",
+    "SCS"
+  ],
+  "key": {
+    "S": {
+      "item": "forge_machinery:steel_ingot"
+    },
+    "C": {
+      "item": "forge_machinery:basic_control_circuit"
+    },
+    "B": {
+      "item": "forge_machinery:bronze_ingot"
+    },
+    "F": {
+      "item": "forge_machinery:steel_casing"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:alloy_smelter",
+    "count": 1
+  }
+}

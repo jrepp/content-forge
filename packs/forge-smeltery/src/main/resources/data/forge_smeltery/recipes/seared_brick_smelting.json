@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": {
+    "item": "forge_smeltery:grout_blend"
+  },
+  "result": "forge_smeltery:seared_brick",
+  "experience": 0.3,
+  "cookingtime": 200
+}

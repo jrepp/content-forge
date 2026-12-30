@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:tier_4_me_logistics",
+  "display": {
+    "icon": {
+      "item": "forge_unification:chapter_seal_endgame"
+    },
+    "title": {
+      "text": "Chapter VI: Ashen Endgame"
+    },
+    "description": {
+      "text": "Claim the Golden Trophy Plinth and complete the Enigmatica replacement stack."
+    },
+    "frame": "challenge",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_gold_plinth": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:trophy_plinth_gold"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

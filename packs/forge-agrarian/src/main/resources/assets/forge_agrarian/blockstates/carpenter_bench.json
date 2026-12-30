@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_agrarian:block/carpenter_bench"
+    },
+    "facing=east": {
+      "model": "forge_agrarian:block/carpenter_bench",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_agrarian:block/carpenter_bench",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_agrarian:block/carpenter_bench",
+      "y": 270
+    }
+  }
+}

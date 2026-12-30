@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 const draftPack='@draft';
-function importPage(params){
+ContentForge.register('import',(api,{params,person})=>{
+    const {root:main,find:$,request}=api;
     if(person.role!=='author'){
         main.innerHTML=title('Review access','Ask an author to import the source','You can review prepared drafts from the queue.')+link('#queue','Review queue');
         return;
@@ -11,7 +12,7 @@ function importPage(params){
         (origin?'<p>Linked character · '+esc(origin.pack+' / '+origin.id)+'</p>':'')+
         `<form class="box" id="importer"><div class="row">
         <label>Draft ID <input name="actor" value="${esc(initial)}" required maxlength="64" pattern="[a-z][a-z0-9_]*" placeholder="wizard_study"></label>
-        <label>Front <select name="front"><option value="0">0°</option><option value="180">180°</option></select></label></div>
+        <label>Front <select data-domain="actor" name="front"><option value="0">0°</option><option value="180">180°</option></select></label></div>
         <div class="row"><input type="file" name="file" required aria-label="Blockbench project" accept=".bbmodel"><button class="primary">Inspect file</button></div>
         <div id="inspection"></div><p role="status"></p></form><div class="row">${link('#packs','Packs')}${link('/assets#registry','Scan installed mods')}</div>`;
     const form=$('#importer'),fields=form.elements,result=$('#inspection'),message=$('form p');
@@ -48,7 +49,7 @@ function importPage(params){
             };
         }catch(error){message.textContent=error.message;}
     };
-}
+});
 function draftLinks(data){
     const {pack,id,front,source,revisions,origin}=data;
     const original=pack===draftPack?origin:{pack,id,source};
@@ -71,7 +72,7 @@ function assignmentPanel(data,c,getIndex,getTrack){
     }
     if(person.role!=='author')return;
     panel.innerHTML=`<details><summary>${a?'Edit assignment':'Assign this pose'}</summary><form class="box">
-        <label>Workspace member <select required><option value="">Select a member</option></select></label>
+        <label>Workspace member <select data-domain="actor" required><option value="">Select a member</option></select></label>
         <label>Question<textarea required maxlength="1000"></textarea></label>
         <button>Assign selected pose</button> ${a?'<button type="button">Clear assignment</button>':''}<p role="status"></p></form></details>`;
     const form=panel.querySelector('form'),members=form.querySelector('select'),question=form.querySelector('textarea'),message=form.querySelector('p');

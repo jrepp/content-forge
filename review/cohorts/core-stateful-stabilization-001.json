@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "core-stateful-stabilization-001",
+  "title": "Core client stabilization · Nether stems, shaped blocks, stateful stages & 3D items",
+  "description": "Wave 8 core client stabilization repairing Nether stem columns, shaped chains/stonecutters/detectors/cherry signs, progressive blockstates (snow, cake, respawn anchor, berry bush), and 3D isometric block/bed item bindings.",
+  "entries": [
+    {
+      "id": "minecraft:crimson_stem",
+      "kind": "block",
+      "focus": "Full cube_column Nether crimson stem across axis=y, z, and x."
+    },
+    {
+      "id": "minecraft:warped_stem",
+      "kind": "block",
+      "focus": "Full cube_column Nether warped stem across axis=y, z, and x."
+    },
+    {
+      "id": "minecraft:chain",
+      "kind": "block",
+      "focus": "3px interlocking cross chain geometry across vertical and horizontal axes."
+    },
+    {
+      "id": "minecraft:stonecutter",
+      "kind": "block",
+      "focus": "9px stone bench with vertical saw blade across cardinal facings."
+    },
+    {
+      "id": "minecraft:daylight_detector",
+      "kind": "block",
+      "focus": "6px slab profile across normal and inverted top textures."
+    },
+    {
+      "id": "minecraft:snow",
+      "kind": "block",
+      "focus": "Progressive snow accumulation across layers=1..8."
+    },
+    {
+      "id": "minecraft:cake",
+      "kind": "block",
+      "focus": "Cake consumption progression across bites=0..6."
+    },
+    {
+      "id": "minecraft:respawn_anchor",
+      "kind": "block",
+      "focus": "Respawn anchor glowstone charge progression across charges=0..4."
+    },
+    {
+      "id": "minecraft:sweet_berry_bush",
+      "kind": "block",
+      "focus": "Sweet berry bush growth stages across age=0..3."
+    },
+    {
+      "id": "minecraft:cherry_sign",
+      "kind": "block",
+      "focus": "3D standing cherry plank sign board on cherry log post."
+    },
+    {
+      "id": "minecraft:red_bed",
+      "kind": "item",
+      "focus": "Whole-bed 3D red_bed_inventory model for hotbar, hand, and item frame rendering."
+    },
+    {
+      "id": "minecraft:stone",
+      "kind": "item",
+      "focus": "3D isometric block-item inheritance replacing flat 2D sprite fallback."
+    }
+  ]
+}

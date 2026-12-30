@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "namespace": "forge_machinery",
+  "blocks": [
+    {
+      "id": "alloy_smelter",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "copper_flux_cable",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "crusher",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "electrolytic_separator",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "enrichment_chamber",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "flux_cell",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "metallurgic_infuser",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "steel_casing",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "steel_casing_slab",
+      "kind": "slab",
+      "baseBlock": "steel_casing",
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "steel_casing_stairs",
+      "kind": "stairs",
+      "baseBlock": "steel_casing",
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "basic_control_circuit",
+    "bronze_gear",
+    "bronze_ingot",
+    "configurator_wrench",
+    "crushed_copper_dust",
+    "crushed_iron_dust",
+    "osmium_ingot",
+    "steel_ingot"
+  ]
+}

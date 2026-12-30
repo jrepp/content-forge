@@ -1,0 +1,368 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body > header:not(.cf-header),
+.instructions,
+.review-tools,
+body > footer {
+  max-width: 1680px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body > header:not(.cf-header) {
+  padding: 16px 16px 14px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--bg);
+}
+
+.eyebrow {
+  color: var(--mint);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+body > header:not(.cf-header) h1 {
+  color: var(--ink);
+  font-size: 26px;
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+#description {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+
+#count {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.toolbar {
+  gap: 10px;
+}
+
+.toolbar + .toolbar {
+  margin-top: 10px;
+}
+
+.toolbar > span:not(#count) {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.instructions {
+  padding: 12px 16px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.review-tools {
+  margin: 0 auto 14px;
+  padding: 10px 14px;
+  gap: 8px;
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+#review-message {
+  color: var(--mint);
+  font-size: 12px;
+}
+
+.toolbar button,
+.review-tools button,
+.card button,
+.card select,
+.card textarea {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+.toolbar button:hover,
+.review-tools button:hover,
+.card button:hover {
+  border-color: var(--mint);
+}
+
+#export,
+.button-group button[aria-pressed="true"] {
+  background: var(--cue);
+  border-color: var(--mint);
+  color: var(--mint);
+  font-weight: 600;
+}
+
+.button-group {
+  gap: 6px;
+}
+
+.button-group button {
+  font-size: 11px;
+  padding: 6px 8px;
+}
+
+.cf-cohort-subnav {
+  background: var(--tile);
+  border-bottom: 1px solid var(--edge);
+  padding: 8px 16px;
+  z-index: 25;
+}
+
+.cf-cohort-subnav[data-docked="true"] {
+  position: sticky;
+  top: 0;
+}
+
+.cf-cohort-subnav-inner {
+  max-width: 1680px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cf-cohort-workspace {
+  max-width: 1680px;
+  margin: 0 auto;
+  padding: 0 16px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.cf-cohort-workspace > main#cards {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  gap: 16px;
+}
+
+.cf-cohort-palette {
+  width: 288px;
+  flex: none;
+  position: sticky;
+  top: 96px;
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.card {
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+  padding: 14px;
+  color: var(--ink);
+}
+
+.card[data-decision="looks-good"] {
+  border-color: var(--mint);
+}
+
+.card[data-decision="needs-work"] {
+  border-color: var(--gold);
+}
+
+.card[data-decision="in-game-check"] {
+  border-color: var(--edge-strong);
+}
+
+.card-head {
+  gap: 10px;
+}
+
+.card-head h2 {
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.number {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.focus {
+  color: var(--muted);
+  font-size: 12px;
+  margin: 8px 0 10px;
+  min-height: 36px;
+}
+
+.stage {
+  background: radial-gradient(ellipse at center, var(--panel-elevated), var(--bg));
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.context-label {
+  top: 8px;
+  left: 8px;
+  color: var(--muted);
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+}
+
+.stage .save-image {
+  bottom: 8px;
+  right: 8px;
+  font-size: 10px;
+  padding: 4px 8px;
+  opacity: 0.9;
+}
+
+.design-properties,
+.engine-captures,
+.source-validation,
+.cf-card-workflow {
+  margin: 10px 0 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+  color: var(--muted);
+}
+
+.design-properties h3,
+.engine-captures h3,
+.source-validation h3 {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.design-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 6px 0;
+}
+
+.design-label textarea,
+.decision textarea {
+  background: var(--bg);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+}
+
+.design-message {
+  color: var(--mint);
+  font-size: 11px;
+}
+
+.swatches {
+  gap: 10px;
+  padding: 12px 0;
+}
+
+.swatch img,
+.swatch-tile {
+  background: repeating-conic-gradient(var(--panel-elevated) 0% 25%, var(--bg) 0% 50%) 0 / 12px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+
+.swatch:hover img,
+.swatch:hover .swatch-tile {
+  border-color: var(--mint);
+}
+
+.swatch figcaption {
+  color: var(--muted);
+  font-size: 10px;
+  margin-top: 4px;
+}
+
+.diagnostics {
+  font-size: 11px;
+}
+
+.error {
+  color: var(--danger);
+}
+
+.warning {
+  color: var(--gold);
+}
+
+.ratings legend {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.clear-rating {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+.source-validation a,
+body > footer a {
+  color: var(--mint);
+}
+
+.source-validation code,
+.source-validation pre {
+  color: var(--muted);
+  background: var(--bg);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+body > footer {
+  padding: 12px 16px 28px;
+  color: var(--muted);
+  font-size: 12px;
+  border-top: 1px solid var(--edge);
+}
+
+dialog,
+dialog.cf-dialog {
+  background: var(--tile);
+  color: var(--ink);
+  border: 1px solid var(--edge-strong);
+  border-radius: 12px;
+  padding: 0;
+  max-width: min(640px, calc(100vw - 24px));
+  width: 100%;
+}
+
+dialog::backdrop,
+dialog.cf-dialog::backdrop {
+  background: var(--bg);
+  opacity: 0.82;
+}
+
+dialog > button {
+  float: none;
+}
+
+@media (max-width: 1100px) {
+  .cf-cohort-workspace {
+    flex-direction: column;
+  }
+  .cf-cohort-palette {
+    width: 100%;
+    position: static;
+  }
+}
