@@ -114,7 +114,7 @@ for(const [path,file,type] of [
     ['/journey.css','../../docs/animation-journey/journey.css','text/css'],
     ['/sample.json','../../docs/animation-journey/sample.json','text/plain']
 ])staticFiles.set(path,[file,type]);
-export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null, assetOutDir = loadConfig().outDir, access = null, localDev = null} = {}) {
+export function createWorkspaceServer(store, {editor = null, authenticated = false, workflow = null, assetOutDir = loadConfig().outDir, assetIndex = {}, access = null, localDev = null} = {}) {
     if(access&&(!authenticated||new URL(access.origin).protocol!=='https:'))throw Error('Hosted access requires authenticated HTTPS');
     if(access&&localDev)throw Error('Local dev passwordless override is restricted to loopback without hosted access');
     const devState = localDev ? {
@@ -135,7 +135,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
         }, null, 2) + '\n');
     };
     const sessions = new WorkspaceSessions(store, editor);
-    const assets = new AssetCatalog({repoRoot: store.repoRoot, outDir: assetOutDir});
+    const assets = new AssetCatalog({repoRoot: store.repoRoot, outDir: assetOutDir, ...assetIndex});
     const packCatalogs=new Map([['core',assets]]), packConfig={repoRoot:store.repoRoot,outDir:assetOutDir};
     const scopedAssets=(id='core')=>{
         if(packCatalogs.has(id))return packCatalogs.get(id);
