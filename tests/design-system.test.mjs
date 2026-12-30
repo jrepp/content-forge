@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
@@ -183,6 +183,10 @@ test('Tailwind v4 design system compiles workspace utilities and enforces OverTr
     assert.match(css,/\.cf-media-frame/);
     assert.match(css,/\.cf-skeleton-tile/);
 
+});
+
+const audits=spawnSync('overtruss-web',['--version']).error?{skip:'needs the program overtruss-web'}:{};
+test('OverTruss rejects utilities and values outside of the design system',audits,async t=>{
     // Verify OverTruss catches an off-scale arbitrary utility when injected
     const badCss=await compileWorkspaceDesignSystem({extraCandidates:['p-[3px]','bg-[#ff00ff]','rounded-[19px]']});
     const stage=mkdtempSync(join(tmpdir(),'forge-truss-reject-'));

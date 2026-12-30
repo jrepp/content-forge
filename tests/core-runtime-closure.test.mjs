@@ -9,8 +9,9 @@ import {readPngSize} from '../producers/raster/png.mjs';
 import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
 import {resolveCohort} from '../scripts/review/resolve.mjs';
 import {auditPack} from '../scripts/audit.mjs';
+import {needsPack} from './generated.mjs';
 
-test('wave-6 runtime closure producers are registered and core audit has 0 issues', () => {
+test('wave-6 runtime closure producers are registered', () => {
     const modelTax = PRODUCER_LANES.find(l => l.id === 'model-taxonomy');
     const rasterProc = PRODUCER_LANES.find(l => l.id === 'raster-procedural');
     assert.ok(modelTax.producers.includes('core-runtime-closure'));
@@ -18,7 +19,9 @@ test('wave-6 runtime closure producers are registered and core audit has 0 issue
     assert.ok(modelTax.producers.includes('core-parity-models'));
     assert.ok(rasterProc.producers.includes('core-runtime-textures'));
     assert.ok(rasterProc.producers.includes('core-parity-textures'));
+});
 
+test('core audit has 0 issues', needsPack, () => {
     const outDir = loadConfig().outDir;
     const queue = JSON.parse(readFileSync(join(repoRoot, 'work/queue.json'), 'utf8'));
     const report = auditPack(outDir, queue);
@@ -27,7 +30,7 @@ test('wave-6 runtime closure producers are registered and core audit has 0 issue
     assert.equal(report.qualityFlagCounts['placeholder-recipe'] || 0, 0);
 });
 
-test('wave-6 closes all 1,060 blockstates, 22 engine PNGs, 250 armor trims, 93 particle JSONs, 7 font JSONs, and 13 atlases', () => {
+test('wave-6 closes all 1,060 blockstates, 22 engine PNGs, 250 armor trims, 93 particle JSONs, 7 font JSONs, and 13 atlases', needsPack, () => {
     const outDir = loadConfig().outDir;
 
     // 1. All 1,060 blockstates present (including signs, wall signs, shulker boxes, beds, water, lava, item frames)

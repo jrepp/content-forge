@@ -19,6 +19,7 @@ import {WorkspaceStore} from '../scripts/workspace/store.mjs';
 import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
 import {catalogOptions} from '../scripts/content-packs.mjs';
 import {inspectDomainEntity, queryDomainEntities} from '../scripts/workspace/domain-service.mjs';
+import {needsPack} from './generated.mjs';
 
 test('OKLCH color-theory engine round-trips sRGB, detects value collapse, generates harmonies, and synthesizes shader profiles', () => {
     const amber = hexToOklch('#e9bb79');
@@ -71,7 +72,7 @@ test('OKLCH color-theory engine round-trips sRGB, detects value collapse, genera
     assert.ok(topColor.L > hexToOklch('#3a3f4b').L + 0.12);
 });
 
-test('world-ecology domain model connects 3D .nbt adjacencies, biomes, LabPBR shaders, transition blocks, and Fabric 1.20.4 mod sources', async () => {
+test('world-ecology domain model connects 3D .nbt adjacencies, biomes, LabPBR shaders, transition blocks, and Fabric 1.20.4 mod sources', needsPack, async () => {
     const biomeRef = parseForgeRef('biome:seven_kettles:desecrated_swamp');
     assert.equal(biomeRef.kind, 'world-biome');
     assert.equal(biomeRef.uri, 'forge:world-biome/seven_kettles:desecrated_swamp');

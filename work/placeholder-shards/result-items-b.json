@@ -1,0 +1,593 @@
+{
+  "schema": 1,
+  "shard": "items-b",
+  "producer": "bespoke-raster",
+  "count": 53,
+  "lineage": {
+    "assets/minecraft/textures/item/light_blue_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/light_gray_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/light_gray_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/lime_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/lime_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/magenta_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/magenta_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/miner_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/mojang_banner_pattern.png": {
+      "producer": "bespoke-raster",
+      "recipe": "banner-pattern-scroll-v1"
+    },
+    "assets/minecraft/textures/item/mourner_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/music_disc_5.png": {
+      "producer": "bespoke-raster",
+      "recipe": "music-disc-v1"
+    },
+    "assets/minecraft/textures/item/music_disc_otherside.png": {
+      "producer": "bespoke-raster",
+      "recipe": "music-disc-v1"
+    },
+    "assets/minecraft/textures/item/music_disc_pigstep.png": {
+      "producer": "bespoke-raster",
+      "recipe": "music-disc-v1"
+    },
+    "assets/minecraft/textures/item/music_disc_relic.png": {
+      "producer": "bespoke-raster",
+      "recipe": "music-disc-v1"
+    },
+    "assets/minecraft/textures/item/netherite_upgrade_smithing_template.png": {
+      "producer": "bespoke-raster",
+      "recipe": "smithing-template-v1"
+    },
+    "assets/minecraft/textures/item/orange_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/orange_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/phantom_membrane.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/piglin_banner_pattern.png": {
+      "producer": "bespoke-raster",
+      "recipe": "banner-pattern-scroll-v1"
+    },
+    "assets/minecraft/textures/item/pink_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/pink_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/plenty_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/powder_snow_bucket.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/prize_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/purple_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/purple_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/rabbit_hide.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/raiser_armor_trim_smithing_template.png": {
+      "producer": "bespoke-raster",
+      "recipe": "smithing-template-v1"
+    },
+    "assets/minecraft/textures/item/recovery_compass.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/red_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/red_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/scute.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/sea_lantern.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/shaper_armor_trim_smithing_template.png": {
+      "producer": "bespoke-raster",
+      "recipe": "smithing-template-v1"
+    },
+    "assets/minecraft/textures/item/sheaf_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/shelter_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/shield.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/skull_banner_pattern.png": {
+      "producer": "bespoke-raster",
+      "recipe": "banner-pattern-scroll-v1"
+    },
+    "assets/minecraft/textures/item/skull_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/snort_pottery_sherd.png": {
+      "producer": "bespoke-raster",
+      "recipe": "pottery-sherd-v1"
+    },
+    "assets/minecraft/textures/item/spectral_arrow.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/tadpole_bucket.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/tipped_arrow.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/tooting_goat_horn.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/torch.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/trial_key.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/trident.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/turtle_helmet.png": {
+      "producer": "bespoke-raster",
+      "recipe": "bespoke-item-sprite-v1"
+    },
+    "assets/minecraft/textures/item/white_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/white_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    },
+    "assets/minecraft/textures/item/yellow_bed.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-bed-item-v1"
+    },
+    "assets/minecraft/textures/item/yellow_shulker_box.png": {
+      "producer": "bespoke-raster",
+      "recipe": "dyed-shulker-item-v1"
+    }
+  },
+  "entries": [
+    {
+      "target": "assets/minecraft/textures/item/light_blue_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "882b836ca17f5c31b7dfc85258ed8bceffb5f8ac29c040561f6c7765259544a3"
+    },
+    {
+      "target": "assets/minecraft/textures/item/light_gray_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "64bf2c94e4aecd2fff6f658e36b31822838a9bf3159513f260d0b169c2eddd18"
+    },
+    {
+      "target": "assets/minecraft/textures/item/light_gray_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "8b8215208db37e69e2cfdd73ac62ff203b6f795908d282f942d71ee1785943fc"
+    },
+    {
+      "target": "assets/minecraft/textures/item/lime_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "d153fef2832ccc19c8545890d9b4c8551e72d5a9bad0132590d51e00503967da"
+    },
+    {
+      "target": "assets/minecraft/textures/item/lime_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "9f060855dab50de25c7b9fa6a7beaf45199b403acffd34369a52548b70b22745"
+    },
+    {
+      "target": "assets/minecraft/textures/item/magenta_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "12d796e37dbb7bdfc7274e20af5aafb727259c79f186a732149f2c1d5bf8180c"
+    },
+    {
+      "target": "assets/minecraft/textures/item/magenta_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "6e6b118e9c6c8178536559ea134ebd24fcdbaf51f3b30afea57caa11307a3b97"
+    },
+    {
+      "target": "assets/minecraft/textures/item/miner_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "fe167c965058bbaf1eba9477c684becc484ccf610d0e19397fe83350c52d66b3"
+    },
+    {
+      "target": "assets/minecraft/textures/item/mojang_banner_pattern.png",
+      "recipe": "banner-pattern-scroll-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "ba7b7ecc4f23bca43a78242913e34d21bd5a1aee666eb15b26eee8eb3787b4e6"
+    },
+    {
+      "target": "assets/minecraft/textures/item/mourner_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "bfd11fdde736aca4ca7d833c238462a29aa2f0e67f6dfb174a936842111318c7"
+    },
+    {
+      "target": "assets/minecraft/textures/item/music_disc_5.png",
+      "recipe": "music-disc-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "5fcd47ecb19275b7e34e96661689b5d6637da0a92d58b4a064a723b7b05d39f4"
+    },
+    {
+      "target": "assets/minecraft/textures/item/music_disc_otherside.png",
+      "recipe": "music-disc-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "d140c6fb07bb9ab44de59f7f2aa79f3dcaeb4bcd2151e8b647625dbd398e3254"
+    },
+    {
+      "target": "assets/minecraft/textures/item/music_disc_pigstep.png",
+      "recipe": "music-disc-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "9137dca60971f7907a8702d8cebe629b868af92b559c6a5e06bf06dcd1e2cbe9"
+    },
+    {
+      "target": "assets/minecraft/textures/item/music_disc_relic.png",
+      "recipe": "music-disc-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "f57cb0befd03717bd8e7026ba01ffedad35d870db8d9fb4919fa912cdf01cc2c"
+    },
+    {
+      "target": "assets/minecraft/textures/item/netherite_upgrade_smithing_template.png",
+      "recipe": "smithing-template-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "2348d6fc0d76045fa9df9500bcfdaaf741fc6aae44821498c7bb9c1ff52629cf"
+    },
+    {
+      "target": "assets/minecraft/textures/item/orange_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "97fb3d8e4922958cf84c111df393c872b5b7dc3dacb9e73a0a00e691d8b9ccb2"
+    },
+    {
+      "target": "assets/minecraft/textures/item/orange_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "447df4748d14b33918b1831705feee6f7336f82d31faaa3a9e6341d0359283e3"
+    },
+    {
+      "target": "assets/minecraft/textures/item/phantom_membrane.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "238b5545fa964c9e049b47b63c25a5ec7a948211182f25410b007551d598b667"
+    },
+    {
+      "target": "assets/minecraft/textures/item/piglin_banner_pattern.png",
+      "recipe": "banner-pattern-scroll-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "c24c6900773f33bf2950eb2b8cf438ac1c28dda621e0274211ccb94bbff7588a"
+    },
+    {
+      "target": "assets/minecraft/textures/item/pink_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "a321717d758b3bdb0cab9e862098424221273a3bdeb0d6594b72809ff9747f8c"
+    },
+    {
+      "target": "assets/minecraft/textures/item/pink_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "8c6dfd1858b3296dfce848b9f1409e161f05a05200f3a15a681f57fdf9ffd9ef"
+    },
+    {
+      "target": "assets/minecraft/textures/item/plenty_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "9bab0b04b520ca7beba108262bdc542a114fa4063c5ce85bfb63a3a0fad18e59"
+    },
+    {
+      "target": "assets/minecraft/textures/item/powder_snow_bucket.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "9cffe3cdffcf629ee00de3ac039cfd43b9a0b85e129ab4bd04e3843277641f3b"
+    },
+    {
+      "target": "assets/minecraft/textures/item/prize_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "3dba9daa77b032906c988057ff6b8f8982c4a4e77c056394a67c142f3093a89e"
+    },
+    {
+      "target": "assets/minecraft/textures/item/purple_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "155fbbd618c7ee541b765f4a854ff753fee5e2f2d1e657f72a48590541004117"
+    },
+    {
+      "target": "assets/minecraft/textures/item/purple_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "477791ee2ffeed0acbc0d860bf2ecdaa94978ba428e18700c3946dc588572e17"
+    },
+    {
+      "target": "assets/minecraft/textures/item/rabbit_hide.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "2d05e5eb39aa539140ceffb7c3d9a302e10cc00ab2114be5984bae3d93d63141"
+    },
+    {
+      "target": "assets/minecraft/textures/item/raiser_armor_trim_smithing_template.png",
+      "recipe": "smithing-template-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "fd7792a38ee378ffe1463b56c41363179b01c0c7be500265d3a5c05ceb780af1"
+    },
+    {
+      "target": "assets/minecraft/textures/item/recovery_compass.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "0492be74c625cdfbf45dc4bf17dfccb28182425da61a1c502bcc4c029c033768"
+    },
+    {
+      "target": "assets/minecraft/textures/item/red_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "7d413d1247504a3ee7a87dac19b1f5b4311c5342d884e1bff0879ef34d6dbe6d"
+    },
+    {
+      "target": "assets/minecraft/textures/item/red_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "3f58590780d891c7d420b3f03c66ecae716bae38bf79b9d0b19f4c5ad148b732"
+    },
+    {
+      "target": "assets/minecraft/textures/item/scute.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "9431536b43b63d9d41407c3bebe9bec3981c5280efb65f6769cb87e4d02fb20f"
+    },
+    {
+      "target": "assets/minecraft/textures/item/sea_lantern.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "bc52631f898e76b2aa2a5cd91035e8a793193279588a49d9a92485262348874f"
+    },
+    {
+      "target": "assets/minecraft/textures/item/shaper_armor_trim_smithing_template.png",
+      "recipe": "smithing-template-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "69313f09bf3013bf856e7781c675b2b79f8f0f15653a7088e40ab2f1ec7370ce"
+    },
+    {
+      "target": "assets/minecraft/textures/item/sheaf_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "2402921427b8adfc5f97b850ac30fe324b8d77528e580c6d37290751b5633624"
+    },
+    {
+      "target": "assets/minecraft/textures/item/shelter_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "beac83fc852d252139f831b438da7c98c4ececfde53422346ffd5eec3bdd6b1e"
+    },
+    {
+      "target": "assets/minecraft/textures/item/shield.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "baaa8b6870c2a416a81022a87501a13fe378df58bbbdcd66fd6a6cfe89aa6368"
+    },
+    {
+      "target": "assets/minecraft/textures/item/shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "0b1568f20cae0e783e3f3ab58720c63427292b0687dba31fc5c9730719d93926"
+    },
+    {
+      "target": "assets/minecraft/textures/item/skull_banner_pattern.png",
+      "recipe": "banner-pattern-scroll-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "01926b317b9e8fc2082fa85ba9c80ab7a1c7598ed2d8fcedd7c3a4dee0467999"
+    },
+    {
+      "target": "assets/minecraft/textures/item/skull_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "f6aec0111f00184ac0f89e561a084245f1ffeec70dc7d19a533fbacd45572291"
+    },
+    {
+      "target": "assets/minecraft/textures/item/snort_pottery_sherd.png",
+      "recipe": "pottery-sherd-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "6efaab0c40faa169cacf51488d9c516b3ca09171e64c55a8897dc10c5a20ea54"
+    },
+    {
+      "target": "assets/minecraft/textures/item/spectral_arrow.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "1527817a52a8ecf7d433b552c28b966c32fb88cb31a562bb3f52f8da68efe929"
+    },
+    {
+      "target": "assets/minecraft/textures/item/tadpole_bucket.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "3aa0eafc73c9b736f53a9eb038e1edf6a327827f21b1cd3b755c1f9931eeca80"
+    },
+    {
+      "target": "assets/minecraft/textures/item/tipped_arrow.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "75e54494bf767065d7837cc64dd60e946778ce084646cc565970981e6a0b2fd9"
+    },
+    {
+      "target": "assets/minecraft/textures/item/tooting_goat_horn.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "862993a2353d36b6636f103dfff13296d60ce8a43d817f1ede45d38bdc12f2a7"
+    },
+    {
+      "target": "assets/minecraft/textures/item/torch.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "b588c95c26c1831a1ba6fa950a9aff1921fc6f84406468484ef4b5ed69b91fd7"
+    },
+    {
+      "target": "assets/minecraft/textures/item/trial_key.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "61ca1e268396c25532273944494ac109c51c71ba6e70cca1d9d1260b91f2f2a1"
+    },
+    {
+      "target": "assets/minecraft/textures/item/trident.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "1eecb25b91ff4d50b4b12438d935e352075f9177301c9a67f24a02ce74f0d266"
+    },
+    {
+      "target": "assets/minecraft/textures/item/turtle_helmet.png",
+      "recipe": "bespoke-item-sprite-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "53e6b6779a563594324ffecbcde47f0700da5bf57f7a9c075c379b09b83528d7"
+    },
+    {
+      "target": "assets/minecraft/textures/item/white_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "8902d49f12b144295e928a95ee407f3e6142812e28025734474e694cb87e73f6"
+    },
+    {
+      "target": "assets/minecraft/textures/item/white_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "67b3bf29ee5763cd9d43e6b64e2c6b48fdaaded285842c8447bf8a25fd99c6a9"
+    },
+    {
+      "target": "assets/minecraft/textures/item/yellow_bed.png",
+      "recipe": "dyed-bed-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "ecfb5f79e7045bb10b31634971f4d476f4353e35ab9a8c41f48fdf9102c893e3"
+    },
+    {
+      "target": "assets/minecraft/textures/item/yellow_shulker_box.png",
+      "recipe": "dyed-shulker-item-v1",
+      "width": 16,
+      "height": 16,
+      "sha256": "e7a9b520d20ba9e8f6f837eeb58618f1073f7d6ac30174be667787f7652de0d7"
+    }
+  ]
+}

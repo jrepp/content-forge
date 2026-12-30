@@ -13,6 +13,7 @@ export function auditPack(root, queue = {entries:[]}) {
     const add = (code, target, detail) => issues.push({code, target, detail});
     function walk(dir, prefix) {
         for (const entry of readdirSync(dir, {withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))) {
+            if (entry.name === '.DS_Store') continue; // Finder's, not ours
             const target = `${prefix}/${entry.name}`;
             if (entry.isDirectory()) walk(join(dir,entry.name), target);
             else if (entry.isFile()) files.set(target, readFileSync(join(dir,entry.name)));

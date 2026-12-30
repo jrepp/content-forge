@@ -77,5 +77,5 @@ try {
 } finally {
     if (chrome) await chrome.close();
     await new Promise(resolve => server.close(resolve)); store.close();
-    rmSync(temporary, {recursive: true, force: true});
+    rmSync(temporary, {recursive: true, force: true, maxRetries: 20, retryDelay: 100}); // Chrome may still be writing its profile
 }
