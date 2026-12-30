@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync} from 'node:fs';
+import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {repoRoot} from '../config.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {WorkspaceSessions} from './sessions.mjs';
 import {createWorkspaceServer} from './server.mjs';
-import {launchChrome,until,delay} from './chrome.mjs';
+import {launchChrome,until,delay,removeProfile} from './chrome.mjs';
 
 const profile=mkdtempSync(join(tmpdir(),'forge-journey-'));
 const store=new WorkspaceStore({repoRoot,path:':memory:'});
@@ -269,5 +269,5 @@ try{
     if(page)console.error(await page.evaluate('document.querySelector("main").innerText.slice(0,500)'));
     throw error;
 }finally{
-    await chrome?.close();server.close();await server.shutdown();store.close();rmSync(profile,{recursive:true,force:true});
+    await chrome?.close();server.close();await server.shutdown();store.close();removeProfile(profile);
 }

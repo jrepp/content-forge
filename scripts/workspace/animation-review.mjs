@@ -9,7 +9,7 @@ import {WorkspaceStore} from './store.mjs';
 import {WorkspaceSessions} from './sessions.mjs';
 import {readEditorBuild} from './editor-build.mjs';
 import {createWorkspaceServer} from './server.mjs';
-import {launchChrome, until} from './chrome.mjs';
+import {launchChrome, until, removeProfile} from './chrome.mjs';
 import {capabilities} from './families.mjs';
 import {decodePNG, encodeAPNG} from '../../producers/raster/png.mjs';
 
@@ -90,7 +90,7 @@ export async function renderAnimationReview(store, {familyId = 'wizard', revisio
     } finally {
         if (chrome) await chrome.close();
         await new Promise(resolve => server.close(resolve)); renderStore.close();
-        rmSync(temporary, {recursive: true, force: true});
+        removeProfile(temporary);
     }
 }
 

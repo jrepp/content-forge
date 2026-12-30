@@ -7,7 +7,7 @@ import {decodePNG, encodePNG, encodeAPNG} from '../../producers/raster/png.mjs';
 import {containedPath, sha256} from '../asset-files.mjs';
 import {repoRoot} from '../config.mjs';
 import {selectContentPack} from '../content-packs.mjs';
-import {launchChrome, until} from './chrome.mjs';
+import {launchChrome, until, removeProfile} from './chrome.mjs';
 import {readEditorBuild} from './editor-build.mjs';
 import {label} from '../review/block-sheet.mjs';
 import {keyPlan,motionCues} from '../review/animation-keys.mjs';
@@ -259,7 +259,7 @@ export async function renderCharacterSheets(packId, id, directory, draft, {playb
     } finally {
         if (chrome) await chrome.close();
         if (server.listening) await new Promise(ready => server.close(ready));
-        rmSync(profile, {recursive:true, force:true});
+        removeProfile(profile);
         rmSync(staging, {recursive:true, force:true});
     }
 }

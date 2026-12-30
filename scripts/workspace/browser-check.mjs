@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync} from 'node:fs';
+import {mkdtempSync, readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
@@ -11,6 +11,7 @@ import {syncIndexedTargets} from '../db.mjs';
 import {encodePNG} from '../../producers/raster/png.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {createWorkspaceServer} from './server.mjs';
+import {removeProfile} from './chrome.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'forge-workspace-browser-'));
 const store = new WorkspaceStore({repoRoot, path: join(temporary, 'workspace.sqlite')});
@@ -137,5 +138,5 @@ try {
     ws?.close();
     if (browser) { browser.kill('SIGTERM'); await browserExit; }
     server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); store.close();
-    rmSync(temporary, {recursive: true, force: true, maxRetries: 20, retryDelay: 100}); // Chrome may still be writing its profile
+    removeProfile(temporary);
 }
