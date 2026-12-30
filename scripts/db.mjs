@@ -19,6 +19,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync, writeFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { loadConfig, repoRoot } from './config.mjs';
 import { evaluateQuality } from './quality-gate.mjs';
 import { containedPath, sha256 } from './asset-files.mjs';
@@ -220,16 +221,73 @@ function cmdRecordConversion(args) {
 	console.log(`recorded conversion: ${source} --${codec}--> ${target}`);
 }
 
-const [cmd, ...rest] = process.argv.slice(2);
-switch (cmd) {
-	case 'index': cmdIndex(); break;
-	case 'report': cmdReport(); break;
-	case 'gate': cmdGate(); break;
-	case 'list': cmdList(rest); break;
-	case 'approve': setStatus(rest[0], 'approved', rest); break;
-	case 'review': setStatus(rest[0], 'reviewed', rest); break;
-	case 'reject': setStatus(rest[0], 'rejected', rest); break;
-	case 'set-status': setStatus(rest[0], rest[1], rest.slice(2)); break;
-	case 'record-conversion': cmdRecordConversion(rest); break;
-	default: console.error('commands: index | report | list | approve | review | reject | set-status | record-conversion'); process.exit(2);
+export function syncIndexedTargets(lineageUpdates = {}, { outDir = loadConfig().outDir, root = repoRoot } = {}) {
+	const entries = Object.entries(lineageUpdates || {});
+	if (!entries.length) return { synced: 0 };
+	const dbDir = join(root, 'db');
+	mkdirSync(dbDir, { recursive: true });
+	const db = new DatabaseSync(join(dbDir, 'asset-index.db'));
+	db.exec('PRAGMA journal_mode=WAL;');
+	db.exec(SCHEMA);
+	try {
+		const fp = readJson(join(root, 'work', 'queue.json'), {}).fingerprint || null;
+		const reviews = readJson(join(dbDir, 'reviews.json'), {});
+		const upsert = db.prepare(`INSERT INTO assets (target,namespace,kind,category,name,status,producer,recipe,format,source,source_sha256,target_sha256,queue_fingerprint,updated_at)
+			VALUES (@target,@namespace,@kind,@category,@name,@status,@producer,@recipe,@format,@source,@source_sha256,@target_sha256,@queue_fingerprint,@updated_at)
+			ON CONFLICT(target) DO UPDATE SET
+			  status=excluded.status, producer=excluded.producer, recipe=excluded.recipe, format=excluded.format,
+			  source=COALESCE(excluded.source,source), source_sha256=COALESCE(excluded.source_sha256,source_sha256),
+			  target_sha256=excluded.target_sha256, updated_at=excluded.updated_at`);
+		db.exec('BEGIN');
+		let synced = 0;
+		for (const [target, meta] of entries) {
+			const abs = containedPath(outDir, target);
+			if (!existsSync(abs)) continue;
+			const targetSha = sha256(readFileSync(abs));
+			const rev = reviews[target];
+			// Preserve human approval ONLY if the byte SHA-256 still matches the approved digest
+			const status = rev && rev.status === 'approved' && rev.sha256 === targetSha
+				? 'approved'
+				: 'published';
+			upsert.run({
+				target,
+				...parseTarget(target),
+				status,
+				producer: meta.producer || 'retained-source',
+				recipe: meta.recipe || null,
+				source: meta.source || null,
+				source_sha256: meta.source_sha256 || null,
+				target_sha256: targetSha,
+				queue_fingerprint: fp,
+				updated_at: now()
+			});
+			synced++;
+		}
+		db.exec('COMMIT');
+		return { synced };
+	} catch (err) {
+		try { db.exec('ROLLBACK'); } catch {}
+		throw err;
+	} finally {
+		db.close();
+	}
+}
+
+export function rebuildAssetIndex() {
+	cmdIndex();
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+	const [cmd, ...rest] = process.argv.slice(2);
+	switch (cmd) {
+		case 'index': cmdIndex(); break;
+		case 'report': cmdReport(); break;
+		case 'list': cmdList(rest); break;
+		case 'approve': setStatus(rest[0], 'approved', rest); break;
+		case 'review': setStatus(rest[0], 'reviewed', rest); break;
+		case 'reject': setStatus(rest[0], 'rejected', rest); break;
+		case 'set-status': setStatus(rest[0], rest[1], rest.slice(2)); break;
+		case 'record-conversion': cmdRecordConversion(rest); break;
+		default: console.error('commands: index | report | list | approve | review | reject | set-status | record-conversion'); process.exit(2);
+	}
 }

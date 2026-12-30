@@ -1,0 +1,52 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+:root{--check:var(--checker-light);--dot:var(--checker-dark)}
+body{height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+main.forge-shell{max-width:none;width:100%;margin:0;height:100%;min-height:0;padding:12px;align-items:stretch;font-size:14px;gap:8px}
+
+.group,label,#frames{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+[data-bar]{padding-bottom:8px;border-bottom:1px solid var(--edge)}
+[data-bar] .group{gap:10px}
+[data-dock]{overflow:auto}
+[data-dock=left]{width:176px}
+[data-dock=right]{width:220px}
+[data-dock=left] label{margin-bottom:10px}
+.forge-shell h2,dialog h2{font:600 12px/1.5 system-ui;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
+h2:first-child,.forge-shell h2:first-child{margin-top:0}
+input{padding:6px;accent-color:var(--mint)}
+input[type=checkbox]{width:16px;height:16px;margin:0}
+input[type=range]{width:100px;padding:0}
+input[type=number]{width:64px}
+input[type=color]{width:48px;height:36px;padding:2px;cursor:pointer}
+#hex{font-family:monospace;width:88px}
+#tools{display:grid;gap:4px}
+#tools button{display:grid;grid-template-columns:20px 1fr auto;text-align:left;gap:8px;align-items:center}
+#tools svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linejoin:round}
+kbd{font-size:12px;color:var(--muted)}
+#palette{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:12px;max-height:190px;overflow:auto;padding:4px}
+#palette button{aspect-ratio:1;padding:0;border-radius:4px}
+#palette [aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+[data-stage]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:8px;min-height:0}
+#viewport{display:flex;overflow:auto;border-radius:8px;border:1px solid var(--edge);background:radial-gradient(var(--dot) 1px,transparent 1px) center/16px 16px}
+#surface{--step:1px;position:relative;margin:auto;flex:none;box-shadow:0 4px 24px var(--shadow);outline:1px solid var(--edge)}
+#surface,#frames canvas,#preview{background:repeating-conic-gradient(var(--check) 0 25%,var(--tile) 0 50%) 0 0/20px 20px}
+#paper{width:auto;touch-action:none;cursor:crosshair}
+#surface.grid:not(.fine):after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.4;background-image:linear-gradient(var(--edge) 1px,transparent 1px),linear-gradient(90deg,var(--edge) 1px,transparent 1px);background-size:var(--step) var(--step)}
+#preview{margin:auto;width:auto;max-height:144px}
+#frames{overflow:auto;flex-wrap:nowrap;padding:8px 4px 2px}
+#frames button{flex:none;display:flex;gap:6px;align-items:center;font:12px monospace}
+#frames canvas{width:48px;height:48px;object-fit:contain}
+#status{color:var(--mint)}
+dialog{background:var(--tile);border:1px solid var(--edge);border-radius:12px;color:var(--ink);max-width:320px}
+dialog::backdrop{background:var(--shadow);opacity:.7}
+form{display:grid;gap:12px}
+@media(max-width:900px){
+    body{display:block;height:auto}
+    main.forge-shell{height:auto;grid-template-areas:"bar" "left" "stage" "bottom" "right";padding:8px}
+    #tools,[data-dock=left]{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+    [data-dock=left] label{margin:0 6px}
+    [data-dock=left] h2,#tools kbd{display:none}
+    #tools button{display:flex;padding:6px}
+    [data-stage]{height:max(420px,65dvh)}
+    #palette{grid-template-columns:repeat(auto-fill,minmax(28px,1fr))}
+}
+@media(min-width:901px) and (max-height:620px){main.forge-shell{min-height:620px}}

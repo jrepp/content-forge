@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "B B",
+    " B "
+  ],
+  "key": {
+    "B": {
+      "item": "forge_smeltery:seared_brick"
+    }
+  },
+  "result": {
+    "item": "forge_smeltery:seared_faucet",
+    "count": 1
+  }
+}

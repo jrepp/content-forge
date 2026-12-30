@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "e2-forge-utilities-001",
+  "title": "Enigmatica 2 Stack · Forge Utilities (Chests, Builders, & Draconic)",
+  "description": "3D studio cohort for the forge_utilities pack covering tiered iron/crystal/obsidian chests, winged angel blocks, XP floor drains, void disposal bins, vector conveyors, and draconic energy cores.",
+  "entries": [
+    {
+      "id": "forge_utilities:iron_storage_chest",
+      "kind": "block",
+      "focus": "3D riveted silver iron chest box with protruding front brass latch.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_utilities:diamond_crystal_chest",
+      "kind": "block",
+      "focus": "3D cyan-diamond framed crystal vault chest with gold latch.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_utilities:obsidian_blast_chest",
+      "kind": "block",
+      "focus": "3D blast-proof dark obsidian storage chest with gilded trim.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_utilities:angel_block",
+      "kind": "block",
+      "focus": "3D floating gilded-obsidian cube flanked by angled white-and-gold feather wing plates.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_utilities:xp_drain_grate",
+      "kind": "block",
+      "focus": "3D top floor drain grate over recessed emerald-lime liquid XP basin.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_utilities:trash_void_can",
+      "kind": "block",
+      "focus": "3D stepped dark-steel disposal bin with overhanging fluted lid and handle.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_utilities:vector_plate",
+      "kind": "block",
+      "focus": "3D 2px low-profile dark-slate conveyor pad with luminous cyan directional chevrons.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_utilities:draconic_energy_core",
+      "kind": "block",
+      "focus": "3D fiery solar-orange draconic nucleus enclosed by orthogonal wyvern-purple stabilizer rings.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_utilities:builders_wand",
+      "kind": "item",
+      "focus": "Gilded Extra Utilities architect construction wand."
+    },
+    {
+      "id": "forge_utilities:angel_wing_ring",
+      "kind": "item",
+      "focus": "Golden flight bauble ring adorned with white feathered wings."
+    },
+    {
+      "id": "forge_utilities:draconium_ingot",
+      "kind": "item",
+      "focus": "Royal wyvern-purple metallic draconium ingot."
+    },
+    {
+      "id": "forge_utilities:awakened_draconium_ingot",
+      "kind": "item",
+      "focus": "Blazing solar-orange and gold awakened draconium ingot."
+    }
+  ]
+}

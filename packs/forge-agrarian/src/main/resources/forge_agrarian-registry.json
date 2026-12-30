@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "namespace": "forge_agrarian",
+  "blocks": [
+    {
+      "id": "apiary_hive",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "carpenter_bench",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "cooking_pot",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "essence_farmland",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "presser_vat",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seed_reprocessor",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "thermionic_fabricator",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "treated_wood_planks",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "treated_wood_slab",
+      "kind": "slab",
+      "baseBlock": "treated_wood_planks",
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "treated_wood_stairs",
+      "kind": "stairs",
+      "baseBlock": "treated_wood_planks",
+      "luminous": false,
+      "material": "wood"
+    }
+  ],
+  "items": [
+    "beeswax_comb",
+    "harvest_feast_stew",
+    "impregnated_stick",
+    "inferium_essence",
+    "propolis_drop",
+    "prudentium_essence",
+    "royal_jelly",
+    "seed_oil_bottle"
+  ]
+}

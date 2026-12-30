@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ICI",
+    "GSG",
+    "ICI"
+  ],
+  "key": {
+    "I": {
+      "item": "forge_machinery:steel_ingot"
+    },
+    "C": {
+      "item": "minecraft:copper_ingot"
+    },
+    "G": {
+      "item": "forge_machinery:bronze_gear"
+    },
+    "S": {
+      "item": "forge_machinery:steel_casing"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:electrolytic_separator",
+    "count": 1
+  }
+}

@@ -1,9 +1,10 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-function studies(panel,model,data,scope,params){
+ContentForge.register('motion',(api,{model,data,scope,params})=>{
+    const {root:panel,find:$}=api;
     const actors=data.items;
     panel.innerHTML=`<div class="between"><h2>Animation studies</h2><div class="row">
         <input type="search" id="studySearch" placeholder="Character or motion" aria-label="Find a study">
-        <label>Renderer <select id="rendererFilter" aria-label="Filter by renderer"><option value="">All renderers</option></select></label>
+        <label>Renderer <select data-domain="runtime" id="rendererFilter" aria-label="Filter by renderer"><option value="">All renderers</option></select></label>
         </div></div>
         <div class="row" id="motions"></div>
         <div class="row motionControls" role="group" aria-label="Synchronized playback">
@@ -40,7 +41,7 @@ function studies(panel,model,data,scope,params){
     renderer.value=params.get('renderer')||'';
     let page=Math.max(0,Math.floor(Number(params.get('page'))||0)),playing=false,frame=0,raf,lastTick=0;
     const period=2400;
-    const share=()=>history.replaceState(null,'',studioURL(scope,'motion',{...(exact?{motion:exact}:{q:search.value}),layout:grid?'grid':'strips',renderer:renderer.value,page:String(page)}));
+    const share=()=>api.navigate(studioURL(scope,'motion',{...(exact?{motion:exact}:{q:search.value}),layout:grid?'grid':'strips',renderer:renderer.value,page:String(page)}),true);
     function sync(){
         for(const line of panel.querySelectorAll('.studyLine[data-count]')){
             const idx=Math.min(+line.dataset.count-1,Math.floor(frame*Number(line.dataset.count)/1000));
@@ -74,11 +75,25 @@ function studies(panel,model,data,scope,params){
             strips.append(entry);
             for(const v of r.views){if(selected&&engine(v)!==selected)continue;
                 const line=document.createElement('div');line.className='studyLine';line.dataset.count=v.times.length;line.dataset.backend=v.backend;
-                line.innerHTML=`<small>${engine(v)}</small><div class="motionCurrent" aria-label="Current synchronized pose"><canvas width="180" height="180"></canvas></div><div class="poses">${v.times.map((t,i)=>
-                    `<a href="${esc(open({pose:i,track:'samples'}))}" aria-label="${engine(v)} · ${esc(time(v,i))}"><canvas width="144" height="144"></canvas></a>`).join('')}</div>`;
+                line.innerHTML=`<small>${engine(v)}</small><div class="motionCurrent cf-media-frame cf-media-cast" aria-label="Current synchronized pose"><canvas width="180" height="180"></canvas></div><div class="poses">${v.times.map((t,i)=>
+                    `<a class="cf-media-frame cf-media-cast" href="${esc(open({pose:i,track:'samples'}))}" aria-label="${engine(v)} · ${esc(time(v,i))}"><canvas width="144" height="144"></canvas></a>`).join('')}</div>`;
                 entry.append(line);
-                loadImage(imageURL(r,v)).then(img=>{line._image=img;line.querySelectorAll('.poses canvas').forEach((c,i)=>crop(c,img,v.backend,i));sync();})
-                    .catch(()=>line.replaceChildren(document.createTextNode(engine(v)+' preview unavailable · Refresh the study')));
+                const currentBox=line.querySelector('.motionCurrent');
+                const currentCtrl=api.ui.wireAssetMedia(currentBox,currentBox.querySelector('canvas'),{fallbackLabel:'Preview unavailable'});
+                const poseCtrls=[...line.querySelectorAll('.poses a')].map(poseLink=>
+                    api.ui.wireAssetMedia(poseLink,poseLink.querySelector('canvas'),{keepMediaOnError:true,fallbackLabel:'Unavailable'})
+                );
+                loadImage(imageURL(r,v)).then(img=>{
+                    if(api.signal.aborted||!line.isConnected)return;
+                    line._image=img;
+                    line.querySelectorAll('.poses canvas').forEach((c,i)=>crop(c,img,v.backend,i));
+                    currentCtrl.markReady();
+                    for(const c of poseCtrls)c.markReady();
+                    sync();
+                }).catch(()=>{
+                    if(!line.isConnected)return;
+                    line.replaceChildren(api.ui.loadState({state:'error',title:engine(v)+' preview unavailable',detail:'Refresh the study or re-render sheets.'}));
+                });
             }
         }
         const pages=$('#pages');pages.replaceChildren();
@@ -92,8 +107,7 @@ function studies(panel,model,data,scope,params){
     const tick=now=>{if(!playing)return;if(lastTick)frame=(frame+(now-lastTick)*1000/period)%1001;lastTick=now;sync();raf=requestAnimationFrame(tick);};
     play.onclick=()=>{playing=!playing;play.textContent=playing?'Pause all':'Play all';play.setAttribute('aria-pressed',String(playing));lastTick=0;if(playing)raf=requestAnimationFrame(tick);};
     scrub.oninput=()=>{stop();frame=+scrub.value;sync();};
-    const removalObserver=new MutationObserver(()=>{if(!panel.isConnected||panel.querySelector('#motionPlay')!==play){stop();removalObserver.disconnect();}});
-    removalObserver.observe(document.body,{childList:true,subtree:true});
+    api.cleanup(stop);
     function setLayout(){
         $('#strips').classList.toggle('compareGrid',grid);
         layout.setAttribute('aria-pressed',String(grid));
@@ -104,4 +118,4 @@ function studies(panel,model,data,scope,params){
     setLayout();
     search.oninput=()=>{exact='';page=0;share();draw();};renderer.onchange=()=>{page=0;share();draw();};
     draw();
-}
+});

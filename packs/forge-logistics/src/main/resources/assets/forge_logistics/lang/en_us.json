@@ -1,0 +1,15 @@
+{
+  "block.forge_logistics.me_controller": "ME Controller",
+  "block.forge_logistics.me_drive": "ME Drive",
+  "block.forge_logistics.crafting_terminal": "Crafting Terminal",
+  "block.forge_logistics.item_drawer_oak": "Oak Item Drawer",
+  "block.forge_logistics.compacting_drawer": "Compacting Drawer",
+  "block.forge_logistics.fluix_glass_cable": "Fluix Glass Cable",
+  "item.forge_logistics.certus_quartz_crystal": "Certus Quartz Crystal",
+  "item.forge_logistics.fluix_crystal": "Fluix Crystal",
+  "item.forge_logistics.logic_processor": "Logic Processor",
+  "item.forge_logistics.engineering_processor": "Engineering Processor",
+  "item.forge_logistics.storage_cell_1k": "1k Storage Cell",
+  "item.forge_logistics.storage_cell_4k": "4k Storage Cell",
+  "itemGroup.forge_logistics.main": "Forge Logistics"
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IEI",
+    "C C",
+    "IEI"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "E": {
+      "item": "forge_logistics:engineering_processor"
+    },
+    "C": {
+      "item": "forge_logistics:fluix_glass_cable"
+    }
+  },
+  "result": {
+    "item": "forge_logistics:me_drive",
+    "count": 1
+  }
+}

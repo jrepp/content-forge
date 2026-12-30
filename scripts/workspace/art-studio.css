@@ -12,3 +12,4 @@
 .art-palette{display:flex;gap:4px;flex-wrap:wrap}
 .art-palette span{width:20px;height:20px;border-radius:10px;border:1px solid var(--muted)}
 .art-more{margin:16px 0}
+.art-tile .paint-link{margin-top:8px;color:var(--mint);font-size:14px}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_machinery:block/steel_casing"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_machinery:steel_ingot",
+      "required": false
+    },
+    {
+      "id": "forge_smeltery:steel_ingot",
+      "required": false
+    }
+  ]
+}

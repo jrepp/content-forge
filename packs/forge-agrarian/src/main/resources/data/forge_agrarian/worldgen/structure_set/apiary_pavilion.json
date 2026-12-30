@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "forge_agrarian:apiary_pavilion",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 30,
+    "separation": 11,
+    "salt": 841206
+  }
+}

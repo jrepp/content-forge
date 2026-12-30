@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {tokenCss} from '../../scripts/workspace/design-tokens.mjs';
 import {CharacterReview} from '../../scripts/workspace/character-review.mjs';
 import {repoRoot} from '../../scripts/config.mjs';
 
@@ -40,7 +41,7 @@ writeFileSync(new URL('sample.json',import.meta.url),JSON.stringify(data)+'\n');
 const read=name=>readFileSync(new URL(name,import.meta.url),'utf8');
 const dest=join(repoRoot,'work/reviews/animation-journey');
 mkdirSync(dest,{recursive:true});
-const page=read('index.html').replace('/* style */',()=>read('journey.css')).replace('/* data */{}',()=>JSON.stringify(data)).replace('/* interaction */',()=>read('../../scripts/workspace/journey-map.js')+read('journey.js'));
+const page=read('index.html').replace('/* style */',()=>tokenCss({standalone:true})+read('journey.css')).replace('/* data */{}',()=>JSON.stringify(data)).replace('/* interaction */',()=>read('../../scripts/workspace/journey-map.js')+read('journey.js'));
 writeFileSync(join(dest,'index.html'),page);
 writeFileSync(join(dest,'map.html'),page.replace('data-start="start"','data-start="map"'));
 console.log(dest);

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "UDS",
+    "CRC"
+  ],
+  "key": {
+    "C": {
+      "item": "forge_reactors:reactor_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone"
+    },
+    "U": {
+      "item": "forge_reactors:uranium_ingot"
+    },
+    "D": {
+      "item": "forge_reactors:dimensional_shard"
+    },
+    "S": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:reactor_controller",
+    "count": 1
+  }
+}

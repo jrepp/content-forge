@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "bespoke-sherds-discs",
+  "title": "Bespoke raster upgrades · Pottery sherds, discs, & templates",
+  "description": "3D studio cohort comparing unified terracotta pottery sherd reliefs, vinyl music discs, banner scrolls, and smithing templates.",
+  "entries": [
+    {
+      "id": "minecraft:heart_pottery_sherd",
+      "kind": "item",
+      "focus": "Items-A terracotta shard base with high-contrast heart relief."
+    },
+    {
+      "id": "minecraft:angler_pottery_sherd",
+      "kind": "item",
+      "focus": "Items-A terracotta shard base with fishhook relief."
+    },
+    {
+      "id": "minecraft:miner_pottery_sherd",
+      "kind": "item",
+      "focus": "Remediated Items-B terracotta shard matching Items-A palette with pickaxe relief."
+    },
+    {
+      "id": "minecraft:prize_pottery_sherd",
+      "kind": "item",
+      "focus": "Remediated Items-B terracotta shard with faceted diamond relief."
+    },
+    {
+      "id": "minecraft:skull_pottery_sherd",
+      "kind": "item",
+      "focus": "Remediated Items-B terracotta shard with cranium and eye-socket relief."
+    },
+    {
+      "id": "minecraft:snort_pottery_sherd",
+      "kind": "item",
+      "focus": "Remediated Items-B terracotta shard with sniffer profile strictly inside unbroken rim."
+    },
+    {
+      "id": "minecraft:music_disc_5",
+      "kind": "item",
+      "focus": "Dark sculk vinyl record with glowing cyan core."
+    },
+    {
+      "id": "minecraft:music_disc_pigstep",
+      "kind": "item",
+      "focus": "Crimson netherrack vinyl record with gold label."
+    },
+    {
+      "id": "minecraft:music_disc_otherside",
+      "kind": "item",
+      "focus": "Charcoal vinyl record with emerald-and-sky-blue ring."
+    },
+    {
+      "id": "minecraft:netherite_upgrade_smithing_template",
+      "kind": "item",
+      "focus": "Dark netherrack tablet inlaid with crimson upgrade arrow."
+    },
+    {
+      "id": "minecraft:creeper_banner_pattern",
+      "kind": "item",
+      "focus": "Rolled parchment scroll stamped with dark ink creeper emblem."
+    },
+    {
+      "id": "minecraft:sea_lantern",
+      "kind": "item",
+      "focus": "Remediated isometric 3D prismarine-and-aqua sea lantern icon."
+    }
+  ]
+}

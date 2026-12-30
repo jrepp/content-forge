@@ -1,0 +1,19 @@
+{
+  "block.forge_utilities.iron_storage_chest": "Iron Storage Chest",
+  "block.forge_utilities.diamond_crystal_chest": "Diamond Crystal Chest",
+  "block.forge_utilities.obsidian_blast_chest": "Obsidian Blast Chest",
+  "block.forge_utilities.angel_block": "Angel Block",
+  "block.forge_utilities.xp_drain_grate": "XP Drain Grate",
+  "block.forge_utilities.trash_void_can": "Trash Void Can",
+  "block.forge_utilities.vector_plate": "Vector Plate",
+  "block.forge_utilities.draconic_energy_core": "Draconic Energy Core",
+  "item.forge_utilities.builders_wand": "Builder's Wand",
+  "item.forge_utilities.angel_wing_ring": "Angel Wing Ring",
+  "item.forge_utilities.golden_lasso": "Golden Lasso",
+  "item.forge_utilities.ender_pouch": "Ender Pouch",
+  "item.forge_utilities.xp_tome": "XP Tome",
+  "item.forge_utilities.draconium_ingot": "Draconium Ingot",
+  "item.forge_utilities.awakened_draconium_ingot": "Awakened Draconium Ingot",
+  "item.forge_utilities.wyvern_flux_capacitor": "Wyvern Flux Capacitor",
+  "itemGroup.forge_utilities.main": "Forge Utilities"
+}

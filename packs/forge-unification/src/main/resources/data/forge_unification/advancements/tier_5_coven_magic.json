@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:tier_2_masonry_worldgen",
+  "display": {
+    "icon": {
+      "item": "forge_unification:chapter_seal_magic"
+    },
+    "title": {
+      "text": "Chapter V: Coven Magic"
+    },
+    "description": {
+      "text": "Confront the seven witch tiers and attune arcane reagents."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_magic_seal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:chapter_seal_magic"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GFG",
+    " S ",
+    "SSS"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "F": {
+      "item": "forge_unification:unification_tuning_fork"
+    },
+    "S": {
+      "item": "forge_unification:guild_stone_bricks"
+    }
+  },
+  "result": {
+    "item": "forge_unification:unification_pedestal",
+    "count": 1
+  }
+}

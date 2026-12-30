@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_cybernetics:block/rocket_launch_pad"
+    }
+  }
+}

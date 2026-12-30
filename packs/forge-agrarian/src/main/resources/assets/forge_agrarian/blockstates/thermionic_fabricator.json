@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_agrarian:block/thermionic_fabricator"
+    },
+    "facing=east": {
+      "model": "forge_agrarian:block/thermionic_fabricator",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_agrarian:block/thermionic_fabricator",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_agrarian:block/thermionic_fabricator",
+      "y": 270
+    }
+  }
+}

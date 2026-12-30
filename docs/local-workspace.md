@@ -19,18 +19,33 @@ npm run workspace                         # http://127.0.0.1:8767
 
 The server prints a one-time author access token, valid for 15 minutes. Paste it
 into the sign-in form. Login creates a 12-hour HttpOnly, same-site session.
-Separate author/reviewer identities share the durable workspace database.
-Create a reviewer invitation from another terminal:
+
+For solo local loopback development without expiring tokens, enable the durable
+passwordless local dev override (stored in ignored `.forge-workspace/dev-access.json`
+or `"workspace": {"devAuth": true}` in `forge.config.json`, or `FORGE_DEV_AUTH=1`):
+
+```sh
+node scripts/workspace.mjs dev-access --mode enable --author "Author name" --role author
+npm run workspace                         # opens directly without token prompts
+```
+
+When active on `127.0.0.1`, open **Team / Role & access** in the workspace header
+to switch in one click between `Author` (`local-dev-operator`) and `Reviewer`
+(`local-dev-reviewer`) or toggle one-time token mode back on. Hosted HTTPS (`access`)
+deployments reject `localDev` overrides.
+Separate author, reviewer, and CLI/HTTP agent identities share the durable workspace database.
+Create a browser reviewer invitation or a headless agent Bearer token from another terminal:
 
 ```sh
 node scripts/workspace.mjs invite --author "Reviewer name" --role reviewer
+node scripts/workspace.mjs agent-token --author "Generation Agent" --role author --hours 168
 node scripts/workspace.mjs renew --person PERSON_ID
 node scripts/workspace.mjs revoke-person --person PERSON_ID
 ```
 
-Renewal replaces unused invitations for the same identity and preserves its assignments. Invitations are single-use and stored as hashes. Use a separate browser profile
-for the reviewer during a two-person demonstration. Revoked identities lose
-access to the catalog, downloads, editor actions, and review/build operations.
+Browser invitations are single-use (`12h` HttpOnly cookie); agent tokens (`cf_...`)
+authenticate headless scripts via `Authorization: Bearer <token>` without sharing
+browser cookies, and can be revoked independently at any time.
 The operator manages invitations locally; this server binds only to loopback.
 Public DNS, fleet deployment, and organization SSO are separate hosting work.
 
@@ -239,7 +254,34 @@ with your grading evidence. Imports must run against the catalog that exported
 the batch. Existing `db/reviews.json`, design properties, consumer evidence, and
 approval records remain independent.
 
+## Pixel painter
+
+Open **Pixel painter** at `/paint` or choose **Paint copy** on a texture.
+Try the animated example or choose **New** for a transparent canvas.
+Draw with the pencil (B), erase (E or right-click), sample (I or Alt-click)
+and fill (G). The line (L), rectangle (R) and ellipse (O) tools preview
+while dragging. Pixel perfect removes extra corners from 1 px pencil strokes.
+
+Add or duplicate a frame, then turn on **Previous** or **Next** to trace
+the adjacent poses. Use the opacity slider to adjust the ghosts. Left and
+right arrows step through frames. Playback and export hide the ghosts.
+**Export PNG** saves the current frame. **Sprite sheet** saves one horizontal
+strip. **Save project** preserves frames, palette and speed in a JSON file.
+**Open** accepts a project or a PNG. A PNG opens as a single frame.
+
+The painter keeps one IndexedDB draft for the standalone page and one per
+pack and texture in this browser profile. New and Open replace the current
+draft. Download a project before switching work or clearing site data.
+Anyone using the same browser profile and origin can see these drafts.
+The editor accepts up to 64 frames, 2048 pixels per side and 1,048,576
+pixels across the project. Editing and downloading leave pack files,
+retained source revisions and grading records unchanged.
+
 ## Pack studios and animation studies
+
+The [shared tool shell](workspace-tools.md) remembers collapsed panels on
+this browser. Toggle a panel in the top bar to regain space without
+losing the selection.
 
 Start at `/`. Select a content pack to keep its namespace, asset types,
 characters and modpack memberships together. Choose **All packs** to
@@ -280,3 +322,14 @@ drafts and historical versions stay private. A matching local render on the
 host takes precedence over the release snapshot. Stale sources and invalid
 exports cannot become current evidence. Playback files do not count as
 review decisions or client validation.
+
+### Biome vistas
+
+Open [Vistas](http://127.0.0.1:8767/#area=stack&sub=vistas) to review the six Enigmatica 2 corners captured in Minosoft with Bliss. The gallery reads installed evidence under `work/vista-stage5` through `work/vista-stage8`. It does not require a running game. Stage 8 is the development baseline. The source layouts in [Studio corners](http://127.0.0.1:8767/#area=stack&sub=corners) have their own diagnostics.
+
+- Use the arrow keys or thumbnails to change scenes. The URL records the scene, time, camera and comparison stage.
+- Play cycles through the four wide shots. Close shots cover midday and midnight. Sunrise and sunset switch to wide.
+- Compare splits the frame with an earlier stage. Drag the divider or focus it and press the arrow keys. Zoom doubles the image and lets you drag to pan.
+- The three links below the scene open full-resolution sheets. The camera changes by 4° between the earlier and current mill close-ups.
+
+Use `node scripts/forge.mjs query corners --stage vista-stage8` to recompute the staged diagnostics. The gallery displays the saved audit and development grade. Human release approval remains separate.

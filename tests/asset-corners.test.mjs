@@ -1,0 +1,232 @@
+// Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, rmSync, existsSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {loadConfig} from '../scripts/config.mjs';
+import {catalogOptions} from '../scripts/content-packs.mjs';
+import {parseForgeRef} from '../scripts/domain.js';
+import {resolveCohort} from '../scripts/review/resolve.mjs';
+import {WorkspaceStore} from '../scripts/workspace/store.mjs';
+import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
+import {
+    CORNER_SIZE_PRESETS,
+    assembleCornerPlacements,
+    assembleBiomeVistaPlacements,
+    cornerPackRoots,
+    evaluateCornerDiagnostics,
+    synthesizeCornerFromSelection
+} from '../scripts/workspace/asset-corners.mjs';
+import {
+    inspectDomainEntity,
+    queryDomainEntities,
+    executeDomainCommand
+} from '../scripts/workspace/domain-service.mjs';
+
+test('parseForgeRef recognizes corner shorthands and resolveCohort resolves multi-block corner views', () => {
+    const r1 = parseForgeRef('corner:corner-foundry-smeltery');
+    const r2 = parseForgeRef('corner-nether-crimson');
+    assert.equal(r1.kind, 'corner');
+    assert.equal(r1.uri, 'forge:corner/corner-foundry-smeltery');
+    assert.equal(r2.kind, 'corner');
+    assert.equal(r2.cornerId, 'corner-nether-crimson');
+
+    const cfg = loadConfig();
+    const roots = cornerPackRoots(cfg.repoRoot, cfg.outDir);
+    const resolved = resolveCohort({
+        schema: 1,
+        id: 'test-corner-unit',
+        entries: [{
+            id: 'mini-corner',
+            kind: 'corner',
+            placements: [
+                {pos: [0, 0, 0], id: 'minecraft:deepslate_bricks'},
+                {pos: [1, 0, 0], id: 'forge_machinery:steel_casing'},
+                {pos: [1, 1, 0], id: 'forge_machinery:steel_casing_stairs', properties: {facing: 'south', half: 'bottom', shape: 'straight'}},
+                {pos: [0, 1.28, 0], id: 'forge_machinery:bronze_gear', kind: 'item'}
+            ]
+        }]
+    }, roots);
+
+    assert.equal(resolved.entries.length, 1);
+    const entry = resolved.entries[0];
+    assert.deepEqual(entry.issues, []);
+    assert.ok(entry.views.length >= 2);
+    assert.equal(entry.views[0].label, 'Assembled corner');
+    assert.equal(entry.views.at(-1).label, 'Exploded seams');
+
+    // Verify repaired manifold steel_casing_stairs has 0 internal-buried-face and 0 bug findings
+    const diag = evaluateCornerDiagnostics({
+        id: 'mini-corner',
+        placements: [
+            {pos: [0, 0, 0], id: 'minecraft:deepslate_bricks'},
+            {pos: [1, 0, 0], id: 'forge_machinery:steel_casing'},
+            {pos: [1, 1, 0], id: 'forge_machinery:steel_casing_stairs', properties: {facing: 'south', half: 'bottom', shape: 'straight'}},
+            {pos: [0, 1.28, 0], id: 'forge_machinery:bronze_gear', kind: 'item'}
+        ]
+    }, entry, {repoRoot: cfg.repoRoot, outDir: cfg.outDir});
+
+    assert.equal(diag.counts.bug, 0);
+    assert.ok(!diag.findings.some(f => f.code === 'internal-buried-face'));
+    assert.ok(!diag.findings.some(f => f.code === 'cutout-sprite-on-full-cube'));
+});
+
+test('corner domain queries, inspection, custom selection synthesis, and campfire/chain bug fixes hold', async () => {
+    const config = loadConfig();
+    const tempDir = mkdtempSync(join(tmpdir(), 'forge-corners-test-'));
+    const store = new WorkspaceStore({repoRoot: config.repoRoot, path: join(tempDir, 'workspace.sqlite')});
+    const catalogs = new Map();
+    const packConfig = {repoRoot: config.repoRoot, outDir: config.outDir};
+    const scopedAssets = (id = 'core') => {
+        if (catalogs.has(id)) return catalogs.get(id);
+        const cat = new AssetCatalog(catalogOptions(packConfig, id));
+        catalogs.set(id, cat);
+        return cat;
+    };
+    const ctx = {
+        repoRoot: config.repoRoot,
+        outDir: config.outDir,
+        packConfig,
+        runtimeConfig: config,
+        store,
+        scopedAssets,
+        actor: {name: 'Corner Tester', role: 'author'}
+    };
+
+    try {
+        const list = queryDomainEntities('corners', {}, ctx);
+        assert.ok(list.total >= 30, `Expected at least 30 corners across 5 suites, got ${list.total}`);
+
+        // Verify 1x, 2x, 3x, 4x size presets & multi-size placement generators
+        assert.deepEqual(Object.keys(CORNER_SIZE_PRESETS), ['1x', '2x', '3x', '4x']);
+        const p1 = assembleCornerPlacements({size: '1x'});
+        const p2 = assembleCornerPlacements({size: '2x'});
+        const p3 = assembleBiomeVistaPlacements({size: '3x'});
+        const p4 = assembleBiomeVistaPlacements({size: '4x'});
+        assert.ok(p2.length > p1.length * 2, `Expected 2x corner (${p2.length}) > 2 * 1x corner (${p1.length})`);
+        assert.ok(p3.length >= 300, `Expected 3x biome vista >= 300 placements, got ${p3.length}`);
+        assert.ok(p4.length >= 600 && p4.length <= 1536, `Expected 4x biome vista in [600..1536] placements, got ${p4.length}`);
+
+        // Verify Suite 005 3x-4x Grand Biome Vistas exist and core vistas have 0 geometry bugs
+        const vistaSuite = queryDomainEntities('corners', {suite: 'asset-corners-005'}, ctx);
+        assert.equal(vistaSuite.total, 6);
+        const cherryVista = vistaSuite.items.find(c => c.id === 'corner-vista-cherry-bamboo-valley');
+        assert.ok(cherryVista);
+        assert.equal(cherryVista.size, '4x');
+        assert.equal(cherryVista.dimensions[0], 16);
+        assert.equal(cherryVista.dimensions[2], 16);
+        assert.equal(cherryVista.diagnostics.counts.bug, 0);
+
+        const lushVista = vistaSuite.items.find(c => c.id === 'corner-vista-lush-azalea-karst');
+        assert.ok(lushVista);
+        for (const vista of vistaSuite.items) {
+            for (const block of vista.placements.filter(p => p.role === 'focal' && p.id.startsWith('minecraft:'))) {
+                const directional = ['minecraft:amethyst_cluster', 'minecraft:campfire', 'minecraft:soul_campfire', 'minecraft:decorated_pot'].includes(block.id);
+                assert.equal(Boolean(block.properties?.facing), directional, block.id);
+            }
+        }
+        const glacier = vistaSuite.items.find(c => c.id === 'corner-vista-ashen-winter-glacier');
+        const snow = glacier.placements.filter(p => p.id === 'minecraft:snow');
+        assert.ok(snow.length > 10);
+        for (const {pos:[x,y,z],properties} of snow) {
+            assert.ok(['1','2','3'].includes(properties.layers));
+            assert.ok(glacier.placements.some(p => ['minecraft:spruce_leaves','minecraft:packed_ice'].includes(p.id) && p.pos.join() === [x,y-1,z].join()));
+        }
+        assert.ok(snow.some(p => p.pos[1] >= 10), 'snow-capped glacier pinnacle');
+        assert.ok(cherryVista.placements.some(p => p.id === 'minecraft:dark_prismarine_slab'));
+        assert.ok(lushVista.placements.filter(p => p.id === 'minecraft:amethyst_cluster').length >= 8);
+        const millstream = vistaSuite.items.find(c => c.id === 'corner-vista-lantern-road-millstream');
+        assert.ok(millstream.placements.some(p => p.id === 'lantern_road:round_window'));
+        for (const {placements,dimensions} of vistaSuite.items) {
+            const blocks = placements.filter(p => p.kind === 'block');
+            assert.equal(blocks.length, new Set(blocks.map(p => p.pos.join())).size);
+            assert.ok(blocks.every(p => p.pos.every((n,axis) => Number.isInteger(n) && n >= 0 && n < dimensions[axis])));
+        }
+        const wheel = millstream.placements.filter(p => p.id.startsWith('lantern_road:wheel_') && p.pos[2] === 3);
+        assert.equal(wheel.length, 9);
+        assert.equal(new Set(wheel.map(p => p.pos.join())).size, 9);
+        assert.equal(wheel.filter(p => p.id.endsWith('_hub')).length, 1);
+        for (const {placements} of vistaSuite.items) {
+            const deck = placements.filter(p => p.role === 'slab');
+            assert.equal(new Set(deck.map(p => p.pos[0])).size, 2);
+            assert.ok(deck.length >= 10);
+            assert.ok(!placements.some(p => p.role === 'light' && p.pos[0] === 1 && p.pos[2] === 1));
+        }
+        assert.equal(lushVista.size, '3x');
+        assert.equal(lushVista.dimensions[0], 12);
+        assert.equal(lushVista.diagnostics.counts.bug, 0);
+
+        // Verify dynamic size override scales a 1x corner up to 2x on demand
+        const resizedAudit = await executeDomainCommand({
+            command: 'corner.audit',
+            selection: ['corner:corner-foundry-smeltery'],
+            params: {size: '2x'}
+        }, ctx);
+        assert.equal(resizedAudit.result.corners[0].size, '2x');
+        assert.equal(resizedAudit.result.corners[0].dimensions[0], 8);
+        assert.equal(resizedAudit.result.corners[0].diagnostics.counts.bug, 0);
+
+        const foundry = list.items.find(c => c.id === 'corner-foundry-smeltery');
+        assert.ok(foundry);
+        assert.equal(foundry.diagnostics.counts.bug, 0);
+        assert.ok(foundry.proofs.assembledPng, 'Expected Default assembled.png proof');
+        assert.ok(foundry.proofs.assembledBlissPng, 'Expected Bliss assembled-bliss.png proof');
+        assert.ok(foundry.proofs.cutawayPng, 'Expected Default cutaway.png proof');
+        assert.ok(foundry.proofs.cutawayBlissPng, 'Expected Bliss cutaway-bliss.png proof');
+        assert.ok(foundry.proofs.webglReviewUrl, 'Expected Default Three.js WebGL review URL');
+        assert.ok(foundry.proofs.webglBlissReviewUrl?.includes('renderer=bliss'), 'Expected Bliss Three.js WebGL review URL');
+        assert.notDeepEqual(
+            existsSync(join(config.repoRoot, foundry.proofs.assembledPng)),
+            false
+        );
+
+        const nether = list.items.find(c => c.id === 'corner-nether-crimson');
+        assert.ok(nether);
+        assert.equal(nether.diagnostics.counts.bug, 0);
+        assert.ok(!nether.diagnostics.findings.some(f => f.code === 'cutout-sprite-on-full-cube'), 'minecraft:chain should use crossed geometry, not full cube');
+
+        const marsh = list.items.find(c => c.id === 'corner-seven-kettles-marsh');
+        assert.ok(marsh);
+        assert.ok(!marsh.diagnostics.findings.some(f => f.target === 'minecraft:campfire' && f.code === 'coplanar-z-fighting'), 'minecraft:campfire coplanar Z-fighting should be resolved');
+
+        for (const c of list.items.filter(x => x.suiteId === 'asset-corners-001' || x.suiteId === 'asset-corners-002')) {
+            assert.equal(c.diagnostics.counts.bug, 0, `Expected 0 geometry bugs on ${c.id}`);
+        }
+
+        const inspected = await inspectDomainEntity('corner:corner-foundry-smeltery', ctx);
+        assert.equal(inspected.ref.kind, 'corner');
+        assert.ok(inspected.journey);
+
+        // Synthesize an ad-hoc 3x biome vista corner from a world-biome selection
+        const biomeSynth = synthesizeCornerFromSelection(ctx, {
+            selection: ['biome:seven_kettles:desecrated_swamp'],
+            id: 'corner-test-biome-vista'
+        });
+        assert.equal(biomeSynth.size, '3x');
+        assert.equal(biomeSynth.kind, 'biome-vista');
+        assert.ok(biomeSynth.placements.length >= 300);
+
+        // Synthesize an ad-hoc 2x architectural corner from a world-scene selection
+        const synth = synthesizeCornerFromSelection(ctx, {
+            selection: ['scene:forge_machinery:foundry_outpost'],
+            id: 'corner-test-synth',
+            size: '2x'
+        });
+        assert.equal(synth.id, 'corner-test-synth');
+        assert.equal(synth.size, '2x');
+        assert.ok(synth.placements.length >= 60);
+
+        const composed = await executeDomainCommand({
+            command: 'corner.compose',
+            selection: ['corner:corner-foundry-smeltery'],
+            params: {webgl: 'false', save: 'false'}
+        }, ctx);
+        assert.equal(composed.result.corners.length, 1);
+        assert.ok(existsSync(join(config.repoRoot, 'work/corners/corner-foundry-smeltery/assembled.png')));
+    } finally {
+        for (const cat of catalogs.values()) cat.close();
+        store.close();
+        rmSync(tempDir, {recursive: true, force: true});
+    }
+});

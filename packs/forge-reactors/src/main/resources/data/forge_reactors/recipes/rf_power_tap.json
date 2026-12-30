@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CRC",
+    "KDK",
+    "CRC"
+  ],
+  "key": {
+    "C": {
+      "item": "forge_reactors:reactor_casing"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "K": {
+      "item": "minecraft:copper_ingot"
+    },
+    "D": {
+      "item": "forge_reactors:cyanite_reprocessed_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:rf_power_tap",
+    "count": 1
+  }
+}

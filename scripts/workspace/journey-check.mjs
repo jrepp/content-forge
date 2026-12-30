@@ -77,6 +77,10 @@ try{
     await wait('form');
     const login=value=>e('document.querySelector("input").value='+JSON.stringify(value)+'; document.querySelector("form").requestSubmit()');
     await login('invalid');await delay(150);assert.match(await e('document.querySelector("form p").innerText'),/expired/);
+    await click('[aria-label="Toggle token visibility"]');
+    assert.equal(await e('document.querySelector("#cf-workspace-token").type'),'text');
+    await e('(()=>{const el=document.querySelector("#cf-workspace-token");el.value="typing";el.dispatchEvent(new Event("input"))})()');
+    assert.equal(await e('document.querySelector("form p").hidden'),true);
     await login(token);await wait('#play:enabled');
     assert.equal(await e('document.querySelector("#position").textContent'),'4 / 8');
     assert.equal(await e('!!document.querySelector("[data-engine]")'),false);
@@ -116,6 +120,11 @@ try{
     assert.equal(await e('!!document.querySelector("[data-engine=minosoft]")'),false);
     await go('world');await wait('.cards');
     assert.match(await e('document.querySelector(".cards").textContent'),/Placement settings/);
+    assert.equal(await e('document.querySelector("#teamInvites").hidden'),false);
+    await click('#teamInvites');await wait('#cf-team-dialog[open]');
+    await e('(()=>{const i=document.querySelector("#cf-team-dialog form input");i.value="Test Collaborator";i.dispatchEvent(new Event("input"));document.querySelector("#cf-team-dialog form").requestSubmit()})()');
+    await until(()=>e('document.querySelector("#cf-team-dialog").textContent.includes("One-time invite for Test Collaborator")'),'team invite created',60);
+    await e('document.querySelector("#cf-team-dialog").close()');
     const renewal=sessions.renew(reviewer);
     await e('request("/api/login",{token:'+JSON.stringify(renewal.token)+'}).then(()=>true)');
     await go('filter=Mine');await click('.queue-item');await wait('aside .banner');
@@ -156,7 +165,12 @@ try{
         }
     }
     await send('Page.navigate',{url:new URL('/',url).href});
-    await wait('.cast a');
+    await wait('#studioNav .row');await wait('.cast a');
+    // Recheck after the lazy contact sheets acquire their intrinsic widths.
+    await e(`Promise.all(Array.from(document.querySelectorAll('#collections img'),img=>{
+        img.loading='eager';
+        return img.decode().catch(()=>null);
+    }))`);
     assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
     assert.equal(await e('!!document.querySelector("#importer, #wizard, .map")'),false);
     assert.ok(await e('!!document.querySelector("#collections a[href*=structures]")'));
@@ -201,15 +215,55 @@ try{
     await click('.art-tile input');await click('.art-tile:nth-child(2) input');await click('.art-compare');
     await until(()=>e("document.querySelectorAll('.art-palette span').length>=2&&document.querySelectorAll('.art-compare-card').length===2"),'texture comparison',90);
     assert.match(await e("$('.art-dim').textContent"),/px/);
+    assert.equal(await e("document.querySelector('[data-selection]').textContent"),'2 selected');
+    await click('[aria-controls=studioNav]');
+    assert.ok(await e("$('#studioNav').hidden"));
+    await click('[aria-controls=studioNav]');
+    assert.equal(await e("document.querySelectorAll('.art-tile input:checked').length"),2);
     await click('#studioNav a[href*="area=quality"]');await wait('#focus a[href*=ungraded]');
     await click('.reviewFilters a[href*="status=Partial"]');await wait('.triageRow');
     assert.ok(await e("[...document.querySelectorAll('.triageRow')].every(a=>a.textContent.includes('Partial'))"));
+    await click('#studioNav a[href*="area=stack"]');await wait('.stack-kpis');
+    await click('#studioNav a[href="\\/#studio=&area=stack"]');await wait('[data-sub=parity][aria-current=page]');
+    assert.match(await e("$('#focus').textContent"),/Enigmatica 2 1\.79/);
+    await click('[data-trace-pkg="seven_kettles"]');await wait('[data-sub=deps][aria-current=page]');
+    assert.match(await e("$('#stackStage').textContent"),/Requires ·/);
+    await click('[data-sub=packages]');await wait('#pickPkgFilter');
+    await click('[data-trace-pkg="core"]');await wait('.trace-focus');
+    assert.ok(await e(`!!document.querySelector('[data-trace-pkg="seven_kettles"]')`));
+    await click('[data-sub=worldgen]');await wait('.stack-table');
+    await click('[data-sub=runtimes]');await wait('#refreshRuntimesBtn:not([disabled])');
+    assert.match(await e("$('#stackStage').textContent"),/Backend support services/);
+    assert.equal(await e('document.querySelector("#teamInvites").hidden'),true);
+    await click('#newDirectiveBtn');await wait('#directiveForm');
+    await e("document.querySelector('#directiveNote').value='Verify swamp fog material integration in Minosoft';document.querySelector('#directiveForm').requestSubmit()");
+    await until(()=>e("document.querySelector('[data-sub=directives][aria-current=page]')&&document.querySelector('[data-directive]')"),'directive queued',60);
+    for(const width of [320,1366]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
+        assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true,'stack responsive '+width);
+    }
     await click('#studioNav a[href*="area=overview"]');await wait('.cast a');
     await click('.cast a');await wait('#play:enabled');
     assert.match(await e('location.href'),/journey#pack=.*&id=.*&clip=/);
     await click('nav a[href="/docs"]');await wait('#motion h2');
     assert.equal(await e('document.scripts.length'),0);
     assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
+    await send('Page.navigate',{url:new URL('/#studio=ashen_winter&area=art',url).href});
+    await wait('.paint-link');
+    const texture=await e("$('.paint-link').href");
+    await click('.paint-link');
+    await until(()=>e('document.querySelector("#status")?.textContent==="Editing a local copy"'),'paint selected texture',90);
+    assert.equal(await e('location.href'),texture);
+    const dimensions=await e(`(()=>{
+        const paper=document.querySelector('#paper'),viewport=document.querySelector('#viewport');
+        return [paper.width,paper.height,paper.clientWidth<=viewport.clientWidth && paper.clientHeight<=viewport.clientHeight];
+    })()`);
+    assert.ok(dimensions.pop(),'fitted texture stays inside the canvas viewport');
+    await click('#clear');
+    await until(()=>e('document.querySelector("#status").textContent==="Saved locally"'),'texture draft');
+    await send('Page.reload');
+    await until(()=>e('document.querySelector("#status")?.textContent==="Local draft restored"'),'texture draft restored');
+    assert.deepEqual(await e('[document.querySelector("#paper").width,document.querySelector("#paper").height]'),dimensions);
     console.log('Journey passed · public sample, desktop/mobile, expired link, pose, history, queue, studio-only guard and paired pass');
 }catch(error){
     if(page)console.error(await page.evaluate('document.querySelector("main").innerText.slice(0,500)'));

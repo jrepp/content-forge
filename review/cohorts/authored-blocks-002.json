@@ -1,0 +1,61 @@
+{
+  "schema": 1,
+  "id": "authored-blocks-002",
+  "title": "Authored block geometry · Legacy review refresh (2/2)",
+  "description": "Current 3D studio evidence for legacy 2026-08-08 approved/reviewed block models and basalt surface texture lacking SHA-256 and preview evidence in db/reviews.json.",
+  "entries": [
+    {
+      "id": "minecraft:jigsaw",
+      "kind": "item",
+      "model": "minecraft:block/jigsaw",
+      "focus": "Directional connector arrow readability and frame contrast."
+    },
+    {
+      "id": "minecraft:lectern",
+      "kind": "item",
+      "model": "minecraft:block/lectern",
+      "focus": "Angled book rest (-22.5°/22.5°), pedestal column, and base plate."
+    },
+    {
+      "id": "minecraft:lightning_rod",
+      "kind": "item",
+      "model": "minecraft:block/lightning_rod",
+      "focus": "Copper shaft centering and spherical terminal head."
+    },
+    {
+      "id": "minecraft:respawn_anchor",
+      "kind": "item",
+      "model": "minecraft:block/respawn_anchor",
+      "focus": "Crying-obsidian frame contrast and glowing portal top."
+    },
+    {
+      "id": "minecraft:scaffolding",
+      "kind": "item",
+      "model": "minecraft:block/scaffolding",
+      "focus": "Four corner bamboo posts and woven top deck transparency."
+    },
+    {
+      "id": "minecraft:sculk_sensor",
+      "kind": "item",
+      "model": "minecraft:block/sculk_sensor",
+      "focus": "Half-height sculk base slab and four corner tendrils."
+    },
+    {
+      "id": "minecraft:sculk_shrieker",
+      "kind": "item",
+      "model": "minecraft:block/sculk_shrieker",
+      "focus": "Bone-crest horns, hollow throat interior, and sculk base."
+    },
+    {
+      "id": "minecraft:andesite",
+      "kind": "item",
+      "model": "minecraft:block/andesite",
+      "focus": "Previously marked reviewed; inspect stone grain tiling across faces."
+    },
+    {
+      "id": "minecraft:block/basalt",
+      "kind": "texture",
+      "focus": "Tone-table basalt surface value range and tiling edges."
+    }
+  ]
+}

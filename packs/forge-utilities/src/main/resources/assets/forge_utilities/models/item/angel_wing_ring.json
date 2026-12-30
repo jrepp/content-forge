@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:builtin/generated",
+  "textures": {
+    "layer0": "forge_utilities:item/angel_wing_ring"
+  }
+}

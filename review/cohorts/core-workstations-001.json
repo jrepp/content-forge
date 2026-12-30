@@ -1,0 +1,130 @@
+{
+  "schema": 1,
+  "id": "core-workstations-001",
+  "title": "Core expansion · Multi-face workstations & redstone mechanisms",
+  "description": "3D studio cohort verifying multi-face orientable workstations, lit/honey/slot states, and 3D redstone mechanisms.",
+  "entries": [
+    {
+      "id": "minecraft:crafting_table",
+      "kind": "block",
+      "focus": "4x4 top crafting grid, saw/hammer front, and tool-rack side faces.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:furnace",
+      "kind": "block",
+      "focus": "Cobblestone kiln front aperture in unlit and glowing lit states.",
+      "states": [
+        { "label": "Unlit", "properties": { "facing": "north", "lit": "false" } },
+        { "label": "Lit", "properties": { "facing": "north", "lit": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:blast_furnace",
+      "kind": "block",
+      "focus": "Smooth stone & riveted iron blast chamber in unlit and molten lit states.",
+      "states": [
+        { "label": "Unlit", "properties": { "facing": "north", "lit": "false" } },
+        { "label": "Lit", "properties": { "facing": "north", "lit": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:smoker",
+      "kind": "block",
+      "focus": "Timber-framed stone smokehouse in unlit and ember-lit states.",
+      "states": [
+        { "label": "Unlit", "properties": { "facing": "north", "lit": "false" } },
+        { "label": "Lit", "properties": { "facing": "north", "lit": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:loom",
+      "kind": "block",
+      "focus": "Orientable warp-thread top, shuttle front, and timber frame sides.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "minecraft:smithing_table",
+      "kind": "block",
+      "focus": "Forged dark-iron top anvil plate over dark-oak tool cabinet faces.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:beehive",
+      "kind": "block",
+      "focus": "Plank hive front slot comparing dry entrance vs dripping honey_level=5.",
+      "states": [
+        { "label": "Empty", "properties": { "facing": "north", "honey_level": "0" } },
+        { "label": "Honey Full", "properties": { "facing": "north", "honey_level": "5" } }
+      ]
+    },
+    {
+      "id": "minecraft:chiseled_bookshelf",
+      "kind": "block",
+      "focus": "Multipart 6-slot bookshelf comparing empty slots vs populated tomes.",
+      "states": [
+        {
+          "label": "Empty",
+          "properties": {
+            "facing": "north",
+            "slot_0_occupied": "false",
+            "slot_1_occupied": "false",
+            "slot_2_occupied": "false",
+            "slot_3_occupied": "false",
+            "slot_4_occupied": "false",
+            "slot_5_occupied": "false"
+          }
+        },
+        {
+          "label": "Stocked",
+          "properties": {
+            "facing": "north",
+            "slot_0_occupied": "true",
+            "slot_1_occupied": "false",
+            "slot_2_occupied": "true",
+            "slot_3_occupied": "true",
+            "slot_4_occupied": "false",
+            "slot_5_occupied": "true"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:observer",
+      "kind": "block",
+      "focus": "Sensor front face, directional top arrow, and rear redstone output port.",
+      "states": [
+        { "label": "Idle", "properties": { "facing": "north", "powered": "false" } },
+        { "label": "Triggered", "properties": { "facing": "north", "powered": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:piston",
+      "kind": "block",
+      "focus": "Cobblestone housing with wood platen vs retracted 12px extended body.",
+      "states": [
+        { "label": "Closed", "properties": { "extended": "false", "facing": "up" } },
+        { "label": "Extended Base", "properties": { "extended": "true", "facing": "up" } }
+      ]
+    },
+    {
+      "id": "minecraft:repeater",
+      "kind": "block",
+      "focus": "2px stone slab base with dual 3D redstone torches across delay ticks and bedrock lock bar.",
+      "states": [
+        { "label": "1-Tick Off", "properties": { "delay": "1", "facing": "north", "locked": "false", "powered": "false" } },
+        { "label": "4-Tick Powered", "properties": { "delay": "4", "facing": "north", "locked": "false", "powered": "true" } },
+        { "label": "Locked", "properties": { "delay": "2", "facing": "north", "locked": "true", "powered": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:brewing_stand",
+      "kind": "block",
+      "focus": "Multipart 3-stone base, blaze rod stand, and 3 potion bottle arms.",
+      "states": [
+        { "label": "Empty Stand", "properties": { "has_bottle_0": "false", "has_bottle_1": "false", "has_bottle_2": "false" } },
+        { "label": "3 Bottles", "properties": { "has_bottle_0": "true", "has_bottle_1": "true", "has_bottle_2": "true" } }
+      ]
+    }
+  ]
+}

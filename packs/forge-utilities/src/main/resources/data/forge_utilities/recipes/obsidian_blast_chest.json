@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OOO",
+    "OCO",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "C": {
+      "item": "forge_utilities:diamond_crystal_chest"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:obsidian_blast_chest",
+    "count": 1
+  }
+}

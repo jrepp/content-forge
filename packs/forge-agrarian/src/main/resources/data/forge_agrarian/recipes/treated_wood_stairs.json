@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "forge_agrarian:treated_wood_planks"
+    }
+  },
+  "result": {
+    "item": "forge_agrarian:treated_wood_stairs",
+    "count": 4
+  }
+}

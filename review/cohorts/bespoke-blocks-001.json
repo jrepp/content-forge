@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "id": "bespoke-blocks-001",
+  "title": "Bespoke raster upgrades · Blocks, rails, & lighting",
+  "description": "3D studio cohort showcasing bespoke raster replacements for former placeholder block textures (beacon, shroomlight, cobweb, rails, TNT, pumpkins, and potted flora).",
+  "entries": [
+    {
+      "id": "minecraft:beacon",
+      "kind": "item",
+      "model": "minecraft:block/beacon",
+      "focus": "Faceted glowing crystal core, cyan glass bevel, and obsidian pedestal."
+    },
+    {
+      "id": "minecraft:shroomlight",
+      "kind": "item",
+      "model": "minecraft:block/shroomlight",
+      "focus": "Periodic quantized glowing pore clusters and amber warty crust."
+    },
+    {
+      "id": "minecraft:cobweb",
+      "kind": "item",
+      "model": "minecraft:block/cobweb",
+      "focus": "Crossed cutout planes with sagging catenary silk arcs."
+    },
+    {
+      "id": "minecraft:tnt",
+      "kind": "item",
+      "model": "minecraft:block/tnt",
+      "focus": "Red dynamite sticks, white TNT label band, and dark top fuse."
+    },
+    {
+      "id": "minecraft:jack_o_lantern",
+      "kind": "item",
+      "model": "minecraft:block/jack_o_lantern",
+      "focus": "Ribbed pumpkin exterior and warm glowing carved face."
+    },
+    {
+      "id": "minecraft:powered_rail",
+      "kind": "item",
+      "model": "minecraft:block/powered_rail",
+      "focus": "Oak sleepers, iron/gold rails, and active redstone strip."
+    },
+    {
+      "id": "minecraft:detector_rail",
+      "kind": "item",
+      "model": "minecraft:block/detector_rail",
+      "focus": "Oak sleepers, iron rails, and central stone pressure pad."
+    },
+    {
+      "id": "minecraft:ladder",
+      "kind": "item",
+      "model": "minecraft:block/ladder",
+      "focus": "Cutout vertical rails and 4 horizontal wooden rungs."
+    },
+    {
+      "id": "minecraft:block/ender_chest",
+      "kind": "texture",
+      "focus": "Dark obsidian chest framing with glowing ender-teal latch."
+    },
+    {
+      "id": "minecraft:block/nether_portal",
+      "kind": "texture",
+      "focus": "Swirling violet portal vortex."
+    }
+  ]
+}

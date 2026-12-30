@@ -18,24 +18,45 @@ export class WorkspaceSessions {
             CREATE TABLE IF NOT EXISTS editor_session_revisions (session TEXT NOT NULL REFERENCES editor_sessions(id), revision TEXT NOT NULL REFERENCES revisions(id), PRIMARY KEY (session, revision));
         `);
     }
-    invite({name, role}) {
+    invite({name, role, expiresInMinutes = 15}) {
         requireValue(typeof name === 'string' && name.trim() && name.length <= 200, 'A person name is required');
         requireValue(['author', 'reviewer'].includes(role), 'Role must be author or reviewer');
-        const id = randomUUID(), secret = token();
+        const ttl = Number(expiresInMinutes);
+        requireValue(Number.isInteger(ttl) && ttl >= 1 && ttl <= 10080, 'Invitation expiry must be 1–10080 minutes');
+        const id = randomUUID(), secret = token(), expires = now() + ttl * 60 * 1000;
         this.store.transaction(() => {
             this.db.prepare('INSERT INTO workspace_people VALUES (?, ?, ?, 0)').run(id, name.trim(), role);
-            this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret), id, now() + 15 * 60 * 1000);
+            this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret), id, expires);
         });
-        return {id, name: name.trim(), role, token: secret, expiresInMinutes: 15};
+        return {id, name: name.trim(), role, token: secret, expiresInMinutes: ttl, expiresAt: new Date(expires).toISOString()};
     }
-    renew(id) {
-        const secret=token();
+    renew(id, {expiresInMinutes = 15} = {}) {
+        const ttl = Number(expiresInMinutes);
+        requireValue(Number.isInteger(ttl) && ttl >= 1 && ttl <= 10080, 'Invitation expiry must be 1–10080 minutes');
+        const secret=token(), expires=now()+ttl*60*1000;
         return this.store.transaction(()=>{
             const person=this.person(id);
             this.db.prepare('DELETE FROM workspace_invites WHERE person=?').run(id);
-            this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret),id,now()+15*60*1000);
-            return {id,name:person.name,role:person.role,token:secret,expiresInMinutes:15};
+            this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret),id,expires);
+            return {id,name:person.name,role:person.role,token:secret,expiresInMinutes:ttl,expiresAt:new Date(expires).toISOString()};
         });
+    }
+    listPeople() {
+        const current = now();
+        return this.db.prepare(`
+            SELECT p.id, p.name, p.role, p.revoked,
+                (SELECT count(*) FROM workspace_logins l WHERE l.person = p.id AND p.revoked = 0 AND l.expires > ?) AS activeLogins,
+                (SELECT max(i.expires) FROM workspace_invites i WHERE i.person = p.id AND p.revoked = 0 AND i.expires > ?) AS inviteExpires
+            FROM workspace_people p
+            ORDER BY p.revoked ASC, CASE p.role WHEN 'author' THEN 0 ELSE 1 END, p.name ASC
+        `).all(current, current).map(row => ({
+            id: row.id,
+            name: row.name,
+            role: row.role,
+            revoked: Boolean(row.revoked),
+            hasActiveSession: row.activeLogins > 0,
+            inviteExpiresAt: row.inviteExpires ? new Date(row.inviteExpires).toISOString() : null
+        }));
     }
     login(secret) {
         requireValue(typeof secret === 'string', 'Enter an access token');
@@ -47,6 +68,26 @@ export class WorkspaceSessions {
             this.db.prepare('INSERT INTO workspace_logins VALUES (?, ?, ?)').run(sha256(loginToken), person.id, now() + 12 * 60 * 60 * 1000);
             return {person, secret: loginToken};
         });
+    }
+    mintAgentToken({name, role = 'author', expiresInHours = 168} = {}) {
+        requireValue(typeof name === 'string' && name.trim() && name.length <= 200, 'An agent or operator name is required');
+        requireValue(['author', 'reviewer'].includes(role), 'Role must be author or reviewer');
+        const hours = Number(expiresInHours);
+        requireValue(Number.isInteger(hours) && hours >= 1 && hours <= 2160, 'Agent token expiry must be 1–2160 hours');
+        const id = 'agent-' + randomUUID(), bearer = 'cf_' + token(), expires = now() + hours * 60 * 60 * 1000;
+        this.store.transaction(() => {
+            this.db.prepare('INSERT INTO workspace_people VALUES (?, ?, ?, 0)').run(id, name.trim(), role);
+            this.db.prepare('INSERT INTO workspace_logins VALUES (?, ?, ?)').run(sha256(bearer), id, expires);
+        });
+        return {
+            id,
+            name: name.trim(),
+            role,
+            token: bearer,
+            authScheme: 'Bearer',
+            expiresInHours: hours,
+            expiresAt: new Date(expires).toISOString()
+        };
     }
     person(id) {
         const person = this.db.prepare('SELECT * FROM workspace_people WHERE id = ?').get(id);
@@ -67,11 +108,28 @@ export class WorkspaceSessions {
     logout(secret){
         this.db.prepare('DELETE FROM workspace_logins WHERE hash=?').run(sha256(secret||''));
     }
+    localDevPerson({name = 'Local Author', role = 'author'} = {}) {
+        requireValue(typeof name === 'string' && name.trim() && name.length <= 200, 'A local dev name is required');
+        requireValue(['author', 'reviewer'].includes(role), 'Role must be author or reviewer');
+        const id = role === 'reviewer' ? 'local-dev-reviewer' : 'local-dev-operator';
+        const label = role === 'reviewer' && !name.toLowerCase().includes('reviewer') ? `${name.trim()} (Reviewer)` : name.trim();
+        return this.store.transaction(() => {
+            this.db.prepare(`INSERT INTO workspace_people (id, name, role, revoked) VALUES (?, ?, ?, 0)
+                ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, revoked = 0`)
+                .run(id, label, role);
+            return this.person(id);
+        });
+    }
     authenticate(secret) {
         const login = this.db.prepare('SELECT * FROM workspace_logins WHERE hash = ?').get(sha256(secret || ''));
         requireValue(login && login.expires > now(), 'Sign in to the workspace'); return this.person(login.person);
     }
-    revokePerson(id) { this.db.prepare('UPDATE workspace_people SET revoked = 1 WHERE id = ?').run(id); }
+    revokePerson(id) {
+        this.store.transaction(() => {
+            this.db.prepare('UPDATE workspace_people SET revoked = 1 WHERE id = ?').run(id);
+            this.db.prepare('DELETE FROM workspace_invites WHERE person = ?').run(id);
+        });
+    }
     launch(person, family, revision) {
         this.person(person.id); requireValue(person.role === 'author', 'Author access is required');
         requireValue(this.editor, 'Build the hosted editor with npm run workspace:editor-build');

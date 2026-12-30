@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "core-rails-panes-candles",
+  "title": "Core expansion · Sloped rails, connected panes/bars, candles, & lanterns",
+  "description": "3D studio cohort verifying upgraded flat/curved/45-degree sloped rails, multipart connected glass panes and iron bars, 1-4 3D wax candles, and floor/hanging lanterns.",
+  "entries": [
+    {
+      "id": "minecraft:rail",
+      "kind": "block",
+      "focus": "Flat y=0.5 track plane, 90-degree curve, and 45-degree ascending slope.",
+      "states": [
+        { "label": "North-South", "properties": { "shape": "north_south" } },
+        { "label": "Curved SE", "properties": { "shape": "south_east" } },
+        { "label": "Ascending North", "properties": { "shape": "ascending_north" } }
+      ]
+    },
+    {
+      "id": "minecraft:powered_rail",
+      "kind": "block",
+      "focus": "Unpowered vs glowing redstone powered straight and ascending states.",
+      "states": [
+        { "label": "Off", "properties": { "shape": "north_south", "powered": "false" } },
+        { "label": "Powered", "properties": { "shape": "north_south", "powered": "true" } },
+        { "label": "Powered slope", "properties": { "shape": "ascending_north", "powered": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:glass_pane",
+      "kind": "block",
+      "focus": "2px central post and multipart north/east/south/west side panes.",
+      "states": [
+        { "label": "Post", "properties": { "north": "false", "east": "false", "south": "false", "west": "false" } },
+        { "label": "Straight NS", "properties": { "north": "true", "east": "false", "south": "true", "west": "false" } },
+        { "label": "Cross", "properties": { "north": "true", "east": "true", "south": "true", "west": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:iron_bars",
+      "kind": "block",
+      "focus": "Connected iron bar post and 4-way grate intersection.",
+      "states": [
+        { "label": "Straight EW", "properties": { "north": "false", "east": "true", "south": "false", "west": "true" } },
+        { "label": "Cross", "properties": { "north": "true", "east": "true", "south": "true", "west": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:candle",
+      "kind": "block",
+      "focus": "3D beeswax candle cluster progression (1 to 4 candles, unlit vs lit).",
+      "states": [
+        { "label": "1 unlit", "properties": { "candles": "1", "lit": "false" } },
+        { "label": "2 lit", "properties": { "candles": "2", "lit": "true" } },
+        { "label": "4 lit", "properties": { "candles": "4", "lit": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:cyan_candle",
+      "kind": "block",
+      "focus": "Dyed cyan 3-candle cluster with lit wick flames.",
+      "states": [
+        { "label": "3 lit", "properties": { "candles": "3", "lit": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:lantern",
+      "kind": "block",
+      "focus": "3D iron-framed lantern resting on floor vs suspended by chain.",
+      "states": [
+        { "label": "Standing", "properties": { "hanging": "false" } },
+        { "label": "Hanging", "properties": { "hanging": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:soul_lantern",
+      "kind": "block",
+      "focus": "3D soul-cyan lantern standing and hanging states.",
+      "states": [
+        { "label": "Standing", "properties": { "hanging": "false" } },
+        { "label": "Hanging", "properties": { "hanging": "true" } }
+      ]
+    }
+  ]
+}

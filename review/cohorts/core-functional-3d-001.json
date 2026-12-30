@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "id": "core-functional-3d-001",
+  "title": "Core expansion · 3D functional furniture, pots, & containers",
+  "description": "3D studio cohort verifying multi-element 3D models replacing former cube_all stubs across anvils, cauldrons, campfires, chests, pots, and rods.",
+  "entries": [
+    {
+      "id": "minecraft:anvil",
+      "kind": "block",
+      "focus": "Stepped iron base, narrow waist, and directional anvil horn.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "minecraft:water_cauldron",
+      "kind": "block",
+      "focus": "Hollow 4-wall iron basin, corner legs, and 3 water fill heights.",
+      "states": [
+        { "label": "Level 1", "properties": { "level": "1" } },
+        { "label": "Level 3", "properties": { "level": "3" } }
+      ]
+    },
+    {
+      "id": "minecraft:campfire",
+      "kind": "block",
+      "focus": "Crossed 3D timber logs, ash bed, and lit crossed flame planes.",
+      "states": [
+        { "label": "Lit", "properties": { "facing": "north", "lit": "true" } },
+        { "label": "Extinguished", "properties": { "facing": "north", "lit": "false" } }
+      ]
+    },
+    {
+      "id": "minecraft:chest",
+      "kind": "block",
+      "focus": "14x14x14 inset oak chest box with protruding front silver latch.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } }
+      ]
+    },
+    {
+      "id": "minecraft:ender_chest",
+      "kind": "block",
+      "focus": "Inset obsidian chest box with ender-teal latch.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } }
+      ]
+    },
+    {
+      "id": "minecraft:decorated_pot",
+      "kind": "block",
+      "focus": "3D terracotta amphora body, narrow neck, and flared top rim.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } }
+      ]
+    },
+    {
+      "id": "minecraft:potted_red_mushroom",
+      "kind": "block",
+      "focus": "Hollow 3D terracotta flower pot holding crossed red mushroom.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:potted_warped_fungus",
+      "kind": "block",
+      "focus": "Hollow 3D terracotta flower pot holding crossed warped fungus.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:end_rod",
+      "kind": "block",
+      "focus": "4x4 base plate and 2x12 luminous rod across 6 facing directions.",
+      "states": [
+        { "label": "Up", "properties": { "facing": "up" } },
+        { "label": "North", "properties": { "facing": "north" } }
+      ]
+    },
+    {
+      "id": "minecraft:grass_block",
+      "kind": "block",
+      "previewTint": [121, 192, 90],
+      "focus": "Biome-tinted grass top, turf side overhang, and snowy=true variant.",
+      "states": [
+        { "label": "Turf", "properties": { "snowy": "false" } },
+        { "label": "Snowy", "properties": { "snowy": "true" } }
+      ]
+    }
+  ]
+}

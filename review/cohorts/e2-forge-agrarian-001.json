@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "e2-forge-agrarian-001",
+  "title": "Enigmatica 2 Stack · Forge Agrarian (Forestry, Apiary, & Cuisine)",
+  "description": "3D studio cohort for the forge_agrarian pack covering 3D pitched-roof apiaries, fluid carpentry, vacuum-tube fabricators, cast-iron cooking pots, screw presses, and mystical essences.",
+  "entries": [
+    {
+      "id": "forge_agrarian:apiary_hive",
+      "kind": "block",
+      "focus": "3D painted timber beekeeping box with overhanging pitched roof cap and landing board.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_agrarian:carpenter_bench",
+      "kind": "block",
+      "focus": "3D brass-and-oak fluid carpentry workbench with seed-oil sight gauge.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_agrarian:thermionic_fabricator",
+      "kind": "block",
+      "focus": "3D mahogany glassworks chassis with dual glowing amber vacuum tubes.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_agrarian:seed_reprocessor",
+      "kind": "block",
+      "focus": "3D agricultural seed extractor and inferium essence infuser.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_agrarian:cooking_pot",
+      "kind": "block",
+      "focus": "3D recessed cast-iron culinary stockpot with simmering broth and twin side handles.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_agrarian:presser_vat",
+      "kind": "block",
+      "focus": "3D oak-stave and iron-hoop fruit/honeycomb screw press with tap spout.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_agrarian:treated_wood_planks",
+      "kind": "block",
+      "focus": "Seed-oil and creosote impregnated dark amber timber planks.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_agrarian:essence_farmland",
+      "kind": "block",
+      "focus": "15px irrigated dark loam laced with glowing lime-green inferium soil veins.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_agrarian:beeswax_comb",
+      "kind": "item",
+      "focus": "Hexagonal golden beeswax honeycomb."
+    },
+    {
+      "id": "forge_agrarian:seed_oil_bottle",
+      "kind": "item",
+      "focus": "Stoppered glass flask filled with pale golden seed oil."
+    },
+    {
+      "id": "forge_agrarian:inferium_essence",
+      "kind": "item",
+      "focus": "Radiant lime-green mystical agricultural essence."
+    },
+    {
+      "id": "forge_agrarian:harvest_feast_stew",
+      "kind": "item",
+      "focus": "Turned wooden bowl brimming with root vegetables and golden broth."
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DRD",
+    "RCR",
+    "DRD"
+  ],
+  "key": {
+    "D": {
+      "item": "forge_utilities:draconium_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "minecraft:ender_pearl"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:wyvern_flux_capacitor",
+    "count": 1
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_reactors:block/graphite_moderator"
+    }
+  }
+}

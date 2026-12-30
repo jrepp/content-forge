@@ -1,0 +1,170 @@
+{
+  "schema": 1,
+  "pack": "forge_unification",
+  "updatedAt": "2026-12-27T22:17:45.844Z",
+  "targets": {
+    "assets/forge_unification/textures/block/guild_stone_bricks.png": {
+      "target": "assets/forge_unification/textures/block/guild_stone_bricks.png",
+      "original": "packs/forge-unification/source/raster/originals/assets/forge_unification/textures/block/guild_stone_bricks.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+      "outputSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2026-12-27T22:17:45.842Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2026-12-27T22:15:57.734Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "none",
+          "pbrMaterial": null,
+          "sourceSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "previousOutputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": []
+        },
+        {
+          "revision": 2,
+          "at": "2026-12-27T22:16:30.524Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "previousOutputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_n.png",
+              "sha256": "6064f93b171bf1b9646e3a36fb503ec31967f524f37a74d072dec6b58b0e454c"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_s.png",
+              "sha256": "088ae774c5e19d9829551b03d718d13ab934fdcef014801ddb34ab05daeb75ba"
+            }
+          ]
+        },
+        {
+          "revision": 3,
+          "at": "2026-12-27T22:16:44.737Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "previousOutputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH value lift against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_n.png",
+              "sha256": "6064f93b171bf1b9646e3a36fb503ec31967f524f37a74d072dec6b58b0e454c"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_s.png",
+              "sha256": "088ae774c5e19d9829551b03d718d13ab934fdcef014801ddb34ab05daeb75ba"
+            }
+          ]
+        },
+        {
+          "revision": 4,
+          "at": "2026-12-27T22:17:45.842Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+          "previousOutputSha256": "5bac543482978c04f83c31c0888fba90004f98edb1e432a2e3ea0e5b52473564",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "OKLCH warm limestone separation against deepslate_bricks",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_n.png",
+              "sha256": "39dabb624623df6aa1aff73cc211ffd182c6c2932c14038b40e57e2eb7b2b163"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_s.png",
+              "sha256": "2dc8aa44c3887a0229999f7b2d676ff30cf8ad66eb16dce9f856de373d1e4641"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

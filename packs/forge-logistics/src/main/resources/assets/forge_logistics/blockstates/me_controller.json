@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "forge_logistics:block/me_controller"
+    }
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "id": "items-special-stateful",
+  "title": "Special items · Stateful predicates & 3D equipment",
+  "description": "Newly authored predicate weapons/tools (bow, crossbow, fishing rod, bundle), animated dial/needle instruments (clock, compass, recovery compass), and 3D voxel equipment (shield, trident, spyglass).",
+  "entries": [
+    {
+      "id": "minecraft:bow",
+      "kind": "item",
+      "focus": "Idle bow + 3 pulling predicate stages (0, 0.65, 0.9)."
+    },
+    {
+      "id": "minecraft:crossbow",
+      "kind": "item",
+      "focus": "Standby crossbow + 3 pull overrides + charged arrow & firework overrides."
+    },
+    {
+      "id": "minecraft:fishing_rod",
+      "kind": "item",
+      "focus": "Idle rod with bobber + cast=1 taut-line override."
+    },
+    {
+      "id": "minecraft:bundle",
+      "kind": "item",
+      "focus": "Empty hide pouch + filled>0 bulging pouch override."
+    },
+    {
+      "id": "minecraft:clock",
+      "kind": "item",
+      "focus": "Gold watch bezel + 16 day/night time predicate frames."
+    },
+    {
+      "id": "minecraft:compass",
+      "kind": "item",
+      "focus": "Iron bezel + 16 magnetic needle angle predicate frames."
+    },
+    {
+      "id": "minecraft:recovery_compass",
+      "kind": "item",
+      "focus": "Dark sculk bezel + 16 echo-cyan needle angle predicate frames."
+    },
+    {
+      "id": "minecraft:shield",
+      "kind": "item",
+      "focus": "3D voxel timber-and-iron plate + rear grip handle + blocking=1 posture override."
+    },
+    {
+      "id": "minecraft:trident",
+      "kind": "item",
+      "focus": "3D voxel three-pronged prismarine shaft/crossbar + throwing=1 posture override."
+    },
+    {
+      "id": "minecraft:spyglass",
+      "kind": "item",
+      "focus": "3D voxel two-stage copper and amethyst telescoping barrel."
+    }
+  ]
+}

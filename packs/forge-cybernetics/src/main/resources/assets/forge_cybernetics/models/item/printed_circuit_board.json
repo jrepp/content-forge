@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:builtin/generated",
+  "textures": {
+    "layer0": "forge_cybernetics:item/printed_circuit_board"
+  }
+}

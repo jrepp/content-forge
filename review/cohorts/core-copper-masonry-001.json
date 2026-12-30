@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "id": "core-copper-masonry-001",
+  "title": "Core upgrade · 4-stage copper, masonry, & glazed terracotta",
+  "description": "3D studio cohort verifying Wave-5 upgraded copper oxidation tiers, grates, bulbs, bricks, ores, and glazed terracotta mosaics.",
+  "entries": [
+    {
+      "id": "minecraft:copper_block",
+      "kind": "block",
+      "focus": "Quartered bolted metallic salmon-orange unoxidized copper block.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:weathered_cut_copper",
+      "kind": "block",
+      "focus": "2x2 beveled cut copper tiles with seafoam patina and warm copper seams.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:oxidized_copper_grate",
+      "kind": "block",
+      "focus": "Binary-alpha openwork diamond verdigris lattice grate.",
+      "states": [{ "label": "Default", "properties": { "waterlogged": "false" } }]
+    },
+    {
+      "id": "minecraft:copper_bulb",
+      "kind": "block",
+      "focus": "Copper bulb comparing dark unlit core vs glowing blaze-amber lit core.",
+      "states": [
+        { "label": "Unlit", "properties": { "lit": "false", "powered": "false" } },
+        { "label": "Lit & Powered", "properties": { "lit": "true", "powered": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:deepslate_diamond_ore",
+      "kind": "block",
+      "focus": "Dark layered deepslate strata embedded with brilliant cyan diamond veins.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:gilded_blackstone",
+      "kind": "block",
+      "focus": "Dark volcanic blackstone masonry inlaid with gleaming gold nuggets.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:mossy_stone_bricks",
+      "kind": "block",
+      "focus": "Staggered ashlar stone brick courses overgrown with creeping green moss.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:red_nether_bricks",
+      "kind": "block",
+      "focus": "Deep crimson-burgundy Nether brick masonry courses.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:amethyst_block",
+      "kind": "block",
+      "focus": "Faceted violet-lavender crystalline planes.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:cyan_glazed_terracotta",
+      "kind": "block",
+      "focus": "Orientable geometric Moorish glazed ceramic mosaic tile.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "minecraft:bamboo_mosaic",
+      "kind": "block",
+      "focus": "Woven herringbone golden bamboo parquet block.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:blue_ice",
+      "kind": "block",
+      "focus": "Dense glacial blue crystalline ice refraction.",
+      "states": [{ "label": "Default", "properties": {} }]
+    }
+  ]
+}

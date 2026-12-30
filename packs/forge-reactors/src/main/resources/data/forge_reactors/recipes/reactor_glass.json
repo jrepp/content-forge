@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TGT",
+    "GIG",
+    "TGT"
+  ],
+  "key": {
+    "T": {
+      "item": "forge_reactors:thorium_ingot"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "I": {
+      "item": "forge_reactors:reactor_casing"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:reactor_glass",
+    "count": 4
+  }
+}

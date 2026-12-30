@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "id": "core-flora-crops-001",
+  "title": "Core expansion · Crossed flora, double plants, crops, & crystals",
+  "description": "3D studio cohort verifying newly filled-in crossed cutout flowers, biome-tinted lily pad, multi-stage 4-plane crops, double-tall plants, and 6-way amethyst clusters.",
+  "entries": [
+    {
+      "id": "minecraft:poppy",
+      "kind": "block",
+      "focus": "Crossed 45-degree cutout planes without solid cube geometry.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:blue_orchid",
+      "kind": "block",
+      "focus": "Sky-blue orchid spray on crossed cutout planes.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:allium",
+      "kind": "block",
+      "focus": "Violet globe bloom and green stalk.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:lily_of_the_valley",
+      "kind": "block",
+      "focus": "Arching stem and white hanging bells.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:lily_pad",
+      "kind": "block",
+      "previewTint": [72, 181, 24],
+      "focus": "Thin y=0.25 water-surface pad with biome tintindex 0.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:wheat",
+      "kind": "block",
+      "focus": "4-plane hashtag crop grid across sprout, mid-growth, and ripe golden stages.",
+      "states": [
+        { "label": "Stage 0", "properties": { "age": "0" } },
+        { "label": "Stage 4", "properties": { "age": "4" } },
+        { "label": "Ripe (7)", "properties": { "age": "7" } }
+      ]
+    },
+    {
+      "id": "minecraft:carrots",
+      "kind": "block",
+      "focus": "4-plane crop grid from young shoots to orange carrot crowns.",
+      "states": [
+        { "label": "Stage 0", "properties": { "age": "0" } },
+        { "label": "Mature (7)", "properties": { "age": "7" } }
+      ]
+    },
+    {
+      "id": "minecraft:amethyst_cluster",
+      "kind": "block",
+      "focus": "6-way directional crystal cluster (floor up, ceiling down, wall north).",
+      "states": [
+        { "label": "Up", "properties": { "facing": "up" } },
+        { "label": "Down", "properties": { "facing": "down" } },
+        { "label": "North wall", "properties": { "facing": "north" } }
+      ]
+    },
+    {
+      "id": "minecraft:rose_bush",
+      "kind": "block",
+      "focus": "Double-tall lower and upper bush halves.",
+      "states": [
+        { "label": "Lower half", "properties": { "half": "lower" } },
+        { "label": "Upper half", "properties": { "half": "upper" } }
+      ]
+    },
+    {
+      "id": "minecraft:sunflower",
+      "kind": "block",
+      "focus": "Double-tall stalk with tilted east-facing sunflower bloom disc.",
+      "states": [
+        { "label": "Lower stalk", "properties": { "half": "lower" } },
+        { "label": "Upper bloom", "properties": { "half": "upper" } }
+      ]
+    }
+  ]
+}

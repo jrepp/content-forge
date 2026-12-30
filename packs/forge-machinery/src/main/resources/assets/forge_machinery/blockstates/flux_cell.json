@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_machinery:block/flux_cell"
+    },
+    "facing=east": {
+      "model": "forge_machinery:block/flux_cell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_machinery:block/flux_cell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_machinery:block/flux_cell",
+      "y": 270
+    }
+  }
+}

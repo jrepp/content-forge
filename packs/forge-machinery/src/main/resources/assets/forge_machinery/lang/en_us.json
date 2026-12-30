@@ -1,0 +1,21 @@
+{
+  "block.forge_machinery.steel_casing": "Steel Casing",
+  "block.forge_machinery.crusher": "Crusher",
+  "block.forge_machinery.alloy_smelter": "Alloy Smelter",
+  "block.forge_machinery.enrichment_chamber": "Enrichment Chamber",
+  "block.forge_machinery.electrolytic_separator": "Electrolytic Separator",
+  "block.forge_machinery.metallurgic_infuser": "Metallurgic Infuser",
+  "block.forge_machinery.flux_cell": "Flux Cell",
+  "block.forge_machinery.copper_flux_cable": "Copper Flux Cable",
+  "item.forge_machinery.steel_ingot": "Steel Ingot",
+  "item.forge_machinery.osmium_ingot": "Osmium Ingot",
+  "item.forge_machinery.bronze_ingot": "Bronze Ingot",
+  "item.forge_machinery.bronze_gear": "Bronze Gear",
+  "item.forge_machinery.crushed_iron_dust": "Crushed Iron Dust",
+  "item.forge_machinery.crushed_copper_dust": "Crushed Copper Dust",
+  "item.forge_machinery.basic_control_circuit": "Basic Control Circuit",
+  "item.forge_machinery.configurator_wrench": "Configurator Wrench",
+  "block.forge_machinery.steel_casing_slab": "Steel Casing Slab",
+  "block.forge_machinery.steel_casing_stairs": "Steel Casing Stairs",
+  "itemGroup.forge_machinery.main": "Forge Machinery"
+}

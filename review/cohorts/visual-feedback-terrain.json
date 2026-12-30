@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "id": "visual-feedback-terrain",
+  "title": "Visual feedback candidates · Small-survival terrain (2/2)",
+  "description": "Studio 3D & surface evidence for active Minosoft candidate 6689eae6b7061215 (small-survival stone, soil, and snow family textures awaiting same-frame Minosoft recapture).",
+  "entries": [
+    {
+      "id": "minecraft:cobblestone",
+      "kind": "item",
+      "model": "minecraft:block/cobblestone",
+      "focus": "6689eae6b7061215: Staggered cobble course breaks and reduced tiling repetition."
+    },
+    {
+      "id": "minecraft:blackstone",
+      "kind": "item",
+      "model": "minecraft:block/blackstone",
+      "focus": "6689eae6b7061215: Distinct dark volcanic fracture lines vs obsidian."
+    },
+    {
+      "id": "minecraft:obsidian",
+      "kind": "item",
+      "model": "minecraft:block/obsidian",
+      "focus": "6689eae6b7061215: Glassy conchoidal highlights distinct from blackstone."
+    },
+    {
+      "id": "minecraft:dirt",
+      "kind": "item",
+      "model": "minecraft:block/dirt",
+      "focus": "6689eae6b7061215: Organic clod/pebble clustering without grid artifacts."
+    },
+    {
+      "id": "minecraft:podzol",
+      "kind": "item",
+      "model": "minecraft:block/podzol",
+      "focus": "6689eae6b7061215: Pine-needle litter top transition into dirt side."
+    },
+    {
+      "id": "minecraft:snow_block",
+      "kind": "item",
+      "model": "minecraft:block/snow_block",
+      "focus": "6689eae6b7061215: Cool ambient shadow variation across snow drift faces."
+    },
+    {
+      "id": "minecraft:block/snow",
+      "kind": "texture",
+      "focus": "6689eae6b7061215: Layered snow surface grain."
+    },
+    {
+      "id": "minecraft:block/powder_snow",
+      "kind": "texture",
+      "focus": "6689eae6b7061215: Friable crystal texture distinct from packed snow_block."
+    }
+  ]
+}

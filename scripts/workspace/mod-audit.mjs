@@ -232,12 +232,13 @@ function inventory(config,pack) {
     return rows;
 }
 
-export function auditInventory(config) {
+export function auditInventory(config, {packIds = null} = {}) {
+    const allowed=packIds?new Set((Array.isArray(packIds)?packIds:[packIds]).filter(Boolean)):null;
     const rows=[],targets=new Map(),duplicates=new Map();
     const packs=discoverContentPacks(config,(directory,error)=>{
-        rows.push({pack:'invalid/'+directory,scope:'audit',target:'content-pack.json',kind:'error',issues:[error.message]});
+        if(!allowed||allowed.has(directory))rows.push({pack:'invalid/'+directory,scope:'audit',target:'content-pack.json',kind:'error',issues:[error.message]});
     });
-    for(const pack of packs.filter(p=>p.kind==='mod')) {
+    for(const pack of packs.filter(p=>p.kind==='mod'&&(!allowed||allowed.has(p.id)))) {
         try {rows.push(...inventory(config,pack));}
         catch(error){rows.push({pack:pack.id,scope:'audit',target:'pack',kind:'error',issues:[error.message]});}
     }

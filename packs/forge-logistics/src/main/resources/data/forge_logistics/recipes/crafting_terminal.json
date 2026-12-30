@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GLG",
+    "FCF",
+    "GLG"
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "L": {
+      "item": "forge_logistics:logic_processor"
+    },
+    "F": {
+      "item": "forge_logistics:fluix_crystal"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    }
+  },
+  "result": {
+    "item": "forge_logistics:crafting_terminal",
+    "count": 1
+  }
+}

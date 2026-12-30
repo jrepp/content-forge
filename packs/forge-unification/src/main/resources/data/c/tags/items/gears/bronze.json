@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_machinery:bronze_gear",
+      "required": false
+    },
+    {
+      "id": "forge_agrarian:bronze_gear",
+      "required": false
+    }
+  ]
+}

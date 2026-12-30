@@ -1,0 +1,21 @@
+{
+  "block.forge_smeltery.seared_bricks": "Seared Bricks",
+  "block.forge_smeltery.smeltery_controller": "Smeltery Controller",
+  "block.forge_smeltery.seared_drain": "Seared Drain",
+  "block.forge_smeltery.seared_faucet": "Seared Faucet",
+  "block.forge_smeltery.casting_table": "Casting Table",
+  "block.forge_smeltery.casting_basin": "Casting Basin",
+  "block.forge_smeltery.seared_fuel_tank": "Seared Fuel Tank",
+  "block.forge_smeltery.tool_forge": "Tool Forge",
+  "item.forge_smeltery.seared_brick": "Seared Brick",
+  "item.forge_smeltery.grout_blend": "Grout Blend",
+  "item.forge_smeltery.blank_wood_pattern": "Blank Wood Pattern",
+  "item.forge_smeltery.gold_ingot_cast": "Gold Ingot Cast",
+  "item.forge_smeltery.gold_pickaxe_cast": "Gold Pickaxe Cast",
+  "item.forge_smeltery.cobalt_ingot": "Cobalt Ingot",
+  "item.forge_smeltery.ardite_ingot": "Ardite Ingot",
+  "item.forge_smeltery.manyullyn_cleaver": "Manyullyn Cleaver",
+  "block.forge_smeltery.seared_bricks_slab": "Seared Brick Slab",
+  "block.forge_smeltery.seared_bricks_stairs": "Seared Brick Stairs",
+  "itemGroup.forge_smeltery.main": "Forge Smeltery"
+}

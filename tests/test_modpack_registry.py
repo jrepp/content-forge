@@ -227,6 +227,65 @@ class ModpackRegistryTest(unittest.TestCase):
             with self.subTest(version=version, predicate=predicate):
                 self.assertIs(REGISTRY.matches(version, predicate), expected)
 
+    def test_forge_legacy_neoforge_toml_and_curseforge_pack(self):
+        # 1. Forge 1.12.2 JAR with mcmod.info + Maven version ranges
+        cofh = jar([
+            ("mcmod.info", json.dumps([{"modid": "cofhcore", "version": "4.6.6", "name": "CoFH Core"}])),
+            ("assets/cofh/textures/blocks/machine.png", b"png"),
+        ])
+        thermal = jar([
+            ("mcmod.info", json.dumps([{
+                "modid": "thermalexpansion",
+                "version": "${version}",
+                "useDependencyInformation": True,
+                "dependencies": ["required-after:cofhcore@[4.6.0,4.7.0)"],
+            }])),
+            ("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\nImplementation-Version: 5.5.7\n"),
+            ("assets/thermalexpansion/blockstates/machine.json", b"{}"),
+        ])
+        cf_dir = self.root / "e2pack"
+        (cf_dir / "mods").mkdir(parents=True)
+        (cf_dir / "overrides/resources/assets/modpack/textures").mkdir(parents=True)
+        (cf_dir / "manifest.json").write_text(json.dumps({
+            "name": "Enigmatica 2", "version": "1.79",
+            "minecraft": {"version": "1.12.2", "modLoaders": [{"id": "forge-14.23.5.2854"}]},
+        }))
+        (cf_dir / "mods/CoFHCore.jar").write_bytes(cofh)
+        (cf_dir / "mods/ThermalExpansion.jar").write_bytes(thermal)
+        (cf_dir / "overrides/resources/assets/modpack/textures/logo.png").write_bytes(b"logo")
+
+        # 2. NeoForge 1.20.4 JAR with META-INF/neoforge.mods.toml
+        mekanism = jar([
+            ("META-INF/neoforge.mods.toml", (
+                'modLoader="javafml"\nloaderVersion="[2,)"\nlicense="MIT"\n'
+                '[[mods]]\nmodId="mekanism"\nversion="10.5.20"\n'
+                '[[dependencies.mekanism]]\nmodId="neoforge"\ntype="required"\nversionRange="[20.4,)"\n'
+            )),
+            ("assets/mekanism/textures/block/osmium_block.png", b"osmium"),
+        ])
+        mek_path = self.write("Mekanism-1.20.4.jar", mekanism)
+
+        e2_payload = {"packs": [{
+            "id": "e2", "minecraft": "1.12.2", "loader": "forge-14.23.5.2854", "java": "8",
+            "sources": [source(cf_dir, "curseforge")],
+        }, {
+            "id": "neo", "minecraft": "1.20.4", "loader": "neoforge-20.4.237", "java": "21",
+            "sources": [source(mek_path, "mod")],
+        }]}
+        res = REGISTRY.scan(e2_payload)["packs"]
+        e2_scanned = next(p for p in res if p["id"] == "e2")
+        neo_scanned = next(p for p in res if p["id"] == "neo")
+        self.assertEqual(e2_scanned["issues"], [])
+        e2_mods = {m["id"]: m for m in e2_scanned["mods"]}
+        self.assertIn("cofhcore", e2_mods)
+        self.assertIn("thermalexpansion", e2_mods)
+        self.assertIn("enigmatica_2_overrides", e2_mods)
+        self.assertEqual(e2_mods["thermalexpansion"]["version"], "5.5.7")
+        self.assertEqual(e2_mods["thermalexpansion"]["dependencies"][0]["status"], "satisfied")
+        self.assertEqual(neo_scanned["issues"], [])
+        self.assertEqual(neo_scanned["mods"][0]["id"], "mekanism")
+        self.assertEqual(neo_scanned["mods"][0]["dependencies"][0]["status"], "satisfied")
+
 
 if __name__ == "__main__":
     unittest.main()

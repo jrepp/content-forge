@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "namespace": "forge_cybernetics",
+  "blocks": [
+    {
+      "id": "air_compressor",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "computer_case_tier3",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "hologram_projector",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "mining_turtle_unit",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "orbital_guidance_computer",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "pneumatic_pressure_tube",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "pressure_chamber_wall",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "rocket_launch_pad",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "compressed_iron_ingot",
+    "lua_floppy_disk",
+    "microchip_tier3",
+    "orbital_tracking_chip",
+    "pneumatic_wrench",
+    "pressure_gauge",
+    "printed_circuit_board",
+    "titanium_aluminide_ingot"
+  ]
+}

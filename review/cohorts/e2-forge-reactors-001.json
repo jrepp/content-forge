@@ -1,0 +1,79 @@
+{
+  "schema": 1,
+  "id": "e2-forge-reactors-001",
+  "title": "Enigmatica 2 Stack · Forge Reactors (Fission & Dimensional Power)",
+  "description": "3D studio cohort for the forge_reactors pack covering radiation-shielded containment, 3D fission fuel rod assemblies, graphite/cryotheum moderation, solar arrays, and nuclear fuels.",
+  "entries": [
+    {
+      "id": "forge_reactors:reactor_casing",
+      "kind": "block",
+      "focus": "Lead-graphite radiation-shielded heavy steel reactor chassis.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:reactor_controller",
+      "kind": "block",
+      "focus": "Orientable fission telemetry monitor and scram control console.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_reactors:reactor_glass",
+      "kind": "block",
+      "focus": "Reinforced dark-steel containment viewport frame.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:fission_fuel_rod",
+      "kind": "block",
+      "focus": "3D zircaloy endplates, 4 corner guide struts, and central glowing nuclear fuel column.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:graphite_moderator",
+      "kind": "block",
+      "focus": "Cross-hatched machined nuclear graphite moderator block.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:cryotheum_cooler",
+      "kind": "block",
+      "focus": "3D frosted icy-cyan active reactor coolant module.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:rf_power_tap",
+      "kind": "block",
+      "focus": "Orientable high-voltage Redstone Flux power extraction port.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_reactors:solar_array_panel",
+      "kind": "block",
+      "focus": "3D central pedestal supporting a low-profile gridded photovoltaic solar deck.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_reactors:uranium_ingot",
+      "kind": "item",
+      "focus": "Olive-emerald heavy actinide uranium ingot."
+    },
+    {
+      "id": "forge_reactors:yellorium_fuel_pellet",
+      "kind": "item",
+      "focus": "Glowing yellow-lime cylindrical fission fuel pellet."
+    },
+    {
+      "id": "forge_reactors:dimensional_shard",
+      "kind": "item",
+      "focus": "Prismatic pale-cyan dimensional resonance crystal."
+    },
+    {
+      "id": "forge_reactors:radiation_dosimeter",
+      "kind": "item",
+      "focus": "Handheld yellow-and-black Geiger dosimeter badge."
+    }
+  ]
+}

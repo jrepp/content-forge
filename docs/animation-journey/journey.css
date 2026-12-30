@@ -1,5 +1,4 @@
 /* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
-:root{color-scheme:dark;--bg:#10161b;--tile:#192228;--edge:#334149;--muted:#a6b6bc;--ink:#eff5f2;--mint:#9de6c6;--deep:#142522;--gold:#f1c486;--cue:#243831}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
 header,footer{border-color:var(--edge);border-style:solid;border-width:0 0 1px}
@@ -30,7 +29,7 @@ p,small,.sub{color:var(--muted)}
 p{max-width:66ch;margin:12px 0 18px}
 .hero,.split,.cards,.pair,.map-grid{display:grid;gap:16px}
 .hero{grid-template-columns:1fr 1fr;gap:24px;align-items:center;margin:12px 0 24px}
-.hero h1{font-size:2.4rem;letter-spacing:-.05em;max-width:16ch}
+.hero h1{font-size:32px;letter-spacing:-.05em;max-width:16ch}
 .hero p{max-width:48ch;margin:16px 0 24px}
 .box,.choice,.banner,.node{border:1px solid var(--edge);background:var(--tile);border-radius:12px;padding:24px}
 .banner{background:var(--cue);margin-top:16px;padding:16px 20px}

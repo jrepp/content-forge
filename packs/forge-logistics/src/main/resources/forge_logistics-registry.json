@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "namespace": "forge_logistics",
+  "blocks": [
+    {
+      "id": "compacting_drawer",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "crafting_terminal",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fluix_glass_cable",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "item_drawer_oak",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "wood"
+    },
+    {
+      "id": "me_controller",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "me_drive",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "certus_quartz_crystal",
+    "engineering_processor",
+    "fluix_crystal",
+    "logic_processor",
+    "storage_cell_1k",
+    "storage_cell_4k"
+  ]
+}

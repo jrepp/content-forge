@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "core-parity-submodels-001",
+  "title": "Core parity closure · Emissive bulbs, trial spawners, darker trims & dial frames",
+  "description": "Wave 7 parity sub-models, block tiles + LabPBR companions, darker self-trim item models, and 64-step/32-step dial sprites.",
+  "entries": [
+    {
+      "id": "minecraft:copper_bulb",
+      "kind": "block",
+      "focus": "Copper bulb states including lit and powered LabPBR emissive grates."
+    },
+    {
+      "id": "minecraft:oxidized_copper_bulb",
+      "kind": "block",
+      "focus": "Oxidized patina bulb frame with glowing amber core."
+    },
+    {
+      "id": "minecraft:trial_spawner",
+      "kind": "block",
+      "focus": "Bronze trial cage with active and ejecting_reward emissive cores."
+    },
+    {
+      "id": "minecraft:crafter",
+      "kind": "block",
+      "focus": "Mechanical brass/iron crafter faces with crafting/triggered states."
+    },
+    {
+      "id": "minecraft:sniffer_egg",
+      "kind": "block",
+      "focus": "Moss-crowned crimson sniffer egg across crack progression states."
+    },
+    {
+      "id": "minecraft:pointed_dripstone",
+      "kind": "block",
+      "focus": "Tapered travertine dripstone cross geometry."
+    },
+    {
+      "id": "minecraft:iron_chestplate_iron_darker_trim",
+      "kind": "item",
+      "focus": "Explicit *_iron_darker_trim parity item model."
+    },
+    {
+      "id": "minecraft:golden_helmet_gold_darker_trim",
+      "kind": "item",
+      "focus": "Explicit *_gold_darker_trim parity item model."
+    },
+    {
+      "id": "minecraft:diamond_chestplate_diamond_darker_trim",
+      "kind": "item",
+      "focus": "Explicit *_diamond_darker_trim parity item model."
+    },
+    {
+      "id": "minecraft:clock_32",
+      "kind": "item",
+      "focus": "64-step clock dial midpoint frame (clock_32)."
+    },
+    {
+      "id": "minecraft:compass_24",
+      "kind": "item",
+      "focus": "32-step compass needle west-quadrant frame (compass_24)."
+    },
+    {
+      "id": "minecraft:recovery_compass_24",
+      "kind": "item",
+      "focus": "32-step sculk-cyan recovery compass frame (recovery_compass_24)."
+    }
+  ]
+}

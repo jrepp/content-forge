@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "kind": "mod",
+  "id": "forge_unification",
+  "name": "Forge Unification",
+  "namespaces": [
+    "forge_unification"
+  ],
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests",
+  "overrides": [
+    "data/c/tags/items/ingots/steel.json",
+    "data/c/tags/items/ingots/bronze.json",
+    "data/c/tags/items/ingots/osmium.json",
+    "data/c/tags/items/ingots/cobalt.json",
+    "data/c/tags/items/ingots/uranium.json",
+    "data/c/tags/items/gears/bronze.json",
+    "data/c/tags/items/circuits/basic.json",
+    "data/c/tags/items/crystals/certus_quartz.json",
+    "data/c/tags/items/crystals/fluix.json",
+    "data/c/tags/blocks/storage_drawers.json",
+    "data/c/tags/blocks/workstations/questing.json"
+  ],
+  "generators": {
+    "structures/": "tools/stage.py",
+    "worldgen/": "tools/stage.py",
+    "recipes/": "tools/stage.py",
+    "loot_tables/": "tools/stage.py",
+    "tags/": "tools/stage.py",
+    "advancements/": "tools/stage.py"
+  },
+  "authoringTools": [
+    "tools/stage.py",
+    "tools/assets.mjs"
+  ],
+  "modelBudget": {
+    "model": {
+      "max_triangles": 12000,
+      "max_bones": 128,
+      "max_cubes": 1000
+    },
+    "texture": {
+      "max_width": 1024,
+      "max_height": 1024,
+      "max_estimatedRgbaBytes": 4194304
+    },
+    "animation": {
+      "max_animationClips": 32,
+      "max_keyframes": 8192
+    }
+  }
+}

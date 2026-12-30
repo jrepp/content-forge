@@ -1,38 +1,58 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-async function workspace(ticket,params){
-    const resume=localStorage.getItem('forge.resume.'+person.id);
+ContentForge.register('studio',async (api,{params,person})=>{
+    const {root:main,find:$}=api;
     const scope=params.get('studio')||'';
-    const area=params.get('area')||'overview';
+    const rawArea=params.get('area')||'overview';
+    const area=rawArea==='review'?'quality':rawArea;
+    if(!Object.hasOwn(studioAreas,area))throw Error('Unknown design area');
     const actions={
         overview:['/journey'+route({queue:scope}),'Review animations'],
+        stack:['/assets#registry','Mod registry'],
         art:['/assets#families','Edit asset families'],
         build:['/assets#registry','Mod registry'],
         quality:['/journey'+route({queue:scope,filter:'Mine'}),'My assignments'],
         motion:['/journey'+route({queue:scope}),'Review queue']
     };
     const [url,action]=Object.hasOwn(actions,area)?actions[area]:actions.overview;
-    main.innerHTML=`<div class="between"><h1 id="studioTitle">Workspace</h1><div class="row">
+    main.innerHTML=`<div class="forge-shell"><div data-bar><h1 id="studioTitle">Workspace</h1><div class="row">
         ${person.role==='author'&&['overview','motion'].includes(area)?link('/journey#import','Import .bbmodel'):''}
-        ${area==='world'?'':`<a class="btn primary" href="${esc(url)}">${action} →</a>`}</div></div>
-        <div id="studioNav"></div><div id="focus"></div>
-        <section id="motion" aria-label="Animation previews"><p role="status">Loading characters…</p></section>
-        <section id="collections"></section>
+        ${area==='world'?'':`<a class="btn primary" href="${esc(url)}">${action} →</a>`}<small data-selection></small><div class="dock-buttons"></div></div></div>
+        <nav id="studioNav" data-dock="left" aria-label="Workspace tools"></nav><div data-stage><div id="focus"></div>
+        <section id="motion" aria-label="Animation previews"><p role="status" class="font-mono text-xs text-muted">Loading characters…</p><div class="cast" aria-hidden="true">${Array.from({length:6},()=>'<div class="cf-skeleton-tile"><div class="cf-skeleton-block cf-skeleton-square"></div><div class="cf-skeleton-line"></div><div class="cf-skeleton-line-sm"></div></div>').join('')}</div></section>
+        <section id="collections"></section></div><aside id="studioPalette" data-dock="right" aria-label="Palette" ${area==='art'?'':'data-default-closed'}></aside><nav data-dock="bottom" aria-label="Library links" data-default-closed>
         <div class="row">${link('/assets','Asset library')}${link('/assets#families','Asset families')}
-        ${link('/assets#registry','Mod registry')}${link('/assets#audit','Inventory and audits')}</div>`;
+        ${link('/assets#registry','Mod registry')}${link('/assets#audit','Inventory and audits')}</div></nav></div>`;
+    if(area==='stack'){
+        const bar=main.querySelector('[data-bar]');
+        main.firstElementChild.classList.add('multi-workspace');
+        bar.innerHTML=`<div class="row"><h1 id="studioTitle">Multi-mod</h1>
+            <label class="scope-picker">Pack <select data-domain="pack" id="stackScope"></select></label>
+            <select data-domain="filter" id="compactView" aria-label="Multi-mod view"></select></div>
+            <div class="row"><small data-selection></small>
+            <details class="stack-layout"><summary>Layout</summary><div class="dock-buttons"></div></details></div>`;
+    }
+    const shell=await api.mount('shell',main.firstElementChild,{name:'studio'});
     let data,model;
-    try{[data,model]=await Promise.all([request('/api/clips'),request('/api/design-areas?'+new URLSearchParams({area}))]);}
+    try{[data,model]=await Promise.all([api.request('/api/clips'),api.request('/api/design-areas?'+new URLSearchParams({area}))]);}
     catch(error){
-        if(ticket===version){
-            $('#motion').innerHTML='<p role="alert">'+esc(error.message)+'</p><button>Retry</button>';
-            $('#motion button').onclick=show;
+        if(!api.signal.aborted){
+            $('#motion').replaceChildren(api.ui.loadState({state:'error',title:'Could not load studio data',detail:error.message,onRetry:show}));
         }
         return;
     }
-    if(ticket!==version)return;
+    if(api.signal.aborted)return;
     const selected=data.packs.find(p=>p.id===scope);
     if(scope&&!selected)throw Error('This pack is unavailable.');
-    $('#studioTitle').textContent=selected?.name||'Workspace';
-    studioNavigation(data.packs,scope,area);
+    if(area==='stack'){
+        const picker=$('#stackScope');
+        picker.add(new Option('All packs',''));
+        for(const pack of data.packs){
+            const option=new Option(pack.name,pack.id,false,pack.id===scope);
+            option.dataset.detail=pack.id;
+            picker.add(option);
+        }
+    }else $('#studioTitle').textContent=selected?.name||'Workspace';
+    studioNavigation($('#studioNav'),data.packs,scope,area);
     if(scope){
         data.items=data.items.filter(a=>a.pack===scope);
         data.packs=[selected];
@@ -40,48 +60,9 @@ async function workspace(ticket,params){
     if(area!=='overview'){
         $('#motion').remove();
         $('#collections').remove();
-        return studioFocus(model,data,area,scope,params);
     }
-    const clips=data.items.flatMap(a=>a.clips.map(c=>({...c,id:a.id,pack:a.pack})));
-    const rows=data.items.flatMap(a=>a.clips.length?a.clips.map(c=>({...c,key:noteKey(false,a.pack,a.id,c.name)})):[{status:'Blocked'}]);
-    const counts=['Mine','Draft','Recheck','Needs work','Changed','Ready','Partial','Blocked'].map(filter=>{
-        const count=rows.filter(c=>matchesReviewFilter(c,filter,sessionStorage)).length;
-        return count?link('/journey'+route({filter,queue:scope}),(filter==='Draft'?'My drafts':filter)+' · '+count):'';
-    }).join('');
-    const actors=data.items.map(a=>{
-        const available=a.clips.filter(c=>c.views.length);
-        const clip=available.find(c=>c.name.endsWith('walk'))||available[0];
-        return clip&&{...clip,pack:a.pack,id:a.id};
-    }).filter(Boolean);
-    // Alternate packs so a large cast cannot fill the first row on its own.
-    const seen=new Map();
-    for(const actor of actors){
-        actor.rank=seen.get(actor.pack)??0;
-        seen.set(actor.pack,actor.rank+1);
-    }
-    const featured=actors.sort((a,b)=>Number(a.pack==='core')-Number(b.pack==='core')||a.rank-b.rank).slice(0,6);
-    $('#motion').innerHTML=`<div class="row">${resume?.startsWith('#pack=')&&(!scope||new URLSearchParams(resume.slice(1)).get('pack')===scope)?link('/journey'+resume,'Resume last pose →'):''}
-        ${counts}</div>
-        <div class="cast">${featured.map(a=>`<a href="/journey${esc(route({pack:a.pack,id:a.id,clip:a.name,queue:scope}))}">
-            <canvas width="256" height="256" aria-hidden="true"></canvas><strong>${esc(pretty(a.id))}</strong>
-            <small>${esc(pretty(a.name))} · ${esc(a.status)}</small></a>`).join('')}</div>
-        ${featured.length?'':'<p>No rendered clips yet. Open a character in Review to check its source and render status.</p>'}`;
-    $('#motion').querySelectorAll('canvas').forEach((canvas,i)=>{
-        const a=featured[i],v=a.views.find(v=>v.backend==='minosoft')||a.views[0];
-        loadImage(imageURL(a,v)).then(img=>crop(canvas,img,v.backend,Math.min(2,v.times.length-1)))
-            .catch(()=>canvas.replaceWith('Preview unavailable'));
-    });
-    if(scope){
-        $('#collections').innerHTML=packShelf(model,data,scope)+studioIssues(model,data);
-        return;
-    }
-    $('#collections').innerHTML=`<div class="between"><h2>Content packs</h2><small>${data.items.length} characters · ${clips.length} clips and turns</small></div>
-        <div class="cards">${data.packs.map(p=>{
-            const count=clips.filter(c=>c.pack===p.id).length;
-            const hasActors=data.items.some(a=>a.pack===p.id);
-            return `<section class="box"><h3><a href="${esc(studioURL(p.id))}">${esc(p.name)} →</a></h3>
-            ${p.id===draftPack?'':link('/assets'+route({pack:p.id}),'Browse assets')}
-            ${hasActors?link('/journey'+route({queue:p.id}),count?'Review clips ('+count+')':'Prepare previews'):''}
-            ${!model.packs.find(x=>x.id===p.id)?.kinds.structures?'':link('/assets'+route({pack:p.id,kind:'structures'}),'Placement rules')}</section>`;
-        }).join('')}</div>`+studioIssues(model,data);
-}
+    const input={model,data,scope,params,person};
+    await shell.attach('palette-dock','right',{scope});
+    if(area==='overview')await shell.attach(area,'stage',input);
+    else await shell.mount(area,$('#focus'),input);
+});

@@ -1,0 +1,21 @@
+{
+  "block.forge_reactors.reactor_casing": "Reactor Casing",
+  "block.forge_reactors.reactor_controller": "Reactor Controller",
+  "block.forge_reactors.reactor_glass": "Reactor Glass",
+  "block.forge_reactors.fission_fuel_rod": "Fission Fuel Rod",
+  "block.forge_reactors.graphite_moderator": "Graphite Moderator",
+  "block.forge_reactors.cryotheum_cooler": "Cryotheum Cooler",
+  "block.forge_reactors.rf_power_tap": "RF Power Tap",
+  "block.forge_reactors.solar_array_panel": "Solar Array Panel",
+  "item.forge_reactors.uranium_ingot": "Uranium Ingot",
+  "item.forge_reactors.thorium_ingot": "Thorium Ingot",
+  "item.forge_reactors.yellorium_fuel_pellet": "Yellorium Fuel Pellet",
+  "item.forge_reactors.cyanite_reprocessed_ingot": "Cyanite Reprocessed Ingot",
+  "item.forge_reactors.graphite_bar": "Graphite Bar",
+  "item.forge_reactors.dimensional_shard": "Dimensional Shard",
+  "item.forge_reactors.radiation_dosimeter": "Radiation Dosimeter",
+  "item.forge_reactors.reactor_calibrator": "Reactor Calibrator",
+  "block.forge_reactors.reactor_casing_slab": "Reactor Casing Slab",
+  "block.forge_reactors.reactor_casing_stairs": "Reactor Casing Stairs",
+  "itemGroup.forge_reactors.main": "Forge Reactors"
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_machinery:block/enrichment_chamber"
+    },
+    "facing=east": {
+      "model": "forge_machinery:block/enrichment_chamber",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_machinery:block/enrichment_chamber",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_machinery:block/enrichment_chamber",
+      "y": 270
+    }
+  }
+}

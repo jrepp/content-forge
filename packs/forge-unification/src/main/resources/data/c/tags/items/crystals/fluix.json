@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_logistics:fluix_crystal",
+      "required": false
+    },
+    {
+      "id": "seven_kettles:ritual_shard",
+      "required": false
+    }
+  ]
+}

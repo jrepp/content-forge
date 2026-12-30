@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CGC",
+    "CFC",
+    "CPC"
+  ],
+  "key": {
+    "C": {
+      "item": "forge_cybernetics:compressed_iron_ingot"
+    },
+    "G": {
+      "item": "forge_cybernetics:pressure_gauge"
+    },
+    "F": {
+      "item": "minecraft:furnace"
+    },
+    "P": {
+      "item": "forge_cybernetics:pneumatic_pressure_tube"
+    }
+  },
+  "result": {
+    "item": "forge_cybernetics:air_compressor",
+    "count": 1
+  }
+}

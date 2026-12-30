@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_unification:block/quest_lectern"
+    },
+    "facing=east": {
+      "model": "forge_unification:block/quest_lectern",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_unification:block/quest_lectern",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_unification:block/quest_lectern",
+      "y": 270
+    }
+  }
+}

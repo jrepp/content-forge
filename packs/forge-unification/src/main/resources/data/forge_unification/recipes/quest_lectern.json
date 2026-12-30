@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TTT",
+    " P ",
+    " G "
+  ],
+  "key": {
+    "T": {
+      "item": "forge_unification:quest_tome"
+    },
+    "P": {
+      "item": "minecraft:oak_planks"
+    },
+    "G": {
+      "item": "forge_unification:guild_stone_bricks"
+    }
+  },
+  "result": {
+    "item": "forge_unification:quest_lectern",
+    "count": 1
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "TOT",
+    "GCG",
+    "TMT"
+  ],
+  "key": {
+    "T": {
+      "item": "forge_cybernetics:titanium_aluminide_ingot"
+    },
+    "O": {
+      "item": "forge_cybernetics:orbital_tracking_chip"
+    },
+    "G": {
+      "item": "minecraft:glass_pane"
+    },
+    "C": {
+      "item": "forge_cybernetics:computer_case_tier3"
+    },
+    "M": {
+      "item": "forge_cybernetics:microchip_tier3"
+    }
+  },
+  "result": {
+    "item": "forge_cybernetics:orbital_guidance_computer",
+    "count": 1
+  }
+}

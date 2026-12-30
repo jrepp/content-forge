@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PPP",
+    "POP",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:oak_planks"
+    },
+    "O": {
+      "item": "forge_agrarian:seed_oil_bottle"
+    }
+  },
+  "result": {
+    "item": "forge_agrarian:treated_wood_planks",
+    "count": 8
+  }
+}

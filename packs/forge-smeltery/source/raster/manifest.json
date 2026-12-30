@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "pack": "forge_smeltery",
+  "updatedAt": "2026-12-27T23:26:25.272Z",
+  "targets": {
+    "assets/forge_smeltery/textures/block/seared_bricks.png": {
+      "target": "assets/forge_smeltery/textures/block/seared_bricks.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/seared_bricks.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+      "outputSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2026-12-27T23:26:25.270Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2026-12-27T23:26:25.270Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+          "previousOutputSha256": "48577e8d7fc019dacf5ef8e4cb4b1937a128384930fe4459519e33ecd576beef",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Lifted OKLCH value by +0.14 to separate from deepslate_bricks foundation in Asset Corners",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/seared_bricks_n.png",
+              "sha256": "8515bbc9da66d0de696485c84e0ccb21ca94aca988e1e560b6182c025ef5acfd"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/seared_bricks_s.png",
+              "sha256": "cbd778ba3f0e2b239bb54b670418fd975fbf07b302b7ad76f5e49800180e1969"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

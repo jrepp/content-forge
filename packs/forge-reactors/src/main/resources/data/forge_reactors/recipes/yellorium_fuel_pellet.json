@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " U ",
+    "UGU",
+    " U "
+  ],
+  "key": {
+    "U": {
+      "item": "forge_reactors:uranium_ingot"
+    },
+    "G": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "forge_reactors:yellorium_fuel_pellet",
+    "count": 2
+  }
+}

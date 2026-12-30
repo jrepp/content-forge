@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "e2-forge-smeltery-001",
+  "title": "Enigmatica 2 Stack · Forge Smeltery (Tinkers Multiblock Foundry)",
+  "description": "3D studio cohort for the forge_smeltery pack covering seared multiblock controllers, 3D pouring faucets, 4-legged casting tables, hollow basins, lava tanks, and modular alloys.",
+  "entries": [
+    {
+      "id": "forge_smeltery:seared_bricks",
+      "kind": "block",
+      "focus": "Charcoal seared ceramic multiblock masonry.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_smeltery:smeltery_controller",
+      "kind": "block",
+      "focus": "Orientable seared controller face with glowing molten orange hearth.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_smeltery:seared_drain",
+      "kind": "block",
+      "focus": "Orientable molten metal drain port block.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_smeltery:seared_faucet",
+      "kind": "block",
+      "focus": "3D compact wall-mounted pouring channel and spout lip.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_smeltery:casting_table",
+      "kind": "block",
+      "focus": "3D 4-legged seared casting table with raised rim and recessed 12x12 mold well.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_smeltery:casting_basin",
+      "kind": "block",
+      "focus": "3D hollow 5-wall seared block-casting vat.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_smeltery:seared_fuel_tank",
+      "kind": "block",
+      "focus": "3D seared tank frame with recessed molten lava sight-glass panels.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_smeltery:tool_forge",
+      "kind": "block",
+      "focus": "3D dark-iron and seared-brick modular tool anvil station.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_smeltery:gold_pickaxe_cast",
+      "kind": "item",
+      "focus": "Stamped golden pickaxe-head sand/metal casting mold."
+    },
+    {
+      "id": "forge_smeltery:cobalt_ingot",
+      "kind": "item",
+      "focus": "Deep sapphire-blue Nether cobalt alloy ingot."
+    },
+    {
+      "id": "forge_smeltery:ardite_ingot",
+      "kind": "item",
+      "focus": "Fiery amber-orange Nether ardite alloy ingot."
+    },
+    {
+      "id": "forge_smeltery:manyullyn_cleaver",
+      "kind": "item",
+      "focus": "Royal violet-purple heavy manyullyn broadblade cleaver."
+    }
+  ]
+}

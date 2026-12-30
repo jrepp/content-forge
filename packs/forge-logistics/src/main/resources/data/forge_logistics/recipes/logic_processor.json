@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:gold_ingot"
+    },
+    {
+      "item": "minecraft:redstone"
+    },
+    {
+      "item": "forge_logistics:certus_quartz_crystal"
+    }
+  ],
+  "result": {
+    "item": "forge_logistics:logic_processor",
+    "count": 1
+  }
+}

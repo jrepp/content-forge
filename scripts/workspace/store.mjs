@@ -9,6 +9,15 @@ import {sha256, containedPath} from '../asset-files.mjs';
 import {validateWorkspaceFamily, capabilities} from './families.mjs';
 
 export const MAX_SOURCE_BYTES = 8 * 1024 * 1024;
+export const DIRECTIVE_SCOPES = ['asset', 'package', 'worldgen', 'stack-target'];
+export const DIRECTIVE_ROLES = ['generation', 'testing', 'worldgen', 'integration', 'audit'];
+export const DIRECTIVE_PRIORITIES = ['high', 'normal', 'low'];
+export const DIRECTIVE_STATUSES = ['open', 'claimed', 'candidate-ready', 'verified', 'dismissed'];
+export const DIRECTIVE_FINDINGS = [
+    'missing-replacement', 'visual-defect', 'dependency-conflict',
+    'worldgen-balance', 'budget-exceeded', 'minosoft-test-needed', 'style-guidance'
+];
+const directiveIdPattern = /^[a-z][a-z0-9_.-]{0,79}$/;
 const jsonBytes = value => Buffer.from(JSON.stringify(value));
 function requireValue(condition, message) { if (!condition) throw new Error(message); }
 
@@ -63,6 +72,35 @@ export class WorkspaceStore {
                 review TEXT NOT NULL REFERENCES animation_reviews(id), path TEXT NOT NULL,
                 bytes BLOB NOT NULL, PRIMARY KEY (review, path)
             );
+            CREATE TABLE IF NOT EXISTS agent_directives (
+                id TEXT PRIMARY KEY, pack TEXT NOT NULL, scope TEXT NOT NULL, target TEXT NOT NULL,
+                agent_role TEXT NOT NULL, priority TEXT NOT NULL, status TEXT NOT NULL, finding TEXT NOT NULL,
+                version INTEGER NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL, record TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS agent_directive_events (
+                event_id INTEGER PRIMARY KEY AUTOINCREMENT, directive_id TEXT NOT NULL REFERENCES agent_directives(id),
+                version INTEGER NOT NULL, actor TEXT NOT NULL, created_at TEXT NOT NULL, record TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_directives_status ON agent_directives(status, priority, updated_at DESC);
+            CREATE INDEX IF NOT EXISTS idx_directives_pack ON agent_directives(pack, status);
+            CREATE TABLE IF NOT EXISTS workspace_jobs (id TEXT PRIMARY KEY, record TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS cohort_decisions (
+                cohort_id TEXT NOT NULL,
+                entry_id TEXT NOT NULL,
+                snapshot TEXT NOT NULL,
+                status TEXT NOT NULL,
+                rating INTEGER,
+                note TEXT NOT NULL,
+                author TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                version INTEGER NOT NULL,
+                PRIMARY KEY (cohort_id, entry_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_cohort_decisions_cohort ON cohort_decisions(cohort_id, status);
+            CREATE TRIGGER IF NOT EXISTS directive_events_no_update BEFORE UPDATE ON agent_directive_events
+                BEGIN SELECT RAISE(ABORT, 'Directive history is immutable'); END;
+            CREATE TRIGGER IF NOT EXISTS directive_events_no_delete BEFORE DELETE ON agent_directive_events
+                BEGIN SELECT RAISE(ABORT, 'Directive history is immutable'); END;
             CREATE TRIGGER IF NOT EXISTS revisions_no_update BEFORE UPDATE ON revisions
                 BEGIN SELECT RAISE(ABORT, 'Source revisions are immutable'); END;
             CREATE TRIGGER IF NOT EXISTS revisions_no_delete BEFORE DELETE ON revisions
@@ -224,5 +262,234 @@ export class WorkspaceStore {
                 animationReview: preview ? {id: preview.id, revision: preview.revision, status: preview.revision === row.head ? 'current' : 'stale'} : null,
                 sourcePath: family.source, head: record, history, conflicts, checkoutMatchesHead, candidate: this.candidate(family, record)};
         });
+    }
+    createDirective(input, actorName) {
+        requireValue(typeof actorName === 'string' && actorName.trim() && actorName.length <= 200, 'An author or reviewer identity is required');
+        const pack = String(input?.pack ?? '').trim();
+        const scope = String(input?.scope ?? 'asset').trim();
+        const target = String(input?.target ?? '').trim();
+        const agentRole = String(input?.agentRole ?? 'generation').trim();
+        const priority = String(input?.priority ?? 'normal').trim();
+        const finding = String(input?.finding ?? 'visual-defect').trim();
+        const note = String(input?.note ?? '').trim();
+        const fingerprint = input?.fingerprint ? String(input.fingerprint).trim() : null;
+        const returnUrl = input?.returnUrl ? String(input.returnUrl).trim() : null;
+        const stack = input?.stack ? String(input.stack).trim() : null;
+        requireValue(directiveIdPattern.test(pack), 'Invalid directive pack id');
+        requireValue(DIRECTIVE_SCOPES.includes(scope), 'Invalid directive scope');
+        requireValue(target.length >= 1 && target.length <= 512 && !target.includes('..') && !target.includes('\\'), 'Invalid directive target');
+        requireValue(DIRECTIVE_ROLES.includes(agentRole), 'Invalid directive agent role');
+        requireValue(DIRECTIVE_PRIORITIES.includes(priority), 'Invalid directive priority');
+        requireValue(DIRECTIVE_FINDINGS.includes(finding), 'Invalid directive finding');
+        requireValue(note.length >= 1 && note.length <= 4000, 'Directive note must be 1–4000 characters');
+        requireValue(!fingerprint || /^[a-f0-9]{12,64}$/.test(fingerprint), 'Invalid directive fingerprint');
+        requireValue(!returnUrl || (returnUrl.length <= 512 && /^\/(assets|journey|paint|reviews\/[a-z0-9-]+\.html)?(#.*|\?.*)?$/.test(returnUrl)), 'Invalid workspace returnUrl');
+        requireValue(!stack || directiveIdPattern.test(stack), 'Invalid directive stack id');
+        const now = new Date().toISOString();
+        const id = 'dir-' + randomUUID().slice(0, 12);
+        const record = {
+            schema: 1, id, pack, scope, target, agentRole, priority, status: 'open', finding, note,
+            fingerprint, returnUrl, stack, author: actorName.trim(), assignee: null,
+            resolutionNote: '', version: 1, createdAt: now, updatedAt: now,
+            authority: 'task-orchestration-only'
+        };
+        return this.transaction(() => {
+            this.db.prepare('INSERT INTO agent_directives VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                .run(id, pack, scope, target, agentRole, priority, record.status, finding, 1, now, now, JSON.stringify(record));
+            this.db.prepare('INSERT INTO agent_directive_events (directive_id, version, actor, created_at, record) VALUES (?, ?, ?, ?, ?)')
+                .run(id, 1, record.author, now, JSON.stringify({action: 'created', ...record}));
+            return record;
+        });
+    }
+    updateDirective(input, actorName) {
+        requireValue(typeof actorName === 'string' && actorName.trim() && actorName.length <= 200, 'An actor identity is required');
+        const id = String(input?.id ?? '').trim();
+        const expectedVersion = Number(input?.version);
+        requireValue(/^dir-[a-f0-9-]{8,36}$/.test(id), 'Invalid directive id');
+        requireValue(Number.isInteger(expectedVersion) && expectedVersion >= 1, 'Expected current integer version');
+        return this.transaction(() => {
+            const row = this.db.prepare('SELECT version, record FROM agent_directives WHERE id = ?').get(id);
+            requireValue(row, 'Unknown agent directive');
+            requireValue(row.version === expectedVersion, `Directive version mismatch (expected ${row.version})`);
+            const current = JSON.parse(row.record);
+            const status = input.status !== undefined ? String(input.status).trim() : current.status;
+            const priority = input.priority !== undefined ? String(input.priority).trim() : current.priority;
+            const agentRole = input.agentRole !== undefined ? String(input.agentRole).trim() : current.agentRole;
+            const note = input.note !== undefined ? String(input.note).trim() : current.note;
+            const resolutionNote = input.resolutionNote !== undefined ? String(input.resolutionNote).trim() : current.resolutionNote;
+            const assignee = input.assignee !== undefined ? (input.assignee ? String(input.assignee).trim() : null) :
+                (status === 'claimed' && !current.assignee ? actorName.trim() : current.assignee);
+            requireValue(DIRECTIVE_STATUSES.includes(status), 'Invalid directive status');
+            requireValue(DIRECTIVE_PRIORITIES.includes(priority), 'Invalid directive priority');
+            requireValue(DIRECTIVE_ROLES.includes(agentRole), 'Invalid directive agent role');
+            requireValue(note.length >= 1 && note.length <= 4000, 'Directive note must be 1–4000 characters');
+            requireValue(resolutionNote.length <= 4000, 'Resolution note exceeds 4000 characters');
+            requireValue(!assignee || assignee.length <= 200, 'Invalid assignee');
+            if (status === 'candidate-ready' || status === 'verified') {
+                requireValue(resolutionNote.length >= 1, `Provide a resolutionNote before marking directive ${status}`);
+            }
+            const now = new Date().toISOString();
+            const version = current.version + 1;
+            const next = {
+                ...current, status, priority, agentRole, note, resolutionNote, assignee,
+                updatedBy: actorName.trim(), updatedAt: now, version
+            };
+            this.db.prepare(`UPDATE agent_directives SET agent_role = ?, priority = ?, status = ?, version = ?, updated_at = ?, record = ? WHERE id = ?`)
+                .run(agentRole, priority, status, version, now, JSON.stringify(next), id);
+            this.db.prepare('INSERT INTO agent_directive_events (directive_id, version, actor, created_at, record) VALUES (?, ?, ?, ?, ?)')
+                .run(id, version, actorName.trim(), now, JSON.stringify({action: 'updated', ...next}));
+            return next;
+        });
+    }
+    queryDirectives(filters = {}, all = false) {
+        const where = [], params = [];
+        for (const [col, val] of [
+            ['pack', filters.pack], ['status', filters.status], ['agent_role', filters.role || filters.agentRole],
+            ['priority', filters.priority], ['scope', filters.scope], ['finding', filters.finding]
+        ]) {
+            if (val) { where.push(`${col} = ?`); params.push(String(val).trim()); }
+        }
+        if (filters.q) {
+            const q = String(filters.q).trim().toLowerCase();
+            if (q) {
+                where.push('(instr(lower(target), ?) OR instr(lower(record), ?))');
+                params.push(q, q);
+            }
+        }
+        const limit = all ? 1000 : Math.min(200, Math.max(1, Number(filters.limit || 60)));
+        const offset = all ? 0 : Math.max(0, Number(filters.offset || 0));
+        requireValue(Number.isInteger(limit) && Number.isInteger(offset), 'Invalid directive paging');
+        const clause = where.length ? ' WHERE ' + where.join(' AND ') : '';
+        const total = this.db.prepare('SELECT count(*) AS n FROM agent_directives' + clause).get(...params).n;
+        const order = ` ORDER BY CASE status WHEN 'open' THEN 0 WHEN 'claimed' THEN 1 WHEN 'candidate-ready' THEN 2 ELSE 3 END,
+            CASE priority WHEN 'high' THEN 0 WHEN 'normal' THEN 1 ELSE 2 END, updated_at DESC`;
+        const rows = this.db.prepare('SELECT record FROM agent_directives' + clause + order + ' LIMIT ? OFFSET ?')
+            .all(...params, limit, offset).map(r => JSON.parse(r.record));
+        const byStatus = Object.fromEntries(DIRECTIVE_STATUSES.map(s => [s, 0]));
+        const byRole = Object.fromEntries(DIRECTIVE_ROLES.map(r => [r, 0]));
+        const byPack = {};
+        for (const row of this.db.prepare('SELECT pack, status, agent_role, count(*) AS n FROM agent_directives GROUP BY pack, status, agent_role').all()) {
+            byStatus[row.status] = (byStatus[row.status] ?? 0) + row.n;
+            byRole[row.agent_role] = (byRole[row.agent_role] ?? 0) + row.n;
+            if (!['verified', 'dismissed'].includes(row.status)) byPack[row.pack] = (byPack[row.pack] ?? 0) + row.n;
+        }
+        return {schema: 1, total, limit, offset, counts: {byStatus, byRole, activeByPack: byPack}, directives: rows};
+    }
+    directiveHistory(id) {
+        requireValue(/^dir-[a-f0-9-]{8,36}$/.test(String(id ?? '')), 'Invalid directive id');
+        return this.db.prepare('SELECT version, actor, created_at, record FROM agent_directive_events WHERE directive_id = ? ORDER BY version DESC').all(id)
+            .map(r => ({version: r.version, actor: r.actor, createdAt: r.created_at, ...JSON.parse(r.record)}));
+    }
+    upsertJob(job) {
+        requireValue(job && typeof job.id === 'string' && job.id.length >= 4, 'Invalid job id');
+        this.db.prepare('INSERT INTO workspace_jobs (id, record) VALUES (?, ?) ON CONFLICT(id) DO UPDATE SET record = excluded.record')
+            .run(job.id, JSON.stringify(job));
+        return job;
+    }
+    getJob(id) {
+        const row = this.db.prepare('SELECT record FROM workspace_jobs WHERE id = ?').get(String(id ?? ''));
+        return row ? JSON.parse(row.record) : null;
+    }
+    listJobs(limit = 40) {
+        const lim = Math.min(200, Math.max(1, Number(limit) || 40));
+        return this.db.prepare('SELECT record FROM workspace_jobs ORDER BY rowid DESC LIMIT ?').all(lim).map(r => JSON.parse(r.record));
+    }
+    recoverInterruptedJobs() {
+        const rows = this.db.prepare('SELECT id, record FROM workspace_jobs').all();
+        let recovered = 0;
+        const finishedAt = new Date().toISOString();
+        this.transaction(() => {
+            for (const row of rows) {
+                try {
+                    const job = JSON.parse(row.record);
+                    if (job.status === 'running' || job.status === 'queued') {
+                        job.status = 'interrupted';
+                        job.error = 'Server restarted before job completed';
+                        job.finishedAt = finishedAt;
+                        this.db.prepare('UPDATE workspace_jobs SET record = ? WHERE id = ?').run(JSON.stringify(job), row.id);
+                        recovered++;
+                    }
+                } catch {}
+            }
+        });
+        return recovered;
+    }
+    saveCohortDecisions(cohortId, snapshot, entries, actorName = 'Local Author') {
+        const cid = String(cohortId || '').trim();
+        const snap = String(snapshot || '').trim();
+        const actor = String(actorName || 'Local Author').trim();
+        requireValue(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(cid), 'Invalid cohort id');
+        requireValue(/^[a-f0-9]{64}$/.test(snap), 'Invalid cohort snapshot hash');
+        requireValue(actor.length >= 1 && actor.length <= 200, 'Invalid reviewer identity');
+        requireValue(Array.isArray(entries) && entries.length >= 1 && entries.length <= 64, 'Provide 1–64 cohort decision entries');
+        const allowedStatuses = ['unreviewed', 'looks-good', 'needs-work', 'in-game-check'];
+        const now = new Date().toISOString();
+        return this.transaction(() => {
+            const getOld = this.db.prepare('SELECT version FROM cohort_decisions WHERE cohort_id = ? AND entry_id = ?');
+            const upsert = this.db.prepare(`
+                INSERT INTO cohort_decisions (cohort_id, entry_id, snapshot, status, rating, note, author, updated_at, version)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ON CONFLICT(cohort_id, entry_id) DO UPDATE SET
+                    snapshot = excluded.snapshot,
+                    status = excluded.status,
+                    rating = excluded.rating,
+                    note = excluded.note,
+                    author = excluded.author,
+                    updated_at = excluded.updated_at,
+                    version = excluded.version
+            `);
+            for (const item of entries) {
+                const entryId = String(item?.entryId || item?.id || '').trim();
+                const status = String(item?.status || 'unreviewed').trim();
+                const note = String(item?.note ?? '').trim();
+                const rating = item?.rating === null || item?.rating === undefined || item?.rating === ''
+                    ? null : Number(item.rating);
+                requireValue(entryId.length >= 1 && entryId.length <= 200, 'Invalid cohort entry id');
+                requireValue(allowedStatuses.includes(status), 'Invalid cohort decision status');
+                requireValue(rating === null || (Number.isInteger(rating) && rating >= 1 && rating <= 5), 'Rating must be 1–5 or null');
+                requireValue(note.length <= 4000, 'Cohort review note exceeds 4000 characters');
+                const old = getOld.get(cid, entryId);
+                const version = (old?.version || 0) + 1;
+                upsert.run(cid, entryId, snap, status, rating, note, actor, now, version);
+            }
+            return this.getCohortDecisions(cid);
+        });
+    }
+    getCohortDecisions(cohortId) {
+        const cid = String(cohortId || '').trim();
+        const rows = this.db.prepare(`
+            SELECT cohort_id, entry_id, snapshot, status, rating, note, author, updated_at, version
+            FROM cohort_decisions WHERE cohort_id = ? ORDER BY entry_id ASC
+        `).all(cid);
+        return Object.fromEntries(rows.map(r => [r.entry_id, {
+            cohortId: r.cohort_id,
+            entryId: r.entry_id,
+            snapshot: r.snapshot,
+            status: r.status,
+            rating: r.rating,
+            note: r.note,
+            author: r.author,
+            updatedAt: r.updated_at,
+            version: r.version
+        }]));
+    }
+    cohortDecisionSummary() {
+        const rows = this.db.prepare(`
+            SELECT cohort_id,
+                COUNT(*) FILTER (WHERE status <> 'unreviewed') AS reviewed,
+                COUNT(*) FILTER (WHERE status = 'looks-good') AS looksGood,
+                COUNT(*) FILTER (WHERE status = 'needs-work') AS needsWork,
+                COUNT(*) FILTER (WHERE status = 'in-game-check') AS inGameCheck,
+                MAX(updated_at) AS updatedAt
+            FROM cohort_decisions
+            GROUP BY cohort_id
+        `).all();
+        return Object.fromEntries(rows.map(r => [r.cohort_id, {
+            reviewed: r.reviewed,
+            looksGood: r.looksGood,
+            needsWork: r.needsWork,
+            inGameCheck: r.inGameCheck,
+            updatedAt: r.updatedAt
+        }]));
     }
 }

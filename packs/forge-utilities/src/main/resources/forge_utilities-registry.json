@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "namespace": "forge_utilities",
+  "blocks": [
+    {
+      "id": "angel_block",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "diamond_crystal_chest",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "draconic_energy_core",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "iron_storage_chest",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "obsidian_blast_chest",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "trash_void_can",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "vector_plate",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "xp_drain_grate",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "angel_wing_ring",
+    "awakened_draconium_ingot",
+    "builders_wand",
+    "draconium_ingot",
+    "ender_pouch",
+    "golden_lasso",
+    "wyvern_flux_capacitor",
+    "xp_tome"
+  ]
+}

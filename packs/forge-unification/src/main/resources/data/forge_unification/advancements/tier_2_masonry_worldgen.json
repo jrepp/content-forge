@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:tier_1_core_survival",
+  "display": {
+    "icon": {
+      "item": "forge_unification:wayfinder_obelisk"
+    },
+    "title": {
+      "text": "Chapter II: Masonry & Wayfinding"
+    },
+    "description": {
+      "text": "Survey Veilstone crypts, Lantern Road sites, and Guild Halls."
+    },
+    "frame": "task",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_obelisk": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:wayfinder_obelisk"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

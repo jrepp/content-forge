@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "forge_reactors:research_reactor",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 38,
+    "separation": 15,
+    "salt": 841205
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_reactors:block/rf_power_tap"
+    },
+    "facing=east": {
+      "model": "forge_reactors:block/rf_power_tap",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_reactors:block/rf_power_tap",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_reactors:block/rf_power_tap",
+      "y": 270
+    }
+  }
+}

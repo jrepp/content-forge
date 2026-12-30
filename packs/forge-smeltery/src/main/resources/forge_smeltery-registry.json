@@ -1,0 +1,86 @@
+{
+  "schema": 1,
+  "namespace": "forge_smeltery",
+  "blocks": [
+    {
+      "id": "casting_basin",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "casting_table",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_bricks",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_drain",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_faucet",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_fuel_tank",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "smeltery_controller",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "tool_forge",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_bricks_slab",
+      "kind": "slab",
+      "baseBlock": "seared_bricks",
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "seared_bricks_stairs",
+      "kind": "stairs",
+      "baseBlock": "seared_bricks",
+      "luminous": false,
+      "material": "metal_stone"
+    }
+  ],
+  "items": [
+    "ardite_ingot",
+    "blank_wood_pattern",
+    "cobalt_ingot",
+    "gold_ingot_cast",
+    "gold_pickaxe_cast",
+    "grout_blend",
+    "manyullyn_cleaver",
+    "seared_brick"
+  ]
+}

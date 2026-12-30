@@ -1,0 +1,175 @@
+{
+  "schema": 1,
+  "stacks": [
+    {
+      "id": "enigmatica_2_179",
+      "name": "Enigmatica 2 1.79 Replacement Stack",
+      "baseline": "Enigmatica 2 1.79 (Minecraft 1.12.2)",
+      "consumer": "Minosoft 1.20.4",
+      "bundle": "forge",
+      "entries": [
+        {
+          "id": "core_vanilla_replacement",
+          "legacyMod": "Minecraft 1.12.2 / 1.20.4 Core Assets",
+          "domain": "core",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["core"],
+          "dependsOn": [],
+          "notes": "Full content replacement of all Minecraft core textures, block/item models, construction families, and survival entities."
+        },
+        {
+          "id": "rendering_shader_pipeline",
+          "legacyMod": "OptiFine / Shader Pipeline Parity",
+          "domain": "rendering",
+          "status": "integrated",
+          "priority": "high",
+          "packages": ["sodium", "iris"],
+          "dependsOn": ["core_vanilla_replacement"],
+          "notes": "Minosoft client & Bliss/LabPBR shader compatibility layer across core and modded materials."
+        },
+        {
+          "id": "animation_entity_runtime",
+          "legacyMod": "LLibrary / Custom Entity Rigs",
+          "domain": "core",
+          "status": "integrated",
+          "priority": "high",
+          "packages": ["fabric", "geckolib"],
+          "dependsOn": ["core_vanilla_replacement"],
+          "notes": "Shared Fabric API and GeckoLib 4 skeletal/keyframe runtime for replacement creatures, bosses, and animated gear."
+        },
+        {
+          "id": "architecture_masonry",
+          "legacyMod": "Chisel / ArchitectureCraft / Quark Building",
+          "domain": "building",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["veilstone", "core"],
+          "dependsOn": ["core_vanilla_replacement"],
+          "notes": "Dressed stone, carved masonry, wood construction coverage, and stateful architectural blocks."
+        },
+        {
+          "id": "coven_magic_progression",
+          "legacyMod": "Bewitchment / Thaumcraft / Astral Progression",
+          "domain": "magic",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["seven_kettles"],
+          "dependsOn": ["animation_entity_runtime", "worldgen_surface_encounters"],
+          "notes": "Seven witch tiers, ritual apparatus, swamp habitats, and crafted counter-gear leading to Mother of Midnight."
+        },
+        {
+          "id": "worldgen_surface_encounters",
+          "legacyMod": "Recurrent Complex / Biomes O' Plenty / Waystones",
+          "domain": "worldgen",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["lantern_road", "seven_kettles"],
+          "dependsOn": ["core_vanilla_replacement", "architecture_masonry"],
+          "notes": "Upgraded overworld road sites, habitat biomes, random-spread avoidance sets, and structure template pools."
+        },
+        {
+          "id": "endgame_frozen_encounters",
+          "legacyMod": "Twilight Forest / Ice and Fire Boss Tiers",
+          "domain": "exploration",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["ashen_winter"],
+          "dependsOn": ["animation_entity_runtime", "worldgen_surface_encounters"],
+          "notes": "High-budget boss arenas, fauna rigs, and cold-biome combat encounters."
+        },
+        {
+          "id": "modular_smeltery_foundry",
+          "legacyMod": "Tinkers' Construct / Mantle / Construct's Armory / Ceramics",
+          "domain": "tech",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["forge_smeltery"],
+          "dependsOn": ["core_vanilla_replacement", "architecture_masonry"],
+          "notes": "Multiblock seared smelteries, molten metal drains/faucets, 3D casting tables/basins, and modular tool forging."
+        },
+        {
+          "id": "tech_processing_tiers",
+          "legacyMod": "Mekanism / Thermal Expansion / Immersive Engineering",
+          "domain": "tech",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["forge_machinery"],
+          "dependsOn": ["core_vanilla_replacement", "architecture_masonry", "modular_smeltery_foundry"],
+          "notes": "Ore processing, multiblock machinery, power logistics, and Minosoft server-instance integration."
+        },
+        {
+          "id": "power_generation_dimensions",
+          "legacyMod": "NuclearCraft / Extreme Reactors / RFTools / Environmental Tech",
+          "domain": "tech",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["forge_reactors"],
+          "dependsOn": ["tech_processing_tiers"],
+          "notes": "Fission reactor multiblocks, graphite/cryotheum moderation, photovoltaic solar arrays, and high-output RF power taps."
+        },
+        {
+          "id": "agrarian_forestry_cuisine",
+          "legacyMod": "Forestry / Pam's HarvestCraft / Industrial Foregoing / Mystical Agriculture",
+          "domain": "worldgen",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["forge_agrarian"],
+          "dependsOn": ["core_vanilla_replacement", "worldgen_surface_encounters"],
+          "notes": "Apiary beekeeping, seed-oil carpentry, thermionic tube fabrication, essence farmland, and culinary cooking stations."
+        },
+        {
+          "id": "logistics_storage_networks",
+          "legacyMod": "Applied Energistics 2 / Storage Drawers",
+          "domain": "storage",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["forge_logistics"],
+          "dependsOn": ["tech_processing_tiers"],
+          "notes": "Digital/physical item storage, crafting terminals, and high-throughput piping replacements."
+        },
+        {
+          "id": "utility_chests_draconic",
+          "legacyMod": "Extra Utilities 2 / Iron Chests / OpenBlocks / Draconic Evolution",
+          "domain": "utility",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["forge_utilities"],
+          "dependsOn": ["core_vanilla_replacement", "tech_processing_tiers"],
+          "notes": "Tiered metal/crystal/obsidian chests, builders' utilities, XP drains, vector conveyors, and draconic energy cores."
+        },
+        {
+          "id": "computers_pneumatics_orbital",
+          "legacyMod": "OpenComputers / CC: Tweaked / PneumaticCraft / Advanced Rocketry",
+          "domain": "tech",
+          "status": "in-progress",
+          "priority": "normal",
+          "packages": ["forge_cybernetics"],
+          "dependsOn": ["tech_processing_tiers", "logistics_storage_networks"],
+          "notes": "Programmable tier-3 computer towers, mining turtles, holographic emitters, pneumatic compressors, and orbital launchpads."
+        },
+        {
+          "id": "questing_recipe_unification",
+          "legacyMod": "FTB Quests / CraftTweaker / JEI Unification",
+          "domain": "utility",
+          "status": "in-progress",
+          "priority": "high",
+          "packages": ["forge_unification"],
+          "dependsOn": [
+            "core_vanilla_replacement",
+            "modular_smeltery_foundry",
+            "tech_processing_tiers",
+            "power_generation_dimensions",
+            "agrarian_forestry_cuisine",
+            "logistics_storage_networks",
+            "utility_chests_draconic",
+            "computers_pneumatics_orbital",
+            "coven_magic_progression",
+            "endgame_frozen_encounters"
+          ],
+          "notes": "Cross-mod tag unification, progression gates, and guided quest chapters across the full replacement stack."
+        }
+      ]
+    }
+  ]
+}

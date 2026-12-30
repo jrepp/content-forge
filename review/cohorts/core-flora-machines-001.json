@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "id": "core-flora-machines-001",
+  "title": "Core upgrade · Flora, corals, sculk, spawners, & redstone",
+  "description": "3D studio cohort verifying Wave-5 upgraded cutout saplings, flowering shrubs, corals, monster/trial spawner cages, sculk blocks, and redstone utilities.",
+  "entries": [
+    {
+      "id": "minecraft:spawner",
+      "kind": "block",
+      "focus": "Cutout dark-iron lattice monster spawner cage.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:trial_spawner",
+      "kind": "block",
+      "focus": "Copper-and-tuff cutout trial chamber spawner cage."
+    },
+    {
+      "id": "minecraft:sculk_sensor",
+      "kind": "block",
+      "focus": "Deep-dark bioluminescent sculk slab with waving cyan tendrils."
+    },
+    {
+      "id": "minecraft:sculk_shrieker",
+      "kind": "block",
+      "focus": "Sculk base crowned by bone-ivory acoustic horns and soul chamber."
+    },
+    {
+      "id": "minecraft:sculk_catalyst",
+      "kind": "block",
+      "focus": "Bone-ribbed sculk catalyst cube with soul-lit top bloom.",
+      "states": [
+        { "label": "Idle", "properties": { "bloom": "false" } },
+        { "label": "Bloom", "properties": { "bloom": "true" } }
+      ]
+    },
+    {
+      "id": "minecraft:daylight_detector",
+      "kind": "block",
+      "focus": "Wood-framed quartz photovoltaic grid array."
+    },
+    {
+      "id": "minecraft:target",
+      "kind": "block",
+      "focus": "Concentric red-and-cream hay target bullseye cube.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:tnt",
+      "kind": "block",
+      "focus": "Bundled crimson dynamite sticks with crisp white warning band and top fuse grid.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:respawn_anchor",
+      "kind": "block",
+      "focus": "Crying-obsidian and gilded runic respawn anchor basin."
+    },
+    {
+      "id": "minecraft:tube_coral_block",
+      "kind": "block",
+      "focus": "Vibrant cobalt-blue porous reef tube coral colony block.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:cherry_sapling",
+      "kind": "block",
+      "focus": "Crossed binary-cutout pastel pink cherry blossom sapling.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "minecraft:flowering_azalea",
+      "kind": "block",
+      "focus": "Shaped flowering azalea bush with magenta-pink blossoms over rich foliage.",
+      "states": [{ "label": "Default", "properties": {} }]
+    }
+  ]
+}

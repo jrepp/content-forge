@@ -1,13 +1,15 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-function initModAudit(){
-    const root=document.querySelector('#mod-audit');
-    if(root.childElementCount)return;
+ContentForge.register('audit',(tool,{currentPerson})=>{
+    const {root,request:api}=tool;
+    root.replaceChildren();
     const author=currentPerson?.role==='author';
     const panel=el('details'),title=el('summary','Mod inventory and audits'),summary=el('div',undefined,'audit-totals');
     const filters=el('div',undefined,'audit-filters'),actions=el('div',undefined,'actions'),bulk=el('div',undefined,'actions');
     const status=el('p','','message'),scroll=el('div',undefined,'queue-scroll'),detail=el('div',undefined,'audit-detail');
+    scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Mod inventory records');
     const table=el('table'),pager=el('div',undefined,'actions');
     const fields={},selected=new Map();
+    tool.cleanup(()=>{clearTimeout(timer);serial++;});
     let offset=0,serial=0,timer,report;
     const button=(text,fn)=>{const b=el('button',text);b.type='button';b.onclick=fn;return b;};
     const input=placeholder=>{const i=el('input');i.placeholder=placeholder;i.setAttribute('aria-label',placeholder);return i;};
@@ -20,7 +22,7 @@ function initModAudit(){
     const captions={scan:'Snapshot',base:'Compare with',pack:'Pack',scope:'Location',kind:'Type',flag:'Audit check',
         change:'Change',collection:'Collection',tag:'Tag',owner:'Owner',status:'Work status',grade:'Grade',producer:'Producer'};
     for(const [key,text] of Object.entries(captions)){
-        const select=el('select'),label=el('label',text);
+        const select=ContentForge.createPicker('filter'),label=el('label',text);
         label.append(select);filters.append(label);fields[key]=select;
         select.onchange=()=>{if(key==='scan')fields.base.value='';change();};
     }
@@ -46,7 +48,7 @@ function initModAudit(){
         });
         actions.append(name,scan);
     }
-    const op=el('select'),value=input('Value'),workStatus=el('select'),count=el('small');
+    const op=ContentForge.createPicker('directive'),value=input('Value'),workStatus=ContentForge.createPicker('status'),count=el('small');
     options(op,'Choose bulk action',[['add','Add to collection'],['remove','Remove from collection'],['tag','Add tag'],['untag','Remove tag'],
         ['owner','Assign owner'],['status','Set work status'],['note','Replace note']]);
     op.onchange=()=>{value.hidden=op.value==='status';workStatus.hidden=!value.hidden;};op.onchange();
@@ -56,7 +58,7 @@ function initModAudit(){
         const ticket=serial;
         try {
             if(report.total>5000)throw Error('Narrow to 5,000 records or fewer for one edit.');
-            const all=await workspaceGet('/api/mod-audit.json',params());
+            const all=await api('/api/mod-audit.json?'+params());
             if(serial!==ticket)return;
             for(const r of all.rows)if(r.change!=='removed')selected.set(r.key,r.version);
             renderRows();
@@ -94,12 +96,23 @@ function initModAudit(){
             }
             const inspect=button(r.target,async()=>{
                 const ticket=serial;
-                const history=await workspaceGet('/api/mod-audit/history',{key:r.key,scan:report.scan});
+                const history=await api('/api/mod-audit/history?'+new URLSearchParams({key:r.key,scan:report.scan}));
                 if(ticket!==serial)return;
                 detail.replaceChildren(el('h3',r.target),button('Close record',()=>detail.replaceChildren()));
+                if(r.scope==='resource'&&r.change!=='removed'){
+                    const assetRef=`forge:asset/${r.pack}/${r.target}`;
+                    const domRow=el('div',undefined,'actions');
+                    const selBtn=button(tool.selection.has(assetRef)?'Selected ✓':'+ Select',()=>{
+                        tool.selection.toggle(assetRef);
+                        selBtn.textContent=tool.selection.has(assetRef)?'Selected ✓':'+ Select';
+                    });
+                    const graphBtn=button('Journey',()=>globalThis.ContentForgeInteraction?.openInspector(assetRef));
+                    domRow.append(graphBtn,selBtn);
+                    detail.append(domRow);
+                }
                 if(r.fingerprint&&r.change!=='removed'){
-                    const jump=el('a','Open current asset sheet');jump.target='_blank';
-                    jump.href='/#'+new URLSearchParams({pack:r.pack,kind:r.kind,q:r.target});detail.append(jump);
+                    const jump=el('a','Open current asset sheet');
+                    jump.href='/assets#'+new URLSearchParams({pack:r.pack,q:r.target});detail.append(jump);
                 }
                 if(r.characterSheets?.length){
                     const link=el('a','Review current animation sheets');
@@ -110,12 +123,12 @@ function initModAudit(){
                 if(r.previews?.length) {
                     const views=el('div',undefined,'studio-views');
                     for(const frame of r.previews) {
-                        const img=el('img'),link=el('a');
-                        img.alt=frame.view+' · '+short(frame.sha);link.target='_blank';
-                        link.href=img.src='/api/studio?'+new URLSearchParams({pack:r.pack,target:r.target,
+                        const url='/api/studio?'+new URLSearchParams({pack:r.pack,target:r.target,
                             fingerprint:r.fingerprint,view:frame.view,archive:'1'});
-                        img.onerror=()=>img.replaceWith(el('span','Archived view unavailable'));
-                        link.append(img,el('span',img.alt));views.append(link);
+                        const label=frame.view+' · '+short(frame.sha);
+                        const link=el('a');link.target='_blank';link.href=url;
+                        const media=tool.ui.mediaFrame({src:url,alt:label,variant:'studio',fallbackLabel:'Archived view unavailable'});
+                        link.append(media.frame,el('span',label));views.append(link);
                     }
                     detail.append(views);
                 }
@@ -135,7 +148,7 @@ function initModAudit(){
     async function loadPage(){
         const ticket=++serial;
         try{
-            const data=await workspaceGet('/api/mod-audit',params());
+            const data=await api('/api/mod-audit?'+new URLSearchParams(params()));
             if(ticket!==serial)return;
             report=data;
             if(!data.snapshots.length){status.textContent='An author can run the first scan here.';bulk.hidden=true;return;}
@@ -166,5 +179,6 @@ function initModAudit(){
             if(!report)loadPage();
         } else if(location.hash==='#audit')history.replaceState(null,'',location.pathname);
     };
+    tool.on('sse:audit:updated',()=>{if(panel.open||report)void loadPage();});
     panel.open=location.hash==='#audit';
-}
+});

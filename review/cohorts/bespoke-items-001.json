@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "bespoke-items-001",
+  "title": "Bespoke raster upgrades · Rafts, containers, & gear",
+  "description": "3D studio cohort showcasing bespoke 16x16 item sprites replacing generic_item placeholders across rafts, unified shulker boxes, beds, tools, and collectibles.",
+  "entries": [
+    {
+      "id": "minecraft:bamboo_raft",
+      "kind": "item",
+      "focus": "5 lashed golden-green bamboo culms, segment nodes, twine, and oars."
+    },
+    {
+      "id": "minecraft:bamboo_chest_raft",
+      "kind": "item",
+      "focus": "Isometric 3D miniature oak chest lashed atop 5-pole bamboo raft deck."
+    },
+    {
+      "id": "minecraft:cyan_shulker_box",
+      "kind": "item",
+      "focus": "Unified 162px rounded-lid shulker silhouette with clasp and serrated seam."
+    },
+    {
+      "id": "minecraft:purple_shulker_box",
+      "kind": "item",
+      "focus": "Unified 162px rounded-lid shulker silhouette in purple dye palette."
+    },
+    {
+      "id": "minecraft:red_bed",
+      "kind": "item",
+      "focus": "Angled oak bed frame, white pillow, and crimson wool blanket."
+    },
+    {
+      "id": "minecraft:brush",
+      "kind": "item",
+      "focus": "Wooden handle, copper ferrule, and flared cream feather bristles."
+    },
+    {
+      "id": "minecraft:trial_key",
+      "kind": "item",
+      "focus": "Oxidized-copper and bronze skeleton key bow and bit."
+    },
+    {
+      "id": "minecraft:turtle_helmet",
+      "kind": "item",
+      "focus": "Emerald sea-turtle scute shell dome."
+    },
+    {
+      "id": "minecraft:enchanted_golden_apple",
+      "kind": "item",
+      "focus": "Gleaming gold apple with specular highlight and enchantment rim."
+    },
+    {
+      "id": "minecraft:powder_snow_bucket",
+      "kind": "item",
+      "focus": "Brushed iron bucket overflowing with crisp white snow crest."
+    },
+    {
+      "id": "minecraft:spectral_arrow",
+      "kind": "item",
+      "focus": "Diagonal shaft, white feather fletching, and gleaming gold arrowhead."
+    },
+    {
+      "id": "minecraft:tooting_goat_horn",
+      "kind": "item",
+      "focus": "Curved ridged charcoal horn with pale tip and mouthpiece."
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "schema": 1,
+  "id": "core-trimmed-armor-brush-001",
+  "title": "Core runtime closure · Paletted armor trims, brushing stages & light levels",
+  "description": "250 paletted trim_type overrides across all 25 trimmable armors (including darker self-trims and 3-layer dyed leather), sweeping brush states, and light-level bulbs.",
+  "entries": [
+    {
+      "id": "minecraft:iron_chestplate",
+      "kind": "item",
+      "focus": "10 trim_type overrides including iron_darker self-trim contrast."
+    },
+    {
+      "id": "minecraft:golden_helmet",
+      "kind": "item",
+      "focus": "10 trim_type overrides including gold_darker self-trim contrast."
+    },
+    {
+      "id": "minecraft:diamond_chestplate",
+      "kind": "item",
+      "focus": "10 trim_type overrides including diamond_darker self-trim contrast."
+    },
+    {
+      "id": "minecraft:netherite_leggings",
+      "kind": "item",
+      "focus": "10 trim_type overrides including netherite_darker self-trim contrast."
+    },
+    {
+      "id": "minecraft:chainmail_boots",
+      "kind": "item",
+      "focus": "Chainmail boots with paletted trim_type overlays."
+    },
+    {
+      "id": "minecraft:turtle_helmet",
+      "kind": "item",
+      "focus": "Turtle scute helmet with paletted trim_type overlays."
+    },
+    {
+      "id": "minecraft:leather_chestplate",
+      "kind": "item",
+      "focus": "3-layer tintindex=0 dyed leather + untinted clasp layer1 + paletted trim layer2."
+    },
+    {
+      "id": "minecraft:brush",
+      "kind": "item",
+      "focus": "Handheld brush with brushing=0.25/0.5/0.75 sweeping bristle stages."
+    },
+    {
+      "id": "minecraft:amethyst_bud",
+      "kind": "item",
+      "focus": "Canonical amethyst_bud item sprite model."
+    },
+    {
+      "id": "minecraft:light_00",
+      "kind": "item",
+      "focus": "Unlit level-00 light indicator bulb with crisp numeral."
+    },
+    {
+      "id": "minecraft:light_08",
+      "kind": "item",
+      "focus": "Mid-intensity level-08 light indicator bulb."
+    },
+    {
+      "id": "minecraft:light_15",
+      "kind": "item",
+      "focus": "Full-radiance level-15 light indicator bulb."
+    }
+  ]
+}

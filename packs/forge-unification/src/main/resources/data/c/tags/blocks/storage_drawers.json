@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_logistics:item_drawer_oak",
+      "required": false
+    },
+    {
+      "id": "forge_logistics:compacting_drawer",
+      "required": false
+    },
+    {
+      "id": "forge_agrarian:apiary_chest",
+      "required": false
+    }
+  ]
+}

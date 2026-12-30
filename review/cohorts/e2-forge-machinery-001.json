@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "id": "e2-forge-machinery-001",
+  "title": "Enigmatica 2 Stack · Forge Machinery (Tech Processing Tiers)",
+  "description": "3D studio cohort for the forge_machinery replacement pack covering ore processing machines, energy storage, connected flux cables, and metallurgical items.",
+  "entries": [
+    {
+      "id": "forge_machinery:steel_casing",
+      "kind": "block",
+      "focus": "Riveted structural steel machine chassis block.",
+      "states": [{ "label": "Default", "properties": {} }]
+    },
+    {
+      "id": "forge_machinery:crusher",
+      "kind": "block",
+      "focus": "Orientable jaw-crusher front aperture, side exhaust vents, and top port.",
+      "states": [
+        { "label": "North", "properties": { "facing": "north" } },
+        { "label": "East", "properties": { "facing": "east" } }
+      ]
+    },
+    {
+      "id": "forge_machinery:alloy_smelter",
+      "kind": "block",
+      "focus": "Dual-hearth induction alloy furnace face on steel chassis.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_machinery:enrichment_chamber",
+      "kind": "block",
+      "focus": "Centrifugal enrichment chamber front viewport and status LED.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_machinery:electrolytic_separator",
+      "kind": "block",
+      "focus": "Dual gas/fluid column gauges on electrolytic separator front.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_machinery:metallurgic_infuser",
+      "kind": "block",
+      "focus": "Infusion catalyst chamber with violet/magenta reaction core.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_machinery:flux_cell",
+      "kind": "block",
+      "focus": "High-capacity energy storage cell with segmented charge meter.",
+      "states": [{ "label": "North", "properties": { "facing": "north" } }]
+    },
+    {
+      "id": "forge_machinery:copper_flux_cable",
+      "kind": "block",
+      "focus": "3D 6..10 multipart power conduit hub with directional connection arms.",
+      "states": [
+        { "label": "Hub Only", "properties": { "north": "false", "east": "false", "south": "false", "west": "false" } },
+        { "label": "4-Way Junction", "properties": { "north": "true", "east": "true", "south": "true", "west": "true" } }
+      ]
+    },
+    {
+      "id": "forge_machinery:steel_ingot",
+      "kind": "item",
+      "focus": "Dark tempered steel ingot sprite and display transform."
+    },
+    {
+      "id": "forge_machinery:bronze_gear",
+      "kind": "item",
+      "focus": "8-tooth machined bronze gear with central bore."
+    },
+    {
+      "id": "forge_machinery:basic_control_circuit",
+      "kind": "item",
+      "focus": "Green PCB substrate, gold traces, and central IC package."
+    },
+    {
+      "id": "forge_machinery:configurator_wrench",
+      "kind": "item",
+      "focus": "Insulated cyan flux-grip engineering wrench."
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": {
+      "item": "forge_smeltery:seared_brick"
+    }
+  },
+  "result": {
+    "item": "forge_smeltery:seared_bricks",
+    "count": 1
+  }
+}

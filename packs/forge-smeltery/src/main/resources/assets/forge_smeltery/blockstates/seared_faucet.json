@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_smeltery:block/seared_faucet"
+    },
+    "facing=east": {
+      "model": "forge_smeltery:block/seared_faucet",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_smeltery:block/seared_faucet",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_smeltery:block/seared_faucet",
+      "y": 270
+    }
+  }
+}

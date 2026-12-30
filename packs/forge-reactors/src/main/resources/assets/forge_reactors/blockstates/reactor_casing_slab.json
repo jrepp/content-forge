@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "forge_reactors:block/reactor_casing_slab"
+    },
+    "type=top": {
+      "model": "forge_reactors:block/reactor_casing_slab_top"
+    },
+    "type=double": {
+      "model": "forge_reactors:block/reactor_casing"
+    }
+  }
+}

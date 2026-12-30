@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "forge_unification:guild_hall",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "spacing": 40,
+    "separation": 16,
+    "salt": 841203
+  }
+}

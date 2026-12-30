@@ -31,7 +31,8 @@ const paths=[
     ['New author','workspace import stale render ready compare'],
     ['Invited reviewer','invite assigned offline compare defer'],
     ['Verify a fix','queue assigned ready fix changes render'],
-    ['World builder','workspace catalog audit compare']
+    ['World builder','workspace catalog audit compare'],
+    ['3D cohorts & parity','workspace catalog ready audit compare pass']
 ];
 function journeyMap(){
     const route=paths[scenario][1].split(' ');

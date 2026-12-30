@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "forge_machinery:basic_control_circuit",
+      "required": false
+    },
+    {
+      "id": "forge_logistics:logic_processor",
+      "required": false
+    },
+    {
+      "id": "forge_reactors:reactor_controller",
+      "required": false
+    }
+  ]
+}

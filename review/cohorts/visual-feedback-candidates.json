@@ -1,0 +1,88 @@
+{
+  "schema": 1,
+  "id": "visual-feedback-candidates",
+  "title": "Visual feedback candidates · Wood structure & water (1/2)",
+  "description": "Studio 3D & texture evidence for active Minosoft candidate records 4193d09687c06c0d (water-bright-1 stairs/planks) and 6689eae6b7061215 (spruce & water overlay). Consumer recapture remains required before verify transition.",
+  "entries": [
+    {
+      "id": "minecraft:oak_stairs",
+      "kind": "block",
+      "focus": "4193d09687c06c0d: Step geometry, UV lock continuity, and inner/outer corners.",
+      "states": [
+        {
+          "label": "Straight north",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "straight"
+          }
+        },
+        {
+          "label": "Outer right",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "outer_right"
+          }
+        },
+        {
+          "label": "Top inverted",
+          "properties": {
+            "facing": "south",
+            "half": "top",
+            "shape": "straight"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_planks",
+      "kind": "block",
+      "focus": "4193d09687c06c0d: Plank seam rhythm and warm shadow readability.",
+      "states": [
+        {
+          "label": "Default",
+          "properties": {}
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_stairs",
+      "kind": "block",
+      "focus": "4193d09687c06c0d: Riser/tread alignment against spruce_planks.",
+      "states": [
+        {
+          "label": "Straight north",
+          "properties": {
+            "facing": "north",
+            "half": "bottom",
+            "shape": "straight"
+          }
+        },
+        {
+          "label": "Inner left",
+          "properties": {
+            "facing": "east",
+            "half": "bottom",
+            "shape": "inner_left"
+          }
+        }
+      ]
+    },
+    {
+      "id": "minecraft:spruce_log",
+      "kind": "block",
+      "focus": "6689eae6b7061215: Reworked spruce bark contrast and end-grain ring definition."
+    },
+    {
+      "id": "minecraft:spruce_leaves",
+      "kind": "block",
+      "focus": "6689eae6b7061215: Needle cluster cutout alpha and shadow readability."
+    },
+    {
+      "id": "minecraft:block/water_overlay",
+      "kind": "texture",
+      "focus": "6689eae6b7061215: Translucent water overlay alpha balance."
+    }
+  ]
+}

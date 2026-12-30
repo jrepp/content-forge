@@ -1,0 +1,31 @@
+{
+  "parent": "forge_unification:tier_3_tech_processing",
+  "display": {
+    "icon": {
+      "item": "forge_unification:chapter_seal_logistics"
+    },
+    "title": {
+      "text": "Chapter IV: ME Storage & Logistics"
+    },
+    "description": {
+      "text": "Bridge Drawer banks and Fluix networks with unified crystal & circuit tags."
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": true
+  },
+  "criteria": {
+    "craft_blend": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:universal_alloy_blend"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

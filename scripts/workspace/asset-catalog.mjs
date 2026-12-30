@@ -37,12 +37,32 @@ export class AssetCatalog {
     }
     close() { this.db.close(); }
     transaction(run) { this.db.exec('BEGIN IMMEDIATE'); try { const value = run(); this.db.exec('COMMIT'); return value; } catch (e) { this.db.exec('ROLLBACK'); throw e; } }
-    refresh({pinned=false}={}) {
+    refresh({pinned=false,force=false}={}) {
         if(!pinned&&this.contentPack?.kind==='mod'){this.contentPack=selectContentPack({repoRoot:this.repoRoot},this.contentPack.id);this.outDir=this.contentPack.resources;}
         const designPath = this.contentPack?.kind==='mod'?join(this.contentPack.sources,'design-properties.json'):join(this.repoRoot, 'db/design-properties.json');
         const modAssets=this.contentPack?.kind==='mod'?scanModAssets(this.contentPack,{measure:false}):null;
-        const coreStamps=modAssets?'':(existsSync(this.indexPath)?(()=>{const db=new DatabaseSync(this.indexPath,{readOnly:true});try{return db.prepare('SELECT target FROM assets ORDER BY target').all().map(r=>stamp(containedPath(this.outDir,r.target))).join('|');}finally{db.close();}})():'');
-        const signature = [this.indexPath, this.indexPath + '-wal', designPath].map(stamp).join('|')+(modAssets?.signature || '')+coreStamps+(this.contentPack?.kind==='mod'?JSON.stringify(this.contentPack):'');
+        const headSignature = [this.indexPath, this.indexPath + '-wal', designPath].map(stamp).join('|');
+        const now = Date.now();
+        let coreStamps = '';
+        if (!modAssets && existsSync(this.indexPath)) {
+            const reuseCoreStamps = !force && this._lastHeadSig === headSignature && this._coreRowCount > 256 && (now - (this._lastStatSweepAt || 0)) < 5000;
+            if (reuseCoreStamps) {
+                coreStamps = this._cachedCoreStamps || '';
+            } else {
+                const db = new DatabaseSync(this.indexPath, {readOnly: true});
+                try {
+                    const targets = db.prepare('SELECT target FROM assets ORDER BY target').all();
+                    this._coreRowCount = targets.length;
+                    coreStamps = targets.map(r => stamp(containedPath(this.outDir, r.target))).join('|');
+                    this._cachedCoreStamps = coreStamps;
+                    this._lastHeadSig = headSignature;
+                    this._lastStatSweepAt = now;
+                } finally {
+                    db.close();
+                }
+            }
+        }
+        const signature = headSignature+(modAssets?.signature || '')+coreStamps+(this.contentPack?.kind==='mod'?JSON.stringify(this.contentPack):'');
         if (signature === this.signature) return;
         const design = readJSON(designPath, {assets: {}});
         let rows = modAssets?.rows || [];
@@ -147,7 +167,16 @@ export class AssetCatalog {
             const value = JSON.parse(bytes), refs = new Set();
             const add = (ref, kind) => { if (typeof ref === 'string' && !ref.startsWith('#') && !ref.includes('builtin/')) refs.add(resourceTarget(ref, kind)); };
             if (!(this.contentPack?.kind==='mod' && builtInItemParents.has(value.parent))) add(value.parent, 'models');
-            for (const ref of Object.values(value.textures || {})) add(ref, 'textures');
+            if (target.includes('/particles/')) {
+                for (const ref of (Array.isArray(value.textures) ? value.textures : [])) {
+                    if (typeof ref === 'string') {
+                        const [ns, p] = ref.includes(':') ? ref.split(':') : ['minecraft', ref];
+                        refs.add(`assets/${ns}/textures/particle/${p}.png`);
+                    }
+                }
+            } else if (!Array.isArray(value.textures)) {
+                for (const ref of Object.values(value.textures || {})) add(ref, 'textures');
+            }
             const walk = obj => { if (!obj || typeof obj !== 'object') return; if (typeof obj.model === 'string') add(obj.model, 'models'); for (const child of Object.values(obj)) if (typeof child === 'object') walk(child); };
             walk(value.variants); walk(value.multipart); walk(value.overrides);
             for(const dependency of this.contentPack?.dependencies?.[target] || [])refs.add(dependency);

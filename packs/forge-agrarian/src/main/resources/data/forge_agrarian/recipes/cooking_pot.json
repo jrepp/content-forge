@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S S",
+    "I I",
+    "III"
+  ],
+  "key": {
+    "S": {
+      "item": "forge_agrarian:impregnated_stick"
+    },
+    "I": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_agrarian:cooking_pot",
+    "count": 1
+  }
+}

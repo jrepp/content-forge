@@ -1,0 +1,30 @@
+{
+  "display": {
+    "icon": {
+      "item": "forge_unification:quest_tome"
+    },
+    "title": {
+      "text": "Enigmatica 2: Forge Replacement"
+    },
+    "description": {
+      "text": "Follow the unified progression across survival, tech, logistics, magic, and endgame."
+    },
+    "background": "minecraft:textures/block/polished_deepslate.png",
+    "show_toast": true,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "open_tome": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "forge_unification:quest_tome"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "PDP",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "minecraft:iron_ingot"
+    },
+    "P": {
+      "item": "minecraft:piston"
+    },
+    "D": {
+      "item": "forge_logistics:item_drawer_oak"
+    }
+  },
+  "result": {
+    "item": "forge_logistics:compacting_drawer",
+    "count": 1
+  }
+}
