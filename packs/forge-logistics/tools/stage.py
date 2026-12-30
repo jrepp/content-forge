@@ -297,6 +297,20 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:storage_cell_4k", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "certus_quartz_crystal": ["minecraft:quartz", "minecraft:amethyst_shard", "minecraft:redstone"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

@@ -7,6 +7,16 @@
       "baseline": "Enigmatica 2 1.79 (Minecraft 1.12.2)",
       "consumer": "Minosoft 1.20.4",
       "bundle": "forge",
+      "recovery": {
+        "id": "artemis_world_recovery",
+        "goal": "Resume the existing Artemis survival world with preserved builds, dimensions and player progress on the 1.20.4 stack.",
+        "gates": [
+          {"id": "source", "status": "verified", "requires": "Verify a private immutable snapshot against the stopped source and a separate restored copy."},
+          {"id": "runtime", "status": "in-progress", "requires": "Port required mod behavior to Minecraft 1.20.4 Fabric and verify event delivery, persistence and Minosoft compatibility without loading legacy code."},
+          {"id": "conversion", "status": "pending", "requires": "Account for persisted registries, dimensions, block entities, items, quests and player data. Block silent loss."},
+          {"id": "survival", "status": "pending", "requires": "Join the migrated copy with Minosoft, test survival and persistence across restart and rehearse rollback."}
+        ]
+      },
       "entries": [
         {
           "id": "core_vanilla_replacement",

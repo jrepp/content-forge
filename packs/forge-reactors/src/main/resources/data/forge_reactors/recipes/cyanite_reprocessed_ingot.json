@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_reactors:uranium_ingot"
+    },
+    {
+      "item": "forge_reactors:graphite_bar"
+    },
+    {
+      "item": "minecraft:lapis_lazuli"
+    }
+  ],
+  "result": {
+    "item": "forge_reactors:cyanite_reprocessed_ingot",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_unification:chapter_seal_tech"
+    },
+    {
+      "item": "forge_unification:universal_alloy_blend"
+    },
+    {
+      "item": "minecraft:hopper"
+    }
+  ],
+  "result": {
+    "item": "forge_unification:chapter_seal_logistics",
+    "count": 1
+  }
+}

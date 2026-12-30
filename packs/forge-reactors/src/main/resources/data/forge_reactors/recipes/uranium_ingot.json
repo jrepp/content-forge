@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:iron_ingot"
+    },
+    {
+      "item": "minecraft:glowstone_dust"
+    },
+    {
+      "item": "minecraft:lime_dye"
+    },
+    {
+      "item": "forge_reactors:graphite_bar"
+    }
+  ],
+  "result": {
+    "item": "forge_reactors:uranium_ingot",
+    "count": 1
+  }
+}
