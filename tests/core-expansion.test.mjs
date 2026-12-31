@@ -5,8 +5,9 @@ import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {repoRoot} from '../scripts/config.mjs';
 import {resolveCohort} from '../scripts/review/resolve.mjs';
+import {needsPack} from './generated.mjs';
 
-test('core expansion closes 100% of 4,146-entry 6-audit consumer queue and resolves upgraded 3D cohorts cleanly',()=>{
+test('core expansion closes 100% of 4,146-entry 6-audit consumer queue and resolves upgraded 3D cohorts cleanly',needsPack,()=>{
     const outDir=join(repoRoot,'out');
     const pqPath=join(repoRoot,'work/coverage-20261208/previous-queue/queue.json');
     if(existsSync(pqPath)){

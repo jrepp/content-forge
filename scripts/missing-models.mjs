@@ -10,9 +10,10 @@ import {loadTextureCore, seedFromPath} from '../producers/lib/texture-core.mjs';
 import {encodePNG, decodePNG} from '../producers/raster/png.mjs';
 
 const args=process.argv.slice(2), input=resolve(args.find(a=>!a.startsWith('--')) || 'work/missing-models/20261209/input.json');
+const queuePath=resolve(args.find(a=>a.startsWith('--queue='))?.slice(8) || 'work/queue.json');
 const build=args.includes('--build'), batch=dirname(input), stage=join(batch,'pack'), out=loadConfig().outDir;
 const snapshot=JSON.parse(readFileSync(input));
-const queue=JSON.parse(readFileSync('work/queue.json'));
+const queue=JSON.parse(readFileSync(queuePath));
 if(snapshot.queueFingerprint!==queue.fingerprint) throw new Error('Queue changed; retain a new input snapshot');
 const current=new Set(queue.entries.map(e=>e.target));
 const generatedDisplay=JSON.parse(readFileSync('producers/blockbench/items/ingots/family.json')).display;

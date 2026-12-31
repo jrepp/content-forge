@@ -10,6 +10,7 @@ import {discoverContentPacks, catalogOptions} from '../scripts/content-packs.mjs
 import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
 import {resolveCohort} from '../scripts/review/resolve.mjs';
 import {cohortGroup} from '../scripts/workspace/cohort-reviews.mjs';
+import {needsPack} from './generated.mjs';
 
 test('mega-wave producers are registered in PRODUCER_LANES and route E2 mod packs', () => {
     const modelTaxonomy = PRODUCER_LANES.find(l => l.id === 'model-taxonomy');
@@ -46,7 +47,7 @@ test('mega-wave producers are registered in PRODUCER_LANES and route E2 mod pack
     assert.equal(cohortGroup('e2-forge-machinery-001'), 'enigmatica2-packs');
 });
 
-test('core-workstations closes all 55 sub-models and resolves workstation cohort with 0 issues', () => {
+test('core-workstations closes all 55 sub-models and resolves workstation cohort with 0 issues', needsPack, () => {
     const shard = JSON.parse(readFileSync(join(repoRoot, 'work/mega-wave-20261226/shard-1-workstations.json'), 'utf8'));
     for (const rel of shard.missingSubModels) {
         assert.ok(existsSync(join(repoRoot, 'out', rel)), `missing sub-model ${rel}`);
@@ -59,7 +60,7 @@ test('core-workstations closes all 55 sub-models and resolves workstation cohort
     }
 });
 
-test('core entity UVs, GUI containers, HUD hotbar, and bitmap font atlases honor native layout contracts', () => {
+test('core entity UVs, GUI containers, HUD hotbar, and bitmap font atlases honor native layout contracts', needsPack, () => {
     const producers = JSON.parse(readFileSync(join(repoRoot, 'out/.producers.json'), 'utf8'));
     const entityTargets = Object.keys(producers).filter(k => k.startsWith('assets/minecraft/textures/entity/'));
     const guiTargets = Object.keys(producers).filter(k => k.startsWith('assets/minecraft/textures/gui/'));
@@ -162,7 +163,7 @@ test('forge_machinery, forge_logistics, forge_unification, forge_smeltery, forge
     }
 });
 
-test('core-pbr-and-lang provides 2500+ en_us.json localization keys and LabPBR 1.3 normal/specular companions', () => {
+test('core-pbr-and-lang provides 2500+ en_us.json localization keys and LabPBR 1.3 normal/specular companions', needsPack, () => {
     const lang = JSON.parse(readFileSync(join(repoRoot, 'out/assets/minecraft/lang/en_us.json'), 'utf8'));
     assert.ok(Object.keys(lang).length >= 2500);
     assert.equal(lang['block.minecraft.tnt'], 'TNT');
@@ -189,7 +190,7 @@ test('core-pbr-and-lang provides 2500+ en_us.json localization keys and LabPBR 1
     assert.ok(redstoneEmissive >= 40);
 });
 
-test('wave-5 eliminates unpinned texture-gen fills and resolves upgraded core cohorts with 0 issues', () => {
+test('wave-5 eliminates unpinned texture-gen fills and resolves upgraded core cohorts with 0 issues', needsPack, () => {
     const producers = JSON.parse(readFileSync(join(repoRoot, 'out/.producers.json'), 'utf8'));
     const remainingTextureGen = Object.entries(producers)
         .filter(([k, v]) => existsSync(join(repoRoot, 'out', k)) && v?.producer === 'texture-gen')

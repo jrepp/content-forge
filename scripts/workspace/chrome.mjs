@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {spawn} from 'node:child_process';
-import {readFileSync, existsSync} from 'node:fs';
+import {readFileSync, existsSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
 export const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 export async function until(check, label, attempts = 300) {
@@ -14,6 +14,10 @@ export async function until(check, label, attempts = 300) {
         await delay(100);
     }
     throw new Error(`Timed out: ${label}`);
+}
+// Chrome's helpers can still write to the profile for a moment after it has exited.
+export function removeProfile(path) {
+    rmSync(path, {recursive: true, force: true, maxRetries: 20, retryDelay: 100});
 }
 export async function launchChrome(profile, url) {
     const child = spawn(process.env.CHROME_BIN || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',

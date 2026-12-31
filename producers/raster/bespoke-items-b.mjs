@@ -11,7 +11,7 @@ import {
     writeShardOutputs
 } from './pixel-canvas.mjs';
 
-const SHARD_FILE = 'work/placeholder-shards/shard-3-items-b.json';
+const SHARD_FILE = 'producers/raster/shards/3-items-b.json';
 
 function addSpriteOutline(c, outlineRgb) {
     const {width, height} = c;

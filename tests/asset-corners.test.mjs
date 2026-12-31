@@ -23,15 +23,18 @@ import {
     queryDomainEntities,
     executeDomainCommand
 } from '../scripts/workspace/domain-service.mjs';
+import {needsPack} from './generated.mjs';
 
-test('parseForgeRef recognizes corner shorthands and resolveCohort resolves multi-block corner views', () => {
+test('parseForgeRef recognizes corner shorthands', () => {
     const r1 = parseForgeRef('corner:corner-foundry-smeltery');
     const r2 = parseForgeRef('corner-nether-crimson');
     assert.equal(r1.kind, 'corner');
     assert.equal(r1.uri, 'forge:corner/corner-foundry-smeltery');
     assert.equal(r2.kind, 'corner');
     assert.equal(r2.cornerId, 'corner-nether-crimson');
+});
 
+test('resolveCohort resolves multi-block corner views', needsPack, () => {
     const cfg = loadConfig();
     const roots = cornerPackRoots(cfg.repoRoot, cfg.outDir);
     const resolved = resolveCohort({
@@ -72,7 +75,7 @@ test('parseForgeRef recognizes corner shorthands and resolveCohort resolves mult
     assert.ok(!diag.findings.some(f => f.code === 'cutout-sprite-on-full-cube'));
 });
 
-test('corner domain queries, inspection, custom selection synthesis, and campfire/chain bug fixes hold', async () => {
+test('corner domain queries, inspection, custom selection synthesis, and campfire/chain bug fixes hold', needsPack, async () => {
     const config = loadConfig();
     const tempDir = mkdtempSync(join(tmpdir(), 'forge-corners-test-'));
     const store = new WorkspaceStore({repoRoot: config.repoRoot, path: join(tempDir, 'workspace.sqlite')});

@@ -11,7 +11,7 @@ import {
     writeShardOutputs
 } from './pixel-canvas.mjs';
 
-const SHARD_FILE='work/placeholder-shards/shard-2-items-a.json';
+const SHARD_FILE='producers/raster/shards/2-items-a.json';
 
 function basenameOf(target){
     const name=target.split('/').pop()||'';

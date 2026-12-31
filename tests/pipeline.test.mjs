@@ -9,6 +9,7 @@ import {
 } from '../producers/index.mjs';
 import {getPipelineStatus,planPipelineWork,runPipelineLane} from '../scripts/pipeline.mjs';
 import {buildGenerateRouting} from '../scripts/generate.mjs';
+import {needsPack} from './generated.mjs';
 
 test('producer registry catalogs all 10 generation lanes and 7 pipeline stages and routes targets deterministically',()=>{
     assert.equal(PRODUCER_LANES.length,10);
@@ -37,7 +38,7 @@ test('producer registry catalogs all 10 generation lanes and 7 pipeline stages a
     assert.equal(routeTargetToLane('data/seven_kettles/worldgen/structure/reedwife_hut.json',{context:ctx}).lane,'mod-pack-worldgen');
 });
 
-test('pipeline status, plan, dry-run, and generate routing inspect live core & mod pack state cleanly',()=>{
+test('pipeline status, plan, dry-run, and generate routing inspect live core & mod pack state cleanly',needsPack,()=>{
     const coreStatus=getPipelineStatus({packId:'core'});
     assert.equal(coreStatus.schema,1);
     assert.ok(coreStatus.totals.publishedTargets>=6000);

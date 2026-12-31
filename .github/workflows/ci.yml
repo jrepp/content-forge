@@ -47,6 +47,7 @@ jobs:
       - run: rustup toolchain install 1.99.1 --profile minimal
       - run: cargo +1.99.1 install --locked --git https://github.com/jrepp/overtruss --rev faf2a059078a979aad5f026e98933c52b43ec1f5 overtruss-web
       - run: npm run structure
+      - run: node --test tests/design-system.test.mjs
 
   browser:
     name: Workspace browser

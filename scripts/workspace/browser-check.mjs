@@ -2,17 +2,33 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync} from 'node:fs';
+import {mkdtempSync, readFileSync, writeFileSync, mkdirSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
-import {repoRoot} from '../config.mjs';
+import {loadConfig, repoRoot} from '../config.mjs';
+import {syncIndexedTargets} from '../db.mjs';
+import {encodePNG} from '../../producers/raster/png.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {createWorkspaceServer} from './server.mjs';
+import {removeProfile} from './chrome.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'forge-workspace-browser-'));
 const store = new WorkspaceStore({repoRoot, path: join(temporary, 'workspace.sqlite')});
-const server = createWorkspaceServer(store);
+const server = createWorkspaceServer(store, corePack());
+// The generated core pack, or in a checkout without one just enough textures to search and page through.
+function corePack() {
+    if (existsSync(join(loadConfig().outDir, '.producers.json'))) return {};
+    const out = join(temporary, 'out'), folder = 'assets/minecraft/textures/block', producers = {};
+    mkdirSync(join(out, folder), {recursive: true});
+    for (let i = 0; i < 150; i++) {
+        const target = `${folder}/${i % 2 ? 'oak' : 'stone'}_${i}.png`;
+        writeFileSync(join(out, target), encodePNG(16, 16, new Uint8Array(16 * 16 * 4).fill(i + 100)));
+        producers[target] = {producer: 'browser-check', recipe: 'plain'};
+    }
+    syncIndexedTargets(producers, {outDir: out, root: temporary});
+    return {assetOutDir: out, assetIndex: {indexPath: join(temporary, 'db/asset-index.db'), path: join(temporary, 'catalog.sqlite')}};
+}
 let browser, browserExit, ws;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 async function until(check, label) {
@@ -122,5 +138,5 @@ try {
     ws?.close();
     if (browser) { browser.kill('SIGTERM'); await browserExit; }
     server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); store.close();
-    rmSync(temporary, {recursive: true, force: true});
+    removeProfile(temporary);
 }
