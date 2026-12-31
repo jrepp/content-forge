@@ -8,6 +8,7 @@ import {basename,join,relative,isAbsolute,sep} from 'node:path';
 import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
+import {modelOverrides} from './e2-model-overrides.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
@@ -522,7 +523,16 @@ switch(action){
         env.MINOSOFT_LAB_REGISTRY=join(home,'registry.json');
         env.MINOSOFT_LAB_ADDRESS=env.MINECRAFT_SERVER_ADDRESS;
         const content=json(join(home,'compose.json')).composition.path;
-        play(['start','client','--modpack',profile,'--trajectory',profile,'--standalone-content','--content-source','directory='+content]);
+        const sources=['--content-source','directory='+content];
+        const overlay=mkdtempSync(join(home,'model-overrides-'));
+        try{
+            const repairs=modelOverrides(content,join(config.repoRoot,'out'),overlay);
+            if(repairs.length){
+                console.log('Using authored core assets for',repairs.join(', '));
+                sources.push('--content-source','directory='+overlay);
+            }
+            play(['start','client','--modpack',profile,'--trajectory',profile,'--standalone-content',...sources]);
+        }finally{rmSync(overlay,{recursive:true,force:true})}
         break;
     }
     case 'status':console.log(JSON.stringify(status()));break;
