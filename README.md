@@ -11,7 +11,7 @@ and [product design](docs/content-forge-design.md).
 Start with the [agent user guide](docs/agent-user-guide.md) for current CLI and
 HTTP interfaces, identifiers, filtering, grading, and evidence requirements.
 
-[Domain & composable interaction model](docs/domain-and-interaction-model.md) · [Content generation pipeline](docs/content-generation-pipeline.md) · [Multi-mod author journeys](docs/multi-mod-author-journeys.md) · [Modpack registry and audits](docs/mod-audits.md) · [Architecture checks](docs/structure.md) · [Seven Kettles](docs/seven-kettles-cabin.md) · [The Lantern Road and placement rules](docs/lantern-road.md) · [Character preview sheets](docs/animation-review.md#character-sheets-and-minosoft-serve)
+[Domain & composable interaction model](docs/domain-and-interaction-model.md) · [Content generation pipeline](docs/content-generation-pipeline.md) · [Multi-mod author journeys](docs/multi-mod-author-journeys.md) · [Modpack registry and audits](docs/mod-audits.md) · [Architecture checks](docs/structure.md) · [Seven Kettles](docs/seven-kettles-cabin.md) · [The Lantern Road and placement rules](docs/lantern-road.md) · [Table editor and writing app (proposed)](docs/documents-tables-and-writing.md) · [Writing journeys and prototype](docs/writing-journeys.md) · [Example scripts](docs/writing-examples.md) · [Character preview sheets](docs/animation-review.md#character-sheets-and-minosoft-serve)
 
 For the Minecraft 1.20.4 pack, see the [E2 lab launch and gallery checks](docs/e2-runtime.md).
 

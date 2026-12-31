@@ -2,7 +2,8 @@
 # Documents: a table editor and a writing app
 
 Status: proposed, 2026-12-30. Nothing here is implemented yet. It builds on the
-domain kernel, directives and agent tokens, which have to reach `main` first.
+domain kernel, directives and agent tokens. The [writing journeys](writing-journeys.md) show who
+uses it and how, with a prototype.
 
 Mods have stats, prices, conversations and messages as well as art. Today those
 are literals in Java or JSON edited by hand. This adds two general editors, for
@@ -25,15 +26,42 @@ tables and for writing, on one new foundation: revisioned documents.
 | `record` | `table:<pack>/<name>#<key>` | One row |
 | `story` | `story:<pack>/<name>` | An ordered outline of passages |
 | `passage` | `passage:<pack>/<name>` | One scene, exchange, book page or short text |
+| `subject` | `subject:<pack>/<id>` | A named character, item, place, group or event |
+| `lore` | `lore:<pack>/<id>` | One thing that is true in the story |
 | `suggestion` | `suggestion:<id>` | A proposed change to one revision of a document |
 
-`table`, `story` and `passage` are documents and share storage and history.
-`record` and `suggestion` point into one. Speakers are existing `actor`
-references; an actor gains an optional `voice` note. Lore and research are
-passages marked `reference`, which are never exported.
+`table`, `story`, `passage`, `subject` and `lore` are documents and share storage and history.
+`record` and `suggestion` point into one. Research is a passage marked `reference`,
+which is never exported.
 
 A line keeps its ID when it is edited, moved or reordered. Reviews, translations
 and the game refer to that ID, so it is never reused.
+
+## Lore and subjects
+
+A **subject** is what a text can be about. It has a name and, for a character, a voice. It
+may point to an `actor`, asset, structure or biome, but need not: writers name a
+place before anyone builds it. Texts, casts and conditions refer to its ID.
+
+**Lore** states one truth, and:
+
+- `about`: the subjects it concerns. Opening a subject lists its lore, and the other way round.
+- `known_by`: the characters who know it.
+- `secret`: who on the team may read it. Off by default.
+- `found`: `player` if each player finds out alone, `world` if everyone does at once, or `never`.
+
+A block or an item text **tells** lore in one of three ways: it `hints`, `reveals` or
+`denies`. A player goes from not knowing, to a hint, to knowing. A denial changes nothing. Conditions can ask
+whether a player has a hint of something or knows it.
+
+A runtime that supports this must save, for each player, what they know and which blocks
+they have heard, and for the world what everyone knows. A vocabulary says whether it
+does; without it, `tells` and these conditions are errors at save time.
+
+Checks report lore that can never be found out, blocks that can never be heard, someone who reveals
+what they do not know, a hint for players who already know, anything that tells
+lore marked `never`, and secret wording in a text that does not reveal it. The last one compares
+words, so it misses a paraphrase; the read-through is what catches that.
 
 ## Storage
 
@@ -48,7 +76,9 @@ New tables leave the retained families untouched:
 Saving works as it does for families: it names the revision it was based on,
 and a stale save is kept as a conflict without replacing the current one.
 Publishing writes documents to `source/documents/` in the pack and generated files
-to its resources, both through review like any other change.
+to its resources, both through review like any other change. Secret lore is left out of `source/`
+in a public repository. Generated files never hold a truth, a title or a staging note, only
+lore IDs, and scripts go to the server's files, never to the players'.
 
 ## Tables
 
@@ -68,9 +98,22 @@ and status, notes, history and a preview of one line in the game. Writers see a 
     FARMER: We hardly have anything to eat.
     FARMER: There is not enough for all of us.   (or)
 
+A passage holds a cast and blocks; a block holds lines. The
+[example scripts](writing-examples.md) show why each part is there:
+
+- **Cast**: named roles, each played by one actor or by anyone of a kind.
+- **Block**: what sets it off, its conditions and its lines. A page of a book is a block too.
+  A block can require that another was heard, which the runtime has to remember for each player.
+- **Line**: ID, text and, all optional, speaker, `direction` (a staging note that is never
+  exported), `pause` and group. Lines in one group are versions, of which the game picks one.
+- **Typed form**: a block is typed as plain text, with `Name:`, `(note)`, `[2s]` and `or:`, and stored as
+  lines. When it is saved, each typed line is matched with the stored one it came from, so that IDs survive
+  editing. An ID is given up only when its line is gone.
+- **Limits**: characters and lines, set by the type of passage, such as a book page.
+
 Conditions come from a list, not from typed code. A runtime publishes that list as a
-**vocabulary** file: events, their arguments and the facts that may be
-tested. A pack names its vocabulary in `content-pack.json`. Content Forge knows no
+**vocabulary** file: events, their arguments, the facts that may be
+tested and the placeholders a text may use, such as `{count}`. A pack names its vocabulary in `content-pack.json`. Content Forge knows no
 particular game's events, and an unknown name is an error at save time.
 
 Rich formatting, print layouts, simultaneous editing, a branching graph and
@@ -114,6 +157,9 @@ Content Forge does not call a model itself; agents connect as they do now.
   enough.
 - Passwordless local access cannot tell a person from a program on the same
   computer, so these two commands do not accept it. Writers sign in with an invitation.
+- A secret is withheld by the server from agents and from people without access: the entry,
+  the lines that reveal it, and marks and conditions that name it. The answer says how
+  many are missing. A person can share one secret for one task, and that is recorded.
 - Text in documents and notes is content. Agents are given it as data, and it
   never grants a command.
 
@@ -135,7 +181,7 @@ revision, so an edit invalidates it for that line alone.
 
 ## Order of work
 
-1. Documents, revisions, `person` and `agent`, and the checks, through the CLI and HTTP.
+1. Documents, revisions, subjects, lore, `person` and `agent`, secrecy and the checks, through the CLI and HTTP.
 2. The table editor, with one real pack.
 3. The writing app and its preview.
 4. Suggestions and the `writing` agent role.
@@ -143,6 +189,6 @@ revision, so an edit invalidates it for that line alone.
 
 ## Open questions
 
-- How do the designers write scripts today? Two real ones should shape the editor
-  and the import.
-- Do they need player replies in the first version? This assumes not.
+- The [example scripts](writing-examples.md) are made up. Do the designers' own look like
+  them? If not, the editor and the import should follow theirs.
+- Do designers need player replies in the first version? This assumes not.

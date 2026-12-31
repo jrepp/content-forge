@@ -1,0 +1,68 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.bar small{margin-left:8px;letter-spacing:0}
+main{padding-top:24px}
+#guide{background:var(--cue);border-bottom:1px solid var(--edge)}
+.guide{max-width:1240px;margin:auto;padding:14px 32px;display:flex;gap:24px;align-items:center;justify-content:space-between}
+.guide p{margin:2px 0 0;color:var(--ink);max-width:82ch}
+.guide .row{margin:0;flex-wrap:nowrap}
+.done{color:var(--mint)}
+.desk{display:grid;gap:24px;align-items:start}
+.desk.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+.page{background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:24px 32px}
+.page h1{font-size:26px;margin-bottom:6px}
+.page>p{margin:0 0 18px}
+.block{border-top:1px solid var(--edge);padding:16px 0}
+.when{font-size:14px;color:var(--muted);margin-bottom:10px}
+.when b{color:var(--ink);font-weight:600}
+.line{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;gap:10px;align-items:baseline;padding:2px 0}
+.line .by{font-size:12px;font-weight:600;color:var(--gold);text-align:right}
+.line .aside{color:var(--muted);font-size:14px}
+.chip{display:inline-block;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);cursor:default}
+button.chip{cursor:pointer}
+.chip.secret{border-color:var(--lilac);color:var(--lilac)}
+.chip.good{border-color:var(--mint);color:var(--mint)}
+.chip.warn{border-color:var(--gold);color:var(--gold)}
+.side{display:grid;gap:16px}
+.side .box{padding:16px}
+.side h2{font-size:16px;letter-spacing:0;margin-bottom:8px}
+.side p{font-size:14px;margin:0 0 10px}
+.side p:last-child{margin-bottom:0}
+.issue{border-left:2px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0;font-size:14px;color:var(--ink)}
+.issue button{display:block;margin-top:6px;padding:4px 10px;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;color:var(--muted);text-align:left;font-weight:600}
+td,th{border-bottom:1px solid var(--edge);padding:10px;vertical-align:top}
+td input{width:100%;background:var(--bg);border:1px solid var(--edge);border-radius:6px;color:var(--ink);font:inherit;padding:8px}
+td input.over{border-color:var(--gold)}
+.count{font-size:12px;color:var(--muted);margin:2px 0 8px}
+.count.over{color:var(--gold)}
+.change{border-top:1px solid var(--edge);padding:18px 0}
+.change del{color:var(--muted)}
+.change ins{color:var(--mint);text-decoration:none}
+.change p{margin:6px 0}
+.verdict{color:var(--muted);font-size:14px}
+.read .line{grid-template-columns:130px minmax(0,1fr) auto}
+.read .line p{margin:0;color:var(--ink)}
+.log{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:16px 20px;height:380px;overflow:auto}
+.log p{margin:6px 0;color:var(--ink);max-width:none}
+.log .did{color:var(--muted);font-size:14px;margin-top:16px}
+.log b{color:var(--gold);font-weight:600}
+.log .learned{color:var(--mint);font-size:14px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.files{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.files h2{font-size:16px;letter-spacing:0}
+.read h2{font-size:18px;margin-bottom:10px}
+.files ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
+button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:1000px){
+  .desk.wide{grid-template-columns:minmax(0,1fr)}
+  .guide{flex-direction:column;align-items:start}
+  .files{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .bar,main,footer,.guide{padding-left:16px;padding-right:16px}
+  .page{padding:16px}
+  .line,.read .line{grid-template-columns:minmax(0,1fr) auto}
+  .line .by{grid-column:1/-1;text-align:left}
+}

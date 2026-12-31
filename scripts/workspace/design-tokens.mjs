@@ -7,6 +7,13 @@ export const palette=Object.freeze({
     sky:'#91ccf6',lilac:'#cfb4ff',leaf:'#b8dc8a',
     shadow:'#090e12',scrim:'#0a1218cc'
 });
+// Pages for long writing. Night is softer than the workspace; the others replace the same roles.
+export const writingPalettes=Object.freeze({
+    night:{bg:'#14191d',tile:'#1d2429',edge:'#39444b',muted:'#94a2a7',ink:'#d9dfdb',mint:'#9de6c6',deep:'#142522',gold:'#f1c486',cue:'#2a4038',lilac:'#cfb4ff'},
+    dusk:{bg:'#2a2622',tile:'#342f2a',edge:'#574e44',muted:'#b3a691',ink:'#e9dfcf',mint:'#e6bd8c',deep:'#2a2622',gold:'#f1c486',cue:'#4a4035',lilac:'#d9c2f2'},
+    paper:{bg:'#f7f3ea',tile:'#fffdf7',edge:'#d3cab7',muted:'#6b6455',ink:'#2b2823',mint:'#2b6650',deep:'#fffdf7',gold:'#84540f',cue:'#d9e8dc',lilac:'#6a45a8'}
+});
+export const writingPages=()=>Object.entries(writingPalettes).map(([name,colors])=>`[data-page=${name}]{color-scheme:${name==='paper'?'light':'dark'};${Object.entries(colors).map(([k,v])=>`--${k}:${v}`).join(';')}}`).join('\n');
 const roles={surface:'tile',elevated:'panel-elevated'};
 const types={'2xs':[10,1.4],micro:[11,1.5],xs:[12,1.5],sm:[14,1.5],base:[16,1.55],lg:[18,1.3],'2xl':[26,1.2],'3xl':[32,1.16]};
 const weights={normal:400,semibold:600,bold:700};
