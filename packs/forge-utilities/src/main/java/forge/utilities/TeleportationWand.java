@@ -21,7 +21,9 @@ import net.minecraft.world.RaycastContext;
 import net.minecraft.world.World;
 
 final class TeleportationWand extends Item {
-    private static final int RANGE = 32;
+    private static final boolean RESTORED = !System.getenv().getOrDefault("CONTENT_FORGE_RECOVERY", "").isBlank();
+    private static final int RANGE = RESTORED ? 30 : 32;
+    private static final int XP_COST = 4;
     TeleportationWand() { super(new Settings().maxCount(1)); }
 
     @Override public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
@@ -32,12 +34,18 @@ final class TeleportationWand extends Item {
             return TypedActionResult.fail(stack);
         Vec3d target = landing(world, player);
         if (target == null) {
-            player.sendMessage(Text.literal("Aim at a clear, solid floor within 32 blocks"), true);
+            player.sendMessage(Text.literal("Aim at a clear, solid floor within " + RANGE + " blocks"), true);
             return TypedActionResult.fail(stack);
         }
         ItemStack pearl = player.getInventory().main.stream().filter(s -> s.isOf(Items.ENDER_PEARL) && !s.isEmpty())
             .findFirst().orElse(player.getOffHandStack());
-        if (!player.isCreative() && (!pearl.isOf(Items.ENDER_PEARL) || pearl.isEmpty())) {
+        // The saved pack uses XP points, independent of the legacy item's RF tag.
+        if (RESTORED && !player.isCreative() && player.experienceLevel == 0
+                && Math.round(player.experienceProgress * player.getNextLevelExperience()) < XP_COST) {
+            player.sendMessage(Text.literal("Teleportation requires 4 XP points"), true);
+            return TypedActionResult.fail(stack);
+        }
+        if (!RESTORED && !player.isCreative() && (!pearl.isOf(Items.ENDER_PEARL) || pearl.isEmpty())) {
             player.sendMessage(Text.literal("Teleportation requires one ender pearl"), true);
             return TypedActionResult.fail(stack);
         }
@@ -45,7 +53,14 @@ final class TeleportationWand extends Item {
         player.setVelocity(Vec3d.ZERO);
         player.velocityModified = true;
         player.fallDistance = 0;
-        if (!player.isCreative()) pearl.decrement(1);
+        if (!player.isCreative()) {
+            if (RESTORED) {
+                player.addExperience(-XP_COST);
+                // Normalize fractional level progress after subtraction so XP commands and the HUD agree.
+                player.setExperiencePoints(Math.round(player.experienceProgress * player.getNextLevelExperience()));
+            }
+            else pearl.decrement(1);
+        }
         player.getItemCooldownManager().set(this, 40);
         world.playSound(null, player.getBlockPos(), SoundEvents.ENTITY_ENDERMAN_TELEPORT, SoundCategory.PLAYERS, 0.7f, 1.1f);
         return TypedActionResult.success(stack);

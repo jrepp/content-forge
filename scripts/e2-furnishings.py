@@ -132,6 +132,14 @@ def orientations(world):
     by_chunk=defaultdict(list)
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if str(tag.get('id'))=='mekanism:glow_panel':
+                x,y,z=(int(tag[k]) for k in 'xyz')
+                side,color=int(tag['side']),int(tag['colour'])
+                if side not in range(6) or color not in range(16):
+                    raise ValueError('Invalid glow panel')
+                folder=file.parent.parent/'furnishings'
+                by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,side*16+color,'panel'])
+                continue
             if 'angle' not in tag:
                 continue
             x,y,z=(int(tag[k]) for k in 'xyz')
@@ -374,4 +382,9 @@ def model(entry, texture, empty=False, links=0):
             box(x,11,15,x+2,12,16,'ember')
     else:
         raise ValueError('Unclassified furnishing '+name)
+    if entry.get('light',0)>0:
+        for part in parts:
+            if part['faces']['up']['texture'] in ('#ember','#wax','#glass'):
+                part['shade']=False
+        return dict(textures=refs,elements=parts,ambientocclusion=False)
     return dict(textures=refs,elements=parts)

@@ -271,12 +271,15 @@ def build(home, archives, originals=False):
                 write(assets/'models/block'/(name+'.json'),body)
             write(assets/'blockstates'/(name+'.json'),states)
             write(assets/'models/item'/(name+'.json'),dict(parent=model))
+        if originals:
+            fields=runpy.run_path(str(repo/'scripts/e2-field-models.py'))
+            fields['adapt'](home,palette,traits,assets,write,labels)
         (assets/'lang').mkdir()
         write(assets/'lang/en_us.json',labels)
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
         write(stage/'materials.json',dict(artwork='private-mixed' if imported else 'original-procedural',evidence='source-family',blocks=palette))
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
-        if any(entry.get('rotates') for entry in palette.values()):
+        if any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
             furnishing['orientations'](legacy.parent)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
@@ -284,12 +287,37 @@ def build(home, archives, originals=False):
     return dict(blocks=len(ids),placements=sum(sum(v['placements'].values()) for v in palette.values()))
 
 
+def sweep(home):
+    """Report appearance coverage only, independently of behavior or release status."""
+    from collections import Counter, defaultdict
+    groups = defaultdict(Counter)
+    blocks = json.loads((home/'material-pack/materials.json').read_text())['blocks']
+    for entry in blocks.values():
+        if 'legacy' not in entry:
+            continue
+        mod = entry['legacy'].split(':')[0]
+        if entry.get('original'):
+            kind = 'archive'
+        elif entry.get('fixture') or entry['family']=='joinery':
+            kind = 'custom'
+        elif entry['family']=='panel':
+            kind = 'genericPanel'
+        else:
+            kind = 'family'
+        groups[mod][kind] += 1
+        groups[mod][kind+'Placements'] += sum(entry['placements'].values())
+    return dict(sorted(groups.items(),key=lambda pair:(-pair[1]['genericPanel'],pair[0])))
+
+
 if __name__ == '__main__':
-    if sys.argv[1:] not in (['build'],['build','--originals']):
-        raise SystemExit('Use index MODS_DIRECTORY or build [--originals]')
+    if sys.argv[1:] not in (['build'],['build','--originals'],['sweep']):
+        raise SystemExit('Use index MODS_DIRECTORY or build [--originals] or sweep')
     root = Path(os.environ['E2_PRIVATE']).resolve(strict=True)
     home = root/'e2-1204-restored'
     if root.is_relative_to(Path(__file__).resolve().parents[1]) or root.stat().st_mode & 0o077 or home.resolve()!=home:
         raise ValueError('Expected private external workspace')
     os.umask(0o077)
+    if sys.argv[1]=='sweep':
+        print(json.dumps(sweep(home)))
+        sys.exit()
     print(json.dumps(build(home,json.loads((root/'archive-index.json').read_text()),'--originals' in sys.argv)))

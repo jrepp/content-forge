@@ -49,7 +49,7 @@ final class RecoveryBlocks {
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             var positions = new ArrayList<BlockPos>();
-            chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen,
+            chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable,
                 (pos, state) -> positions.add(pos.toImmutable()));
             if (!positions.isEmpty())
                 screens.computeIfAbsent(world, ignored -> new HashMap<>()).put(chunk.getPos(), positions);
@@ -108,6 +108,13 @@ final class RecoveryBlocks {
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
                     throw new IllegalArgumentException("Invalid furniture position");
                 var state = world.getBlockState(pos);
+                if (row.get(4).getAsJsonPrimitive().isString() && row.get(4).getAsString().equals("panel")) {
+                    if (state.getBlock() instanceof RecoveredMaterials.GlowPanel) {
+                        var panel = state.with(RecoveredMaterials.GlowPanel.PANEL, row.get(3).getAsInt());
+                        if (panel != state) world.setBlockState(pos, panel, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    }
+                    continue;
+                }
                 if (!(state.getBlock() instanceof RecoveredMaterials.Furniture)) continue;
                 var result = state.with(RecoveredMaterials.Furniture.TURN, row.get(3).getAsInt());
                 if (state.getBlock() instanceof RecoveredMaterials.Bookcase)
@@ -136,8 +143,9 @@ final class RecoveryBlocks {
                 boolean slope = materials.contains(id) && block instanceof StairsBlock;
                 var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject()) : block.getDefaultState();
                 // Recompute corners from adjacent stairs and allow existing slopes to update.
-                if (slope) state = Block.postProcessState(state, world, pos);
-                int flags = slope ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+                boolean connected = slope || id.toString().equals("forge_logistics:fluix_glass_cable");
+                if (connected) state = Block.postProcessState(state, world, pos);
+                int flags = connected ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
                 if (!world.setBlockState(pos, state, flags))
                     throw new IllegalStateException("Could not restore " + id);
                 if (!slope && row.size() == 5) {

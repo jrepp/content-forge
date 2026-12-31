@@ -11,6 +11,12 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
 import net.minecraft.block.AbstractBlock;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.world.World;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
@@ -113,9 +119,9 @@ final class RecoveredMaterials {
             WorldChunk current = manager.getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4, false);
             if (current == null) return;
             var state = current.getBlockState(pos);
-            if (!(state.getBlock() instanceof Screen)) return;
+            if (!(state.getBlock() instanceof Screen || state.getBlock() instanceof Cable)) return;
             var result = state;
-            for (var side : Direction.Type.HORIZONTAL) {
+            for (var side : Direction.values()) {
                 var other = pos.offset(side);
                 var adjacent = manager.getWorldChunk(other.getX() >> 4, other.getZ() >> 4, false);
                 if (adjacent != null)
@@ -127,6 +133,91 @@ final class RecoveredMaterials {
 
     static class Passable extends Block {
         Passable(AbstractBlock.Settings settings) { super(settings.noCollision().nonOpaque()); }
+    }
+
+    static final class Carpet extends Block {
+        Carpet(AbstractBlock.Settings settings) { super(settings.nonOpaque()); }
+        @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return createCuboidShape(0,0,0,16,1,16);
+        }
+    }
+
+    static final class GlowPanel extends Block {
+        static final IntProperty PANEL = IntProperty.of("panel", 0, 95);
+        static final VoxelShape[] SHAPES = {
+            createCuboidShape(4,0,4,12,2,12), createCuboidShape(4,14,4,12,16,12),
+            createCuboidShape(4,4,0,12,12,2), createCuboidShape(4,4,14,12,12,16),
+            createCuboidShape(0,4,4,2,12,12), createCuboidShape(14,4,4,16,12,12)
+        };
+        GlowPanel(AbstractBlock.Settings settings) { super(settings.nonOpaque()); }
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(PANEL); }
+        @Override public BlockState getPlacementState(ItemPlacementContext context) {
+            return getDefaultState().with(PANEL, context.getSide().getOpposite().getId()*16+15);
+        }
+        @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return SHAPES[state.get(PANEL)/16];
+        }
+    }
+
+    static final class Cable extends Block {
+        static final IntProperty LINKS = IntProperty.of("links", 0, 63);
+        Cable(AbstractBlock.Settings settings) { super(settings.nonOpaque().noCollision()); }
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(LINKS); }
+        @Override public BlockState getPlacementState(ItemPlacementContext context) {
+            return Block.postProcessState(getDefaultState(), context.getWorld(), context.getBlockPos());
+        }
+        @Override public BlockState getStateForNeighborUpdate(BlockState state, Direction side, BlockState neighbor,
+                WorldAccess world, BlockPos pos, BlockPos other) {
+            int mask = state.get(LINKS), bit = 1 << side.getId();
+            boolean connected = neighbor.getBlock() instanceof Cable || neighbor.getBlock() instanceof NetworkNode
+                || Registries.BLOCK.getId(neighbor.getBlock()).getNamespace().equals("forge_logistics");
+            return state.with(LINKS, connected ? mask | bit : mask & ~bit);
+        }
+    }
+
+    static final class NetworkNode extends Block {
+        NetworkNode(AbstractBlock.Settings settings) { super(settings); }
+    }
+
+    static final class Garden extends Passable {
+        Garden(AbstractBlock.Settings settings) { super(settings.breakInstantly()); }
+
+        @Override public void onStacksDropped(BlockState state, ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {
+            dropStack(world, pos, new ItemStack(this));
+        }
+    }
+
+    static final class Harvest extends Passable {
+        static final IntProperty AGE = IntProperty.of("age", 0, 7);
+        private final Item produce;
+
+        Harvest(AbstractBlock.Settings settings, JsonObject spec) {
+            super(settings.ticksRandomly().breakInstantly());
+            String name = spec.get("produce").getAsString();
+            if (!name.matches("produce_[a-z0-9_]+")) throw new IllegalArgumentException("Invalid crop");
+            var id = new Identifier("forge_unification", name);
+            produce = Registries.ITEM.getOrEmpty(id).orElseGet(() ->
+                Registry.register(Registries.ITEM, id, new Item(new Item.Settings())));
+            setDefaultState(getDefaultState().with(AGE, spec.get("start").getAsInt()));
+        }
+
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(AGE); }
+        @Override public BlockState getPlacementState(ItemPlacementContext context) { return getDefaultState().with(AGE, 0); }
+        @Override public boolean hasRandomTicks(BlockState state) { return state.get(AGE) < 7; }
+        @Override public void randomTick(BlockState state, ServerWorld world, BlockPos pos, net.minecraft.util.math.random.Random random) {
+            if (state.get(AGE) < 7 && world.getBaseLightLevel(pos, 0) >= 9 && random.nextInt(3) == 0)
+                world.setBlockState(pos, state.cycle(AGE), Block.NOTIFY_LISTENERS);
+        }
+        @Override public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (state.get(AGE) != 7) return ActionResult.PASS;
+            if (!world.isClient && world.setBlockState(pos, state.with(AGE, 0), Block.NOTIFY_LISTENERS))
+                player.getInventory().offerOrDrop(new ItemStack(produce));
+            return ActionResult.SUCCESS;
+        }
+        @Override public void onStacksDropped(BlockState state, ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {
+            if (state.get(AGE) == 7) dropStack(world, pos, new ItemStack(produce));
+            dropStack(world, pos, new ItemStack(this));
+        }
     }
 
     private static final class Aquatic extends Passable {
@@ -178,6 +269,12 @@ final class RecoveredMaterials {
         String geometry = spec.get("shape").getAsString();
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
+            case "glow_panel" -> new GlowPanel(settings);
+            case "garden" -> new Garden(settings);
+            case "crop" -> new Harvest(settings, spec);
+            case "carpet" -> new Carpet(settings);
+            case "cable" -> new Cable(settings);
+            case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
             case "bookcase" -> new Bookcase(settings);

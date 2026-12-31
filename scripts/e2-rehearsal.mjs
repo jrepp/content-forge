@@ -47,18 +47,29 @@ export function checkMaterialPack(home,registry){
         const entry=audit.blocks[id];
         if(id.startsWith('forge_unification:recovered_legacy_')){
             const block=registry.blocks[id];
-            const geometry=entry.screen?'screen':entry.shape==='cube'
+            const geometry=entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
+                entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
         const item=read(join(assets,'models/item',name+'.json'));
-        if(item.parent!==model||!existsSync(join(assets,'textures/block',name+'.png')))
+        if(entry.crop){
+            const icon=item.textures?.layer0;
+            if(item.parent!=='minecraft:item/generated'||!/^forge_unification:block\/source_[a-f0-9]{64}$/.test(icon)||
+                !existsSync(join(assets,'textures',icon.split(':')[1]+'.png'))||!Object.hasOwn(registry.items,'forge_unification:'+entry.crop))
+                throw Error('Invalid harvest item for '+id);
+        }else if(item.parent!==model||!existsSync(join(assets,'textures/block',name+'.png')))
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(entry.screen){
+            if(entry.fixture||entry.crop){
+                const index=Number(parts[0]?.[1]),key=entry.crop?'age':entry.fixture==='cable'?'links':'panel';
+                const suffix=entry.crop?'_age_':'_part_';
+                if(selector!==key+'='+index||!Number.isInteger(index)||index<0||index>=registry.blocks[id].states.length||
+                    result.model!==(index?model+suffix+index:model))throw Error('Invalid state model for '+id);
+            }else if(entry.screen){
                 const mask=Number(parts[0]?.[1]);
                 if(parts.length!==1||selector!=='links='+mask||!Number.isInteger(mask)||mask<0||mask>15||
                     result.model!==(mask?model+'_links_'+mask:model))throw Error('Invalid screen connection for '+id);
@@ -73,7 +84,7 @@ export function checkMaterialPack(home,registry){
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
             if(entry.original){
-                if(!entry.legacy?.startsWith('rustic:')||(!body.elements?.length&&!body.parent))
+                if(!/^(rustic|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy)||(!body.elements?.length&&!body.parent))
                     throw Error('Invalid original model for '+id);
                 for(const texture of Object.values(body.textures)){
                     if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
@@ -122,6 +133,7 @@ export function displayIdentity(entry){
     if(ids.size!==1)throw Error('Ambiguous source identity');
     const [id]=ids;
     if(!/^[a-z0-9_-]{1,64}:[a-z0-9_.\/-]{1,128}$/.test(id))throw Error('Invalid source block identifier');
+    if(id==='actuallyadditions:block_rice')return {id,name:'Rice'};
     const title=text=>text.replace(/[_.\/-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim();
     if(entry.detail!==undefined){
         const shape=shapeNames[entry.detail];

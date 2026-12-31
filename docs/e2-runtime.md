@@ -209,6 +209,14 @@ The optional adapter reads static model parents, saved metadata and texture refe
 
 GardenStuff lattice and Chisel iron panes use four connection bits in clockwise order from north. The server resolves adjacent edges as chunks load. Their state counts require a paired server and client restart. Tool tables, metal decorations and candles are visual previews. Candle flames and lanterns currently assume a lit fixture.
 
+### Visual coverage and interactive crops
+
+The private `--originals` build also recognizes optional jars named `bop.jar`, `ActuallyAdditions.jar`, `animania.jar`, `Harvest-zg.jar`, `Cyclic.jar` and `Chisel-MC1.12.2-1.0.2.45.jar`. Verify supplied versions against the saved mod list. Treat differing builds as provisional. The adapter records a digest per imported block. It maps the supported static models, wood variants, carpet and crop textures. Custom renderers and connected textures can still differ. Rebuild the paired server and client whenever registry properties change.
+
+Run `uv run --locked python scripts/e2-materials.py sweep` to rank the converted legacy block variants by remaining generic panel count per mod. This is a resource coverage report. It excludes entity rendering and native replacements. A resource match alone cannot establish behavior.
+
+Right-click ripe adapted crops and tree fruit to collect produce and reset growth. The replacement uses simplified light-dependent growth. Machine GUIs, garden loot tables, nutrition and recipes still require separate ports. The connected AE2 preview derives arms from nearby cable buses and supported network nodes. Multipart devices and channel simulation remain separate work.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.
@@ -245,9 +253,9 @@ The disposable `verify-machines` check fills the last copper slot in a crusher, 
 | Item | Crafting grid, top row first | Use |
 | --- | --- | --- |
 | Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Charge from hydrogen or carry coal or charcoal in the offhand. Use to equip in the chest slot. Hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
-| Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Use while aiming at a full, solid floor within 32 blocks. Leave two air blocks above it. A successful jump costs one ender pearl in survival and has a two-second cooldown. |
+| Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Aim at a solid floor with two air blocks above it. Restored worlds use a 30-block range and four XP points in survival. The standard lab uses 32 blocks and one ender pearl. Cooldown is two seconds. |
 
-Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
+An equipped jetpack displays a private fuel gauge with remaining thrust time. Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
 
 For a disposable server check, use the updated tech profile after a fresh build, prepare and server boot. To test all twelve modules, replace `--tech` with `--staging` after booting the staging profile. The optional protocol client lives in the ignored lab directory.
 
