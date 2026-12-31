@@ -13,7 +13,8 @@ GROUPS = {
     'colonies': 'world/minecolonies',
     'enderStorage': 'world/EnderStorage',
     'computers': 'world/opencomputers',
-    'teams': 'local/ftb_lib',
+    'teams': 'world/data/ftb_lib',
+    'localTeams': 'local/ftb_lib',
     'utilities': 'local/ftbutilities',
 }
 

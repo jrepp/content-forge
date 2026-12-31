@@ -26,3 +26,11 @@ dependencies {
 tasks.withType<JavaCompile>().configureEach { options.release.set(17) }
 
 tasks.test { useJUnitPlatform() }
+
+// Run the bundled vanilla data fixer on an isolated clone, outside the game loop.
+tasks.register<JavaExec>("upgradeRecovery") {
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass.set("forge.unification.RecoveryUpgrade")
+    maxHeapSize = "5g"
+    workingDir = layout.buildDirectory.get().asFile
+}

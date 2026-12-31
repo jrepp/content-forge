@@ -347,6 +347,27 @@ function status(){
     }
     return {...info,trajectory:profile,endpoint:client?.trajectory===profile?client.id:null};
 }
+async function checkMigrations(){
+    if(!restored)throw Error('Use --restored for a private conversion');
+    const report=json(join(home,'conversion.json'));
+    if(report.spawnOnly||!report.regionTrees)throw Error('Expected a full migration');
+    const coverage=JSON.parse(execFileSync(uvCommand,[...uvPython,'scripts/e2-convert.py','--audit-coverage'],
+        {cwd:config.repoRoot,env}));
+    const custom=join(server,'e2-lab','dimensions','artemis');
+    const names=existsSync(custom)?readdirSync(custom,{withFileTypes:true}).filter(f=>f.isDirectory()).map(f=>f.name):[];
+    if(names.length+3!==coverage.regionTrees||names.some(name=>!/^[a-z0-9_]+$/.test(name)))
+        throw Error('Unexpected set of recovered dimensions');
+    const queries=names.map(name=>'execute in artemis:'+name+' run time query gametime');
+    const [drives,...others]=await commands(['artemis-drives',...queries,...(report.claims?.teams?['artemis-claims']:[])]);
+    if(drives.response.trim()!=='drives='+(report.archivedDrives||0)+' items='+(report.diskItems||0)+
+        ' fluidUnits='+(report.diskFluidUnits||0))throw Error('Drive balances differ from the original migration');
+    if(report.claims?.teams&&others.pop()?.response.trim()!=='claims='+report.claims.uniqueClaims)
+        throw Error('Unexpected claim count');
+    if(others.length!==names.length||others.some(r=>!r.response.startsWith('The time is ')))
+        throw Error('Custom dimension unavailable');
+    console.log(JSON.stringify({coverage,driveBalances:drives.response.trim(),claims:report.claims,
+        customDimensions:names.length,plannedTankContents:report.plannedTankContents||0}));
+}
 async function checkRestored(){
     if(!restored)throw Error('Use --restored for a private conversion');
     const registry=await probe(),info=status();
@@ -365,7 +386,7 @@ async function checkRestored(){
         const rows=json(path);
         for(const [a,b,c,id] of rows){
             if(![a,b,c].every(Number.isSafeInteger)||Math.floor(a/16)!==x||Math.floor(c/16)!==z||
-                b<0||b>255||!(Object.hasOwn(registry.blocks,id)||id==='minecraft:light'))
+                b<0||b>255||!(Object.hasOwn(registry.blocks,id)||id==='minecraft:light'||id==='minecraft:bee_nest'))
                 throw Error('Invalid restoration plan');
         }
         const bottom=Math.min(...rows.map(r=>r[1])),top=Math.max(...rows.map(r=>r[1]));
@@ -382,7 +403,7 @@ async function checkRestored(){
             let predicate=id;
             if(tank){
                 const {Medium,Volume,Capacity}=tank;
-                if(!['water','lava','molten_iron','molten_copper','oxygen','hydrogen'].includes(Medium)||
+                if(typeof Medium!=='string'||!/^[a-z_]{1,40}$/.test(Medium)||
                     !Number.isSafeInteger(Volume)||!Number.isSafeInteger(Capacity)||Volume<=0||Volume>Capacity)
                     throw Error('Invalid tank plan');
                 predicate+=JSON.stringify({Medium,Volume,Capacity});
@@ -468,13 +489,26 @@ const play=args=>run(join(config.consumerRoot,'play.sh'),args,config.consumerRoo
 const action=process.argv[2];
 if(restored){
     process.umask(0o077);
-    if(!['prepare','pair','resolve','compose','probe','status','server','client','save-stop','check-restored'].includes(action))
+    if(!['prepare','pair','resolve','compose','probe','status','server','client','save-stop','upgrade','check-migrations','check-restored'].includes(action))
         throw Error('Use a disposable lab for gallery or machine fixtures');
     if(action==='server'&&(!existsSync(join(server,'e2-lab','level.dat'))||!existsSync(join(home,'conversion.json'))))
         throw Error('First convert a private clone. Refusing to generate a blank world.');
+    const world=join(server,'e2-lab');
+    if(action==='server'&&existsSync(join(world,'dimensions/artemis'))&&!existsSync(join(world,'custom-upgrade.json')))
+        throw Error('Run upgrade --restored before loading custom dimensions');
 }
 if(['server','client','pair','resolve','probe','gallery','check-gallery','verify-ports','verify-events','verify-machines','machine-bench','check-machine-bench'].includes(action))verify();
 switch(action){
+    case 'upgrade':{
+        if(!restored)throw Error('Only a private rehearsal can be upgraded');
+        const world=join(server,'e2-lab'),pack=mods.find(p=>p.id==='forge_unification');
+        if(!json(join(home,'conversion.json')).preview||existsSync(join(world,'session.lock')))
+            throw Error('Expected a fresh preview');
+        run(java.gradle,['-p',pack.root,'--offline','--max-workers=4','upgradeRecovery'],config.repoRoot,
+            {...process.env,JAVA_HOME:java.java21Home,CONTENT_FORGE_UPGRADE:world});
+        break;
+    }
+    case 'check-migrations':await checkMigrations();break;
     case 'check-restored':await checkRestored();break;
     case 'save-stop':{
         if(!restored)throw Error('Use the runtime controller for workspace servers');
@@ -536,5 +570,5 @@ switch(action){
         break;
     }
     case 'status':console.log(JSON.stringify(status()));break;
-    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery|check-restored|save-stop [--tech|--staging|--restored] [--travel]');
+    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery|upgrade|check-migrations|check-restored|save-stop [--tech|--staging|--restored] [--travel]');
 }
