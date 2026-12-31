@@ -9,6 +9,7 @@ import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
 import {modelOverrides} from './e2-model-overrides.mjs';
+import {withDisposableServer} from './e2-rehearsal.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
@@ -551,7 +552,14 @@ switch(action){
     case 'prepare':await prepare();break;
     case 'pair':play(['modpack','verify-pair',profile,profile,'--json']);break;
     case 'resolve':play(['modpack','prepare',profile,'--trajectory',profile]);break;
-    case 'server':run(java.java21Bin,['-Xmx3G','-jar','fabric-server.jar','nogui'],server,{...env,CONTENT_FORGE_RECOVERY:restored?join(server,'e2-lab'):'',CONTENT_FORGE_REGISTRY_EXPORT:join(home,'registry.json'),CONTENT_FORGE_PORT_TRACE:join(home,'port-events.log')});break;
+    case 'server':{
+        const launch=directory=>run(java.java21Bin,['-Xmx3G','-jar','fabric-server.jar','nogui'],directory,
+            {...env,CONTENT_FORGE_RECOVERY:restored?join(directory,'e2-lab'):'',
+                CONTENT_FORGE_REGISTRY_EXPORT:join(home,'registry.json'),CONTENT_FORGE_PORT_TRACE:join(home,'port-events.log')});
+        if(restored)withDisposableServer(server,launch);
+        else launch(server);
+        break;
+    }
     case 'client':{
         await probe();
         env.MINOSOFT_LAB_REGISTRY=join(home,'registry.json');

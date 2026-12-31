@@ -2,7 +2,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {withDisposableServer} from '../scripts/e2-rehearsal.mjs';
+import {existsSync,readFileSync,symlinkSync,mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {deflateSync,gzipSync} from 'node:zlib';
@@ -254,4 +255,33 @@ except ValueError:
     pass
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
+});
+
+test('each rehearsal starts clean, including after failure, without writable links to the baseline',t=>{
+    const root=mkdtempSync(join(tmpdir(),'private-rehearsal-'));
+    t.after(()=>rmSync(root,{recursive:true,force:true}));
+    const server=join(root,'server');
+    for(const name of ['libraries','versions','.fabric/server','mods','e2-lab/playerdata'])
+        mkdirSync(join(server,name),{recursive:true});
+    const player='e2-lab/playerdata/test.dat';
+    for(const name of ['server.properties','eula.txt','fabric-server.jar','e2-lab/level.dat',player])
+        writeFileSync(join(server,name),'original');
+    let previous;
+    function play(dir){
+        assert.notEqual(dir,previous);
+        previous=dir;
+        assert.equal(readFileSync(join(dir,player),'utf8'),'original');
+        assert.ok(!existsSync(join(dir,'e2-lab/session.lock')));
+        writeFileSync(join(dir,player),'changed');
+        writeFileSync(join(dir,'e2-lab/session.lock'),'open');
+        assert.equal(readFileSync(join(server,player),'utf8'),'original');
+    }
+    assert.throws(()=>withDisposableServer(server,dir=>{play(dir);throw Error('failed launch');}),/failed launch/);
+    assert.ok(!existsSync(previous));
+    withDisposableServer(server,play);
+    assert.ok(!existsSync(previous));
+    symlinkSync(join(server,player),join(server,'e2-lab/link'));
+    assert.throws(()=>withDisposableServer(server,play),/ordinary rehearsal files/);
+    writeFileSync(join(server,'e2-lab/session.lock'),'open');
+    assert.throws(()=>withDisposableServer(server,play),/Previously played/);
 });
