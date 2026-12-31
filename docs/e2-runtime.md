@@ -147,12 +147,19 @@ In a new, empty tech lab, `npm run e2 -- machine-bench --tech` places the demons
 
 Run `npm run e2 -- check-machine-bench --tech` to verify the initial result before changing the bench. It checks for four iron dust, two copper dust, 80 remaining energy and one spare charcoal. Both commands temporarily load the two chunks spanning the bench and release only the loads they added.
 
+### Item routing
+
+Place an ME controller and put a barrel on top. Run Fluix glass cables horizontally from any side of the controller. Put a crusher immediately below a cable and an overflow barrel below a more distant cable. Use a barrel for overflow because a solid cable can obstruct a chest lid. Re-place controllers from older builds once to start scheduling transfers.
+
+Every eight game ticks the controller tries to move one item from the bottom of the source into the top of the nearest accepting inventory. A redstone signal pauses the controller. Each search visits up to 64 loaded cable blocks, follows branches and ignores loops. A blocked transfer leaves the item at the source. There is no in-flight inventory to recover.
+
+The disposable `verify-machines` check fills the last copper slot in a crusher, saves with the route blocked, restarts, verifies a redstone pause and sends the remaining copper and stone to overflow. Look for `cableTransfer: true` in the result. This is server evidence. A Minosoft player still needs to verify placement and inventory interaction.
+
 ### Transport roadmap
 
-The verified route is chest → hopper → processing machine → hopper → chest. The following capabilities still need implementation and live Minosoft checks.
+The following capabilities still need implementation and live Minosoft checks.
 
 | Capability | First acceptance test |
 | --- | --- |
-| Item ducts | Route to a valid machine face, block the output, restart and unblock it. Count every item across inventories and in transit to detect loss or duplication. |
 | Jetpack | Send thrust input from Minosoft. Have the server check equipment, consume fuel and stop lift on depletion or unequip. Verify fuel after reconnecting. |
 | Teleportation wand | Have the server validate range, loaded chunks and safe landing space. Reject obstructed targets without charging the player. Verify position and cooldown after a successful use. |

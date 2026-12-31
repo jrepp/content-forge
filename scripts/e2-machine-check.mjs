@@ -33,6 +33,28 @@ export async function machineCheck(){
         }
         throw Error('Machine timed out: '+command);
     }
+    // Loop with one near crusher and a farther branch. No power source for this crusher.
+    const feed='6 262 6',receiver='8 260 6',overflow='10 260 6';
+    const cableId='forge_logistics:fluix_glass_cable';
+    const feedBlocked=expect(feed,'minecraft:barrel','{Items:[{Slot:0b,id:"minecraft:stone",Count:1b},{Slot:1b,id:"minecraft:raw_copper",Count:2b}]}');
+    const full=expect(receiver,machine,'{Items:[{Slot:0b,id:"minecraft:raw_copper",Count:64b}]}');
+    async function startRoute(){
+        await run('setblock '+receiver+' '+machine+'{Items:[{Slot:0b,id:"minecraft:raw_copper",Count:63b}]}',
+            'setblock '+feed+' minecraft:barrel{Items:[{Slot:0b,id:"minecraft:stone",Count:1b},{Slot:1b,id:"minecraft:raw_copper",Count:3b}]}',
+            'fill 7 261 6 10 261 6 '+cableId,'fill 7 261 7 8 261 7 '+cableId,
+            'setblock 6 261 6 forge_logistics:me_controller');
+        await waitFor(full);
+        await sleep(950);
+        await run(feedBlocked,full);
+    }
+    async function resumeRoute(){
+        await run(feedBlocked,full,'setblock 5 261 6 minecraft:redstone_block','setblock '+overflow+' minecraft:barrel');
+        await sleep(950);
+        await run(feedBlocked,expect(overflow,'minecraft:barrel','{Items:[]}'),'setblock 5 261 6 air');
+        await waitFor(expect(feed,'minecraft:barrel','{Items:[]}'));
+        await run(full,'execute unless data block '+receiver+' Items[1]',
+            'execute unless data block '+overflow+' Items[2]',expect(overflow,'minecraft:barrel','{Items:[{id:"minecraft:stone",Count:1b},{id:"minecraft:raw_copper",Count:2b}]}'));
+    }
     const partial='{Progress:20,Items:[{Slot:0b,id:"minecraft:raw_iron",Count:2b}]}';
     const blocked='{Progress:0,Items:[{Slot:0b,id:"minecraft:raw_copper",Count:1b},{Slot:1b,id:"forge_machinery:crushed_iron_dust",Count:4b}]}';
     return {
@@ -41,6 +63,7 @@ export async function machineCheck(){
             await run('forceload add 0 0');
             await waitFor('execute if loaded 0 260 0');
             if(boot===0){
+                await startRoute();
                 await run('setblock '+cell+' '+battery+'{Charge:20}',
                     'setblock '+crusher+' '+machine+'{Items:[{Slot:0b,id:"minecraft:raw_iron",Count:2b}]}');
                 await sleep(500);
@@ -52,6 +75,7 @@ export async function machineCheck(){
                 await run(checkCell('{Charge:100,Items:[{Slot:0b,id:"minecraft:coal",Count:2b}]}'),checkCrusher(partial));
                 return;
             }
+            await resumeRoute();
             await run(checkCrusher(partial),checkCell('{Charge:100,Items:[{Slot:0b,id:"minecraft:coal",Count:2b}]}'),
                 'setblock '+wire+' '+cable);
             await waitFor(checkCrusher('{Progress:0,Items:[{Slot:1b,id:"forge_machinery:crushed_iron_dust",Count:4b}]}'));
