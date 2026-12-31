@@ -50,13 +50,49 @@ flowchart LR
 
 | Step | Arrives with | Does | Knows it worked when |
 | --- | --- | --- | --- |
-| 1. Lore | "What did we decide about the ferryman?" | Reads the truth, who knows it and everywhere it comes up | The page says whether players can find out |
+| 1. Lore | "What did we decide about the ferryman?" | Writes it, connects it, checks it | One sentence says whether players can find out |
 | 2. Script | A place that needs a reveal | Types lines; marks what a block hints at, reveals or denies | The lore, and two things that depended on it, stop being reported |
 | 3. Items | A text that does not fit | Shortens it while the count runs | The count is back under the limit |
 | 4. Suggestions | Three edits from an agent | Accepts or rejects each, with its reason | None is left open |
 | 5. Read-through | A request to review | Reads without the controls, marks lines or approves | The approval names this exact text |
 | 6. Try it | A doubt about the order | Plays it as two players | One knows the secret, and both know the ferry runs |
 | 7. Publish | An approved story | Sees what goes where | A change is ready for normal review |
+
+## Writing lore
+
+Writing, sorting and checking are different kinds of attention, so they are three
+pages that look alike and never mix:
+
+1. **Write.** A title and a text. No menus, counts, warnings or panels. What little there is
+   at the top fades with the first key and returns when the mouse moves.
+2. **Connect.** Four questions, once the text is there: what is it about, who knows it, how do players
+   learn it, is it a secret? Names found in the text are offered first, so nobody
+   stops writing to make a link.
+3. **Check.** One sentence says whether players can find it out, and one button leads to
+   the place that needs work.
+
+`⌘ ↵` goes on. A new entry opens on its title, and Enter leads into the text.
+
+**Coming back costs nothing.** The caret returns to the same letter after every detour, and undo
+is the browser's own. A stray thought goes into one line with `⌘ J` and waits
+under Connect. Problems with an entry show in the list and under Check, never while someone writes.
+
+**The page belongs to the writer.** *Aa* opens it beside the text, and changes show at once:
+
+| Setting | Choices | At first |
+| --- | --- | --- |
+| Page | Night, Dusk, Paper | Night |
+| Typeface | Serif, sans, typewriter, or any font on the computer | Serif |
+| Text size, line spacing, line length | 16–32 px, 1.3–2.2, 40–90 characters | 20 px, 1.7, 65 |
+| Keep bright | Everything, this paragraph, this sentence | Everything |
+| My line in the middle | On or off | Off |
+| Curly quotes, word count, spelling marks | On or off | Quotes only |
+| Full screen | On or off | Off |
+
+A font of one's own matters most to people who read more easily in a particular one. The settings
+follow the person, not the story, and are never part of a revision. On every page the text has a
+contrast of at least 7:1 and dimmed text 4.5:1, which a test checks. Motion stops for those
+who ask their system for less of it.
 
 ## When it goes wrong
 
@@ -99,10 +135,11 @@ flowchart LR
   belongs in a script, which stays on the server.
 - Lore for the team only must not leave even as an ID.
 - "Studio review", the third stage shown for art, means a read-through for text.
+- The first lore page was a form between panels that opened with a warning. Nobody can write there.
 - The first example item text broke its own limit. Limits have to show while typing.
 
 ## Not in the prototype
 
-Editing conditions, casts and pauses, moving blocks, comparing revisions, index cards,
-sign-in, and saving. Suggestions are prepared, not made by an agent. Nobody has tried it with
+The writing page for scripts, which should share the writer's settings. Editing conditions, casts and pauses, moving blocks, comparing revisions, index cards,
+sign-in, and saving the story. Settings are kept in the browser, not with an account. Suggestions are prepared, not made by an agent. Nobody has tried it with
 a real writer yet. Watch one do steps 1, 2 and 4 without help before building it.

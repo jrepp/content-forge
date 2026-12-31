@@ -5,7 +5,7 @@ const VIEWS = {lore: 'Lore', script: 'Scripts', items: 'Item texts', suggest: 'S
 let s, story;
 function start() {
     story = structuredClone(draft);
-    s = {view: 'lore', lore: '7qd2', passage: 'ferryman', step: 0, decided: {}, marks: {}, approved: null, lines: 0,
+    s = {view: 'lore', lore: '7qd2', passage: 'ferryman', step: 0, decided: {}, marks: {}, approved: null, lines: 0, phase: null, caret: {}, scroll: 0,
         world: newWorld(), players: [newPlayer(), newPlayer()], who: 0, log: [[], []], published: false};
 }
 const name = id => story.subjects[id]?.name ?? id;
@@ -15,7 +15,7 @@ const revision = () => JSON.stringify([story.passages, story.items]);
 const told = (lore, how) => tellers(story).filter(b => b.tells.some(t => t.lore === lore && t.how === how));
 const undecided = () => story.suggestions.filter(x => !s.decided[x.id]).length;
 const STEPS = [
-    {view: 'lore', who: 'Lore keeper', task: 'You know the truth about the ferryman. Read "Which of us came out": can players ever find it out? If not, find a place for it.', done: () => s.placed},
+    {view: 'lore', who: 'Lore keeper', task: 'You know the truth about the ferryman. Open "Which of us came out" and write. When you are done, connect it, check it, and find a place for it.', done: () => s.placed},
     {view: 'script', who: 'Scriptwriter', task: 'The night scene in "The Ferryman" is where he admits it, but nobody has said so. Mark what that block tells players.', done: () => told('7qd2', 'reveals').length > 0},
     {view: 'items', who: 'Table designer', task: 'One item text does not fit the tooltip. Shorten it, and keep the line that hints.', done: () => !check(story).some(i => i.view === 'items')},
     {view: 'suggest', who: 'Scriptwriter', task: 'An agent suggested three edits. Decide on each. It was not told the secret, so look twice.', done: () => undecided() === 0},
@@ -29,21 +29,7 @@ const issuesHtml = list => list.map(i => `<div class="issue">${esc(i.text)}<butt
 const loreChip = id => `<button class="chip ${story.lore[id].secret ? 'secret' : ''}" data-go="lore" data-id="${id}">${esc(story.lore[id].title)}${story.lore[id].secret ? ' · secret' : ''}</button>`;
 
 const views = {
-    lore() {
-        const l = story.lore[s.lore], mine = check(story).filter(i => i.view === 'lore' && i.id === s.lore), all = check(story);
-        const groups = {player: 'Each player finds out', world: 'Everyone finds out at once', never: 'For the team only'};
-        const list = Object.entries(groups).map(([k, label]) => `<h3>${label}</h3>` + Object.entries(story.lore).filter(([, x]) => x.found === k)
-            .map(([id, x]) => `<button data-go="lore" data-id="${id}" aria-current="${id === s.lore}" class="${all.some(i => i.view === 'lore' && i.id === id) ? 'bad' : ''}">${esc(x.title)}</button>`).join('')).join('');
-        const ways = Object.entries(TELLS).map(([how, label]) => told(s.lore, how).map(b => `<p><b>${label.replace(' at', '').replace('Says the opposite of', 'Denies')}</b> · <button class="chip" data-go="${b.view}" data-id="${b.id}">${esc(b.title)}</button><br>${esc(b.lines.at(-1)?.text ?? b.item?.text.filter(Boolean).at(-1))}</p>`).join('')).join('');
-        return `<div class="desk"><div class="list">${list}</div><article class="page">
-            <h1>${esc(l.title)}</h1><p>${l.about.map(a => `<span class="chip">${esc(name(a))}</span>`).join(' ')}</p>
-            <div class="field"><label for="truth">What is true</label><textarea id="truth" data-truth>${esc(l.truth)}</textarea></div>
-            <div class="row"><label><input type="checkbox" data-secret ${l.secret ? 'checked' : ''}> Keep secret from agents and people outside this story</label></div>
-            <div class="field"><label for="found">Who finds out</label><select id="found" data-found>${Object.entries(groups).map(([k, v]) => `<option value="${k}" ${l.found === k ? 'selected' : ''}>${v}</option>`).join('')}</select></div>
-            <p class="hint">Known by ${l.known_by.length ? l.known_by.map(name).map(esc).join(' and ') : 'nobody in the story'}. Only they can reveal it.</p></article>
-            <aside class="side"><div class="box"><h2>Can players find out?</h2>${mine.length ? issuesHtml(mine).replaceAll('Show me', 'Find a place for it').replaceAll('data-go="lore"', 'data-go="script"').replaceAll(`data-id="${s.lore}"`, 'data-id="f3"') : `<p class="done">${l.found === 'never' ? 'No, as intended. Nothing tells them.' : 'Yes.'}</p>`}</div>
-            <div class="box"><h2>Where it comes up</h2>${ways || '<p>Nowhere yet.</p>'}</div></aside></div>`;
-    },
+    lore: () => s.phase ? quiet(phases[s.phase](lore())) : library(),
     script() {
         const p = passage(), bad = check(story).filter(i => i.view === 'script');
         const cast = [...new Set(p.blocks.flatMap(b => b.lines.map(l => l.by)).filter(Boolean))];
@@ -116,14 +102,15 @@ function draw(focus) {
     $('#guide').innerHTML = `<div class="guide"><div><small>Step ${s.step + 1} of ${STEPS.length} · <b>${step.who}</b>${done ? ' · <span class="done">Done</span>' : ''}</small><p>${esc(step.task)}</p></div>
         <div class="row">${s.view === step.view ? '' : '<button data-back>Back to this step</button>'}${s.step ? '<button data-step="-1">Previous</button>' : ''}${s.step < STEPS.length - 1 ? `<button data-step="1" class="${done ? 'primary' : ''}">Next</button>` : ''}</div></div>`;
     $('#main').innerHTML = views[s.view]();
+    mountLore();
     if (s.view === 'play') $('#log').scrollTop = 1e6;
     if (focus) document.querySelector(focus)?.focus();
 }
 function go(view, id) {
-    s.view = view; s.focus = null;
-    if (view === 'lore' && story.lore[id]) s.lore = id;
+    s.view = view; s.focus = null; s.phase = null;
+    if (view === 'lore' && story.lore[id]) { s.lore = id; s.scroll = 0; s.phase = 'write'; }
     if (view === 'script' && id) { const p = story.passages.find(x => x.blocks.some(b => b.id === id)); if (p) { s.passage = p.id; s.focus = id; } }
-    draw(); $('#main').focus({preventScroll: true}); scrollTo(0, 0);
+    draw(); if (!s.phase) $('#main').focus({preventScroll: true}); scrollTo(0, 0);
     if (s.focus) document.getElementById(s.focus)?.scrollIntoView({block: 'center'});
 }
 const fresh = () => { s.published = false; }; // an edit makes what was published out of date
@@ -131,6 +118,7 @@ document.addEventListener('click', e => {
     const el = e.target.closest('button,a[data-go]'); if (!el || el.disabled) return;
     const d = el.dataset;
     if (el.tagName === 'A') e.preventDefault();
+    if (loreClick(el, d)) return;
     if (el.id === 'reset') { start(); draw(); }
     else if (d.go) { if (s.view === 'lore' && d.id === 'f3') s.placed = true; go(d.go, d.id); }
     else if (d.passage) { s.passage = d.passage; s.focus = null; draw(`[data-passage=${d.passage}]`); }
@@ -161,11 +149,9 @@ document.addEventListener('click', e => {
 let pressed = false;
 for (const [type, is] of [['pointerdown', true], ['pointerup', false], ['pointercancel', false]]) addEventListener(type, () => { pressed = is; }, true);
 document.addEventListener('change', e => {
-    const d = e.target.dataset, l = story.lore[s.lore];
-    if ('truth' in d) l.truth = e.target.value;
-    else if ('secret' in d) l.secret = e.target.checked;
-    else if ('found' in d) l.found = e.target.value;
-    else if (d.line) { for (const p of story.passages) for (const b of p.blocks) for (const x of b.lines) if (x.id === d.line) x.text = e.target.value; }
+    const d = e.target.dataset;
+    if (s.view === 'lore' && loreChange(e.target)) return;
+    if (d.line) { for (const p of story.passages) for (const b of p.blocks) for (const x of b.lines) if (x.id === d.line) x.text = e.target.value; }
     else if (d.item) story.items[d.item].text[d.n] = e.target.value;
     else if (d.tell && e.target.value) { const [how, lore] = e.target.value.split(' '); find(d.tell).tells.push({lore, how}); }
     else return;
@@ -184,7 +170,7 @@ document.addEventListener('keydown', e => {
     }
 });
 document.addEventListener('input', e => {
-    if (!e.target.dataset.item) return;
+    if (!e.target.dataset?.item) return;
     const n = e.target.value.length, count = e.target.nextElementSibling;
     count.textContent = `${n} of ${LIMITS.itemLine}`;
     for (const x of [e.target, count]) x.classList.toggle('over', n > LIMITS.itemLine);

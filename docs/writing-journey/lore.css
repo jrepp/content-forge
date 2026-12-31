@@ -1,0 +1,80 @@
+/* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
+/* The shelf */
+.library{max-width:720px;margin:auto}
+.library h2{font-size:14px;letter-spacing:0;color:var(--muted);margin:32px 0 8px}
+.entry{display:block;width:100%;text-align:left;background:transparent;border-color:transparent;border-top-color:var(--edge);border-radius:inherit;padding:16px 8px;font-weight:400}
+.entry:hover{background:var(--tile)}
+.entry b{font-size:18px}
+.entry span:not(.chip){display:block;color:var(--muted);font-size:16px;line-height:1.5;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.entry small{display:block;color:var(--gold);margin-top:6px;font-family:inherit}
+
+/* One page and nothing else */
+.writing header,.writing footer,.writing #guide{display:none}
+.writing{background:var(--bg);color:var(--ink)}
+.writing main{max-width:none;padding:0 24px;min-height:100vh}
+.quiet{position:sticky;top:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:14px 0;background:var(--bg);transition:opacity .4s}
+.quiet button{border-color:transparent;background:transparent;color:var(--muted);font-weight:400;padding:8px 12px}
+.quiet button:hover{color:var(--ink)}
+.quiet>button{justify-self:start}
+.quiet #aa{justify-self:end;font-family:var(--page-face);font-size:18px}
+.quiet [aria-current]{color:var(--ink);font-weight:600}
+.typing .quiet,.typing .foot{opacity:0}
+.typing .quiet:focus-within{opacity:1}
+.sheet{font-family:var(--page-face);font-size:var(--page-size);line-height:var(--page-space);max-width:var(--page-width);margin:0 auto;padding:10vh 0 40vh;font-kerning:normal;font-variant-ligatures:common-ligatures;hanging-punctuation:first last}
+.middle .sheet:not(.ask){padding-top:40vh;padding-bottom:55vh}
+.title,.sheet h1{display:block;width:100%;font-family:inherit;font-size:var(--page-title);line-height:1.25;font-weight:600;letter-spacing:-.01em;margin:0 0 28px;color:var(--ink);text-wrap:balance}
+.title{border:0;padding:0;background:transparent}
+.title:focus,.prose:focus{outline:none}
+.prose{white-space:pre-wrap;overflow-wrap:break-word;text-wrap:pretty;min-height:40vh;caret-color:var(--mint);cursor:text}
+.prose:empty::before{content:attr(data-empty);color:var(--muted)}
+::highlight(away){color:var(--muted)}
+.writing ::selection{background:var(--cue)}
+.foot{position:fixed;bottom:0;left:0;background:var(--bg);border-radius:8px;padding:8px 24px 16px;color:var(--muted);font-size:14px;transition:opacity .4s}
+.park{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:16px;display:grid;gap:8px}
+.park input,.own input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:10px;font:inherit}
+[hidden]{display:none!important}
+
+/* Connect and check keep the same page */
+.ask{padding-top:6vh}
+.ask h2{font-family:inherit;font-size:inherit;line-height:1.4;letter-spacing:0;margin:0 0 4px}
+.ask p{color:var(--muted);font-size:var(--page-small);margin:0 0 12px}
+.ask .row{margin:20px 0 40px}
+.ask .row button{font-family:var(--cf-font-sans)}
+.ask section{margin:0 0 44px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.ask .chip,.ask select{font-family:var(--cf-font-sans);font-size:14px;padding:8px 14px;background:transparent}
+.ask .chip[aria-pressed=true]{background:var(--cue);color:var(--ink);border-color:var(--mint)}
+.pick{display:flex;gap:10px;align-items:baseline;font-size:var(--page-small);padding:4px 0;cursor:pointer}
+.pick input{accent-color:var(--mint)}
+.ways{list-style:none;margin:0;padding:0}
+.ways li{border-top:1px solid var(--edge);padding:12px 0}
+.ways p{color:var(--ink);font-size:inherit;margin:0}
+.ways small{font:inherit;font-size:14px;font-family:var(--cf-font-sans);color:var(--muted)}
+.link{background:transparent;border:0;padding:0;font:inherit;text-decoration:underline;color:var(--ink)}
+
+/* Your page. It sits beside the text, so that every change is seen at once. */
+@media(min-width:1100px){.writing main:has(#desk:not([hidden])){padding-right:368px}}
+.desk-panel{position:fixed;z-index:2;right:24px;top:72px;width:320px;max-height:calc(100vh - 96px);overflow:auto;background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:18px;font-size:14px;line-height:1.5}
+.desk-panel h2{font-size:16px;letter-spacing:0}
+.desk-panel .between button{border-color:transparent;background:transparent;padding:4px 10px}
+.desk-panel p{font-size:12px;margin:0}
+.desk-panel .pick{font-size:14px}
+.desk-panel kbd{font-family:var(--cf-font-sans);color:var(--ink)}
+fieldset{border:0;padding:0;margin:14px 0}
+legend{padding:0;margin-bottom:6px;color:var(--muted)}
+.opt input{position:absolute;opacity:0}
+.opt span{display:block;border:1px solid var(--edge);border-radius:8px;padding:6px 12px;cursor:pointer}
+.opt input:checked+span{border-color:var(--mint);background:var(--cue)}
+.opt input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.opt-face-serif{font-family:ui-serif,"New York","Iowan Old Style",Charter,Georgia,serif}
+.opt-face-mono{font-family:var(--cf-font-mono)}
+.slide{display:grid;grid-template-columns:1fr auto;margin:12px 0}
+.slide input{grid-column:1/-1;width:100%;accent-color:var(--mint)}
+.slide output{color:var(--muted)}
+.own{display:grid;gap:6px;margin-bottom:14px}
+@media(max-width:600px){
+  .writing main{padding:0 16px}
+  .quiet button{padding:8px 6px}
+  .desk-panel{left:16px;right:16px;top:auto;bottom:16px;width:auto;max-height:56vh}
+}
+@media(prefers-reduced-motion:reduce){.quiet,.foot{transition:none}}

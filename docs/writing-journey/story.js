@@ -74,7 +74,7 @@ export function check(story) {
         if (l.found === 'never') { if (told.length) add(`"${l.title}" is for the team only, but ${told[0].title} tells players about it.`, told[0].view, told[0].id); continue; }
         if (known(id) < 2) add(`Players can never find out "${l.title}". ${all.some(b => b.tells.some(t => t.lore === id && t.how === 'reveals')) ? 'What reveals it can never happen.' : 'Nothing reveals it.'}`, 'lore', id);
         for (const b of all) for (const line of [...b.lines.map(x => x.text), ...(b.item?.text ?? [])])
-            if (l.secret && words(line) && words(l.truth).includes(words(line)) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id);
+            if (l.secret && words(line).split(' ').length > 3 && words(l.truth).includes(words(line)) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id);
     }
     for (const b of all) {
         lost(b.when.to, b.view, b.id, `${b.title} waits for`);

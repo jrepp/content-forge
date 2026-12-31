@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {writingPalettes} from '../scripts/workspace/design-tokens.mjs';
 import {act, brief, check, newPlayer, newWorld, publish, level} from '../docs/writing-journey/story.js';
 
 const draft = () => JSON.parse(readFileSync(new URL('../docs/writing-journey/story.json', import.meta.url)));
@@ -65,4 +66,13 @@ test('secrets reach neither an agent nor the published files', () => {
     assert.ok(!JSON.stringify(publish(s)).includes('too quickly'), 'staging notes stay behind');
     assert.ok(!JSON.stringify(publish(s)).includes('x5mz'));
     assert.equal(brief(s, 'ferryman', ['7qd2']).withheld, 0);
+});
+
+test('every writing page is easy to read', () => {
+    const light = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255).map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
+        .reduce((sum, c, i) => sum + c * [0.2126, 0.7152, 0.0722][i], 0);
+    const contrast = (a, b) => { const [x, y] = [light(a), light(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+    for (const [name, c] of Object.entries(writingPalettes)) for (const back of ['bg', 'tile'])
+        for (const [ink, least] of Object.entries({ink: 7, muted: 4.5, mint: 4.5, gold: 4.5, lilac: 4.5}))
+            assert.ok(contrast(c[ink], c[back]) >= least, `${name}: ${ink} on ${back} is ${contrast(c[ink], c[back]).toFixed(1)}`);
 });
