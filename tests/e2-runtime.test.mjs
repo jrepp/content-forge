@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {test} from 'node:test';
+import {decodePNG} from '../producers/raster/png.mjs';
 import assert from 'node:assert/strict';
 import {tmpdir} from 'node:os';
 import {scaffoldForgeModPacks} from '../scripts/forge-mod-scaffold.mjs';
@@ -49,8 +50,25 @@ test('E2 tech recipes reach every registered output starting from vanilla ingred
         before=available.size;
         for(const {needs,result} of recipes)if(needs.every(satisfied))available.add(result);
     }while(before!==available.size);
-    assert.ok(required.size>=134);
+    assert.ok(required.size>=136);
     assert.deepEqual([...required].filter(id=>!available.has(id)),[]);
+});
+
+test('travel equipment has its own registry entries, recipes and cutout sprites',()=>{
+    const root=mods.find(m=>m.id==='forge_utilities').resources;
+    const assets=join(root,'assets','forge_utilities');
+    const spec=read(join(root,'forge_utilities-registry.json'));
+    const lang=read(join(assets,'lang/en_us.json'));
+    for(const item of ['jetpack','teleportation_wand']){
+        assert.ok(spec.items.includes(item));
+        assert.ok(lang['item.forge_utilities.'+item]);
+        const recipe=read(join(root,'data/forge_utilities/recipes',item+'.json'));
+        assert.deepEqual(recipe.result,{item:'forge_utilities:'+item,count:1});
+        assert.equal(read(join(assets,'models/item',item+'.json')).textures.layer0,'forge_utilities:item/'+item);
+        const {width,height,data}=decodePNG(readFileSync(join(assets,'textures/item',item+'.png')));
+        assert.deepEqual([width,height],[16,16]);
+        assert.deepEqual(new Set(data.filter((_,i)=>i%4===3)),new Set([0,255]));
+    }
 });
 
 test('refreshing the registry preserves custom Java, build dependencies and port entrypoints',t=>{

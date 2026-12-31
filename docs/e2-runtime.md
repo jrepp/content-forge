@@ -24,7 +24,7 @@ npm run e2 -- probe
 npm run e2 -- client
 ```
 
-The first launch creates a creative, peaceful, offline world on loopback port 25679. Keep it private. The random RCON secret stays in the ignored server directory. The tech-only profile uses ports 25681 and 25682, a separate world and the same composed resource stack. Append --tech to each command for that profile. Only one Minosoft client should run at a time.
+The first launch creates a creative, peaceful, offline world on loopback port 25679. Keep it private. The random RCON secret stays in the ignored server directory. The tech-only profile uses ports 25681 and 25682, a separate world and the same composed resource stack. Append `--tech` to each command for that profile. Use `--staging` for an isolated full-stack world on ports 25683 and 25684 when the primary server must stay running. Prepare, compose and boot the same profile before probing it. Only one Minosoft client should run at a time.
 
 ## Verify the game
 
@@ -50,7 +50,7 @@ node scripts/runtimes.mjs stop-server --id work:e2-1204
 
 ## Evidence and open work
 
-The full server exported 175 custom blocks, 1,078 states, 278 items, 23 entity types and 225 recipes. The 72 tech display positions matched after reconnect. The 134 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
+The powered travel staging server exported 175 custom blocks, 1,078 states, 280 items, 23 entity types and 227 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 136 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
 
 The Minosoft adapter supplies generic block, item and entity representations. A registry match does not establish interactive machines, entity animation, collision parity, inventory behavior or survival balance. Check model warnings, lighting and shaders separately. The gallery is staged consumer evidence (T6). Human release approval remains separate.
 
@@ -155,11 +155,24 @@ Every eight game ticks the controller tries to move one item from the bottom of 
 
 The disposable `verify-machines` check fills the last copper slot in a crusher, saves with the route blocked, restarts, verifies a redstone pause and sends the remaining copper and stone to overflow. Look for `cableTransfer: true` in the result. This is server evidence. A Minosoft player still needs to verify placement and inventory interaction.
 
-### Transport roadmap
+### Powered travel
 
-The following capabilities still need implementation and live Minosoft checks.
+| Item | Crafting grid, top row first | Use |
+| --- | --- | --- |
+| Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Use to equip in the chest slot. Hold coal or charcoal in the offhand and hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
+| Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Use while aiming at a full, solid floor within 32 blocks. Leave two air blocks above it. A successful jump costs one ender pearl in survival and has a two-second cooldown. |
 
-| Capability | First acceptance test |
-| --- | --- |
-| Jetpack | Send thrust input from Minosoft. Have the server check equipment, consume fuel and stop lift on depletion or unequip. Verify fuel after reconnecting. |
-| Teleportation wand | Have the server validate range, loaded chunks and safe landing space. Reject obstructed targets without charging the player. Verify position and cooldown after a successful use. |
+Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
+
+For a disposable server check, use the updated tech profile after a fresh build, prepare and server boot. To test all twelve modules, replace `--tech` with `--staging` after booting the staging profile. The optional protocol client lives in the ignored lab directory.
+
+```sh
+npm install --prefix work/e2-1204-tech/travel-check --ignore-scripts --no-audit --no-fund minecraft-protocol@1.68.0
+npm run e2 -- verify-machines --tech --travel
+```
+
+This tests server behavior through a protocol client. The separate Minosoft acceptance pass covers equip, thrust and release, inventory display, aiming, teleportation and cooldown feedback. Rebuild and refresh the paired profile before joining with new registry entries.
+
+### Fluid and gas gap
+
+The seared fuel tank, drain and faucet currently have block identities and recipes. They still need storage, transfer and machine behavior. Track liquids and gases separately from item routes. Verify type compatibility, volume conservation, blocked destinations and restart recovery before connecting them to processing.

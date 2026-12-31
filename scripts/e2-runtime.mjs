@@ -17,8 +17,10 @@ import {validatePackBlocks} from './validate-pack-blocks.mjs';
 
 const config=loadConfig(), stack=resolveStackReadiness(config,'enigmatica_2_179');
 const tech=process.argv.includes('--tech');
-const instance=tech?'e2-1204-tech':'e2-1204';
-const port=tech?25681:25679;
+const staging=process.argv.includes('--staging');
+if(tech&&staging)throw Error('Choose one of --tech or --staging');
+const instance=tech?'e2-1204-tech':staging?'e2-1204-staging':'e2-1204';
+const port=tech?25681:staging?25683:25679;
 const home=join(config.repoRoot,'work',instance),server=join(home,'server');
 const seed=join(config.repoRoot,'work/seven-kettles-creative');
 const profile='forge-'+instance, packsRoot=join(home,'profiles'),cache=join(home,'cache');
@@ -245,7 +247,8 @@ async function gallery(build){
 }
 // Exercise rebuilt JARs in a disposable world without replacing the running lab or its profile.
 async function verifyPorts(testMachines=false){
-    const fixture=testMachines?await machineCheck():null;
+    const travel=testMachines&&process.argv.includes('--travel');
+    const fixture=testMachines?await machineCheck(travel):null;
     const baseline=join(home,'registry.json');
     if(!existsSync(baseline))throw Error('Boot the paired lab once to establish a registry baseline');
     const expected=json(baseline), jars=artifacts();
@@ -257,7 +260,7 @@ async function verifyPorts(testMachines=false){
         mkdirSync(join(temp,'mods'));
         for(const jar of jars)copyFileSync(jar.file,join(temp,'mods',jar.filename));
         writeFileSync(join(temp,'server.properties'),[
-            'server-ip=127.0.0.1','server-port=0',...(fixture?.properties??['enable-rcon=false']),'online-mode=false',
+            'server-ip=127.0.0.1','server-port='+(fixture?.gamePort??0),...(fixture?.properties??['enable-rcon=false']),'online-mode=false',
             'view-distance=3','simulation-distance=3','level-name=probe',''
         ].join('\n'));
         for(let boot=0;boot<(fixture?2:1);boot++){
@@ -270,6 +273,7 @@ async function verifyPorts(testMachines=false){
     }
     console.log(JSON.stringify({instance,matched:true,modules:mods.length,blocks:Object.keys(expected.blocks).length,
         items:Object.keys(expected.items).length,entities:Object.keys(expected.entities).length,recipes:expected.recipes.length,
+        ...(travel?{jetpack:true,teleportationWand:true}:{}),
         ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true}:{})}));
 }
 
@@ -433,5 +437,5 @@ switch(action){
         break;
     }
     case 'status':console.log(JSON.stringify(status()));break;
-    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery [--tech]');
+    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery [--tech|--staging] [--travel]');
 }
