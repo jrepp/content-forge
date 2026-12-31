@@ -47,7 +47,7 @@ export function checkMaterialPack(home,registry){
         const entry=audit.blocks[id];
         if(id.startsWith('forge_unification:recovered_legacy_')){
             const block=registry.blocks[id];
-            const geometry=entry.shape==='cube'
+            const geometry=entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
             if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
@@ -142,5 +142,13 @@ export function clientRegistry(registry,materials){
         if(!id.startsWith('forge_unification:recovered_')||!Object.hasOwn(blocks,id))throw Error('Invalid display alias');
         blocks[id]={...blocks[id],source:displayIdentity(entry)};
     }
-    return {...registry,blocks};
+    const result={...registry,blocks};
+    // Match the bounded loopback import in Minosoft FabricLabRegistry before launch.
+    for(const kind of ['blocks','items','entities']){
+        if(Object.keys(result[kind]||{}).length>8192)throw Error('Lab registry exceeds 8192 '+kind);
+    }
+    if(Object.values(blocks).reduce((n,block)=>n+(block.states?.length||0),0)>16384)
+        throw Error('Lab registry exceeds 16384 block states');
+    if(Buffer.byteLength(JSON.stringify(result))>4*1024*1024)throw Error('Lab registry exceeds 4 MiB');
+    return result;
 }

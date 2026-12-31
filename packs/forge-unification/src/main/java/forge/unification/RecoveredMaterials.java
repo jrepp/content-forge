@@ -35,7 +35,7 @@ import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.ChunkPos;
+import net.minecraft.world.chunk.WorldChunk;
 import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.item.ItemPlacementContext;
 
@@ -108,20 +108,20 @@ final class RecoveredMaterials {
 
         // Flattened saves have no connection properties. Revisit adjacent edges when
         // another chunk arrives without requesting missing chunks from the generator.
-        static void reconnect(ServerWorld world, ChunkPos chunk) {
+        static void reconnect(ServerWorld world, BlockPos pos) {
             var manager = world.getChunkManager();
-            var current = manager.getWorldChunk(chunk.x, chunk.z, false);
+            WorldChunk current = manager.getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4, false);
             if (current == null) return;
-            current.forEachBlockMatchingPredicate(s -> s.getBlock() instanceof Screen, (pos, state) -> {
-                var result = state;
-                for (var side : Direction.Type.HORIZONTAL) {
-                    var other = pos.offset(side);
-                    var adjacent = manager.getWorldChunk(other.getX() >> 4, other.getZ() >> 4, false);
-                    if (adjacent != null)
-                        result = result.getStateForNeighborUpdate(side, adjacent.getBlockState(other), world, pos, other);
-                }
-                if (result != state) world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-            });
+            var state = current.getBlockState(pos);
+            if (!(state.getBlock() instanceof Screen)) return;
+            var result = state;
+            for (var side : Direction.Type.HORIZONTAL) {
+                var other = pos.offset(side);
+                var adjacent = manager.getWorldChunk(other.getX() >> 4, other.getZ() >> 4, false);
+                if (adjacent != null)
+                    result = result.getStateForNeighborUpdate(side, adjacent.getBlockState(other), world, pos, other);
+            }
+            if (result != state) world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
         }
     }
 

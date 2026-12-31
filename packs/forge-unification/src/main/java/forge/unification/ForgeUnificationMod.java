@@ -126,10 +126,11 @@ public final class ForgeUnificationMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
+        // Fabric stops BEFORE dispatch at the first veto. Check claims before either port bus.
+        RecoveryBlocks.configure();
         FabricPortEvents.configure();
         PortLabProbe.configure();
         RuntimeRegistryExport.configure();
-        RecoveryBlocks.configure();
         try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/forge_unification-registry.json"))) {
             spec = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), RegistrySpec.class);
         } catch (Exception e) {
