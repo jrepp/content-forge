@@ -75,7 +75,7 @@ def visual_proxy(key):
         ('leaf_carpet', 171, 13), ('carpet_green', 171, 13), ('hops', 106, 1),
         ('block_rice', 59, 7), ('fused_quartz', 20, 0), ('slabs', 126, 0),
         ('mushroom', 39, 0), ('ginseng', 31, 1), ('barrel', 5, 1),
-        ('hardenedclay', 172, 0), ('thatch', 170, 0), ('shingle_spruce', 134, 0),
+        ('hardenedclay', 172, 0), ('thatch', 170, 0),
         ('glasspane', 102, 0), ('hemp', 59, 5), ('crop', 59, 4), ('berrybush', 18, 4),
         ('rubber_wood', 17, 0), ('resources', 16, 0), ('sewage', 95, 13),
         ('leaves', 18, 4), ('sapling', 6, 0), ('log', 17, 0), ('plank', 5, 0),
@@ -93,6 +93,56 @@ def visual_proxy(key):
     return 159 * 16 + 2  # Magenta terracotta marks unclassified mod blocks.
 
 
+def building_states(key):
+    # Numeric pre-flattening states. Structurize uses BlockStairs' facing and half bits.
+    if key.startswith('structurize:blockshingle_'):
+        return [108*16+(meta & 7) for meta in range(16)]
+    if key == 'structurize:blockshingleslab':
+        return [44*16+4+(meta & 8) for meta in range(16)]
+    if key.startswith('structurize:blocktimberframe_'):
+        return 5*16
+    if key == 'chisel:marblepillar':
+        return 155*16+2
+    return None
+
+
+def shape_proxy(tile):
+    # Diagnostic substitutes only. Preserve the exact shape and both materials in the archive.
+    if tile.get('id') != 'architecturecraft:shape':
+        return None
+    shape = int(tile.get('Shape', -1))
+    base = str(tile.get('BaseName', ''))
+    turn, side = int(tile.get('turn', 0)), int(tile.get('side', 0))
+    if not (0 <= turn <= 3 and side in (0, 1)) or shape < 0:
+        return None
+    wood = 'planks' in base
+    marble = 'marble' in base
+    cobble = 'cobblestone' in base
+    species = int(tile.get('BaseData', 0)) if base == 'minecraft:planks' else 0
+    if not 0 <= species <= 5:
+        return None
+    if base == 'minecraft:glass':
+        return 20*16
+    if not (wood or marble or cobble or base in ('minecraft:stonebrick', 'minecraft:stone')):
+        return None
+    if shape in (10, 15):
+        return 17*16+species if wood and species < 4 else 155*16+2
+    if 70 <= shape <= 88:
+        return 85*16 if wood else 139*16
+    if shape == 30:
+        return 102*16
+    if shape in (0, 1, 2, 7, 8, 9, 91, 92, 93):
+        stairs = (53, 134, 135, 136, 163, 164)[species] if wood else 156 if marble else 67 if cobble else 109
+        # ArchitectureCraft rises south, east, north, west for turns 0 through 3.
+        return stairs*16 + (2, 0, 3, 1)[turn] + 4*side
+    if shape in (3, 4, 90):
+        slab = 126*16+species if wood else 44*16+(7 if marble else 3 if cobble else 5)
+        return slab+8*side
+    if wood:
+        return 5*16+species
+    return (155 if marble else 4 if cobble else 98)*16
+
+
 def mappings(metadata):
     registry = metadata['FML']['Registries']
     blocks = {int(i['V']): str(i['K']) for i in registry['minecraft:blocks']['ids']}
@@ -104,8 +154,10 @@ def mappings(metadata):
     for raw, key in blocks.items():
         if not 0 <= raw < 65536:
             raise ValueError('Block outside NotEnoughIDs range')
-        mapping[raw*16:raw*16+16] = (np.arange(raw*16, raw*16+16) if raw < 256 and key.startswith('minecraft:')
-                                     else visual_proxy(key))
+        values = building_states(key)
+        if values is None:
+            values = np.arange(raw*16, raw*16+16) if raw < 256 and key.startswith('minecraft:') else visual_proxy(key)
+        mapping[raw*16:raw*16+16] = values
     biomes = np.ones(256, np.uint8)
     for entry in registry['minecraft:biomes']['ids']:
         raw, key = int(entry['V']), str(entry['K'])
@@ -116,7 +168,7 @@ def mappings(metadata):
             ) if k in key), 1)
     candidates = np.zeros(65536, bool)
     for raw, key in blocks.items():
-        candidates[raw] = key in NATIVE or key.startswith('mekanism:machineblock') or key in ('mekanism:transmitter', 'tconstruct:casting')
+        candidates[raw] = key in NATIVE or key.startswith('mekanism:machineblock') or key in ('mekanism:transmitter', 'tconstruct:casting', 'architecturecraft:shape')
     return mapping, biomes, blocks, candidates
 
 
@@ -195,6 +247,14 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
             y = int(section['Y'])*16 + int(offset // 256)
             z = int(level['zPos'])*16 + int(offset // 16 % 16)
             tile = tiles.get((x, y, z), {})
+            if key == 'architecturecraft:shape':
+                proxy = shape_proxy(tile)
+                if proxy is not None:
+                    mapped[offset] = proxy
+                    counts['architecturalProxies'] += 1
+                else:
+                    counts['unresolvedShapes'] += 1
+                continue
             target = NATIVE.get(key)
             if key == 'mekanism:transmitter':
                 target = TRANSMITTERS.get(str(tile.get('id', '')))

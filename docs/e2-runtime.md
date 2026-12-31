@@ -164,6 +164,12 @@ Run `node scripts/e2-runtime.mjs check-migrations --restored` before gameplay ch
 
 The rehearsal covered 327,001 chunks across 654 regions. Server checks matched 4,941 planned replacements and 51 filled tanks, including their medium, amount and capacity. The preview preserves some blocks as visual substitutes. Unsupported spawns are disabled. Original block entities, inventories and network configuration stay in private archives. Drive inspection and limited withdrawal of ordinary untagged items do not establish network parity. Recovered chunk claims restrict direct player actions only. Quest completions appear as historical advancements without replaying rewards. Jetpacks keep hydrogen where supported and lose legacy armor attributes.
 
+### Architectural fidelity
+
+A magenta terracotta cube may be a deliberate conversion marker. Check the source registry, original metadata and archived shape at the same coordinate before investigating missing client meshes. A client can faithfully draw a lossy conversion.
+
+The converter preserves Structurize shingle facing and stair half with brick stairs and substitutes brick slabs for shingle slabs. Chisel marble columns use quartz pillars. ArchitectureCraft shapes use archived base materials, turns and mounting sides where supported. These are visual substitutes. Glass stairs become full glass blocks, railings use fences or walls, and detailed arches, ornamentation, timber joints and Chisel clay patterns still need authored models or textures. Retain the original records for future passes. Inspect new conversions in a disposable session. Running worlds do not change when the converter changes.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.

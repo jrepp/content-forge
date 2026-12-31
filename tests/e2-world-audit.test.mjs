@@ -285,3 +285,27 @@ test('each rehearsal starts clean, including after failure, without writable lin
     writeFileSync(join(server,'e2-lab/session.lock'),'open');
     assert.throws(()=>withDisposableServer(server,play),/Previously played/);
 });
+
+test('architectural proxies keep shingle facing, stair halves and material distinctions',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+d=runpy.run_path('scripts/e2-convert.py')
+building=d['building_states']
+for wood in ('spruce','oak','acacia'):
+    assert building('structurize:blockshingle_'+wood)[:8]==[108*16+i for i in range(8)]
+assert building('structurize:blockshingleslab')[0]==44*16+4
+assert building('chisel:marblepillar')==155*16+2
+assert building('minecraft:stained_hardened_clay') is None
+def proxy(shape,base='minecraft:planks',turn=0,side=0):
+    return d['shape_proxy'](dict(id='architecturecraft:shape',Shape=shape,BaseName=base,turn=turn,side=side))
+assert [proxy(0,turn=i)%16 for i in range(4)]==[2,0,3,1]
+assert proxy(91,'minecraft:stonebrick',3,1)==109*16+5
+assert proxy(15,'chisel:marble2')==155*16+2
+assert proxy(90,'chisel:cobblestone1')==44*16+3
+assert proxy(77)==85*16
+assert proxy(0,'unknown:block') is None
+assert proxy(0,side=3) is None
+assert d['shape_proxy']({}) is None
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
