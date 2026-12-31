@@ -78,6 +78,18 @@ def herb(name, variant):
 def style(entry):
     namespace,name=entry['legacy'].split(':')
     meta=entry['variant']
+    if entry['legacy'] in ('gardenstuff:metal_lattice','chisel:ironpane'):
+        entry.update(family='joinery',screen=True,color=(52,60,62) if name=='metal_lattice' else (90,98,108))
+        return
+    if entry['legacy']=='tconstruct:tooltables' and meta in range(6):
+        entry.update(family='joinery',color=WOODS[0])
+        return
+    if entry['legacy']=='immersiveengineering:metal_decoration2' and meta in (4,5,6):
+        entry.update(family='joinery',color=(66,69,74),light=15 if meta==4 else 0)
+        return
+    if entry['legacy']=='forestry:candle' and meta in range(1,6):
+        entry.update(family='joinery',color=ACCENTS['wax'],light=14)
+        return
     if namespace=='bibliocraft':
         entry.update(family='joinery',rotates=True,color=WOODS[min(meta,6)])
         if name=='bookcase':
@@ -133,7 +145,7 @@ def orientations(world):
         file.write_text(json.dumps(rows))
 
 
-def model(entry, texture, empty=False):
+def model(entry, texture, empty=False, links=0):
     name=entry['legacy'].split(':')[1]
     parts=[]
     refs={'all':texture,'particle':'#all'}
@@ -152,7 +164,90 @@ def model(entry, texture, empty=False):
         box(x-1,y,z-1,x+1,y+5,z+1,'wax')
         box(x-.5,y+5,z-.5,x+.5,y+7,z+.5,'ember')
     metal='gold' if 'gold' in name else 'iron'
-    if name in ('bookcase','shelf','discrack','toolrack','cabinet'):
+    meta=entry['variant']
+    if entry.get('screen'):
+        # Half spans meet exactly at block borders. Rotate around the central post.
+        box(7,0,7,9,16,9)
+        for side in range(4):
+            if not links & (1<<side):
+                continue
+            def span(x,y,z,X,Y,Z,mat='all'):
+                for _ in range(side):
+                    x,z,X,Z=16-Z,x,16-z,X
+                box(x,y,z,X,Y,Z,mat)
+            if name=='metal_lattice':
+                for i in (1,5):
+                    span(7,0,i,8,16,i+1)
+                for i in (1,5,9,13):
+                    span(8,i,0,9,i+1,7,'iron')
+            else:
+                for i in ((1,4) if meta!=11 else (3,)):
+                    span(7.5,0,i,8.5,14 if meta==8 else 16,i+1)
+                    if meta==8:
+                        span(7,13,i-.5,9,14,i+1.5,'iron')
+                        span(7.75,14,i+.25,8.25,16,i+.75)
+                for y in ((2,11) if meta!=11 else (1,7,13)):
+                    span(7,y,0,9,y+1,7,'iron')
+    elif entry['legacy']=='tconstruct:tooltables':
+        if meta>=4:
+            box(1,0,1,15,13,15,'walnut')
+            box(0,13,0,16,15,16)
+            for y in ((2,6,10) if meta==4 else (3,9)):
+                box(2,y-1,15,14,y+1,15.5)
+                box(6,y-1,15.5,10,y,16,'gold' if meta==4 else 'iron')
+        else:
+            legs(12)
+            box(0,12,0,16,15,16)
+            for x in (1,13):
+                box(x,3,3,x+2,5,13,'walnut')
+            if meta==0:
+                for i in (5,10):
+                    box(i,15,1,i+1,15.25,15,'walnut')
+                    box(1,15.25,i,15,15.5,i+1,'walnut')
+            elif meta==1:
+                box(2,15,2,14,15.5,14,'linen')
+                box(7,15.5,3,9,16,13,'walnut')
+                box(4,15.5,4,12,16,6,'walnut')
+            elif meta==2:
+                box(3,1,3,13,12,13,'walnut')
+                box(3,15,3,13,16,13,'biscuit')
+            else:
+                box(1,5,1,15,7,15,'walnut')
+                box(2,15,7,14,16,9,'walnut')
+                box(10,15,4,14,16,12,'iron')
+    elif entry['legacy']=='immersiveengineering:metal_decoration2':
+        if meta==4:
+            box(4,2,4,12,4,12)
+            box(5,4,5,11,12,11,'wax')
+            for x in (4,11):
+                for z in (4,11):
+                    box(x,4,z,x+1,12,z+1,'iron')
+            box(3,12,3,13,13,13)
+            box(5,13,5,11,14,11)
+            box(7,14,7,9,16,9,'iron')
+        elif meta==5:
+            for z in (3,11):
+                for y in (3,8,13):
+                    box(0,y,z,16,y+.75,z+.75)
+                    for x in (2,7,12):
+                        box(x,y-1,z-.5,x+1,y+2,z+1,'iron')
+        else:
+            box(1,0,3,15,8,13,'wine')
+            box(1,8,3,15,10,13,'iron')
+            box(5,10,7,11,12,9)
+            for x in (3,11):
+                box(x,7,13,x+2,9,14,'gold')
+    elif entry['legacy']=='forestry:candle':
+        if meta!=5:
+            # Torch metadata describes the direction away from the support.
+            if meta in (1,2):
+                box(0 if meta==1 else 7,3,7,9 if meta==1 else 16,5,9,'iron')
+            else:
+                box(7,3,0 if meta==3 else 7,9,5,9 if meta==3 else 16,'iron')
+        y=0 if meta==5 else 5
+        box(6,y,6,10,y+1,10,'gold')
+        candle(8,y+1,8)
+    elif name in ('bookcase','shelf','discrack','toolrack','cabinet'):
         box(0,0,0,16,16,1,'walnut')
         for x in (0,15):
             box(x,0,1,x+1,16,9)

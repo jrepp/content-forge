@@ -49,19 +49,24 @@ final class RecoveryBlocks {
                 dimension = "dimensions/artemis/" + world.getRegistryKey().getValue().getPath();
             else return;
             Path folder = Path.of(root, dimension, "replacements");
+            var refresh = new HashSet<ChunkPos>();
             for (var chunk : chunks) {
                 Path file = folder.resolve(chunk.x + "." + chunk.z + ".json");
                 Path furniture = folder.resolveSibling("furnishings").resolve(file.getFileName());
-                if (!Files.isRegularFile(file) && !Files.isRegularFile(furniture)) continue;
+
                 // A chunk can be announced before it is available through the world.
                 // Retain its plan until ready, without forcing a load during teardown.
                 if (!world.isChunkLoaded(chunk.x, chunk.z)) {
                     pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk);
                     continue;
                 }
+                refresh.add(chunk);
+                for (var side : net.minecraft.util.math.Direction.Type.HORIZONTAL)
+                    refresh.add(new ChunkPos(chunk.x + side.getOffsetX(), chunk.z + side.getOffsetZ()));
                 if (Files.isRegularFile(file)) restore(world, chunk, file, materials);
                 if (Files.isRegularFile(furniture)) orient(world, chunk, furniture);
             }
+            for (var chunk : refresh) RecoveredMaterials.Screen.reconnect(world, chunk);
         });
     }
 

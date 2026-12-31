@@ -201,6 +201,14 @@ The complete overlay includes original furniture, lights, racks, pottery, timber
 
 Build the paired mod before preparing a fresh rehearsal. An older running client and server cannot adopt the additional state properties through a resource reload. Run the restored registry probe after launch to validate variants and referenced furniture textures.
 
+### Private original resources and connected ironwork
+
+For a new restored rehearsal, place one matching Rustic 1.1.7 archive in the private workspace's `jars` directory. Use `uv run --locked python scripts/e2-materials.py build --originals` before preparing a fresh paired profile. The default build still creates procedural previews. Both modes require a new material-pack destination. Keep archives, imported models and texture bytes outside the checkout and release pipeline.
+
+The optional adapter reads static model parents, saved metadata and texture references. It preserves supported PNG bytes, translates vanilla resource names and records the source archive hash and selector in each imported entry in `materials.json`. Berry bushes use a deterministic overlay. Unsupported multipart and dynamic renderers keep their procedural previews. The adapter never loads old Java classes. Runtime behavior requires separate implementation and saved-state testing.
+
+GardenStuff lattice and Chisel iron panes use four connection bits in clockwise order from north. The server resolves adjacent edges as chunks load. Their state counts require a paired server and client restart. Tool tables, metal decorations and candles are visual previews. Candle flames and lanterns currently assume a lit fixture.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.

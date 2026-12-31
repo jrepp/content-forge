@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {constants,readFileSync,cpSync,existsSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
+import {createHash} from 'node:crypto';
 
 // Only the loopback recovery server uses this path. A killed process can leave
 // an orphan directory, but no later launch can select it as a starting point.
@@ -48,7 +49,7 @@ export function checkMaterialPack(home,registry){
             const block=registry.blocks[id];
             const geometry=entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -57,7 +58,11 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(![model,model+'_inner',model+'_outer',model+'_empty'].includes(result.model))
+            if(entry.screen){
+                const mask=Number(parts[0]?.[1]);
+                if(parts.length!==1||selector!=='links='+mask||!Number.isInteger(mask)||mask<0||mask>15||
+                    result.model!==(mask?model+'_links_'+mask:model))throw Error('Invalid screen connection for '+id);
+            }else if(![model,model+'_inner',model+'_outer',model+'_empty'].includes(result.model))
                 throw Error('Unexpected model for '+id);
             return {parts,model:result.model};
         });
@@ -67,6 +72,21 @@ export function checkMaterialPack(home,registry){
         }
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
+            if(entry.original){
+                if(!entry.legacy?.startsWith('rustic:')||(!body.elements?.length&&!body.parent))
+                    throw Error('Invalid original model for '+id);
+                for(const texture of Object.values(body.textures)){
+                    if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
+                    const digest=/^forge_unification:block\/source_([0-9a-f]{64})$/.exec(texture)?.[1];
+                    if(!digest||createHash('sha256').update(readFileSync(join(assets,'textures/block','source_'+digest+'.png'))).digest('hex')!==digest)
+                        throw Error('Original texture mismatch for '+id);
+                }
+                for(const element of body.elements||[])for(const face of Object.values(element.faces)){
+                    if(!face.texture.startsWith('#')||!Object.hasOwn(body.textures,face.texture.slice(1)))
+                        throw Error('Unresolved original face for '+id);
+                }
+                continue;
+            }
             if(entry.family==='joinery'){
                 if(!body.elements?.length)throw Error('Missing furnishing geometry for '+id);
                 for(const element of body.elements)for(const face of Object.values(element.faces)){
