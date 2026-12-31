@@ -48,7 +48,7 @@ export function checkMaterialPack(home,registry){
             const block=registry.blocks[id];
             const geometry=entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==1)
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -57,7 +57,7 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(![model,model+'_inner',model+'_outer'].includes(result.model))
+            if(![model,model+'_inner',model+'_outer',model+'_empty'].includes(result.model))
                 throw Error('Unexpected model for '+id);
             return {parts,model:result.model};
         });
@@ -67,6 +67,15 @@ export function checkMaterialPack(home,registry){
         }
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
+            if(entry.family==='joinery'){
+                if(!body.elements?.length)throw Error('Missing furnishing geometry for '+id);
+                for(const element of body.elements)for(const face of Object.values(element.faces)){
+                    const texture=body.textures[face.texture.slice(1)];
+                    if(!/^forge_unification:block\/[a-z0-9_]+$/.test(texture)||
+                        !existsSync(join(assets,'textures',texture.split(':')[1]+'.png')))
+                        throw Error('Missing furnishing texture for '+id);
+                }
+            }
             if(body.textures?.all!==model)throw Error('Unresolved material texture for '+id);
         }
     }
