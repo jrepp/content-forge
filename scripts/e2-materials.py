@@ -146,6 +146,20 @@ def build(home, archives):
         entry = palette.setdefault(target,dict(family=family, variant=variant, source=state,
                                                archiveSha256=sources[state], placements={}))
         entry['placements'][key+'@'+number] = count
+    legacy = home/'server/e2-lab/legacy-states.json'
+    traits = {}
+    if legacy.is_file():
+        surfaces = runpy.run_path(str(repo/'scripts/e2-surfaces.py'))
+        identity = runpy.run_path(str(repo/'scripts/e2-convert.py'))['legacy_id']
+        for raw, row in json.loads(legacy.read_text()).items():
+            key, meta, target = row['key'], row['meta'], row['id']
+            if target != identity(key, meta) or target in palette or int(raw) & 15 != meta:
+                raise ValueError('Inconsistent legacy identity')
+            entry = surfaces['describe'](key, meta)
+            entry['placements'] = {f'{key}@{meta}': report['legacy:'+raw]}
+            entry['evidence'] = 'saved-state'
+            palette[target] = entry
+            traits[target] = dict(surface='aquatic' if key=='biomesoplenty:seaweed' else entry['family'], light=entry['light'], shape=entry['shape'])
     if sorted(palette) != ids:
         raise ValueError('Mismatched recovered material IDs')
     templates = repo/'packs/forge-unification/src/main/resources/assets/forge_unification'
@@ -162,13 +176,18 @@ def build(home, archives):
         def template(path, name):
             return json.loads((templates/path).read_text().replace('guild_stone_bricks_stairs',name)
                               .replace('forge_unification:block/guild_stone_bricks','forge_unification:block/'+name))
-        sheet = Image.new('RGB',(16*12,16*((len(ids)+11)//12)))
+        labels = {}
+        columns = 48 if traits else 12
+        sheet = Image.new('RGB',(16*columns,16*((len(ids)+columns-1)//columns)))
         for i, full in enumerate(ids):
             name = full.split(':')[1]
             entry = palette[full]
+            source = next(iter(entry['placements']))
+            label = source.split(':')[1].split('@')[0].replace('_',' ').replace('.',' ').title()
+            labels['block.forge_unification.'+name] = f'{label} ({source})'
             model = 'forge_unification:block/'+name
-            image = texture(entry['family'], entry['variant'])
-            sheet.paste(image, (i%12*16,i//12*16))
+            image = surfaces['swatch'](entry) if full in traits else texture(entry['family'], entry['variant'])
+            sheet.paste(image, (i%columns*16,i//columns*16))
             image.save(assets/'textures/block'/(name+'.png'))
             if entry['family']=='shingle':
                 states = template('blockstates/guild_stone_bricks_stairs.json',name)
@@ -177,12 +196,30 @@ def build(home, archives):
                     write(assets/'models/block'/(name+suffix+'.json'),body)
             else:
                 states = {'variants':{'':{'model':model}}}
-                write(assets/'models/block'/(name+'.json'),dict(parent='minecraft:block/cube_all',textures={'all':model}))
+                body = dict(parent='minecraft:block/cube_all',textures={'all':model})
+                shape = entry.get('shape','cube')
+                if shape.startswith('stair'):
+                    bits = int(shape[-1])
+                    facing = ('east','west','south','north')[bits & 3]
+                    half = 'top' if bits & 4 else 'bottom'
+                    stair = template('blockstates/guild_stone_bricks_stairs.json',name)
+                    states['variants'][''] = stair['variants'][f'facing={facing},half={half},shape=straight']
+                    body = template('models/block/guild_stone_bricks_stairs.json',name)
+                elif shape in ('upper','lower'):
+                    suffix = '_top' if shape == 'upper' else ''
+                    body = template('models/block/guild_stone_bricks_slab'+suffix+'.json',name)
+                elif full in traits and entry['family']=='plant':
+                    body = dict(parent='minecraft:block/cross',textures={'all':model,'cross':model})
+                write(assets/'models/block'/(name+'.json'),body)
             write(assets/'blockstates'/(name+'.json'),states)
             write(assets/'models/item'/(name+'.json'),dict(parent=model))
+        (assets/'lang').mkdir()
+        write(assets/'lang/en_us.json',labels)
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
         write(stage/'materials.json',dict(artwork='original-procedural',evidence='source-family',blocks=palette))
-        sheet.resize((sheet.width*8,sheet.height*8),Image.Resampling.NEAREST).save(stage/'sheet.png')
+        sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
+        if traits:
+            write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)
     return dict(blocks=len(ids),placements=sum(sum(v['placements'].values()) for v in palette.values()))
 

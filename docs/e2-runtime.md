@@ -187,6 +187,14 @@ The private overlay keeps distinct metadata IDs for selected Chisel building blo
 
 The server registers this palette only in an opted-in private world. The registry export includes generic, stair or slab geometry for the local Minosoft bridge. Run `node scripts/e2-runtime.mjs probe --restored` to compare the manifest, items, models and variants against the exported states. Start a new client with `node scripts/e2-runtime.mjs client --restored` to compose the overlay. The existing live client cannot acquire new registry IDs through a texture refresh. Use `check-restored --restored` and the Minosoft content audit to verify the new session before making visual judgments.
 
+### Recover remaining modded block states
+
+For a full private rehearsal use `--complete-blocks` in place of `--materials` above. Build the material pack before the offline upgrade. The converter retains the numeric state for each additional cell and the upgrader inserts its stable registered ID into the flattened palette across all dimensions. Keep the registry, world, traits and resource pack together. The 1.20.4 loopback client must support 4,096 entries per registry and fixed geometry hints.
+
+Before launching the server, run `uv run --locked python scripts/e2-block-check.py`. It checks recovered cell positions, state counts and any magenta terracotta against the original world. The optional `E2_BLOCK_SAMPLES=1` writes one private coordinate per state per dimension to a new file. After joining, `check-restored --restored` compares one representative of each extra ID per nearby Overworld chunk with the server and client alongside the existing replacement plans.
+
+The new surfaces are procedural interpretations of saved IDs and metadata. Fixed stairs retain direction and half, single slabs retain height, and plants and liquids allow movement. Specialized native replacements and existing architectural proxies take precedence. Connected geometry, liquid physics, machine behavior and tile entity contents require independent verification. The offline palette check cannot establish rendering quality or human approval.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.

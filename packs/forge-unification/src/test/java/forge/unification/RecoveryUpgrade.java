@@ -20,7 +20,7 @@ import net.minecraft.world.storage.RegionFile;
  * Run the same flattening step first, without trying to import vanilla structure indices. */
 public final class RecoveryUpgrade {
     private static final int FLATTENED = 1493;
-    private static int upgrade(Path file) throws IOException {
+    private static int upgrade(Path file, java.util.Map<Integer, String> names) throws IOException {
         String[] parts = file.getFileName().toString().split("\\.");
         int x = 32 * Integer.parseInt(parts[1]), z = 32 * Integer.parseInt(parts[2]);
         Path folder = file.getParent();
@@ -38,10 +38,12 @@ public final class RecoveryUpgrade {
                     int version = input.getInt("DataVersion");
                     if (version == FLATTENED) { count++; continue; }
                     if (version != 1343) throw new IOException("Expected an unplayed 1.12.2 rehearsal");
+                    var cells = RecoveryPalette.extract(input.getCompound("Level"));
                     var fixed = DataFixTypes.CHUNK.update(Schemas.getFixer(), input, version, FLATTENED);
                     var level = fixed.getCompound("Level");
                     if (!level.contains("Sections") || level.getInt("xPos") != pos.x || level.getInt("zPos") != pos.z)
                         throw new IOException("Unexpected flattened chunk");
+                    RecoveryPalette.apply(level, cells, names);
                     level.putBoolean("hasLegacyStructureData", false);
                     fixed.putInt("DataVersion", FLATTENED);
                     try (var out = region.getChunkOutputStream(pos)) {
@@ -67,15 +69,16 @@ public final class RecoveryUpgrade {
         SharedConstants.createGameVersion();
         Schemas.getFixer();
         AtomicInteger regions = new AtomicInteger();
+        var names = RecoveryPalette.read(world.resolve("legacy-states.json"));
         var pool = new ForkJoinPool(5);
-        try (var paths = Files.walk(world.resolve("dimensions/artemis"), 3)) {
+        try (var paths = Files.walk(names.isEmpty() ? world.resolve("dimensions/artemis") : world, 5)) {
             var files = paths.filter(p -> p.getParent().endsWith("region")
                 && p.getFileName().toString().matches("r\\.-?\\d+\\.-?\\d+\\.mca")).toList();
             int count = pool.submit(() -> files.parallelStream().mapToInt(file -> {
                 try {
-                    int result = upgrade(file);
+                    int result = upgrade(file, names);
                     if (regions.incrementAndGet() % 20 == 0) System.out.println("Regions upgraded " + regions);
-                    return result;
+                    return file.startsWith(world.resolve("dimensions/artemis")) ? result : 0;
                 } catch (IOException problem) {
                     throw new UncheckedIOException(problem);
                 }

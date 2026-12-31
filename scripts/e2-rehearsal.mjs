@@ -43,6 +43,14 @@ export function checkMaterialPack(home,registry){
         if(!/^forge_unification:recovered_[a-z0-9_]+$/.test(id)||!audit.blocks[id]||!Object.hasOwn(registry.items,id))
             throw Error('Missing recovered material '+id);
         const name=id.split(':')[1],model='forge_unification:block/'+name;
+        const entry=audit.blocks[id];
+        if(id.startsWith('forge_unification:recovered_legacy_')){
+            const block=registry.blocks[id];
+            const geometry=entry.shape==='cube'
+                ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==1)
+                throw Error('Recovered surface mismatch for '+id);
+        }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
         const item=read(join(assets,'models/item',name+'.json'));
         if(item.parent!==model||!existsSync(join(assets,'textures/block',name+'.png')))

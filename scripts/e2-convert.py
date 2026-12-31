@@ -1,6 +1,7 @@
 # Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 """Create a separate, explicitly lossy 1.12 terrain rehearsal for the vanilla data fixer."""
 import argparse
+import hashlib
 from collections import Counter
 from copy import deepcopy
 from concurrent.futures import ProcessPoolExecutor
@@ -232,6 +233,14 @@ def tank_data(tile, target, counts):
 
 # Imported materials have individual identities even when multiple saved states
 # would otherwise collapse to the same proxy. Avoid natural stone deposits.
+LEGACY = None
+
+
+def legacy_id(key, meta):
+    digest = hashlib.sha256(f'{key}@{meta}'.encode()).hexdigest()[:20]
+    return 'forge_unification:recovered_legacy_' + digest
+
+
 MATERIALS = {}
 MATERIAL_KEYS = {
     'chisel:'+family+suffix for family in
@@ -256,10 +265,12 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
     tiles = {(int(t['x']), int(t['y']), int(t['z'])): t for t in level.get('TileEntities', [])}
     for section in level['Sections']:
         original = states({k.encode(): v for k,v in section.items()})
+        section.pop('ForgePalette', None)
         mapped = mapping[original]
         if np.any(mapped == 65535):
             raise ValueError('Block absent from source registry')
         proxies = int(np.count_nonzero(original != mapped))
+        mask = LEGACY[original >> 4] if LEGACY is not None else None
         for offset in np.flatnonzero(candidates[original >> 4]):
             state = int(original[offset])
             key = blocks[state >> 4]
@@ -286,6 +297,8 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                     counts['architecturalProxies'] += 1
                 else:
                     counts['unresolvedShapes'] += 1
+                if mask is not None and proxy is not None:
+                    mask[offset] = False
                 continue
             target = NATIVE.get(key)
             if key == 'mekanism:transmitter':
@@ -304,6 +317,18 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                 replacements.append(row)
                 proxies -= 1
                 counts['pending:'+target] += 1
+        if mask is not None:
+            # Carry raw IDs through the offline flattening step. Do not touch
+            # ported machines, roof slopes, or recognized architectural shapes.
+            mask &= mapped != MARKER
+            if np.any(mask):
+                values = np.where(mask, original, 0)
+                section['ForgePalette'] = n.IntArray(values.astype(np.int32))
+                mapped[mask] = 16  # solid until replaced in the flattened palette
+                unique, amounts = np.unique(original[mask], return_counts=True)
+                for raw, amount in zip(unique.tolist(), amounts.tolist()):
+                    counts['legacy:'+str(raw)] += amount
+                    proxies -= amount
         counts['proxyBlocks'] += proxies
         counts['nonAir'] += int(np.count_nonzero(original >> 4))
         sections[int(section['Y'])] = mapped
@@ -435,10 +460,15 @@ def region(args):
     return counts
 
 
-def init(source, materials=False):
-    global TABLES, MATERIALS
+def init(source, materials=False, complete=False):
+    global TABLES, MATERIALS, LEGACY
     TABLES = mappings(n.load(source / 'level.dat'))
     MATERIALS = {}
+    LEGACY = None
+    if complete:
+        LEGACY = np.zeros(65536, bool)
+        for raw, key in TABLES[2].items():
+            LEGACY[raw] = not key.startswith('minecraft:') and building_states(key) is None
     if materials:
         for raw, key in TABLES[2].items():
             if key in MATERIAL_KEYS:
@@ -456,10 +486,15 @@ def main():
     mode.add_argument('--audit-spawn', action='store_true')
     mode.add_argument('--audit-coverage', action='store_true')
     mode.add_argument('--audit-profiles', action='store_true')
+    parser.add_argument('--complete-blocks', action='store_true', help='Carry remaining modded states through offline flattening')
     parser.add_argument('--materials', action='store_true', help='Stage distinct building materials for a private preview')
     parser.add_argument('--spawn-only', action='store_true')
     parser.add_argument('--workers', type=int, default=4, choices=range(1, 9))
     args = parser.parse_args()
+    if args.complete_blocks:
+        if not args.preview or args.spawn_only:
+            parser.error('--complete-blocks requires a full preview')
+        args.materials = True
     os.umask(0o077)
     root = Path(os.environ['E2_PRIVATE']).resolve(strict=True)
     repo = Path(__file__).resolve().parents[1]
@@ -504,7 +539,7 @@ def main():
             raise ValueError('Missing dimension')
         jobs.extend((p, target/p.name) for p in paths)
     counts = Counter()
-    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(source,args.materials)) as executor:
+    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(source,args.materials,args.complete_blocks)) as executor:
         for i, result in enumerate(executor.map(region, jobs)):
             counts.update(result)
             if i % 20 == 0:
@@ -522,6 +557,19 @@ def main():
     if args.materials:
         ids = sorted(key.removeprefix('pending:') for key in counts
                      if key.startswith('pending:forge_unification:recovered_'))
+        if args.complete_blocks:
+            blocks = mappings(metadata)[2]
+            legacy = {}
+            for label in counts:
+                if label.startswith('legacy:'):
+                    raw = int(label.split(':')[1])
+                    key, meta = blocks[raw >> 4], raw & 15
+                    legacy[str(raw)] = dict(id=legacy_id(key, meta), key=key, meta=meta)
+            ids.extend(entry['id'] for entry in legacy.values())
+            ids.sort()
+            if len(set(ids)) != len(ids):
+                raise ValueError('Legacy identity collision')
+            (stage/'legacy-states.json').write_text(json.dumps(legacy, sort_keys=True))
         if not ids:
             raise ValueError('No supported building materials in selection')
         (stage/'recovered-materials.json').write_text(json.dumps(ids))
