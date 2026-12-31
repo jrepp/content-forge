@@ -128,7 +128,32 @@ python3 scripts/e2-save-demand.py "$CLONE/world"
 The initial comparison found zero missing or added chunk slots and zero file differences in the selected groups, including player data, quests, AE2 storage and colonies. These checks do not establish semantic equivalence after conversion.
 
 
-The private scan decoded all 327,001 chunks and found 4,524 occupied non-air combinations of block ID and metadata across 50 namespaces. All block IDs resolved in the source registry. No target mapping is implied. Prioritize Chisel, Twilight Forest and Biomes O’ Plenty for terrain fidelity. Prioritize Forestry, Twilight Forest and Mekanism for block entity coverage. Preserve storage data independently of placement frequency.
+The private scan decoded all 327,001 chunks and found 4,647 occupied non-air combinations of block ID and metadata across 82 namespaces. This count supersedes the first scan, which missed the Add2 high nibble used by NotEnoughIDs. All block IDs resolved in the source registry. No target mapping is implied. Prioritize Chisel, Twilight Forest and Biomes O’ Plenty for terrain fidelity. Prioritize Forestry, Twilight Forest and Mekanism for block entity coverage. Preserve storage data independently of placement frequency.
+
+### Rehearse a private survival login
+
+Set `E2_PRIVATE` to a fresh absolute directory outside the checkout with mode 0700. Put a verified stopped copy under its `source/world` directory. Keep the source, generated world, operator credentials, logs and captures private. Never start the old server or target the original save. Use the same configured Fabric seed and toolchain as the other labs.
+
+```sh
+node scripts/e2-runtime.mjs build
+for action in prepare compose pair resolve; do
+    node scripts/e2-runtime.mjs "$action" --restored || exit 1
+done
+uv run --locked python scripts/e2-convert.py --preview
+node scripts/e2-runtime.mjs server --restored
+```
+
+Use a separate terminal with the same environment once the server is ready. The offline survival preview is restricted to loopback on port 25685. The client runs in the foreground.
+
+```sh
+node scripts/e2-runtime.mjs client --restored
+```
+
+From another terminal, run `node scripts/e2-runtime.mjs check-restored --restored` near spawn before editing the world. It compares the planned block IDs in nearby chunks with both RCON and Minosoft. It fails when no replacement mod blocks are nearby. A discrepancy after gameplay may be an intentional edit. Disconnect the client before running `node scripts/e2-runtime.mjs save-stop --restored`. With the server stopped, run `uv run --locked python scripts/e2-convert.py --audit-spawn` to check for missing chunks, coordinate changes and decreases in inhabited time after upgrade. A reset can indicate silent regeneration. Unchanged counters alone cannot prove preservation. Restart and repeat the client check.
+
+The preview builds a fresh copy only. For a faster rehearsal add `--spawn-only` to the conversion command. The full preview covers the Overworld, Nether and End. New terrain uses the default generator. Vanilla upgrades numeric sections on load. For selected mod cells the converter reserves structure voids and records exact positions in private per-chunk plans. The restored server fills only reserved positions using default replacement states. No legacy code runs. The gallery and machine fixture commands are disabled for this profile.
+
+The private three-dimension rehearsal converted 227,456 chunks in 455 regions and planned 3,004 mod placements across 25 replacement IDs. The spawn check matched 395 placements across 13 IDs before and after restart. The client check covers block identity. The server also checks planned tank medium, volume and capacity near the player. In a separate server check, all 18 supported tank contents matched, including hydrogen, oxygen, water, lava and molten iron. A further 22 filled tanks contain unsupported media or volumes. These remain available only in the source copy. Machine networks, inventories, orientation, fuel, other dimensions, quest progress and returning player identities still need migration and verification. The conversion report separately counts visual proxies, omitted entities and unsupported stacks encountered in retained containers. Omitted data remains in the source copy. Do not promote this preview to production.
 
 ## Ore processing in the 1.20.4 lab
 

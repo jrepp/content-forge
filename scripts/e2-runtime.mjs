@@ -3,8 +3,8 @@
 import {execFileSync,spawn,spawnSync} from 'node:child_process';
 import {createHash,randomBytes} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
-import {closeSync,mkdtempSync,openSync,rmSync,copyFileSync,cpSync,existsSync,mkdirSync,readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
-import {basename,join} from 'node:path';
+import {closeSync,mkdtempSync,openSync,rmSync,copyFileSync,cpSync,existsSync,realpathSync,mkdirSync,readFileSync,readdirSync,statSync,writeFileSync} from 'node:fs';
+import {basename,join,relative,isAbsolute,sep} from 'node:path';
 import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
@@ -12,16 +12,28 @@ import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
 import {selectContentPack} from './content-packs.mjs';
-import {discoverJavaToolchains,RuntimeController} from './workspace/runtimes.mjs';
+import {discoverJavaToolchains,RuntimeController,sendRconCommands} from './workspace/runtimes.mjs';
 import {validatePackBlocks} from './validate-pack-blocks.mjs';
 
 const config=loadConfig(), stack=resolveStackReadiness(config,'enigmatica_2_179');
 const tech=process.argv.includes('--tech');
 const staging=process.argv.includes('--staging');
-if(tech&&staging)throw Error('Choose one of --tech or --staging');
-const instance=tech?'e2-1204-tech':staging?'e2-1204-staging':'e2-1204';
-const port=tech?25681:staging?25683:25679;
-const home=join(config.repoRoot,'work',instance),server=join(home,'server');
+const restored=process.argv.includes('--restored');
+if([tech,staging,restored].filter(Boolean).length>1)throw Error('Choose one lab profile');
+const instance=restored?'e2-1204-restored':tech?'e2-1204-tech':staging?'e2-1204-staging':'e2-1204';
+const port=restored?25685:tech?25681:staging?25683:25679;
+function privateRoot(){
+    const dir=process.env.E2_PRIVATE;
+    if(!dir||!isAbsolute(dir))throw Error('Set E2_PRIVATE to an existing private directory outside the checkout');
+    const root=realpathSync(dir),rel=relative(realpathSync(config.repoRoot),root);
+    if(!rel.startsWith('..'+sep)||(statSync(root).mode&0o077)!==0)throw Error('Use an external owner-only directory');
+    for(const name of ['','server','server/e2-lab','profiles','cache']){
+        const path=join(root,instance,name);
+        if(existsSync(path)&&realpathSync(path)!==path)throw Error('Unexpected link in private destination');
+    }
+    return root;
+}
+const home=join(restored?privateRoot():join(config.repoRoot,'work'),instance),server=join(home,'server');
 const seed=join(config.repoRoot,'work/seven-kettles-creative');
 const profile='forge-'+instance, packsRoot=join(home,'profiles'),cache=join(home,'cache');
 const java=discoverJavaToolchains(config);
@@ -135,8 +147,8 @@ minecraft = "1.20.4"
         writeFileSync(props,`server-ip=127.0.0.1
 server-port=${port}
 level-name=e2-lab
-gamemode=creative
-difficulty=peaceful
+gamemode=${restored?'survival':'creative'}
+difficulty=${restored?'normal':'peaceful'}
 online-mode=false
 enforce-secure-profile=false
 enable-rcon=true
@@ -158,6 +170,12 @@ motd=Content Forge E2 1.20.4 lab
 }
 const runtime=new RuntimeController(config);
 async function commands(list){
+    if(restored){
+        checkLab();
+        const password=readFileSync(join(server,'server.properties'),'utf8').match(/^rcon\.password=(.+)$/m)?.[1];
+        if(!password)throw Error('Missing private lab RCON credentials');
+        return sendRconCommands({port:port+1,password,commands:list});
+    }
     const out=[];
     for(let i=0;i<list.length;i+=16){
         const result=await runtime.rcon({id:'work:'+instance,commands:list.slice(i,i+16)});
@@ -328,6 +346,58 @@ function status(){
     }
     return {...info,trajectory:profile,endpoint:client?.trajectory===profile?client.id:null};
 }
+async function checkRestored(){
+    if(!restored)throw Error('Use --restored for a private conversion');
+    const registry=await probe(),info=status();
+    if(!info.clientJoined||!info.clientRenderReady||!info.endpoint)throw Error('Join the private server first');
+    const state=playJson(['debug','state','client.player','--trajectory',profile,'--endpoint',info.endpoint]);
+    if(state.world!=='minecraft:overworld'||state.sessionState!=='playing'||state.minecraftVersion!==registry.minecraft)
+        throw Error('Expected the restored Overworld');
+    const cx=Math.floor(state.player.x/16),cz=Math.floor(state.player.z/16);
+    const checked={},unexpected={},millibuckets={},checks=[];
+    let clientMismatch=0,serverMismatch=0;
+    for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){
+        if(dx*dx+dz*dz>25)continue;
+        const x=cx+dx,z=cz+dz;
+        const path=join(server,'e2-lab','replacements',x+'.'+z+'.json');
+        if(!existsSync(path))continue;
+        const rows=json(path);
+        for(const [a,b,c,id] of rows){
+            if(![a,b,c].every(Number.isSafeInteger)||Math.floor(a/16)!==x||Math.floor(c/16)!==z||
+                b<0||b>255||!(Object.hasOwn(registry.blocks,id)||id==='minecraft:light'))
+                throw Error('Invalid restoration plan');
+        }
+        const bottom=Math.min(...rows.map(r=>r[1])),top=Math.max(...rows.map(r=>r[1]));
+        const data=sample([16*x,bottom,16*z,16*x+15,top,16*z+15].join(' '));
+        const cells=[];
+        for(const [i,count] of data.runs)for(let k=0;k<count;k++)cells.push(data.palette[i]);
+        for(const [a,b,c,id,tank] of rows){
+            const actual=cells[(b-bottom)*256+(c-16*z)*16+a-16*x];
+            if(actual?.split("[",1)[0]!==id){
+                unexpected[actual]=(unexpected[actual]||0)+1;
+                clientMismatch++;
+            }
+            checked[id]=(checked[id]||0)+1;
+            let predicate=id;
+            if(tank){
+                const {Medium,Volume,Capacity}=tank;
+                if(!['water','lava','molten_iron','molten_copper','oxygen','hydrogen'].includes(Medium)||
+                    !Number.isSafeInteger(Volume)||!Number.isSafeInteger(Capacity)||Volume<=0||Volume>Capacity)
+                    throw Error('Invalid tank plan');
+                predicate+=JSON.stringify({Medium,Volume,Capacity});
+                millibuckets[Medium]=(millibuckets[Medium]||0)+Volume;
+            }
+            checks.push('execute if block '+[a,b,c,predicate].join(' '));
+        }
+    }
+    if(!Object.keys(checked).some(k=>k.startsWith('forge_')))throw Error('No restored mod blocks near this player');
+    for(let i=0;i<checks.length;i+=16){
+        const batch=checks.slice(i,i+16),replies=await commands(batch);
+        serverMismatch+=batch.length-replies.filter(r=>r.response.startsWith('Test passed')).length;
+    }
+    console.log(JSON.stringify({checked,millibuckets,unexpected,clientMismatch,serverMismatch,gamemode:state.player.gamemode}));
+    if(clientMismatch||serverMismatch)throw Error('Restored cells differ from the original conversion plan');
+}
 async function verifyEvents(){
     const info=status();
     const name=process.argv.find(s=>s.startsWith('--player='))?.slice(9);
@@ -395,8 +465,23 @@ async function verifyEvents(){
 }
 const play=args=>run(join(config.consumerRoot,'play.sh'),args,config.consumerRoot);
 const action=process.argv[2];
+if(restored){
+    process.umask(0o077);
+    if(!['prepare','pair','resolve','compose','probe','status','server','client','save-stop','check-restored'].includes(action))
+        throw Error('Use a disposable lab for gallery or machine fixtures');
+    if(action==='server'&&(!existsSync(join(server,'e2-lab','level.dat'))||!existsSync(join(home,'conversion.json'))))
+        throw Error('First convert a private clone. Refusing to generate a blank world.');
+}
 if(['server','client','pair','resolve','probe','gallery','check-gallery','verify-ports','verify-events','verify-machines','machine-bench','check-machine-bench'].includes(action))verify();
 switch(action){
+    case 'check-restored':await checkRestored();break;
+    case 'save-stop':{
+        if(!restored)throw Error('Use the runtime controller for workspace servers');
+        const [online]=await commands(['list']);
+        if(!online.response.startsWith('There are 0 '))throw Error('Players still connected');
+        await commands(['save-all flush','stop']);
+        break;
+    }
     case 'verify-events':await verifyEvents();break;
     case 'machine-bench':case 'check-machine-bench':
         if(!tech)throw Error('Use --tech to install the bench in the isolated tech lab');
@@ -431,7 +516,7 @@ switch(action){
     case 'prepare':await prepare();break;
     case 'pair':play(['modpack','verify-pair',profile,profile,'--json']);break;
     case 'resolve':play(['modpack','prepare',profile,'--trajectory',profile]);break;
-    case 'server':run(java.java21Bin,['-Xmx3G','-jar','fabric-server.jar','nogui'],server,{...env,CONTENT_FORGE_REGISTRY_EXPORT:join(home,'registry.json'),CONTENT_FORGE_PORT_TRACE:join(home,'port-events.log')});break;
+    case 'server':run(java.java21Bin,['-Xmx3G','-jar','fabric-server.jar','nogui'],server,{...env,CONTENT_FORGE_RECOVERY:restored?join(server,'e2-lab'):'',CONTENT_FORGE_REGISTRY_EXPORT:join(home,'registry.json'),CONTENT_FORGE_PORT_TRACE:join(home,'port-events.log')});break;
     case 'client':{
         await probe();
         env.MINOSOFT_LAB_REGISTRY=join(home,'registry.json');
@@ -441,5 +526,5 @@ switch(action){
         break;
     }
     case 'status':console.log(JSON.stringify(status()));break;
-    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery [--tech|--staging] [--travel]');
+    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery|check-restored|save-stop [--tech|--staging|--restored] [--travel]');
 }
