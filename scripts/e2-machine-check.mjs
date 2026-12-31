@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {fluidCheck} from './e2-fluid-check.mjs';
 import {travelCheck} from './e2-travel-check.mjs';
 import {createServer} from 'node:net';
 import {randomBytes} from 'node:crypto';
@@ -71,6 +72,7 @@ export async function machineCheck(travel=false){
         async exercise(boot){
             await run('forceload add 0 0');
             await waitFor('execute if loaded 0 260 0');
+            await fluidCheck(boot,run,waitFor);
             if(travel)remaining=await travelCheck(gamePort,run,remaining);
             if(boot===0){
                 await startRoute();

@@ -45,6 +45,15 @@ public final class ForgeMachineryMod implements ModInitializer {
         }
 
         @Override
+        public net.minecraft.util.ActionResult onUse(BlockState state, net.minecraft.world.World world,
+                net.minecraft.util.math.BlockPos pos, net.minecraft.entity.player.PlayerEntity player,
+                net.minecraft.util.Hand hand, net.minecraft.util.hit.BlockHitResult hit) {
+            if (!state.isOf(TankEntity.smelter)) return net.minecraft.util.ActionResult.PASS;
+            if (!world.isClient) TankEntity.melt(world, pos, state.get(FACING), player, hand);
+            return net.minecraft.util.ActionResult.success(world.isClient);
+        }
+
+        @Override
         protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
             return CODEC;
         }
@@ -86,6 +95,8 @@ public final class ForgeMachineryMod implements ModInitializer {
                     Block block;
                     if ("crusher".equals(b.id) || "flux_cell".equals(b.id)) {
                         block = new ProcessingBlock("flux_cell".equals(b.id));
+                    } else if ("liquid_tank".equals(b.id) || "gas_tank".equals(b.id)) {
+                        block = new TankBlock("gas_tank".equals(b.id));
                     } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
@@ -114,6 +125,7 @@ public final class ForgeMachineryMod implements ModInitializer {
             throw new IllegalStateException("Failed to initialize forge_machinery registry", e);
         }
 
+        TankEntity.register(registeredBlocks);
         ProcessingEntity.register(registeredBlocks.get("crusher"), registeredBlocks.get("flux_cell"),
             registeredBlocks.get("copper_flux_cable"));
 

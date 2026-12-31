@@ -498,8 +498,73 @@ function generateItems() {
     }
 }
 
+function generateFluidBlocks() {
+    for (const [name,gas,tank] of [
+        ['liquid_tank',false,true], ['gas_tank',true,true],
+        ['mechanical_pipe',false,false], ['pressurized_tube',true,false]
+    ]) {
+        const base=gas?[105,65,30]:[16,64,83];
+        const stripe=gas?[235,144,48]:[17,163,196];
+        const light=gas?[255,227,138]:[143,239,247];
+        const c=makeCanvas(16,16);
+        c.rect(0,0,16,16,STEEL_EDGE);
+        c.rect(1,1,14,14,STEEL_DARK);
+        c.rect(1,1,14,1,STEEL_LIGHT);
+        c.rect(1,2,1,12,STEEL_MID);
+        if(tank){
+            c.rect(3,2,10,12,STEEL_EDGE);
+            c.rect(4,3,8,10,base);
+            c.rect(4,3,1,9,stripe);
+            c.rect(5,4,1,3,light);
+            if(gas){
+                // Raised chevrons distinguish pressure vessels without relying on hue.
+                for(const y of [5,9])for(let i=-2;i<=2;i++)
+                    c.rect(8+i,y+Math.abs(i),1,2,i===0?light:stripe);
+            }else{
+                c.rect(5,9,7,4,stripe);
+                c.rect(5,9,4,1,light);
+                c.rect(9,8,3,1,light);
+            }
+            for(const y of [3,6,9,12])c.rect(12,y,2,1,STEEL_LIGHT);
+            for(const y of [1,14])c.rect(4,y,8,1,stripe);
+        }else{
+            for(const x of [0,11]){
+                c.rect(x,5,5,6,STEEL_MID);
+                c.rect(x,6,5,1,STEEL_LIGHT);
+                c.rect(x,9,5,1,base);
+                c.rect(5,x,6,5,STEEL_MID);
+                c.rect(6,x,1,5,STEEL_LIGHT);
+                c.rect(9,x,1,5,base);
+            }
+            c.rect(3,3,10,10,STEEL_EDGE);
+            c.rect(4,4,8,8,stripe);
+            c.rect(4,4,8,1,light);
+            c.rect(5,5,6,6,base);
+            c.rect(6,6,4,4,STEEL_EDGE);
+            if(gas)for(const x of [6,9])c.rect(x,6,1,4,light);
+            else c.rect(6,8,4,1,light);
+        }
+        for(const x of [2,13])for(const y of [2,13])c.put(x,y,STEEL_LIGHT);
+        writePng('textures/block/'+name+'.png',c);
+        const model=NS+':block/'+name;
+        writeJson('models/block/'+name+'.json',{
+            textures:{particle:model,side:model,top:tank?NS+':block/steel_top':model},
+            display:DISPLAY,
+            elements:[{from:[0,0,0],to:[16,16,16],faces:cubeFaces({
+                up:'#top',down:'#top',north:'#side',south:'#side',east:'#side',west:'#side'
+            })}]
+        });
+        writeJson('models/item/'+name+'.json',{parent:model});
+        writeJson('blockstates/'+name+'.json',{variants:{'':{model}}});
+    }
+}
+
 function generateLang() {
     writeJson('lang/en_us.json', {
+        [`block.${NS}.liquid_tank`]: 'Liquid Tank',
+        [`block.${NS}.gas_tank`]: 'Gas Tank',
+        [`block.${NS}.mechanical_pipe`]: 'Mechanical Pipe',
+        [`block.${NS}.pressurized_tube`]: 'Pressurized Tube',
         [`block.${NS}.steel_casing`]: 'Steel Casing',
         [`block.${NS}.crusher`]: 'Crusher',
         [`block.${NS}.alloy_smelter`]: 'Alloy Smelter',
@@ -515,12 +580,18 @@ function generateLang() {
         [`item.${NS}.crushed_iron_dust`]: 'Crushed Iron Dust',
         [`item.${NS}.crushed_copper_dust`]: 'Crushed Copper Dust',
         [`item.${NS}.basic_control_circuit`]: 'Basic Control Circuit',
-        [`item.${NS}.configurator_wrench`]: 'Configurator Wrench'
+        [`item.${NS}.configurator_wrench`]: 'Configurator Wrench',
+        [`block.${NS}.steel_casing_slab`]: 'Steel Casing Slab',
+        [`block.${NS}.steel_casing_stairs`]: 'Steel Casing Stairs',
+        [`itemGroup.${NS}.main`]: 'Forge Machinery'
     });
 }
 
-generateBlockTextures();
-generateBlockModelsAndStates();
-generateItems();
+if (!process.argv.includes('--fluids')) {
+    generateBlockTextures();
+    generateBlockModelsAndStates();
+    generateItems();
+}
+generateFluidBlocks();
 generateLang();
 console.log('Generated Forge Machinery assets into', ASSETS_ROOT);

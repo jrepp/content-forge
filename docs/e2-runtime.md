@@ -50,7 +50,7 @@ node scripts/runtimes.mjs stop-server --id work:e2-1204
 
 ## Evidence and open work
 
-The powered travel staging server exported 175 custom blocks, 1,078 states, 280 items, 23 entity types and 227 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 136 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
+The fluid staging server exported 179 custom blocks, 1,082 states, 284 items, 23 entity types and 231 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 140 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
 
 The Minosoft adapter supplies generic block, item and entity representations. A registry match does not establish interactive machines, entity animation, collision parity, inventory behavior or survival balance. Check model warnings, lighting and shaders separately. The gallery is staged consumer evidence (T6). Human release approval remains separate.
 
@@ -173,6 +173,31 @@ npm run e2 -- verify-machines --tech --travel
 
 This tests server behavior through a protocol client. The separate Minosoft acceptance pass covers equip, thrust and release, inventory display, aiming, teleportation and cooldown feedback. Rebuild and refresh the paired profile before joining with new registry entries.
 
-### Fluid and gas gap
+### Liquids and gases
 
-The seared fuel tank, drain and faucet currently have block identities and recipes. They still need storage, transfer and machine behavior. Track liquids and gases separately from item routes. Verify type compatibility, volume conservation, blocked destinations and restart recovery before connecting them to processing.
+Craft the Forge Machinery tanks and lines in the normal crafting grid. Use a tank with an empty hand to see its contents in the action bar. Each tank holds up to 16,000 mB of one substance. A redstone signal makes it export every ten ticks. Leave receiving tanks unpowered.
+
+| Network | Tank | Line | Contents |
+| --- | --- | --- | --- |
+| Blue | Liquid Tank | Mechanical Pipe | Water, lava, molten iron or molten copper |
+| Amber | Gas Tank | Pressurized Tube | Hydrogen or oxygen |
+
+Use a water or lava bucket on a liquid tank to add 1,000 mB, or use an empty bucket to take that much out. Connect the source to a second tank directly or through the matching line. Each search visits up to 64 connected line blocks per starting face in loaded chunks. Transfers move up to 1,000 mB at a time. Metal moves in whole ingots. A full or incompatible tank cannot receive. Tank drops carry the stored type and volume.
+
+**Electrolysis** needs a powered water source and two gas outlets. In this top view the separator faces north and a fueled flux cell sits underneath it.
+
+```text
+                      North
+                        ↑
+Hydrogen tank ─ tube ─ separator ─ tube ─ Oxygen tank
+                        │
+                  mechanical pipe
+                        │
+                water tank + lever
+```
+
+Turn on the lever. Each cycle spends one flux charge and 100 mB of water to produce 200 mB of hydrogen on the separator's left and 100 mB of oxygen on its right, relative to its facing. If either outlet is blocked the entire cycle waits. These are gameplay units. The gases can be stored and routed. Gas-consuming machines are still pending.
+
+**Melting and casting** use the powered alloy smelter. Place a liquid tank directly in front of the smelter or run a mechanical pipe from that face. Use an iron or copper ingot on the smelter. One charge produces 144 mB of the corresponding molten metal. Sneak with empty hands and use the tank to cast one ingot. The separate seared smeltery multiblock, faucets and casting tables still need integration.
+
+Run `npm run e2 -- verify-machines --staging` for the two-boot liquid and gas test. Add `--travel` with the optional protocol client above to check bucket exchange, powered melting, mixed-metal rejection and casting. These tests use a disposable world. Minosoft visual acceptance is separate.

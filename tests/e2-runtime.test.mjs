@@ -50,8 +50,26 @@ test('E2 tech recipes reach every registered output starting from vanilla ingred
         before=available.size;
         for(const {needs,result} of recipes)if(needs.every(satisfied))available.add(result);
     }while(before!==available.size);
-    assert.ok(required.size>=136);
+    assert.ok(required.size>=140);
     assert.deepEqual([...required].filter(id=>!available.has(id)),[]);
+});
+
+test('liquid and gas blocks have separate recipes and preserve tank contents on harvest',()=>{
+    const root=mods.find(m=>m.id==='forge_machinery').resources;
+    const data=join(root,'data/forge_machinery');
+    const blocks=read(join(root,'forge_machinery-registry.json')).blocks;
+    for(const id of ['liquid_tank','gas_tank','mechanical_pipe','pressurized_tube']){
+        assert.ok(blocks.some(b=>b.id===id));
+        const recipe=read(join(data,'recipes',id+'.json'));
+        assert.equal(recipe.result.item,'forge_machinery:'+id);
+        const drop=read(join(data,'loot_tables/blocks',id+'.json')).pools[0].entries[0];
+        assert.equal(drop.name,recipe.result.item);
+        if(id.endsWith('_tank')){
+            const [copy]=drop.functions;
+            assert.equal(copy.function,'minecraft:copy_nbt');
+            assert.deepEqual(copy.ops.map(op=>op.target),['BlockEntityTag.Medium','BlockEntityTag.Volume']);
+        }
+    }
 });
 
 test('travel equipment has its own registry entries, recipes and cutout sprites',()=>{

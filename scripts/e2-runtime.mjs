@@ -203,15 +203,19 @@ async function gallery(build){
     const modules=mods.filter(m=>m.id.startsWith('forge_')).sort((a,b)=>a.id.localeCompare(b.id));
     const positions=[[-22,-22],[-5,-22],[12,-22],[-22,-5],[12,-5],[-22,12],[-5,12],[12,12]];
     const display=[], structures=[];
+    let overflow=0;
     for(const [i,p] of modules.entries()){
         const [x,z]=positions[i];
         const [file]=readdirSync(join(p.resources,'data',p.id,'structures')).filter(f=>f.endsWith('.nbt'));
         structures.push('place template '+p.id+':'+basename(file,'.nbt')+' '+x+' 260 '+z);
         const ids=Object.keys(registry.blocks).filter(id=>id.startsWith(p.id+':'));
-        if(ids.length>10)throw Error('Expand gallery first');
         const row=Math.floor(i/2);
-        ids.forEach((id,j)=>display.push({id,x:(i%2?1:-10)+j,y:260+row,z:-row*2}));
+        ids.forEach((id,j)=>{
+            if(j<10)display.push({id,x:(i%2?1:-10)+j,y:260+row,z:-row*2});
+            else display.push({id,x:-10+overflow++,y:260,z:3});
+        });
     }
+    if(overflow>21)throw Error('Expand gallery first');
     if(build){
         const bounds='-25 259 -25 25 269 25';
         const data=sample(bounds);
@@ -227,9 +231,9 @@ async function gallery(build){
         if(replies.some(r=>r.command.startsWith('place ')&&!r.response.startsWith("Loaded template")))throw Error('Check structure placement in gallery-build.json');
     }
 
-    const data=sample('-10 260 -6 10 263 0');
+    const data=sample('-10 260 -6 10 263 3');
     const cells=data.runs.flatMap(([index,count])=>Array(count).fill(data.palette[index]));
-    const states=display.map(({x,y,z})=>cells[((y-260)*7+z+6)*21+x+10]);
+    const states=display.map(({x,y,z})=>cells[((y-260)*10+z+6)*21+x+10]);
     const replies=await commands(display.map(({id,x,y,z},i)=>{
         const value=states[i];
         if(!/^forge_[a-z_]+:[a-z0-9_]+(\[[a-z0-9_=,]+\])?$/.test(value)||value.split('[')[0]!==id)
@@ -273,8 +277,8 @@ async function verifyPorts(testMachines=false){
     }
     console.log(JSON.stringify({instance,matched:true,modules:mods.length,blocks:Object.keys(expected.blocks).length,
         items:Object.keys(expected.items).length,entities:Object.keys(expected.entities).length,recipes:expected.recipes.length,
-        ...(travel?{jetpack:true,teleportationWand:true}:{}),
-        ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true}:{})}));
+        ...(travel?{jetpack:true,teleportationWand:true,bucketExchange:true,metalCasting:true}:{}),
+        ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true,fluidTransfer:true,electrolysis:true}:{})}));
 }
 
 async function bootProbe(temp,snapshot,expected,log,fixture,boot){

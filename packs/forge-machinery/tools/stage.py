@@ -21,6 +21,7 @@ BLOCKS = [
     "metallurgic_infuser",
     "flux_cell",
     "copper_flux_cable",
+    "liquid_tank", "gas_tank", "mechanical_pipe", "pressurized_tube",
 ]
 
 
@@ -179,6 +180,12 @@ def stage_worldgen() -> None:
 
 def stage_loot_and_recipes() -> None:
     for block in BLOCKS:
+        drop = {"type": "minecraft:item", "name": f"{NS}:{block}"}
+        if block in ("liquid_tank", "gas_tank"):
+            drop["functions"] = [{
+                "function": "minecraft:copy_nbt", "source": "block_entity",
+                "ops": [{"source": k, "target": f"BlockEntityTag.{k}", "op": "replace"} for k in ("Medium", "Volume")],
+            }]
         write_json(
             f"loot_tables/blocks/{block}.json",
             {
@@ -186,7 +193,7 @@ def stage_loot_and_recipes() -> None:
                 "pools": [
                     {
                         "rolls": 1,
-                        "entries": [{"type": "minecraft:item", "name": f"{NS}:{block}"}],
+                        "entries": [drop],
                         "conditions": [{"condition": "minecraft:survives_explosion"}],
                     }
                 ],
@@ -321,6 +328,19 @@ def stage_loot_and_recipes() -> None:
         },
     }
     # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    for name, metal, core in (
+        ("liquid_tank", "iron_ingot", "bucket"), ("gas_tank", "gold_ingot", "glass_bottle"),
+        ("mechanical_pipe", "copper_ingot", "glass"), ("pressurized_tube", "gold_ingot", "glass"),
+    ):
+        tank = name.endswith("_tank")
+        recipes[name] = {
+            "type": "minecraft:crafting_shaped", "category": "misc",
+            "pattern": ["MGM", "GCG", "MGM"] if tank else ["MMM", "CCC", "MMM"],
+            "key": {"M": {"item": "minecraft:" + metal}, "C": {"item": "minecraft:" + core},
+                    **({"G": {"item": "minecraft:glass"}} if tank else {})},
+            "result": {"item": f"{NS}:{name}", "count": 1 if tank else 8},
+        }
+
     starter_recipes = {
         "crushed_copper_dust": ["minecraft:raw_copper", "minecraft:flint"],
         "crushed_iron_dust": ["minecraft:raw_iron", "minecraft:flint"],
