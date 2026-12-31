@@ -59,6 +59,10 @@ public final class RuntimeRegistryExport {
             blocks.put(id.toString(), Map.of("raw", Registries.BLOCK.getRawId(block), "first", first,
                 "states", states, "luminance", base.getLuminance(), "nonOpaque", !base.isOpaque(),
                 "geometry", block instanceof RecoveredMaterials.FixedShape fixed ? fixed.geometry
+                    : block instanceof RecoveredMaterials.GlowPanel ? "glow_panel"
+                    : block instanceof RecoveredMaterials.Carpet ? "carpet"
+                    : id.toString().equals("forge_logistics:fluix_glass_cable") ? "passable"
+                    : block instanceof RecoveredMaterials.Cable ? "passable"
                     : block instanceof RecoveredMaterials.Screen ? "screen"
                     : block instanceof RecoveredMaterials.Passable ? "passable"
                     : block instanceof net.minecraft.block.StairsBlock ? "stairs"

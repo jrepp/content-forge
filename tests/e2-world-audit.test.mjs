@@ -593,3 +593,40 @@ test('client registry preflight enforces paired registry budgets before launch',
     assert.throws(()=>check({blocks:{sample:{states:Array(16385)}}}),/16384 block states/);
     assert.throws(()=>check({blocks:{},padding:'x'.repeat(4*1024*1024)}),/4 MiB/);
 });
+
+test('mounted panel and multipart cable models cover all colors, sides and neighbor masks',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'e2-field-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+from pathlib import Path
+import runpy,os,nbtlib as n
+root=Path(os.environ['E2_PRIVATE'])
+(root/'textures/block').mkdir(parents=True)
+(root/'recovery').mkdir()
+fixtures=runpy.run_path('scripts/e2-field-models.py')['fixtures']
+out={}
+def write(path,value):
+    out[path.name]=value
+for legacy,count in [('mekanism:glowpanel',96),('appliedenergistics2:cable_bus',64)]:
+    entry=dict(legacy=legacy)
+    spec={}
+    fixtures('forge_unification:fixture',entry,spec,root,write)
+    assert len(out['fixture.json']['variants'])==count
+    for mask in range(1,count):
+        body=out['fixture_part_'+str(mask)+'.json']
+        if count==64:
+            assert len(body['elements'])==1+mask.bit_count()
+        else:
+            side=mask//16
+            axis=(1,2,0)[side//2]
+            case,face=body['elements']
+            assert case['to' if side%2 else 'from'][axis]==(16 if side%2 else 0)
+            assert face['shade'] is False and spec['light']==15
+tag=n.Compound(dict(id=n.String('mekanism:glow_panel'),side=n.Int(5),colour=n.Int(15),
+                    x=n.Int(-1),y=n.Int(64),z=n.Int(17),private=n.String('omit')))
+n.File({'BlockEntities':n.List[n.Compound]([tag])}).save(root/'recovery/sample.nbt',gzipped=True)
+runpy.run_path('scripts/e2-furnishings.py')['orientations'](root)
+`],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
+    assert.equal(result.status,0,result.stderr);
+    assert.deepEqual(JSON.parse(readFileSync(join(dir,'furnishings/-1.1.json'))),[[-1,64,17,95,'panel']]);
+});

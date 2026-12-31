@@ -39,6 +39,24 @@
         "model": "forge_logistics:block/fluix_glass_cable_arm",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "forge_logistics:block/fluix_glass_cable_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "forge_logistics:block/fluix_glass_cable_arm",
+        "x": 90
+      }
     }
   ]
 }

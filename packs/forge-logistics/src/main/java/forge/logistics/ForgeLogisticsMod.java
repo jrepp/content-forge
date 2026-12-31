@@ -84,7 +84,9 @@ public final class ForgeLogisticsMod implements ModInitializer {
                     AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
                         .luminance(state -> b.luminous ? 12 : 0);
                     Block block;
-                    if ("me_controller".equals(b.id)) {
+                    if ("fluix_glass_cable".equals(b.id)) {
+                        block = new FluixCable(settings);
+                    } else if ("me_controller".equals(b.id)) {
                         block = new ItemRouter(settings, Objects.requireNonNull(registeredBlocks.get("fluix_glass_cable")));
                     } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);

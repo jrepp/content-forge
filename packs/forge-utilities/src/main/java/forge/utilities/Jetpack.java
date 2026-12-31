@@ -1,6 +1,9 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 package forge.utilities;
 
+import java.util.IdentityHashMap;
+import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.boss.ServerBossBar;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Equipment;
@@ -26,10 +29,42 @@ final class Jetpack extends Item implements Equipment {
         return equipAndSwap(this, world, user, hand);
     }
 
+    // Private protocol-native gauge. Keep the action bar free for other interactions.
+    private static final IdentityHashMap<ServerPlayerEntity, ServerBossBar> gauges = new IdentityHashMap<>();
+
+    static void clearGauge(ServerPlayerEntity player) {
+        var gauge = gauges.remove(player);
+        if (gauge != null) gauge.removePlayer(player);
+    }
+
+    private static void gauge(ServerPlayerEntity player, ItemStack pack) {
+        if (!(pack.getItem() instanceof Jetpack) || !player.isAlive() || player.isSpectator()) {
+            clearGauge(player);
+            return;
+        }
+        var tag = pack.getNbt();
+        int fuel = tag == null ? 0 : Math.max(0, Math.min(BURN_TICKS, tag.getInt(FUEL)));
+        int reserve = tag == null ? 0 : Math.max(0, tag.getInt("RecoveredHydrogen"));
+        if (reserve > 1_000_000) reserve = 0;
+        int available = fuel + reserve / 10;
+        var bar = gauges.computeIfAbsent(player, owner -> {
+            var result = new ServerBossBar(Text.literal("Jetpack"), BossBar.Color.BLUE, BossBar.Style.NOTCHED_10);
+            result.addPlayer(owner);
+            return result;
+        });
+        int capacity = tag != null && tag.contains("RecoveredHydrogen") ? Math.max(2400, available) : BURN_TICKS;
+        bar.setPercent((float)available / capacity);
+        bar.setColor(available == 0 ? BossBar.Color.RED : BossBar.Color.BLUE);
+        bar.setName(Text.literal(available == 0 ? "Jetpack • Empty • Offhand coal or hydrogen tank"
+            : "Jetpack • " + (available / 20) + "." + (available % 20 / 2) + " s • Sneak to thrust"));
+    }
+
     static void tick(ServerPlayerEntity player) {
+        var equipped = player.getEquippedStack(EquipmentSlot.CHEST);
+        if (player.age % 4 == 0 || !(equipped.getItem() instanceof Jetpack)) gauge(player, equipped);
         if (!player.isAlive() || !player.isSneaking() || player.isSpectator() || player.hasVehicle()
                 || player.getAbilities().flying || player.isFallFlying() || player.isSleeping()) return;
-        ItemStack pack = player.getEquippedStack(EquipmentSlot.CHEST);
+        ItemStack pack = equipped;
         if (!(pack.getItem() instanceof Jetpack)) return;
         int ticks = pack.hasNbt() ? Math.min(BURN_TICKS, pack.getNbt().getInt(FUEL)) : 0;
         if (ticks <= 0 && pack.hasNbt()) {
@@ -50,8 +85,6 @@ final class Jetpack extends Item implements Equipment {
             ticks = BURN_TICKS;
         }
         pack.getOrCreateNbt().putInt(FUEL, ticks - 1);
-        if (ticks % 20 == 0 || ticks == 1)
-            player.sendMessage(Text.literal("Jetpack • " + (ticks - 1) + " ticks left"), true);
         var v = player.getVelocity();
         player.setVelocity(v.x, Math.min(0.48, Math.max(0.18, v.y + 0.14)), v.z);
         player.velocityModified = true;

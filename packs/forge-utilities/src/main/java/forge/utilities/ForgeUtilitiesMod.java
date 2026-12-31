@@ -116,6 +116,8 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             throw new IllegalStateException("Failed to initialize forge_utilities registry", e);
         }
 
+        net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
+            (handler, server) -> Jetpack.clearGauge(handler.player));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var player : server.getPlayerManager().getPlayerList()) Jetpack.tick(player);
         });
