@@ -189,7 +189,7 @@ The server registers this palette only in an opted-in private world. The registr
 
 ### Recover remaining modded block states
 
-For a full private rehearsal use `--complete-blocks` in place of `--materials` above. Build the material pack before the offline upgrade. The converter retains the numeric state for each additional cell and the upgrader inserts its stable registered ID into the flattened palette across all dimensions. Keep the registry, world, traits and resource pack together. The 1.20.4 loopback client must support 4,096 entries per registry and fixed geometry hints.
+For a full private rehearsal use `--complete-blocks` in place of `--materials` above. Build the material pack before the offline upgrade. The converter retains the numeric state for each additional cell and the upgrader inserts its stable registered ID into the flattened palette across all dimensions. Keep the registry, world, traits and resource pack together. The 1.20.4 loopback client and launch preflight allow up to 8,192 entries per registry, 16,384 block states and a 4 MiB client registry. Use a paired Minosoft build with screen geometry support for connected lattice and iron panes.
 
 Before launching the server, run `uv run --locked python scripts/e2-block-check.py`. It checks recovered cell positions, state counts and any magenta terracotta against the original world. The optional `E2_BLOCK_SAMPLES=1` writes one private coordinate per state per dimension to a new file. After joining, `check-restored --restored` compares one representative of each extra ID per nearby Overworld chunk with the server and client alongside the existing replacement plans.
 
