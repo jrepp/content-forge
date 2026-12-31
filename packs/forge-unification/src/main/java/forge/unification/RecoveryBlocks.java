@@ -8,6 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.List;
+import java.util.ArrayList;
+import net.minecraft.util.math.Direction;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -24,16 +28,36 @@ import net.minecraft.world.World;
 
 /** Private rehearsal only. Vanilla first upgrades numeric sections, then we fill reserved cells. */
 final class RecoveryBlocks {
+    // Plans are immutable for one rehearsal. Index names once per dimension.
+    static Set<String> plans(Path folder) {
+        if (!Files.isDirectory(folder)) return Set.of();
+        try (var files = Files.list(folder)) {
+            return files.map(path -> path.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
+    }
+
     static void configure() {
         String root = System.getenv("CONTENT_FORGE_RECOVERY");
         if (root == null || root.isBlank()) return;
         var materials = RecoveredMaterials.register(Path.of(root));
         RecoveredClaims.configure(Path.of(root));
         RecoveredDrives.configure();
+        var plans = new HashMap<Path, Set<String>>();
+        var screens = new HashMap<ServerWorld, Map<ChunkPos, List<BlockPos>>>();
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
-        ServerChunkEvents.CHUNK_LOAD.register((world, chunk) ->
-            pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos()));
+        ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
+            var positions = new ArrayList<BlockPos>();
+            chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen,
+                (pos, state) -> positions.add(pos.toImmutable()));
+            if (!positions.isEmpty())
+                screens.computeIfAbsent(world, ignored -> new HashMap<>()).put(chunk.getPos(), positions);
+            pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos());
+        });
         ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            var index = screens.get(world);
+            if (index != null) index.remove(chunk.getPos());
             var chunks = pending.get(world);
             if (chunks != null) chunks.remove(chunk.getPos());
         });
@@ -49,10 +73,11 @@ final class RecoveryBlocks {
                 dimension = "dimensions/artemis/" + world.getRegistryKey().getValue().getPath();
             else return;
             Path folder = Path.of(root, dimension, "replacements");
-            var refresh = new HashSet<ChunkPos>();
+            var replacements = plans.computeIfAbsent(folder, RecoveryBlocks::plans);
+            var furnishings = plans.computeIfAbsent(folder.resolveSibling("furnishings"), RecoveryBlocks::plans);
+            var index = screens.getOrDefault(world, Map.of());
+            var refresh = new HashSet<BlockPos>();
             for (var chunk : chunks) {
-                Path file = folder.resolve(chunk.x + "." + chunk.z + ".json");
-                Path furniture = folder.resolveSibling("furnishings").resolve(file.getFileName());
 
                 // A chunk can be announced before it is available through the world.
                 // Retain its plan until ready, without forcing a load during teardown.
@@ -60,13 +85,18 @@ final class RecoveryBlocks {
                     pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk);
                     continue;
                 }
-                refresh.add(chunk);
-                for (var side : net.minecraft.util.math.Direction.Type.HORIZONTAL)
-                    refresh.add(new ChunkPos(chunk.x + side.getOffsetX(), chunk.z + side.getOffsetZ()));
-                if (Files.isRegularFile(file)) restore(world, chunk, file, materials);
-                if (Files.isRegularFile(furniture)) orient(world, chunk, furniture);
+                String name = chunk.x + "." + chunk.z + ".json";
+                if (replacements.contains(name)) restore(world, chunk, folder.resolve(name), materials);
+                if (furnishings.contains(name)) orient(world, chunk, folder.resolveSibling("furnishings").resolve(name));
+                if (index.isEmpty()) continue;
+                refresh.addAll(index.getOrDefault(chunk, List.of()));
+                for (var side : Direction.Type.HORIZONTAL) {
+                    var neighbor = new ChunkPos(chunk.x + side.getOffsetX(), chunk.z + side.getOffsetZ());
+                    for (var pos : index.getOrDefault(neighbor, List.of()))
+                        if (chunk.equals(new ChunkPos(pos.offset(side.getOpposite())))) refresh.add(pos);
+                }
             }
-            for (var chunk : refresh) RecoveredMaterials.Screen.reconnect(world, chunk);
+            for (var pos : refresh) RecoveredMaterials.Screen.reconnect(world, pos);
         });
     }
 

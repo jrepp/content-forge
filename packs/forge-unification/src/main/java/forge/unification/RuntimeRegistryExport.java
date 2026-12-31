@@ -59,6 +59,7 @@ public final class RuntimeRegistryExport {
             blocks.put(id.toString(), Map.of("raw", Registries.BLOCK.getRawId(block), "first", first,
                 "states", states, "luminance", base.getLuminance(), "nonOpaque", !base.isOpaque(),
                 "geometry", block instanceof RecoveredMaterials.FixedShape fixed ? fixed.geometry
+                    : block instanceof RecoveredMaterials.Screen ? "screen"
                     : block instanceof RecoveredMaterials.Passable ? "passable"
                     : block instanceof net.minecraft.block.StairsBlock ? "stairs"
                     : block instanceof net.minecraft.block.SlabBlock ? "slab" : "generic"));

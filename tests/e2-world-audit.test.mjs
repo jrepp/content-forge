@@ -527,7 +527,7 @@ assert art['herb']('chamomile',0).tobytes()!=art['herb']('mooncap_mushroom',0).t
         const states=id===lattice||id===pane?Array.from({length:16},(_,i)=>({links:String(i)})):
             id===book||id===seat?[0,1,2,3].flatMap(turn=>id===book?
             ['false','true'].map(filled=>({turn:String(turn),filled})):[{turn:String(turn)}]):[{}];
-        registry.blocks[id]={geometry:id===herb?'passable':'generic',states,luminance:id===lantern?15:id===lamp||id===candle?14:0};
+        registry.blocks[id]={geometry:id===herb?'passable':id===lattice||id===pane?'screen':'generic',states,luminance:id===lantern?15:id===lamp||id===candle?14:0};
         registry.items[id]=1;
     }
     assert.equal(checkMaterialPack(home,registry),10);
@@ -583,4 +583,13 @@ assert (assets/'textures/block'/('source_'+hashlib.sha256(data).hexdigest()+'.pn
 assert not list(assets.rglob('*.class'))
 `],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
     assert.equal(check.status,0,check.stderr);
+});
+
+test('client registry preflight enforces paired registry budgets before launch',()=>{
+    const items=Object.fromEntries(Array.from({length:8192},(_,i)=>['test:item_'+i,i]));
+    const check=registry=>clientRegistry(registry,{blocks:{}});
+    assert.equal(check({items,blocks:{}}).items,items);
+    assert.throws(()=>check({items:{...items,extra:8192}}),/8192 items/);
+    assert.throws(()=>check({blocks:{sample:{states:Array(16385)}}}),/16384 block states/);
+    assert.throws(()=>check({blocks:{},padding:'x'.repeat(4*1024*1024)}),/4 MiB/);
 });
