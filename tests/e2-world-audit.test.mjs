@@ -358,3 +358,93 @@ with zipfile.ZipFile(root/'source.jar','w') as z:
     delete registry.items[stone];
     assert.throws(()=>checkMaterialPack(home,registry),/Missing recovered material/);
 });
+
+test('offline recovery preserves vanilla colors, native plans and independent modded states',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+from collections import Counter
+import numpy as np
+import nbtlib as n
+d=runpy.run_path('scripts/e2-convert.py')
+keys={0:'minecraft:air',1:'minecraft:stone',159:'minecraft:stained_hardened_clay',
+      300:'example:jasper',301:'tconstruct:seared',302:'architecturecraft:shape'}
+registry={'minecraft:blocks':dict(ids=[dict(V=k,K=v) for k,v in keys.items()]),'minecraft:biomes':dict(ids=[])}
+tables=d['mappings'](dict(FML=dict(Registries=registry)))
+mask=np.zeros(65536,bool)
+mask[300:303]=True
+d['rewrite'].__globals__['LEGACY']=mask
+raw=np.zeros(4096,np.uint32)
+raw[:5]=[159*16+2,300*16,300*16+15,301*16,302*16]
+def pairs(v):
+    return n.ByteArray(((v[::2]&15)|((v[1::2]&15)<<4)).astype(np.int8))
+section=dict(Y=0,Blocks=n.ByteArray((raw>>4).astype(np.int8)),Data=pairs(raw),Add=pairs(raw>>12))
+tile=dict(id='architecturecraft:shape',Shape=15,BaseName='minecraft:stone',x=4,y=0,z=0)
+counts=Counter()
+rows=d['rewrite'](dict(xPos=0,zPos=0,Sections=[section],TileEntities=[tile]),*tables,counts)
+assert list(section['ForgePalette'][:5])==[0,4800,4815,0,0]
+assert rows==[[3,0,0,'forge_smeltery:seared_bricks']]
+assert counts['legacy:4800']==counts['legacy:4815']==1
+assert section['Blocks'][0]&255==159 and section['Data'][0]&15==2
+assert d['legacy_id']('example:jasper',0)!=d['legacy_id']('example:jasper',15)
+surfaces=runpy.run_path('scripts/e2-surfaces.py')
+for key,style in [('example:jasper','rock'),('example:ore','ore'),('example:ivy','plant'),('example:lamp','lamp')]:
+    entry=surfaces['describe'](key,0)
+    assert entry['family']==style
+    assert surfaces['swatch'](entry).tobytes()==surfaces['swatch'](entry).tobytes()
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
+test('1493 block indices crossing word boundaries round trip',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy,nbtlib as n,numpy as np
+unpack=runpy.run_path('scripts/e2-block-check.py')['unpack']
+for width in range(4,13):
+    size=(1<<width)-1
+    values=[i%size for i in range(4096)]
+    packed=sum(v<<(i*width) for i,v in enumerate(values))
+    words=n.LongArray(np.frombuffer(packed.to_bytes(512*width,'little'),dtype='<i8'))
+    assert unpack(dict(Palette=range(size),BlockStates=words)).tolist()==values
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
+test('offline overlay aligns stair rotation, upper slabs, aquatic plants and server geometry',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'recovery-surfaces-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const home=join(dir,'e2-1204-restored'),world=join(home,'server/e2-lab');
+    const run=args=>spawnSync(uvCommand,[...uvPython,...args],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
+    const fixture=run(['-c',`
+import os,json,runpy
+from pathlib import Path
+root=Path(os.environ['E2_PRIVATE'])
+home=root/'e2-1204-restored'
+world=home/'server/e2-lab'
+world.mkdir(parents=True)
+identity=runpy.run_path('scripts/e2-convert.py')['legacy_id']
+rows={}
+for i,(key,meta) in enumerate([('sample:stairs',7),('sample:slab',8),('biomesoplenty:seaweed',0)]):
+    rows[str((300+i)*16+meta)]=dict(id=identity(key,meta),key=key,meta=meta)
+(world/'legacy-states.json').write_text(json.dumps(rows))
+(world/'recovered-materials.json').write_text(json.dumps(sorted(s['id'] for s in rows.values())))
+(home/'conversion.json').write_text(json.dumps({'legacy:'+k:1 for k in rows}))
+(root/'archive-index.json').write_text('[]')
+`]);
+    assert.equal(fixture.status,0,fixture.stderr);
+    const result=run(['scripts/e2-materials.py','build']);
+    assert.equal(result.status,0,result.stderr);
+    const traits=JSON.parse(readFileSync(join(world,'recovered-traits.json')));
+    const rows=Object.values(JSON.parse(readFileSync(join(world,'legacy-states.json'))));
+    const [stairs,slab,plant]=rows.map(r=>r.id);
+    assert.equal(traits[stairs].shape,'stair7');
+    assert.equal(traits[slab].shape,'upper');
+    assert.equal(traits[plant].surface,'aquatic');
+    const registry={blocks:{},items:{}};
+    for(const [i,{id}] of rows.entries()){
+        registry.blocks[id]={geometry:['stair7','upper','passable'][i],luminance:0,states:[{}]};
+        registry.items[id]=i+1;
+    }
+    assert.equal(checkMaterialPack(home,registry),3);
+    registry.blocks[stairs].geometry='generic';
+    assert.throws(()=>checkMaterialPack(home,registry),/surface mismatch/);
+});

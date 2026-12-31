@@ -378,14 +378,18 @@ async function checkRestored(){
     if(state.world!=='minecraft:overworld'||state.sessionState!=='playing'||state.minecraftVersion!==registry.minecraft)
         throw Error('Expected the restored Overworld');
     const cx=Math.floor(state.player.x/16),cz=Math.floor(state.player.z/16);
+    const nearby=existsSync(join(server,'e2-lab/legacy-states.json'))
+        ?JSON.parse(execFileSync(uvCommand,[...uvPython,'scripts/e2-block-check.py','--near',String(cx),String(cz)],
+            {cwd:config.repoRoot,maxBuffer:8*1024*1024})): {};
     const checked={},unexpected={},millibuckets={},checks=[];
     let clientMismatch=0,serverMismatch=0;
     for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){
         if(dx*dx+dz*dz>25)continue;
         const x=cx+dx,z=cz+dz;
         const path=join(server,'e2-lab','replacements',x+'.'+z+'.json');
-        if(!existsSync(path))continue;
-        const rows=json(path);
+        const rows=existsSync(path)?json(path):[];
+        rows.push(...(nearby[x+'.'+z]||[]));
+        if(!rows.length)continue;
         for(const [a,b,c,id] of rows){
             if(![a,b,c].every(Number.isSafeInteger)||Math.floor(a/16)!==x||Math.floor(c/16)!==z||
                 b<0||b>255||!(Object.hasOwn(registry.blocks,id)||id==='minecraft:light'||id==='minecraft:bee_nest'))
