@@ -1350,6 +1350,7 @@ export const FORGE_COMMANDS = Object.freeze([
         maxSelection: 1,
         accepts: DOCUMENT_KINDS,
         requiredRole: 'author',
+        needsPerson: true,
         evidenceTier: 'design-guidance',
         description: 'Save a document based on the revision it was opened at. A stale save is kept as a conflict.',
         params: [
@@ -1368,6 +1369,7 @@ export const FORGE_COMMANDS = Object.freeze([
         maxSelection: 1,
         accepts: DOCUMENT_KINDS,
         requiredRole: 'author',
+        needsPerson: true,
         evidenceTier: 'design-guidance',
         description: 'Take a document out of the story. Its history stays, and saving it again brings it back.',
         params: [
@@ -1384,10 +1386,10 @@ function roleSatisfies(actorRole, requiredRole) {
     return false;
 }
 
-export function applicableCommands(selection = [], {role = 'author', includeGlobal = false} = {}) {
+export function applicableCommands(selection = [], {role = 'author', includeGlobal = false, person = true} = {}) {
     const refs = normalizeSelection(selection);
     return FORGE_COMMANDS.filter(cmd => {
-        if (!roleSatisfies(role, cmd.requiredRole)) return false;
+        if (!roleSatisfies(role, cmd.requiredRole) || (cmd.needsPerson && !person)) return false;
         if (refs.length === 0) return includeGlobal && cmd.minSelection === 0;
         if (refs.length < cmd.minSelection || refs.length > cmd.maxSelection) return false;
         return refs.every(ref => cmd.accepts.includes(ref.kind));

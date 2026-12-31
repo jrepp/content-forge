@@ -40,7 +40,7 @@ import {
     buildDynamicCohortSheet,
     inspectAssetCohortContext
 } from './cohort-reviews.mjs';
-import {DocumentStore} from './documents.mjs';
+import {DocumentStore, OpenDocuments} from './documents.mjs';
 import {requirePerson} from './sessions.mjs';
 import {multiModOverview} from './multi-mod.mjs';
 import {RuntimeController} from './runtimes.mjs';
@@ -63,10 +63,9 @@ import {
     composeAndBuildAssetCorner
 } from './asset-corners.mjs';
 
-// Documents may hold secrets, so every way to them starts here.
+// Documents may hold secrets, so every way to them starts here. Only a person who signed in gets all of them.
 function documentsFor(ctx) {
-    requirePerson(ctx.actor, 'Opening documents');
-    return ctx.documents ??= new DocumentStore(ctx.store);
+    return ctx.actor?.kind === 'person' ? new DocumentStore(ctx.store) : new OpenDocuments(ctx.store);
 }
 function requirePack(ctx, id) {
     if (!discoverContentPacks(ctx.packConfig).some(p => p.id === id)) throw new Error(`Unknown content pack: ${id}`);
@@ -794,7 +793,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
         const doc = documents.inspect(ref);
         addRel('pack', `forge:pack/${ref.pack}`);
         for (const [relation, target] of doc.links) addRel(relation, target);
-        const issues = documents.check(ref.pack).filter(i => i.document === doc.document);
+        const {issues} = documents.report(ref.pack, new Set([doc.document]));
         summary = {...doc, issues};
         ladderStates = {
             'studio-preview': doc.removed ? {status: 'absent', detail: 'Removed'}
@@ -804,7 +803,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
         summary = {ref: ref.uri};
     }
 
-    const commands = applicableCommands([ref], {role: actor?.role || 'author'}).map(cmd => ({
+    const commands = applicableCommands([ref], {role: actor?.role || 'author', person: actor?.kind === 'person'}).map(cmd => ({
         id: cmd.id,
         title: cmd.title,
         shortLabel: cmd.shortLabel || cmd.title,
@@ -1016,9 +1015,9 @@ export function queryDomainEntities(domainKind, filters = {}, ctx) {
         };
     }
     if (kind === 'documents') {
-        const items = documentsFor(ctx).list(filters);
+        const documents = documentsFor(ctx), items = documents.list(filters), withheld = documents.secretCount(filters);
         const refs = items.map(d => parseForgeRef(d.document));
-        return {schema: 1, kind: 'document', total: items.length, selection: refs.map(r => r.uri), refs, items};
+        return {schema: 1, kind: 'document', total: items.length, withheld, selection: refs.map(r => r.uri), refs, items};
     }
     throw new Error(`Unsupported domain query kind: ${kind}`);
 }
@@ -1038,6 +1037,7 @@ export async function executeDomainCommand({command, selection = [], params = {}
         err.code = 'FORBIDDEN';
         throw err;
     }
+    if (cmd.needsPerson) requirePerson(actor, `Command ${command}`);
 
     const refs = normalizeSelection(selection);
     if (refs.length < cmd.minSelection || refs.length > cmd.maxSelection) {
@@ -1668,10 +1668,12 @@ export async function executeDomainCommand({command, selection = [], params = {}
         resultPayload = audited;
     } else if (command === 'document.check') {
         const documents = documentsFor(ctx);
-        const wanted = new Set(refs.map(r => r.kind === 'pack' ? r.pack : `${r.kind}:${r.id}`));
-        const issues = [...new Set(refs.map(r => r.pack))].flatMap(pack => documents.check(pack)
-            .filter(i => wanted.has(pack) || wanted.has(i.document)));
-        resultPayload = {ok: !issues.length, issues};
+        const whole = new Set(refs.filter(r => r.kind === 'pack').map(r => r.pack));
+        // Asking about a document takes the same right as opening it.
+        const wanted = new Set(refs.filter(r => r.kind !== 'pack').map(r => documents.inspect(r).document));
+        const reports = [...new Set(refs.map(r => r.pack))].map(pack => documents.report(pack, whole.has(pack) ? null : wanted));
+        const issues = reports.flatMap(r => r.issues), withheld = reports.reduce((n, r) => n + r.withheld, 0);
+        resultPayload = {ok: !issues.length && !withheld, issues, withheld};
     } else if (command === 'document.save' || command === 'document.remove') {
         const documents = documentsFor(ctx), ref = refs[0];
         requirePack(ctx, ref.pack);
@@ -1702,7 +1704,7 @@ export async function executeDomainCommand({command, selection = [], params = {}
         selection: refs,
         producedRefs,
         result: resultPayload,
-        nextCommands: applicableCommands(producedRefs.length ? producedRefs : refs, {role: actor.role}).map(c => ({
+        nextCommands: applicableCommands(producedRefs.length ? producedRefs : refs, {role: actor.role, person: actor.kind === 'person'}).map(c => ({
             id: c.id,
             title: c.title,
             cli: formatCliCommand(c.id, producedRefs.length ? producedRefs : refs)

@@ -64,6 +64,7 @@ export function explore(story) {
     return {heard, known: id => level(id, player, world)};
 }
 const words = t => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '');
+const givesAway = (lore, text) => words(text).split(' ').length > 3 && words(lore.truth).includes(words(text));
 export function check(story) {
     const issues = [], add = (text, view, id, phase = 'connect') => issues.push({text, view, id, phase});
     const all = tellers(story), {heard, known} = explore(story);
@@ -74,7 +75,7 @@ export function check(story) {
         if (l.found === 'never') { if (told.length) add(`"${l.title}" is for the team only, but ${told[0].title} tells players about it.`, told[0].view, told[0].id); continue; }
         if (known(id) < 2) add(`Players can never find out "${l.title}". ${all.some(b => b.tells.some(t => t.lore === id && t.how === 'reveals')) ? 'What reveals it can never happen.' : 'Nothing reveals it.'}`, 'lore', id);
         for (const b of all) for (const line of [...b.lines.map(x => x.text), ...(b.item?.text ?? [])])
-            if (l.secret && words(line).split(' ').length > 3 && words(l.truth).includes(words(line)) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id, 'write');
+            if (l.secret && givesAway(l, line) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id, 'write');
     }
     for (const b of all) {
         lost(b.when.to, b.view, b.id, `${b.title} waits for`);
@@ -98,16 +99,28 @@ export function check(story) {
     }
     return issues;
 }
-// What an agent is given. It learns that something is missing, but not what. Lines that reveal a secret are missing too.
+const asksLore = c => c.fact === 'knows' || c.fact === 'suspects';
+export const loreIn = block => [...block.tells.map(t => t.lore), ...block.if.filter(asksLore).map(c => c.of)];
+// A block for someone who may not see every secret. Its lines are missing if they reveal one, repeat one, or are only for
+// players who have heard of one. Marks, conditions and staging notes about a secret go without a word, or a lie would show.
+export function withhold(block, see, secrets) {
+    const hidden = id => !see(id), about = loreIn(block).some(hidden);
+    const lost = block.tells.some(t => t.how === 'reveals' && hidden(t.lore)) || block.if.some(c => asksLore(c) && hidden(c.of))
+        || block.lines.some(l => secrets.some(s => givesAway(s, l.text)));
+    return {id: block.id, when: block.when, if: block.if.filter(c => !asksLore(c) || see(c.of)), tells: block.tells.filter(t => see(t.lore)),
+        lines: lost ? [] : about ? block.lines.map(({direction, ...l}) => l) : block.lines, ...(lost && {withheld: true})};
+}
+// What an agent is given. It learns that something is missing, but not what.
 export function brief(story, passage, shared = []) {
     const p = story.passages.find(x => x.id === passage), cast = new Set(p.blocks.flatMap(b => [b.when.to, ...b.lines.map(l => l.by)]).filter(Boolean));
     const near = Object.entries(story.lore).filter(([, l]) => l.about.some(s => cast.has(s)));
-    const see = id => !story.lore[id].secret || shared.includes(id);
+    const see = id => Object.hasOwn(story.lore, id) && (!story.lore[id].secret || shared.includes(id));
+    const secrets = Object.entries(story.lore).filter(([id]) => !see(id)).map(([, l]) => l);
     return {
         lore: near.filter(([id]) => see(id)).map(([id, l]) => ({id, title: l.title, truth: l.truth})),
         withheld: near.filter(([id]) => !see(id)).length,
         subjects: [...cast].map(id => ({id, ...story.subjects[id]})),
-        blocks: p.blocks.map(b => ({id: b.id, when: b.when, lines: b.tells.every(t => see(t.lore) || t.how !== 'reveals') ? b.lines : [], tells: b.tells.filter(t => see(t.lore)), if: b.if.filter(c => !story.lore[c.of] || see(c.of))})),
+        blocks: p.blocks.map(b => withhold(b, see, secrets)),
     };
 }
 // What leaves the workspace. Lore goes out as a bare ID; its title, its truth and all notes stay behind.

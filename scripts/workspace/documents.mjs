@@ -3,7 +3,7 @@
 import {randomInt} from 'node:crypto';
 import {sha256} from '../asset-files.mjs';
 import {DOCUMENT_KINDS} from '../domain.js';
-import {EVENTS, FACTS, TELLS, check, fromText} from '../story.js';
+import {EVENTS, FACTS, TELLS, check, fromText, loreIn, withhold} from '../story.js';
 
 export const MAX_DOCUMENT_BYTES = 1024 * 1024;
 const requireValue = (ok, message) => { if (!ok) throw new Error(message); };
@@ -168,16 +168,20 @@ export class DocumentStore {
     revisions(document) {
         return this.db.prepare('SELECT id FROM document_revisions WHERE document = ? ORDER BY rowid DESC').all(document).map(r => this.revision(document, r.id));
     }
-    inspect(ref) {
-        const document = `${ref.kind}:${ref.id}`, head = this.head(document);
+    // One revision as this reader may see it.
+    open(ref, document) {
+        const head = this.head(document);
         requireValue(head, `Unknown document: ${document}`);
-        const {record, content} = this.revision(document, ref.revision ?? head);
+        return {head, ...this.revision(document, ref.revision ?? head)};
+    }
+    inspect(ref) {
+        const document = `${ref.kind}:${ref.id}`, {head, record, content, withheld} = this.open(ref, document);
         const conflicts = new Set(this.db.prepare('SELECT result FROM document_saves WHERE document = ?').all(document)
             .map(r => JSON.parse(r.result)).filter(r => r.status === 'conflict').map(r => r.revision));
         const history = this.revisions(document).map(r => ({revision: r.record.id, parent: r.record.parent, author: r.record.author.name,
             createdAt: r.record.createdAt, ...(r.content ? {} : {removed: true}), ...(conflicts.has(r.record.id) ? {conflict: true} : {})}));
         return {document, title: content?.title || content?.name || ref.name, revision: record.id, head, removed: !content, content,
-            author: record.author.name, createdAt: record.createdAt, history, links: this.links(ref, content)};
+            author: record.author.name, createdAt: record.createdAt, history, links: this.links(ref, content), ...(withheld && {withheld})};
     }
     // Both directions: what this document names, and what names it.
     links(ref, content) {
@@ -218,5 +222,53 @@ export class DocumentStore {
             ...this.current(pack).filter(d => d.kind === 'story').flatMap(d => d.content.passages.filter(p => !passages.has(p))
                 .map(p => ({document: d.id, text: `"${d.content.title}" lists the passage "${p}", which does not exist.`, phase: 'connect'}))),
         ];
+    }
+    // The problems in a pack, or only those of some of its documents.
+    report(pack, wanted = null) {
+        return {issues: this.check(pack).filter(i => !wanted || wanted.has(i.document)), withheld: 0};
+    }
+    secretCount() { return 0; }
+}
+
+// The same documents for agents and passwordless access. Everything a reader gets is built from `current`, where the secrets
+// have been taken out: links, searches and checks can only name what is still there.
+export class OpenDocuments extends DocumentStore {
+    constructor(store) { super(store); this.all = new DocumentStore(store); }
+    save() { throw new Error('Documents opened without their secrets cannot be saved'); }
+    current(pack) {
+        const all = this.all.current(pack), lore = all.filter(d => d.kind === 'lore'), secrets = lore.filter(d => d.content.secret).map(d => d.content);
+        // Lore that was removed or never written may be secret too, so only what is known to be open counts as open.
+        const open = new Set(lore.filter(d => !d.content.secret).map(d => d.name)), see = id => open.has(id);
+        return all.filter(d => d.kind !== 'lore' || see(d.name)).map(d => {
+            const content = {...d.content}, withheld = {secrets: 0, blocks: 0, notes: 0};
+            if (d.kind === 'story') withheld.secrets = secrets.length;
+            if (d.kind === 'subject') withheld.secrets = secrets.filter(s => s.about.includes(d.name) || s.known_by.includes(d.name)).length;
+            if (d.kind === 'passage') {
+                withheld.secrets = new Set(d.content.blocks.flatMap(loreIn).filter(id => !see(id))).size;
+                content.blocks = d.content.blocks.map(b => withhold(b, see, secrets));
+                withheld.blocks = content.blocks.filter(b => b.withheld).length;
+                withheld.notes = content.blocks.flatMap((b, i) => b.withheld ? [] : d.content.blocks[i].lines.filter((l, j) => l.direction && !b.lines[j].direction)).length;
+            }
+            // A note is written for the team, so one beside a secret is likely to be about it.
+            if (content.note !== undefined && (withheld.secrets || withheld.blocks)) { delete content.note; withheld.notes++; }
+            return {...d, content, withheld};
+        });
+    }
+    // The same answer whether a document is secret or does not exist, or guessing names would find the secret ones.
+    open(ref, document) {
+        const refuse = message => { throw Object.assign(new Error(message), {code: 'FORBIDDEN'}); };
+        const found = this.current(ref.pack).find(d => d.id === document);
+        if (!found) refuse(`${document} does not exist or is withheld. Ask a person who writes this story`);
+        // An older revision may be from before something was marked as secret.
+        if (ref.revision && ref.revision !== found.head) refuse('Only a person who signed in with an invitation can open an older revision');
+        return found;
+    }
+    report(pack, wanted = null) {
+        const {issues} = super.report(pack, wanted), all = this.all.report(pack, wanted).issues;
+        return {issues, withheld: Math.max(0, all.length - issues.length)};
+    }
+    secretCount({pack, kind} = {}) {
+        if (kind && kind !== 'lore') return 0;
+        return this.all.list({pack, kind: 'lore'}).filter(d => !this.current(d.pack).some(o => o.id === d.document)).length;
     }
 }
