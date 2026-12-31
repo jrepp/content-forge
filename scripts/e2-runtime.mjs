@@ -270,7 +270,7 @@ async function verifyPorts(testMachines=false){
     }
     console.log(JSON.stringify({instance,matched:true,modules:mods.length,blocks:Object.keys(expected.blocks).length,
         items:Object.keys(expected.items).length,entities:Object.keys(expected.entities).length,recipes:expected.recipes.length,
-        ...(fixture?{machineRestart:true,hopperTransfer:true}:{})}));
+        ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true}:{})}));
 }
 
 async function bootProbe(temp,snapshot,expected,log,fixture,boot){
