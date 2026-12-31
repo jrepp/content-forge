@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {withDisposableServer} from '../scripts/e2-rehearsal.mjs';
+import {checkMaterialPack,withDisposableServer} from '../scripts/e2-rehearsal.mjs';
 import {existsSync,readFileSync,symlinkSync,mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -308,4 +308,53 @@ assert proxy(0,side=3) is None
 assert d['shape_proxy']({}) is None
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
+});
+
+test('private material index and overlay preserve identity and validate every server state',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'private-materials-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const home=join(dir,'e2-1204-restored');
+    const run=args=>spawnSync(uvCommand,[...uvPython,...args],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
+    const fixture=run(['-c',`
+from pathlib import Path
+import os,io,runpy,zipfile,json
+root=Path(os.environ['E2_PRIVATE'])
+home=root/'e2-1204-restored'
+world=home/'server/e2-lab'
+world.mkdir(parents=True)
+d=runpy.run_path('scripts/e2-convert.py')
+ids=[d['material_id']('chisel:cobblestone1',8),d['material_id']('structurize:blockshingle_oak',3)]
+assert d['material_id']('structurize:blockshingle_oak',8) is None
+assert d['material_id']('chisel:marble',0) is None
+(world/'recovered-materials.json').write_text(json.dumps(ids))
+(home/'conversion.json').write_text(json.dumps({'material:chisel:cobblestone1@8':12,'material:structurize:blockshingle_oak@3':2}))
+b=io.BytesIO()
+with zipfile.ZipFile(b,'w') as z:
+    z.writestr('assets/structurize/blockstates/blockshingle_oak.json','private data')
+with zipfile.ZipFile(root/'source.jar','w') as z:
+    z.writestr('META-INF/libraries/structurize-test.jar',b.getvalue())
+    z.writestr('assets/chisel/blockstates/cobblestone.json','private data')
+    z.writestr('assets/chisel/textures/../../private.png','ignored')
+`]);
+    assert.equal(fixture.status,0,fixture.stderr);
+    const index=run(['scripts/e2-materials.py','index',dir]);
+    assert.equal(index.status,0,index.stderr);
+    assert.doesNotMatch(index.stdout,/private|source.jar/);
+    assert.equal(JSON.parse(index.stdout).length,2);
+    writeFileSync(join(dir,'archive-index.json'),index.stdout);
+    const built=run(['scripts/e2-materials.py','build']);
+    assert.equal(built.status,0,built.stderr);
+    assert.deepEqual(JSON.parse(built.stdout),{blocks:2,placements:14});
+    const [stone,roof]=JSON.parse(readFileSync(join(home,'server/e2-lab/recovered-materials.json')));
+    const states=[];
+    for(const facing of ['east','west','north','south'])for(const half of ['top','bottom'])
+        for(const shape of ['straight','inner_left','inner_right','outer_left','outer_right'])
+            for(const waterlogged of ['true','false'])states.push({facing,half,shape,waterlogged});
+    const registry={blocks:{[stone]:{states:[{}]},[roof]:{states}},items:{[stone]:1,[roof]:2}};
+    assert.equal(checkMaterialPack(home,registry),2);
+    states.push({shape:'other'});
+    assert.throws(()=>checkMaterialPack(home,registry),/Missing or ambiguous/);
+    states.pop();
+    delete registry.items[stone];
+    assert.throws(()=>checkMaterialPack(home,registry),/Missing recovered material/);
 });

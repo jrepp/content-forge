@@ -170,6 +170,23 @@ A magenta terracotta cube may be a deliberate conversion marker. Check the sourc
 
 The converter preserves Structurize shingle facing and stair half with brick stairs and substitutes brick slabs for shingle slabs. Chisel marble columns use quartz pillars. ArchitectureCraft shapes use archived base materials, turns and mounting sides where supported. These are visual substitutes. Glass stairs become full glass blocks, railings use fences or walls, and detailed arches, ornamentation, timber joints and Chisel clay patterns still need authored models or textures. Retain the original records for future passes. Inspect new conversions in a disposable session. Running worlds do not change when the converter changes.
 
+### Stage distinct building materials
+
+For a fresh full rehearsal, run the build, prepare, compose, pair and resolve steps above. Replace the conversion and launch steps with the commands below. Keep the legacy archive directory and all generated files in private storage outside the checkout. The indexer reads resource names and hashes from the selected JARs, including nested Structurize archives. It never runs their classes or exports textures.
+
+```sh
+umask 077
+uv run --locked python scripts/e2-materials.py index "$LEGACY_MODS" > "$E2_PRIVATE/archive-index.json"
+uv run --locked python scripts/e2-convert.py --preview --materials --workers 4
+uv run --locked python scripts/e2-materials.py build
+node scripts/e2-runtime.mjs upgrade --restored
+node scripts/e2-runtime.mjs server --restored
+```
+
+The private overlay keeps distinct metadata IDs for selected Chisel building blocks and a separate stair block per supported Structurize timber. The archive match is at blockstate family level. The procedural textures are original previews. Exact patterns, connected textures, animation and behavior are outside this pass. The private `material-pack/materials.json` records source families and original placement counts, with `sheet.png` arranged in sorted target ID order.
+
+The server registers this palette only in an opted-in private world. The registry export includes generic, stair or slab geometry for the local Minosoft bridge. Run `node scripts/e2-runtime.mjs probe --restored` to compare the manifest, items, models and variants against the exported states. Start a new client with `node scripts/e2-runtime.mjs client --restored` to compose the overlay. The existing live client cannot acquire new registry IDs through a texture refresh. Use `check-restored --restored` and the Minosoft content audit to verify the new session before making visual judgments.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.

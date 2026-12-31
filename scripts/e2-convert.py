@@ -230,6 +230,26 @@ def tank_data(tile, target, counts):
     return dict(Medium=media[name], Volume=amount, Capacity=capacity)
 
 
+# Imported materials have individual identities even when multiple saved states
+# would otherwise collapse to the same proxy. Avoid natural stone deposits.
+MATERIALS = {}
+MATERIAL_KEYS = {
+    'chisel:'+family+suffix for family in
+    ('cobblestone', 'andesite', 'hardenedclay', 'factory', 'technical', 'technicalnew',
+     'diorite', 'stonebrick', 'marblepillar') for suffix in ('', '1', '2')
+} | {'structurize:blockshingle_'+wood for wood in ('oak','spruce','acacia')}
+
+
+def material_id(key, meta):
+    if key not in MATERIAL_KEYS or meta not in range(16):
+        return None
+    if key.startswith('structurize:'):
+        if meta >= 8:
+            return None
+        return 'forge_unification:recovered_shingle_'+key.split('_')[-1]
+    return 'forge_unification:recovered_'+key.split(':')[1]+'_'+str(meta)
+
+
 def rewrite(level, mapping, biomes, blocks, candidates, counts):
     replacements = []
     sections = {}
@@ -246,6 +266,18 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
             x = int(level['xPos'])*16 + int(offset % 16)
             y = int(section['Y'])*16 + int(offset // 256)
             z = int(level['zPos'])*16 + int(offset // 16 % 16)
+            if state in MATERIALS:
+                target = MATERIALS[state]
+                row = [x, y, z, target]
+                if key.startswith('structurize:'):
+                    row.append({'facing': ('east', 'west', 'south', 'north')[state & 3],
+                                'half': 'top' if state & 4 else 'bottom'})
+                mapped[offset] = MARKER
+                replacements.append(row)
+                proxies -= 1
+                counts['pending:'+target] += 1
+                counts['material:'+key+'@'+str(state & 15)] += 1
+                continue
             tile = tiles.get((x, y, z), {})
             if key == 'architecturecraft:shape':
                 proxy = shape_proxy(tile)
@@ -403,9 +435,18 @@ def region(args):
     return counts
 
 
-def init(source):
-    global TABLES
+def init(source, materials=False):
+    global TABLES, MATERIALS
     TABLES = mappings(n.load(source / 'level.dat'))
+    MATERIALS = {}
+    if materials:
+        for raw, key in TABLES[2].items():
+            if key in MATERIAL_KEYS:
+                TABLES[3][raw] = True
+                for meta in range(16):
+                    target = material_id(key, meta)
+                    if target:
+                        MATERIALS[raw*16+meta] = target
 
 
 def main():
@@ -415,6 +456,7 @@ def main():
     mode.add_argument('--audit-spawn', action='store_true')
     mode.add_argument('--audit-coverage', action='store_true')
     mode.add_argument('--audit-profiles', action='store_true')
+    parser.add_argument('--materials', action='store_true', help='Stage distinct building materials for a private preview')
     parser.add_argument('--spawn-only', action='store_true')
     parser.add_argument('--workers', type=int, default=4, choices=range(1, 9))
     args = parser.parse_args()
@@ -462,7 +504,7 @@ def main():
             raise ValueError('Missing dimension')
         jobs.extend((p, target/p.name) for p in paths)
     counts = Counter()
-    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(source,)) as executor:
+    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(source,args.materials)) as executor:
         for i, result in enumerate(executor.map(region, jobs)):
             counts.update(result)
             if i % 20 == 0:
@@ -477,6 +519,12 @@ def main():
         claims = migration['migrate_claims'](source, stage)
     n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
     report = dict(counts,regionTrees=len(trees),regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=bool(players.get("players")),profiles=players,claims=claims)
+    if args.materials:
+        ids = sorted(key.removeprefix('pending:') for key in counts
+                     if key.startswith('pending:forge_unification:recovered_'))
+        if not ids:
+            raise ValueError('No supported building materials in selection')
+        (stage/'recovered-materials.json').write_text(json.dumps(ids))
     stage.rename(world)
     (home/'conversion.json').write_text(json.dumps(report)+'\n')
     print(json.dumps(report))
