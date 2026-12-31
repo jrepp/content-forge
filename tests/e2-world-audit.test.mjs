@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {checkMaterialPack,withDisposableServer} from '../scripts/e2-rehearsal.mjs';
+import {checkMaterialPack,clientRegistry,displayIdentity,withDisposableServer} from '../scripts/e2-rehearsal.mjs';
 import {existsSync,readFileSync,symlinkSync,mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -470,4 +470,19 @@ for shape in [0,1,2,3,4,7,8,9,10,11,12,13,15,16,19,20,22,24,26,30,38,56,61,62,66
 assert art['describe']('structurize:blockshingleslab',0)['shape']=='lower'
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
+});
+
+test('client aliases preserve actual block IDs and metadata while the runtime registry stays unchanged',()=>{
+    const key='forge_unification:recovered_legacy_abc';
+    const server={blocks:{[key]:{raw:1200}},items:{[key]:991}};
+    const client=clientRegistry(server,{blocks:{[key]:{placements:{'chisel:stonebrick@3':7}}}});
+    assert.deepEqual(client.blocks[key],{raw:1200,source:{id:'chisel:stonebrick',name:'Stonebrick #3'}});
+    assert.deepEqual(server.blocks[key],{raw:1200});
+    assert.equal(client.items[key],991);
+    assert.deepEqual(displayIdentity({placements:{'structurize:blockshingle_oak@1':1,'structurize:blockshingle_oak@2':1}}),
+        {id:'structurize:blockshingle_oak',name:'Oak Shingle'});
+    assert.deepEqual(displayIdentity({placements:{'architecturecraft:shape_15_marble_0_0':2},detail:15,family:'marble'}),
+        {id:'architecturecraft:shape',name:'Marble Pillar'});
+    assert.throws(()=>displayIdentity({placements:{'sample:a@0':1,'sample:b@0':1}}),/Ambiguous/);
+    assert.throws(()=>displayIdentity({placements:{'sample:a@99':1}}),/metadata/);
 });

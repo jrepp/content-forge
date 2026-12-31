@@ -72,3 +72,46 @@ export function checkMaterialPack(home,registry){
     }
     return ids.length;
 }
+
+// Keep network and palette keys stable. These labels are client presentation only.
+const shapeNames={
+    0:'Roof Tile',1:'Outer Roof Corner',2:'Inner Roof Corner',3:'Roof Ridge',4:'Smart Roof Ridge',
+    7:'Roof Overhang',8:'Outer Overhang',9:'Inner Overhang',10:'Cylinder',11:'Half Cylinder',
+    12:'Quarter Cylinder',13:'Large Quarter Cylinder',15:'Pillar',16:'Post',19:'Bevelled Inner Corner',
+    20:'Pillar Base',22:'Ionic Capital',24:'Doric Triglyph',26:'Doric Metope',30:'Window Frame',
+    38:'Reversed Sphere Section',56:'Cornice',61:'Arch D1',62:'Arch D2',66:'Arch D4 A',67:'Arch D4 B',
+    68:'Arch D4 C',70:'Lower Banister',71:'Banister',72:'Upper Banister',73:'Fancy Balustrade',
+    77:'Balustrade',78:'Outer Balustrade Corner',79:'Balustrade with Newel',80:'Banister End',
+    81:'Tall Newel',82:'Inner Balustrade Corner',83:'Balustrade End',85:'Fancy Banister',
+    86:'Upper Fancy Banister',87:'Fancy Banister End',88:'Inner Banister Corner',
+    90:'Slab',91:'Stairs',92:'Outer Stairs',93:'Inner Stairs',
+};
+
+export function displayIdentity(entry){
+    const keys=Object.keys(entry.placements);
+    const ids=new Set(keys.map(k=>k.split('@')[0]));
+    if(ids.size!==1)throw Error('Ambiguous source identity');
+    const [id]=ids;
+    if(!/^[a-z0-9_-]{1,64}:[a-z0-9_.\/-]{1,128}$/.test(id))throw Error('Invalid source block identifier');
+    const title=text=>text.replace(/[_.\/-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()).trim();
+    if(entry.detail!==undefined){
+        const shape=shapeNames[entry.detail];
+        if(!shape||!['wood','glass','marble','stone','brick'].includes(entry.family))throw Error('Unknown architectural detail');
+        return {id:'architecturecraft:shape',name:title(entry.family)+' '+shape};
+    }
+    const path=id.split(':')[1];
+    const label=path.replace(/^blockshingleslab$/,'shingle_slab').replace(/^blockshingle_(.*)$/,'$1_shingle')
+        .replace(/^blocktimberframe_/,'timber_frame_').replace(/^block_/,'');
+    const meta=keys.length===1?keys[0].split('@')[1]:undefined;
+    if(meta!==undefined&&!/^(?:[0-9]|1[0-5])$/.test(meta))throw Error('Invalid metadata');
+    return {id,name:title(label)+(meta!==undefined?' #'+meta:'')};
+}
+
+export function clientRegistry(registry,materials){
+    const blocks={...registry.blocks};
+    for(const [id,entry] of Object.entries(materials.blocks)){
+        if(!id.startsWith('forge_unification:recovered_')||!Object.hasOwn(blocks,id))throw Error('Invalid display alias');
+        blocks[id]={...blocks[id],source:displayIdentity(entry)};
+    }
+    return {...registry,blocks};
+}
