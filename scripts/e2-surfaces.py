@@ -41,6 +41,10 @@ COLORS = {
 def describe(key, meta):
     name = key.split(':')[1]
     family, _, base = next(style for style in STYLES if re.search(style[1], name))
+    if 'blockshingleslab' in name:
+        family, base = 'brick', (173, 81, 51)
+    if 'blocktimberframe_' in name:
+        family, base = 'grain', (113, 79, 52)
     shape = 'cube'
     if 'stair' in name:
         shape = 'stair'+str(meta & 7)
@@ -55,6 +59,11 @@ def describe(key, meta):
 
 def swatch(entry):
     family = entry['family']
+    if 'detail' in entry:
+        # Use the same grain on adjoining pieces of the same building material.
+        entry = dict(entry, legacy='architecturecraft:'+family,
+                     family={'wood':'grain','marble':'rock','glass':'glass','brick':'brick','stone':'rock'}[family])
+        family = entry['family']
     variant = entry['variant']
     if entry['shape'].startswith('stair'):
         variant = 0
@@ -69,7 +78,19 @@ def swatch(entry):
         for x in range(16):
             base, shade = rgb, rng.randint(-10, 10)
             u, v = x % 8, y % 8
-            if family == 'plant':
+            if 'blocktimberframe_' in entry['legacy']:
+                style = entry['legacy'].split('oak_')[-1]
+                beam = x in (0,1,14,15) or y in (0,1,14,15)
+                if style in ('doublecrossed','onecrossedlr'):
+                    beam |= abs(x-y) < 2
+                if style in ('doublecrossed','onecrossedrl'):
+                    beam |= abs(x+y-15) < 2
+                if style == 'downgated':
+                    beam |= y > 8 and x%5 < 2
+                if style == 'sideframed':
+                    beam |= x in (7,8)
+                base = (94,63,41) if beam else (212,193,153)
+            elif family == 'plant':
                 stem = 7 + (y//5 + seed[0]) % 2
                 if y < 4 and abs(x-8) < 3:
                     base = trim
@@ -109,3 +130,85 @@ def swatch(entry):
                 shade += ((seed[(x//3+y//2*5)%32] % 17)-8)
             image.putpixel((x,y),tuple(max(0,min(255,c+shade)) for c in base)+(255,))
     return image
+
+
+def architectural_surface(key):
+    """Keep the saved shape, turn, support side and broad material class."""
+    _, number, surface, turn, side = key.split(':')[1].split('_')
+    kind, turn, side = int(number), int(turn), int(side)
+    entry = describe('architecturecraft:'+surface, 0)
+    entry.update(legacy=key, detail=kind, turn=turn, side=side, family=surface,
+                 color={'wood': (141, 98, 60), 'stone': (127, 127, 122), 'marble': (219, 219, 213),
+                        'glass': (167, 209, 216), 'brick': (140, 137, 134)}[surface])
+    if kind in (0, 1, 2, 7, 8, 9, 91, 92, 93):
+        entry['shape'] = 'stair'+str((2, 0, 3, 1)[turn]+4*side)
+    elif kind == 90:
+        entry['shape'] = 'upper' if side else 'lower'
+    return entry
+
+
+def architecture_model(entry, model):
+    """Build original 16-unit joinery and masonry with integral, bounded boxes."""
+    kind = entry['detail']
+    parts = []
+
+    def box(x, y, z, x2, y2, z2):
+        if entry['side']:
+            y, y2 = 16-y2, 16-y
+        lower, upper = [x,y,z], [x2,y2,z2]
+        if not all(0 <= a < b <= 16 for a,b in zip(lower,upper)):
+            raise ValueError('Invalid building detail')
+        parts.append({'from':lower, 'to':upper, 'faces':{
+            face:dict(texture='#all') for face in ('up','down','east','west','north','south')}})
+
+    if kind in (0,1,2,7,8,9):
+        for i in range(8):
+            box(0,2*i,2*i,16,2*i+2,2*i+2)
+            if i:
+                box(0,2*i-2,2*i,16,2*i,2*i+2)
+    elif kind in (3,4):
+        for i in range(8):
+            box(0,0,2*i,16,2+min(i,7-i)*3,2*i+2)
+    elif kind in (10,11,12,13,15,16):
+        if kind == 16:
+            box(5,0,5,11,16,11)
+        else:
+            start = 8 if kind in (11,12,13) else 2
+            for z in range(8 if kind in (12,13) else 2,14,2):
+                inset = 2 + (2 if z in (2,12) else 0)
+                box(max(start,inset),0,z,16-inset,16,z+2)
+    elif kind in (20,22,56):
+        for a,b,inset in ((0,3,0),(3,5,1),(5,7,2),(7,16,3)):
+            lo,hi = (a,b) if kind == 20 else (16-b,16-a)
+            box(inset,lo,inset,16-inset,hi,16-inset)
+    elif kind in (24,26):
+        box(0,0,0,16,16,13)
+        for x in ((1,6,11) if kind == 24 else (2,)):
+            box(x,1,13,x+(3 if kind == 24 else 12),15,16)
+    elif kind == 30:
+        for x in (0,14):
+            box(x,0,6,x+2,16,10)
+        for y in (0,14):
+            box(2,y,6,14,y+2,10)
+        box(7,2,7,9,14,9)
+        box(2,7,7,7,9,9)
+        box(9,7,7,14,9,9)
+    elif kind in (61,62,66,67,68,19,38):
+        profiles = {61:(0,4,7,9,10,11,12,12),62:(0,2,4,6,7,8,9,10),
+                    66:(0,0,1,2,4,7,10,14),67:(0,2,4,6,8,10,11,12),68:(8,9,10,11,11,12,12,12)}
+        for i,height in enumerate(profiles.get(kind,(0,2,5,8,10,11,12,12))):
+            box(i*2,height,0,i*2+2,16,16)
+    elif 70 <= kind <= 88:
+        slope = kind in (70,71,72,80,85,86,87,88)
+        for i in range(4):
+            bottom = i*3 if slope else 0
+            top = bottom+5 if slope else 16
+            box(i*4,top-2,6,i*4+4,top,10)
+            if not slope:
+                box(i*4,0,6,i*4+4,2,10)
+            box(i*4+1,0 if slope else 2,7,i*4+3,top-2,9)
+        if kind in (78,79,81,82,83):
+            box(0,0,2,4,16,6)
+    else:
+        raise ValueError('Unsupported architectural detail')
+    return dict(textures={'all':model,'particle':'#all'}, elements=parts)

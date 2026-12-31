@@ -259,6 +259,17 @@ def material_id(key, meta):
     return 'forge_unification:recovered_'+key.split(':')[1]+'_'+str(meta)
 
 
+def architectural_key(tile):
+    if shape_proxy(tile) is None:
+        return None
+    shape = int(tile['Shape'])
+    base = str(tile['BaseName'])
+    surface = ('wood' if 'plank' in base else 'glass' if 'glass' in base else
+               'marble' if 'marble' in base else 'brick' if 'stonebrick' in base else 'stone')
+    turn = 0 if shape in (10, 15, 20, 22, 90) else int(tile.get('turn', 0))
+    return f"architecturecraft:shape_{shape}_{surface}_{turn}_{int(tile.get('side', 0))}"
+
+
 def rewrite(level, mapping, biomes, blocks, candidates, counts):
     replacements = []
     sections = {}
@@ -290,6 +301,16 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                 counts['material:'+key+'@'+str(state & 15)] += 1
                 continue
             tile = tiles.get((x, y, z), {})
+            if LEGACY is not None and key == 'architecturecraft:shape':
+                detail = architectural_key(tile)
+                if detail:
+                    target = legacy_id(detail, 0)
+                    mapped[offset] = MARKER
+                    replacements.append([x, y, z, target])
+                    counts['detail:'+detail] += 1
+                    counts['pending:'+target] += 1
+                    proxies -= 1
+                    continue
             if key == 'architecturecraft:shape':
                 proxy = shape_proxy(tile)
                 if proxy is not None:
@@ -297,8 +318,6 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                     counts['architecturalProxies'] += 1
                 else:
                     counts['unresolvedShapes'] += 1
-                if mask is not None and proxy is not None:
-                    mask[offset] = False
                 continue
             target = NATIVE.get(key)
             if key == 'mekanism:transmitter':
@@ -468,7 +487,7 @@ def init(source, materials=False, complete=False):
     if complete:
         LEGACY = np.zeros(65536, bool)
         for raw, key in TABLES[2].items():
-            LEGACY[raw] = not key.startswith('minecraft:') and building_states(key) is None
+            LEGACY[raw] = not key.startswith('minecraft:')
     if materials:
         for raw, key in TABLES[2].items():
             if key in MATERIAL_KEYS:
