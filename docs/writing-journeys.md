@@ -119,7 +119,7 @@ who ask their system for less of it.
 | A suggested line has changed since | Says so and merges nothing |
 | Text changed after approval | Withdraws the approval, and says which lines |
 | A subject was deleted or renamed | Lists every text that names it. A rename breaks nothing, because links use IDs |
-| Someone without access opens a secret | Says that an entry exists and whom to ask, not its title |
+| Someone without access opens a secret | Says that it does not exist or is withheld, and whom to ask. Otherwise guessing a name would confirm it |
 | The vocabulary changed in the game | Blocks that use a missing word are listed and cannot be published |
 | The connection is lost | Text stays on the page and is saved with the same request when it returns |
 

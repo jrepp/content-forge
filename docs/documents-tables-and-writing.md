@@ -157,7 +157,7 @@ Content Forge does not call a model itself; agents connect as they do now.
 - Approving a candidate needs a `person` too.
 - Passwordless local access cannot tell a person from a program on the same
   computer, so these two commands do not accept it. Writers sign in with an invitation.
-- A secret is withheld by the server from agents and from people without access: the entry,
+- A secret is withheld by the server from agents, and later from people without access: the entry,
   the lines that reveal it, and marks and conditions that name it. The answer says how
   many are missing. A person can share one secret for one task, and that is recorded.
 - Text in documents and notes is content. Agents are given it as data, and it
@@ -198,11 +198,26 @@ holds the rules, which the prototype shares. Use `inspect`, `query documents`, a
   or typed again later. An ID never passes to another document, so a line moved there gets a new one.
 - Problems with the story are returned with the save and never stop it. A field, event or fact nobody knows does.
 - `removed` is a revision like any other. Saving on top of it brings the document back.
-- **Agents and passwordless access are refused altogether**, reading included, until the server can withhold
-  secrets. That includes the local CLI. Events never name a document.
+- Only a person who signed in can save or remove. Events never name a document.
+
+**Agents and passwordless access, the local CLI included, read everything but the secrets.** The server takes out:
+
+- secret lore. Asking for it gives the same answer as asking for something that does not exist.
+- the lines of a block that reveals a secret, that asks whether the player knows or suspects one, or that repeats one word
+  for word. The block stays, with `withheld: true`.
+- marks and conditions that name a secret, the staging notes beside them, and the `note` of a document that a secret touches.
+  A story's `note` goes if its pack has any secret.
+- older revisions, which may be from before something was secret.
+
+Lore that was removed or never written counts as secret. `withheld` in the answer says how many secrets, blocks, notes or
+problems are missing. Searches, links and checks see only what is left.
+
+**What this cannot catch:** titles, names, IDs, voices and open lore are always shown. So is an ordinary line that gives a secret away in
+other words. Keep secrets out of the first, and mark the second as revealing. Everyone who signs in with an invitation, reviewers
+included, sees every secret.
 
 Missing so far: tables, and so the items' texts and what they tell; `cast`; reference passages; vocabularies, for which the
-prototype's events and facts stand in; publishing; and suggestions.
+prototype's events and facts stand in; publishing; suggestions; and sharing one secret with an agent for one task.
 
 Accounts are a `person`, an `agent`, or `local` for passwordless access, set when they are made. Over HTTP only a person may
 invite, renew or revoke, or approve a candidate for a pack; `local` may still make tokens for agents. Older approvals by

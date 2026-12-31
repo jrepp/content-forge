@@ -8,7 +8,7 @@ import {randomUUID} from 'node:crypto';
 import {parseForgeRef} from '../scripts/domain.js';
 import {WorkspaceStore} from '../scripts/workspace/store.mjs';
 import {WorkspaceSessions} from '../scripts/workspace/sessions.mjs';
-import {DocumentStore} from '../scripts/workspace/documents.mjs';
+import {DocumentStore, OpenDocuments} from '../scripts/workspace/documents.mjs';
 import {createWorkspaceServer} from '../scripts/workspace/server.mjs';
 
 const sample = JSON.parse(readFileSync(new URL('../docs/writing-journey/story.json', import.meta.url)));
@@ -132,7 +132,63 @@ test('what does not fit is refused, not dropped', async t => {
     assert.ok(f.documents.check('low_crossing').some(i => /"constructor", which does not exist/.test(i.text)));
 });
 
-test('over HTTP documents open to people who signed in, and to nobody else', async t => {
+// The sample story, with everything a careless view could let slip.
+function withSecrets(f) {
+    f.fill();
+    const edit = (ref, change) => { const doc = f.inspect(ref), content = structuredClone(doc.content); change(content); return f.save(ref, content, doc.revision); };
+    edit(F, p => { p.note = 'Tam must never say his own name.'; p.blocks[2].tells = [{lore: '7qd2', how: 'reveals'}]; });
+    edit('subject:low_crossing/ferryman', s => { s.note = 'He is the younger brother.'; });
+    edit('passage:low_crossing/notices', p => { p.blocks.push({when: {event: 'enter', to: 'landing'}, lines: [{text: 'The ferryman is Tam.'}]}); });
+    f.save('story:low_crossing/main', {title: 'The Low Crossing', note: 'It turns on who drowned.', passages: ['ferryman', 'dry_step', 'ledger', 'notices']}, f.inspect('story:low_crossing/main').revision);
+    // Open when it was written, secret since; and secret until it was removed, with a scene that still tells it.
+    const bell = f.save('lore:low_crossing/bell', {title: 'The bell', truth: 'The clapper is in the well.'});
+    f.save('lore:low_crossing/bell', {title: 'The bell', truth: 'The clapper is in the well.', secret: true}, bell.revision);
+    const mill = f.save('lore:low_crossing/mill_debt', {title: 'The debt', truth: 'The miller owed him.', secret: true, about: ['landing']});
+    f.save('lore:low_crossing/mill_debt', null, mill.revision);
+    f.save('passage:low_crossing/letter', {kind: 'book', title: 'A Letter', blocks: [{when: {event: 'read', to: 'inn'}, tells: [{lore: 'mill_debt', how: 'reveals'}], lines: [{text: 'You still owe me for the mill.'}]}]});
+    return {bell: bell.revision};
+}
+const SECRET = /7qd2|n9hx|x5mz|mill_debt|low_crossing.bell|The bell"|Tam must|Tam went|is Tam|Which of us came out|I said yes|oil in it|Room 3 is the landing|owe me|younger brother|who drowned|too quickly|sluice|clapper is/;
+
+test('without access a story is readable, and its secrets are only counted', t => {
+    const f = fixture(t); withSecrets(f);
+    const open = new OpenDocuments(f.store), read = ref => open.inspect(parseForgeRef(ref));
+    const listed = open.list({pack: 'low_crossing'});
+    const everything = JSON.stringify([listed, listed.map(d => read(d.document)), open.report('low_crossing')]);
+    assert.equal(everything.match(SECRET)?.[0], undefined);
+    assert.match(JSON.stringify(f.documents.list().map(d => f.inspect(d.document))), SECRET, 'a person still reads all of it');
+
+    const ferryman = read(F), [f1, f2, f3, f4] = ferryman.content.blocks;
+    assert.deepEqual(f1, sample.passages[0].blocks[0], 'an ordinary scene is untouched');
+    assert.deepEqual([f2.lines.map(l => l.text), f2.tells, f2.withheld], [['That is a right boot.', 'It would not fit me.'], [], undefined], 'nothing shows that this is a lie');
+    for (const b of [f3, f4]) assert.deepEqual([b.lines, b.tells, b.withheld], [[], [], true]);
+    assert.deepEqual([f3.if, f4.if], [[{fact: 'night'}], []]);
+    assert.deepEqual(ferryman.withheld, {secrets: 1, blocks: 2, notes: 2});
+    assert.deepEqual(read('subject:low_crossing/ferryman').withheld, {secrets: 1, blocks: 0, notes: 1});
+    assert.equal(read('subject:low_crossing/ferryman').content.voice, sample.subjects.ferryman.voice);
+    assert.equal(read('passage:low_crossing/notices').content.blocks[1].withheld, true, 'a line that repeats a secret needs no mark');
+    assert.equal(read('passage:low_crossing/letter').content.blocks[0].withheld, true, 'a mark for removed lore still counts');
+    assert.equal(read('lore:low_crossing/b4kt').content.truth, sample.lore.b4kt.truth);
+    assert.deepEqual([open.secretCount(), open.secretCount({pack: 'low_crossing', kind: 'lore'}), open.secretCount({kind: 'passage'})], [4, 4, 0]);
+    assert.ok(open.report('low_crossing').withheld > 0);
+});
+
+test('without access nothing can be found out by asking', t => {
+    const f = fixture(t), {bell} = withSecrets(f), open = new OpenDocuments(f.store), read = ref => open.inspect(parseForgeRef(ref));
+    const refusal = (kind, name, at = '') => { try { read(`${kind}:low_crossing/${name}${at}`); } catch (e) { return [e.code, e.message.replace(name, '*')]; } };
+    const unknown = refusal('lore', 'nothing_like_it');
+    assert.equal(unknown[0], 'FORBIDDEN');
+    for (const [name, at] of [['7qd2'], ['mill_debt'], ['bell'], ['bell', `@${bell}`]]) assert.deepEqual(refusal('lore', name, at), unknown, name);
+    // f3 had no mark in the first revision, so its lines would show there.
+    const first = f.inspect(F).history.at(-1).revision;
+    assert.throws(() => read(`${F}@${first}`), /older revision/);
+    assert.equal(read(`${F}@${f.inspect(F).head}`).withheld.blocks, 2);
+    for (const q of ['7qd2', 'is Tam', 'I said yes', 'owe me', 'too quickly', 'who drowned']) assert.deepEqual(open.list({q}), [], q);
+    assert.equal(open.list({q: 'right boot'}).length, 1);
+    assert.throws(() => open.save({}), /cannot be saved/);
+});
+
+test('over HTTP people read everything, and agents and passwordless access read it without the secrets', async t => {
     const f = fixture(t), sessions = new WorkspaceSessions(f.store, null);
     mkdirSync(join(f.root, 'out'));
     const server = createWorkspaceServer(f.store, {authenticated: true, assetOutDir: join(f.root, 'out'), localDev: {enabled: true, author: 'Local', role: 'author'}});
@@ -160,18 +216,32 @@ test('over HTTP documents open to people who signed in, and to nobody else', asy
     assert.equal((await act(reviewer, 'document.check'))[1].result.ok, false);
     assert.equal((await act(reviewer, 'document.save', {content: sample.lore['7qd2']}))[0], 403);
 
+    await act(author, 'document.save', {content: {...sample.passages[0], id: undefined}}, F);
+    await act(author, 'document.save', {content: sample.lore.b4kt}, 'lore:low_crossing/b4kt');
+    assert.ok((await call(author, `/api/domain/inspect?ref=${F}`))[1].applicableCommands.some(c => c.id === 'document.save'));
     const agent = {Authorization: `Bearer ${sessions.mintAgentToken({name: 'Agent', role: 'author'}).token}`};
     for (const [who, headers] of Object.entries({agent, passwordless: {}})) {
-        const answers = [await call(headers, inspect), await call(headers, query),
-            ...await Promise.all(['entity.inspect', 'document.check', 'document.save', 'document.remove'].map(c => act(headers, c, {content: sample.lore['7qd2']})))];
-        for (const [code, body] of answers) { assert.equal(code, 403, who); assert.ok(!JSON.stringify(body).includes('Tam')); }
-        const [, batch] = await call(headers, '/api/domain/batch', {steps: [{op: 'query', domain: 'documents'}, {op: 'inspect', ref: 'lore:low_crossing/7qd2'}], stopOnError: false});
-        assert.deepEqual(batch.steps.map(s => s.ok), [false, false], who);
+        const refused = [await call(headers, inspect), await act(headers, 'entity.inspect'), await act(headers, 'document.check')];
+        for (const ref of ['lore:low_crossing/7qd2', F]) for (const c of ['document.save', 'document.remove']) refused.push(await act(headers, c, {content: sample.lore['7qd2']}, ref));
+        for (const [code] of refused) assert.equal(code, 403, who);
+        const [, found] = await call(headers, query);
+        assert.deepEqual([found.selection, found.withheld], [['forge:lore/low_crossing/b4kt', 'forge:passage/low_crossing/ferryman'], 1], who);
+        const [code, passage] = await call(headers, `/api/domain/inspect?ref=${F}`);
+        assert.equal(code, 200);
+        assert.equal(passage.summary.content.blocks[0].lines[0].text, 'The ferry is not running.');
+        assert.deepEqual(passage.summary.withheld, {secrets: 1, blocks: 2, notes: 2});
+        assert.ok(!passage.applicableCommands.some(c => c.id === 'document.save'), 'it is not offered what it may not do');
+        const [, checked] = await act(headers, 'document.check', {}, 'pack:low_crossing');
+        assert.equal(checked.result.ok, false); assert.ok(checked.result.withheld > 0);
+        const [, batch] = await call(headers, '/api/domain/batch', {steps: [{op: 'query', domain: 'documents'}, {op: 'inspect', ref: 'lore:low_crossing/7qd2'}, {op: 'inspect', ref: F}], stopOnError: false});
+        assert.deepEqual(batch.steps.map(s => s.ok), [true, false, true], who);
+        for (const body of [found, passage, checked, batch]) assert.ok(!/is Tam|7qd2"|I said yes|Which of us|too quickly/.test(JSON.stringify(body).replaceAll('lore:low_crossing/7qd2', '')), who);
     }
     assert.equal(f.inspect('lore:low_crossing/7qd2').history.length, 1);
-    // Every signed-in client hears events. The next one after the save must be about something else.
+    // Every signed-in client hears events. None of what was done above may name a document.
     await act(author, 'directive.queue', {note: 'Read it'}, 'pack:low_crossing');
-    const heard = new TextDecoder().decode((await events.read()).value);
-    assert.match(heard, /directive:updated/); assert.ok(!heard.includes('7qd2'));
+    let heard = '';
+    while (!heard.includes('directive:updated')) heard += new TextDecoder().decode((await events.read()).value);
+    assert.ok(!/7qd2|b4kt|ferryman/.test(heard));
     await events.cancel();
 });

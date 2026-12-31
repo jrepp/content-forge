@@ -338,6 +338,12 @@ host/origin. Validation failures usually return 400 with `error`. A successful
 capture submission means the job started; poll until completion and inspect its
 evidence before claiming validation.
 
+### Read a story
+
+Agents can read stories, passages, subjects and lore, but not save them: `inspect passage:PACK/NAME`, `query documents --pack PACK` and
+`act document.check`. Secrets are left out, and `withheld` says how many. A block with `withheld: true` has lines you were not given.
+Do not guess at them; tell a writer if you need them. [The rules](documents-tables-and-writing.md#what-works-today) say what is missing and why.
+
 ## Review cohorts and design properties
 
 Large grading batches and rendered review cohorts serve different purposes.
