@@ -150,7 +150,9 @@ Use a separate terminal with the same environment once the server is ready. The 
 node scripts/e2-runtime.mjs client --restored
 ```
 
-From another terminal, run `node scripts/e2-runtime.mjs check-restored --restored` near spawn before editing the world. It compares the planned block IDs in nearby chunks with both RCON and Minosoft. It fails when no replacement mod blocks are nearby. A discrepancy after gameplay may be an intentional edit. Disconnect the client before running `node scripts/e2-runtime.mjs save-stop --restored`. With the server stopped, run `uv run --locked python scripts/e2-convert.py --audit-spawn` to check for missing chunks, coordinate changes and decreases in inhabited time after upgrade. A reset can indicate silent regeneration. Unchanged counters alone cannot prove preservation. Restart and repeat the client check.
+From another terminal, run `node scripts/e2-runtime.mjs check-restored --restored` near spawn before editing the world. It compares the planned block IDs in nearby chunks with both RCON and Minosoft. It fails when no replacement mod blocks are nearby. A discrepancy after gameplay may be an intentional edit. Disconnect the client before running `node scripts/e2-runtime.mjs save-stop --restored`. The server flushes its disposable copy and the launcher discards that copy after exit. No player progress, block edits or other gameplay changes carry into the next run.
+
+Each restored launch copies the server inputs and converted world into a unique private session directory. Filesystems with copy-on-write support can share unchanged data. Keep the original snapshot and the converted baseline outside all session directories. A forced process termination may leave a private session directory behind. It is never reused. Previously played worlds with a session lock or backup level file require a fresh conversion. Capture live evidence before stopping. Offline audits describe the converted baseline only.
 
 ### Verify a full migration
 
@@ -166,7 +168,7 @@ The rehearsal covered 327,001 chunks across 654 regions. Server checks matched 4
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.
 
-Names alone never grant access. The converter stages original authenticated UUIDs. A loopback offline account has a separate UUID. Verify ownership and back up the stopped private world before rehearsing an individual login with a copy of that profile. Never expose this preview as a public server.
+Names alone never grant access. The converter stages original authenticated UUIDs. A loopback offline account has a separate UUID. Verify ownership before staging a separate offline copy of an individual profile in the converted baseline before its first launch. Preserve the original UUID records. Never expose this preview as a public server.
 
 ## Ore processing in the 1.20.4 lab
 
