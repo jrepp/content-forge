@@ -1,5 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-// The rules a story has to obey, and a player small enough to try it with. Used by the prototype and its test.
+// The rules a story has to obey, and a player small enough to try it with. Used by the workspace and the prototype.
 export const LIMITS = {itemLines: 2, itemLine: 36, bookLine: 44, line: 60};
 export const FACTS = {carries: 'the player carries', suspects: 'the player has a hint of', knows: 'the player knows', night: 'it is night'};
 export const EVENTS = {talk: 'a player talks to', enter: 'a player enters', read: 'a player reads', take: 'a player picks up', light: 'a player lights'};

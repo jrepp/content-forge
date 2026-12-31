@@ -25,7 +25,7 @@ Usage:
   npm run forge -- parse <ref...>
   npm run forge -- inspect <ref> [--remote URL] [--token cf_...]
   npm run forge -- commands [--ref <ref>...] [--stdin] [--role author|reviewer]
-  npm run forge -- query <assets|cohorts|cohort-entries|directives|families|packs|actors|clips|world-biomes|world-scenes|world-gaps|corners|trajectory|enigmatica|jobs> [filters]
+  npm run forge -- query <assets|cohorts|cohort-entries|directives|families|packs|actors|clips|world-biomes|world-scenes|world-gaps|corners|documents|trajectory|enigmatica|jobs> [filters]
   npm run forge -- act <command-id> [--ref <ref>...] [--stdin] [--param key=value...] [--remote URL] [--token cf_...]
   npm run forge -- batch [--file playbook.json | --stdin] [--continue-on-error] [--remote URL] [--token cf_...]
 
@@ -52,6 +52,7 @@ Accepted ForgeRef shorthands & canonical URIs:
   forge:design/block:minecraft:crimson_nylium           | block:minecraft:crimson_nylium | minecraft:crimson_nylium
   forge:cohort/artwork-models-001                       | artwork-models-001 | /reviews/artwork-models-001.html
   forge:cohort/artwork-models-001#minecraft:bedrock     | artwork-models-001#minecraft:bedrock
+  forge:passage/seven_kettles/ferryman                  | passage:seven_kettles/ferryman (also story, subject, lore)
   forge:directive/dir-8f3a12                            | dir-8f3a12
   forge:family/ingots                                   | ingots | family:ingots
   forge:reference/enigmatica2/thermalexpansion          | e2:thermalexpansion`;

@@ -18,6 +18,10 @@ export const domainVisuals=Object.freeze({
     'world-biome':['leaf','M12 2l-7 9h3l-5 7h18l-5-7h3z M12 18v4'],
     'world-scene':['leaf','M2 20L10 6l5 9 3-5 5 10z M17 5a2 2 0 1 1 4 0 2 2 0 1 1-4 0'],
     corner:['leaf','M3 5l9 5 9-5v12l-9 5-9-5z M12 10v12 M3 17l9-5 9 5'],
+    story:['gold','M4 4h16 M4 9h10 M4 14h16 M4 19h10'],
+    passage:['gold','M5 2h10l4 4v16H5z M8 10h8 M8 14h8 M8 18h5'],
+    subject:['lilac','M3 5h18v14H3z M11 11a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M6 16h6 M15 10h3 M15 14h3'],
+    lore:['lilac','M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11 M9 20h6'],
     filter:['muted','M3 5h18 M6 12h12 M9 19h6'],
     status:['muted','M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0 M8 12l3 3 5-6'],
     palette:['lilac','M12 3a9 9 0 1 0 0 18c4 0-2-6 4-6h1c7 0 4-12-5-12z M7 11h1 M11 7h1 M16 9h1']

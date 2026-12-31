@@ -1,8 +1,10 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {existsSync, readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
 import {
     DOMAIN_SCHEMA_VERSION,
+    DOCUMENT_KINDS,
     ENTITY_TYPES,
     EVIDENCE_TIERS,
     FORGE_COMMANDS,
@@ -38,6 +40,7 @@ import {
     buildDynamicCohortSheet,
     inspectAssetCohortContext
 } from './cohort-reviews.mjs';
+import {DocumentStore, requirePerson} from './documents.mjs';
 import {multiModOverview} from './multi-mod.mjs';
 import {RuntimeController} from './runtimes.mjs';
 import {queryEnigmaticaMods, getEnigmaticaModDetail} from './enigmatica.mjs';
@@ -58,6 +61,15 @@ import {
     inspectAssetCornersSync,
     composeAndBuildAssetCorner
 } from './asset-corners.mjs';
+
+// Documents may hold secrets, so every way to them starts here.
+function documentsFor(ctx) {
+    requirePerson(ctx.actor);
+    return ctx.documents ??= new DocumentStore(ctx.store);
+}
+function requirePack(ctx, id) {
+    if (!discoverContentPacks(ctx.packConfig).some(p => p.id === id)) throw new Error(`Unknown content pack: ${id}`);
+}
 
 function withAnimationServices(ctx, run) {
     const drafts = ctx.drafts || new CharacterDrafts(ctx.store);
@@ -776,6 +788,17 @@ export async function inspectDomainEntity(rawRef, ctx) {
                 detail: d.clean ? '0 geometry, UV, harmony, or polish findings' : `${d.counts.bug} bug · ${d.counts['visual-bug']} visual-bug · ${d.counts.polish} polish`
             }
         };
+    } else if (DOCUMENT_KINDS.includes(ref.kind)) {
+        const documents = documentsFor(ctx);
+        const doc = documents.inspect(ref);
+        addRel('pack', `forge:pack/${ref.pack}`);
+        for (const [relation, target] of doc.links) addRel(relation, target);
+        const issues = documents.check(ref.pack).filter(i => i.document === doc.document);
+        summary = {...doc, issues};
+        ladderStates = {
+            'studio-preview': doc.removed ? {status: 'absent', detail: 'Removed'}
+                : {status: issues.length ? 'needs-work' : 'present', detail: issues[0]?.text || 'Nothing contradicts the rest of the story'}
+        };
     } else {
         summary = {ref: ref.uri};
     }
@@ -990,6 +1013,11 @@ export function queryDomainEntities(domainKind, filters = {}, ctx) {
             items: rows,
             summary: res.summary
         };
+    }
+    if (kind === 'documents') {
+        const items = documentsFor(ctx).list(filters);
+        const refs = items.map(d => parseForgeRef(d.document));
+        return {schema: 1, kind: 'document', total: items.length, selection: refs.map(r => r.uri), refs, items};
     }
     throw new Error(`Unsupported domain query kind: ${kind}`);
 }
@@ -1244,6 +1272,9 @@ export async function executeDomainCommand({command, selection = [], params = {}
                 scope = 'package';
                 target = `corner:${ref.cornerId}`;
                 returnUrl = `/#area=stack&sub=corners&q=${encodeURIComponent(ref.cornerId)}`;
+            } else if (DOCUMENT_KINDS.includes(ref.kind)) {
+                pack = ref.pack;
+                target = `${ref.kind}:${ref.id}`;
             }
             const noteText = String(params.note || '').trim() || `Action requested on ${ref.uri}`;
             const created = store.createDirective({
@@ -1634,9 +1665,26 @@ export async function executeDomainCommand({command, selection = [], params = {}
             producedRefs.push(parseForgeRef(c.uri));
         }
         resultPayload = audited;
+    } else if (command === 'document.check') {
+        const documents = documentsFor(ctx);
+        const wanted = new Set(refs.map(r => r.kind === 'pack' ? r.pack : `${r.kind}:${r.id}`));
+        const issues = [...new Set(refs.map(r => r.pack))].flatMap(pack => documents.check(pack)
+            .filter(i => wanted.has(pack) || wanted.has(i.document)));
+        resultPayload = {ok: !issues.length, issues};
+    } else if (command === 'document.save' || command === 'document.remove') {
+        const documents = documentsFor(ctx), ref = refs[0];
+        requirePack(ctx, ref.pack);
+        const removing = command === 'document.remove';
+        const content = removing ? null : typeof params.content === 'string' ? JSON.parse(params.content) : params.content;
+        if (!removing && !content) throw new Error('Content is required');
+        const saved = documents.save({ref, content, expectedRevision: params.expectedRevision || null,
+            requestId: params.requestId || randomUUID(), author: actor});
+        producedRefs.push(parseForgeRef(`forge:${ref.kind}/${ref.id}`));
+        resultPayload = {...saved, issues: documents.check(ref.pack).filter(i => i.document === saved.document)};
     }
 
-    if (events) {
+    // Everyone signed in hears events, agents too, and the name of a document can give a secret away.
+    if (events && !refs.some(r => DOCUMENT_KINDS.includes(r.kind))) {
         events.emit('domain:acted', {
             command,
             by: actor.name,

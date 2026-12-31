@@ -1,0 +1,177 @@
+// Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {randomUUID} from 'node:crypto';
+import {parseForgeRef} from '../scripts/domain.js';
+import {WorkspaceStore} from '../scripts/workspace/store.mjs';
+import {WorkspaceSessions} from '../scripts/workspace/sessions.mjs';
+import {DocumentStore} from '../scripts/workspace/documents.mjs';
+import {createWorkspaceServer} from '../scripts/workspace/server.mjs';
+
+const sample = JSON.parse(readFileSync(new URL('../docs/writing-journey/story.json', import.meta.url)));
+const writer = {id: randomUUID(), name: 'Writer', role: 'author'};
+
+function fixture(t) {
+    const root = mkdtempSync(join(tmpdir(), 'forge-documents-'));
+    mkdirSync(join(root, 'packs/low-crossing'), {recursive: true});
+    writeFileSync(join(root, 'packs/low-crossing/content-pack.json'), JSON.stringify({schema: 1, kind: 'mod', id: 'low_crossing', name: 'The Low Crossing',
+        namespaces: ['low_crossing'], resources: 'resources', sources: 'source', requests: 'requests'}));
+    let store = new WorkspaceStore({repoRoot: root}), documents = new DocumentStore(store);
+    t.after(() => { store.close(); rmSync(root, {recursive: true, force: true}); });
+    const save = (ref, content, expectedRevision = null, requestId = randomUUID(), author = writer) =>
+        documents.save({ref: parseForgeRef(ref), content, expectedRevision, requestId, author});
+    return {root, save, get store() { return store; }, get documents() { return documents; },
+        inspect: ref => documents.inspect(parseForgeRef(ref)),
+        reopen() { store.close(); store = new WorkspaceStore({repoRoot: root}); documents = new DocumentStore(store); },
+        fill() {
+            for (const [id, s] of Object.entries(sample.subjects)) save(`subject:low_crossing/${id}`, s);
+            for (const [id, l] of Object.entries(sample.lore)) save(`lore:low_crossing/${id}`, l);
+            for (const {id, ...p} of sample.passages) save(`passage:low_crossing/${id}`, p);
+            save('story:low_crossing/main', {title: sample.title, passages: sample.passages.map(p => p.id)});
+        }};
+}
+const F = 'passage:low_crossing/ferryman';
+const typed = (...blocks) => ({kind: 'script', title: 'The Ferryman', blocks: blocks.map(([id, text]) => ({...(id && {id}), when: {event: 'talk', to: 'ferryman'}, typed: text}))});
+const lines = doc => doc.content.blocks.map(b => b.lines.map(l => l.id));
+
+test('a story is stored, read back and checked as it was written', t => {
+    const f = fixture(t); f.fill(); f.reopen();
+    const story = f.documents.assemble('low_crossing');
+    assert.deepEqual(story.passages, sample.passages);
+    assert.deepEqual({...story.lore}, sample.lore);
+    assert.deepEqual({...story.subjects}, sample.subjects);
+    // Item texts belong to the tables, which come later, so what they hint at is missing here.
+    const issues = f.documents.check('low_crossing');
+    assert.ok(issues.some(i => i.document === 'lore:low_crossing/7qd2' && /can never find out/.test(i.text)));
+    assert.ok(issues.some(i => i.document === F && i.block === 'f4' && /can never be heard/.test(i.text)));
+    f.save('story:low_crossing/other', {title: 'Other', passages: ['nowhere']});
+    assert.ok(f.documents.check('low_crossing').some(i => i.document === 'story:low_crossing/other' && /"nowhere", which does not exist/.test(i.text)));
+    assert.ok(f.inspect('subject:low_crossing/ferryman').links.some(([how, uri]) => how === 'named-by' && uri === 'forge:lore/low_crossing/7qd2'));
+});
+
+test('history keeps every save, and a stale one never replaces the current text', t => {
+    const f = fixture(t), ref = 'lore:low_crossing/mill', lore = truth => ({title: 'The mill', truth});
+    const first = f.save(ref, lore('One.')), request = randomUUID();
+    const second = f.save(ref, lore('Two.'), first.revision, request);
+    assert.deepEqual(f.save(ref, lore('Two.'), first.revision, request), second, 'a repeated request has one effect');
+    assert.throws(() => f.save(ref, lore('Else.'), first.revision, request), /different content/);
+    assert.equal(f.save(ref, lore('Two.'), second.revision).status, 'unchanged');
+    const stale = f.save(ref, lore('Three.'), first.revision), blind = f.save(ref, lore('Four.'));
+    assert.deepEqual([stale.status, blind.status, stale.head], ['conflict', 'conflict', second.revision]);
+    f.reopen();
+    const doc = f.inspect(ref);
+    assert.equal(doc.content.truth, 'Two.');
+    assert.deepEqual(doc.history.map(h => [h.revision, Boolean(h.conflict)]), [[blind.revision, true], [stale.revision, true], [second.revision, false], [first.revision, false]]);
+    assert.equal(f.inspect(`${ref}@${stale.revision}`).content.truth, 'Three.');
+    const gone = f.save(ref, null, second.revision);
+    assert.equal(f.inspect(ref).removed, true);
+    assert.deepEqual(f.documents.list({pack: 'low_crossing'}), []);
+    f.save(ref, lore('Back.'), gone.revision);
+    assert.equal(f.inspect(ref).content.truth, 'Back.');
+    f.save(F, typed([null, 'One.']));
+    for (const sql of ["UPDATE document_revisions SET content = '{}'", 'DELETE FROM document_revisions', 'DELETE FROM document_lines'])
+        assert.throws(() => f.store.db.exec(sql), /immutable/);
+});
+
+test('a line keeps its ID however the script is typed', async t => {
+    const A = 'The Ferryman: The ferry is not running.', B = 'You did not see a boot, did you?', C = 'Small one.';
+    const cases = {
+        'nothing changes': [[['x', `${A}\n${B}\n${C}`]], r => r('a b c')],
+        'a line is edited': [[['x', `${A}\n${B}\nSmall ones.`]], r => r('a b c')],
+        'a line is added': [[['x', `${A}\nIt is late.\n${B}\n${C}`]], r => r('a new b c')],
+        'a line moves within a scene': [[['x', `The Ferryman: ${C}\nThe ferry is not running.\n${B}`]], r => r('c a b')],
+        'a line moves to a later scene': [[['x', `${A}\n${B}`], [null, `The Ferryman: ${C}`]], r => r('a b', 'c')],
+        'a line moves to an earlier scene': [[[null, `The Ferryman: ${C}`], ['x', `${A}\n${B}`]], r => r('c', 'a b')],
+        'a line is typed twice': [[['x', `${A}\n${B}\n${C}`], [null, `The Ferryman: ${C}`]], r => r('a b c', 'new')],
+    };
+    for (const [name, [blocks, expect]] of Object.entries(cases)) await t.test(name, t => {
+        const f = fixture(t);
+        f.save('subject:low_crossing/ferryman', sample.subjects.ferryman);
+        const first = f.save(F, typed([null, `${A}\n${B}\n${C}`])), [[a, b, c]] = lines(first), scene = first.content.blocks[0].id;
+        assert.equal(first.content.blocks[0].lines[2].by, 'ferryman');
+        const next = f.save(F, typed(...blocks.map(([id, text]) => [id && scene, text])), first.revision);
+        expect((...want) => assert.deepEqual(lines(next).map(ids => ids.map(id => ({[a]: 'a', [b]: 'b', [c]: 'c'})[id] ?? 'new').join(' ')), want));
+    });
+    await t.test('a line comes back after a save without it', t => {
+        const f = fixture(t), first = f.save(F, typed([null, `${B}\n${C}`])), scene = first.content.blocks[0].id;
+        const less = f.save(F, typed([scene, C]), first.revision);
+        assert.deepEqual(lines(f.save(F, typed([scene, `${B}\n${C}`]), less.revision)), lines(first));
+    });
+});
+
+test('an ID belongs to one document, even after its line is gone', t => {
+    const f = fixture(t), passage = id => ({kind: 'messages', title: 'Notices', blocks: [{when: {event: 'read', to: 'sign'}, lines: [{...(id && {id}), text: 'Closed.'}]}]});
+    const first = f.save('passage:low_crossing/one', passage('k3f9'));
+    f.save('passage:low_crossing/one', {kind: 'messages', title: 'Notices'}, first.revision);
+    assert.throws(() => f.save('passage:low_crossing/two', passage('k3f9')), /belongs to another document/);
+    assert.throws(() => f.inspect('passage:low_crossing/two'), /Unknown document/, 'a refused save leaves nothing behind');
+    const double = passage('aa11'); double.blocks.push(double.blocks[0]);
+    assert.throws(() => f.save('passage:low_crossing/two', double), /same ID/);
+});
+
+test('what does not fit is refused, not dropped', async t => {
+    const f = fixture(t), when = {event: 'talk', to: 'ferryman'}, script = block => ({kind: 'script', title: '', blocks: [block]});
+    const cases = {
+        'an unknown field': ['lore:low_crossing/a', {title: '', truth: '', hidden: true}, /lore\.hidden is not a known field/],
+        'an inherited name as a field': ['lore:low_crossing/a', {title: '', truth: '', constructor: 1}, /not a known field/],
+        'a missing field': ['lore:low_crossing/a', {title: ''}, /lore\.truth is missing/],
+        'an unknown event': [F, script({when: {event: 'sneeze', to: 'x'}, lines: []}), /event must be one of/],
+        'a condition without its lore': [F, script({when, if: [{fact: 'knows'}], lines: []}), /needs an "of"/],
+        'lines and typed text at once': [F, script({when, lines: [], typed: ''}), /either lines or typed/],
+        'two rows in one line': [F, script({when, lines: [{text: 'a\nb'}]}), /one row/],
+        'a typed line that is too long': [F, script({when, typed: 'a'.repeat(2001)}), /one row of at most 2000/],
+        'a revision as the target': [`lore:low_crossing/a@${'a'.repeat(64)}`, {title: '', truth: ''}, /not one of its revisions/],
+        'too much': ['story:low_crossing/a', {title: 'a', note: 'a'.repeat(1024 * 1024)}, /exceeds 1 MiB/],
+    };
+    for (const [name, [ref, content, want]] of Object.entries(cases)) await t.test(name, () => assert.throws(() => f.save(ref, content), want));
+    assert.throws(() => parseForgeRef('lore:low_crossing/../a'), /Expected forge:lore/);
+    f.save(F, script({when: {event: 'talk', to: 'constructor'}, lines: []}));
+    assert.ok(f.documents.check('low_crossing').some(i => /"constructor", which does not exist/.test(i.text)));
+});
+
+test('over HTTP documents open to people who signed in, and to nobody else', async t => {
+    const f = fixture(t), sessions = new WorkspaceSessions(f.store, null);
+    mkdirSync(join(f.root, 'out'));
+    const server = createWorkspaceServer(f.store, {authenticated: true, assetOutDir: join(f.root, 'out'), localDev: {enabled: true, author: 'Local', role: 'author'}});
+    await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+    t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await server.shutdown(); });
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const signIn = role => ({Cookie: `forge_login=${sessions.login(sessions.invite({name: role, role}).token).secret}`});
+    const author = signIn('author'), reviewer = signIn('reviewer');
+    const call = async (headers, path, body) => {
+        const res = await fetch(base + path, body ? {method: 'POST', headers: {...headers, Origin: base, 'Content-Type': 'application/json'}, body: JSON.stringify(body)} : {headers});
+        return [res.status, await res.json()];
+    };
+    const act = (headers, command, params = {}, ref = 'lore:low_crossing/7qd2') => call(headers, '/api/domain/act', {command, selection: [ref], params});
+
+    const stream = await fetch(`${base}/api/events`, {headers: author}), events = stream.body.getReader();
+    await events.read();
+    const [status, saved] = await act(author, 'document.save', {content: sample.lore['7qd2']});
+    assert.equal(status, 200);
+    assert.equal(saved.result.status, 'saved');
+    assert.ok(saved.result.issues.length);
+    assert.equal((await act(author, 'document.save', {content: sample.lore['7qd2']}, 'lore:nowhere/7qd2'))[0], 400);
+    const inspect = '/api/domain/inspect?ref=lore:low_crossing/7qd2', query = '/api/domain/query?domain=documents&pack=low_crossing';
+    assert.equal((await call(reviewer, inspect))[1].summary.content.truth, sample.lore['7qd2'].truth);
+    assert.deepEqual((await call(reviewer, query))[1].selection, ['forge:lore/low_crossing/7qd2']);
+    assert.equal((await act(reviewer, 'document.check'))[1].result.ok, false);
+    assert.equal((await act(reviewer, 'document.save', {content: sample.lore['7qd2']}))[0], 403);
+
+    const agent = {Authorization: `Bearer ${sessions.mintAgentToken({name: 'Agent', role: 'author'}).token}`};
+    for (const [who, headers] of Object.entries({agent, passwordless: {}})) {
+        const answers = [await call(headers, inspect), await call(headers, query),
+            ...await Promise.all(['entity.inspect', 'document.check', 'document.save', 'document.remove'].map(c => act(headers, c, {content: sample.lore['7qd2']})))];
+        for (const [code, body] of answers) { assert.equal(code, 403, who); assert.ok(!JSON.stringify(body).includes('Tam')); }
+        const [, batch] = await call(headers, '/api/domain/batch', {steps: [{op: 'query', domain: 'documents'}, {op: 'inspect', ref: 'lore:low_crossing/7qd2'}], stopOnError: false});
+        assert.deepEqual(batch.steps.map(s => s.ok), [false, false], who);
+    }
+    assert.equal(f.inspect('lore:low_crossing/7qd2').history.length, 1);
+    // Every signed-in client hears events. The next one after the save must be about something else.
+    await act(author, 'directive.queue', {note: 'Read it'}, 'pack:low_crossing');
+    const heard = new TextDecoder().decode((await events.read()).value);
+    assert.match(heard, /directive:updated/); assert.ok(!heard.includes('7qd2'));
+    await events.cancel();
+});

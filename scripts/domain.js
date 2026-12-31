@@ -3,6 +3,7 @@
 // Workspace Services (.mjs), Unified CLI (scripts/forge.mjs), and Browser UI (/platform.js).
 
 export const DOMAIN_SCHEMA_VERSION = 1;
+export const DOCUMENT_KINDS = Object.freeze(['story', 'passage', 'subject', 'lore']);
 
 export const ENTITY_TYPES = Object.freeze({
     pack: {
@@ -106,6 +107,30 @@ export const ENTITY_TYPES = Object.freeze({
         label: 'Asset Corner',
         uriExample: 'forge:corner/corner-foundry-smeltery',
         description: '4×3×4 L-shaped diorama combining co-located blocks, transition stairs/slabs, machines, lighting, and items for bug and polish evaluation.'
+    },
+    story: {
+        kind: 'story',
+        label: 'Story',
+        uriExample: 'forge:story/seven_kettles/low_crossing',
+        description: 'Ordered outline of passages.'
+    },
+    passage: {
+        kind: 'passage',
+        label: 'Passage',
+        uriExample: 'forge:passage/seven_kettles/ferryman',
+        description: 'Script, book or messages. Every line keeps its ID for good.'
+    },
+    subject: {
+        kind: 'subject',
+        label: 'Story Subject',
+        uriExample: 'forge:subject/seven_kettles/ferryman',
+        description: 'Named character, item, place, group or event that texts and lore refer to.'
+    },
+    lore: {
+        kind: 'lore',
+        label: 'Lore',
+        uriExample: 'forge:lore/seven_kettles/7qd2',
+        description: 'One thing that is true in the story, who knows it and whether players can find out.'
     }
 });
 
@@ -431,6 +456,20 @@ export function parseForgeRef(input, {defaultPack = 'core'} = {}) {
                 uri: `forge:corner/${cornerId}`
             };
         }
+        if (DOCUMENT_KINDS.includes(prefix)) {
+            const m = rest.match(/^([a-z][a-z0-9_]{0,63})\/([a-z0-9][a-z0-9_]{0,63})(?:@([a-f0-9]{64}))?$/);
+            if (!m) throw new Error(`Expected forge:${prefix}/<pack>/<name>: ${raw}`);
+            const [, pack, name, revision = null] = m;
+            return {
+                kind: prefix,
+                pack,
+                name,
+                revision,
+                id: `${pack}/${name}`,
+                label: `${ENTITY_TYPES[prefix].label} · ${name}${revision ? '@' + revision.slice(0, 8) : ''}`,
+                uri: `forge:${prefix}/${pack}/${name}${revision ? '@' + revision : ''}`
+            };
+        }
         throw new Error(`Unknown ForgeRef entity kind: ${prefix}`);
     }
 
@@ -478,6 +517,10 @@ export function parseForgeRef(input, {defaultPack = 'core'} = {}) {
     if (raw.startsWith('world:')) {
         const w = raw.slice(6) || 'enigmatica_2_179';
         return parseForgeRef(w.includes('/') ? `forge:world-scene/${w}` : `forge:world-scene/${w}/overview`);
+    }
+    const documentKind = DOCUMENT_KINDS.find(kind => raw.startsWith(kind + ':') && raw.includes('/'));
+    if (documentKind) {
+        return parseForgeRef(`forge:${documentKind}/${raw.slice(documentKind.length + 1)}`);
     }
     if (raw.startsWith('corner:')) {
         return parseForgeRef(`forge:corner/${raw.slice(7)}`);
@@ -1281,6 +1324,55 @@ export const FORGE_COMMANDS = Object.freeze([
                 options: [['false', 'All corners'], ['true', 'Corners with bugs or polish findings only']],
                 defaultValue: 'false'
             }
+        ]
+    },
+    {
+        id: 'document.check',
+        title: 'Check the Story',
+        shortLabel: 'Check',
+        category: 'writing',
+        kind: 'query',
+        minSelection: 1,
+        maxSelection: 64,
+        accepts: ['pack', ...DOCUMENT_KINDS],
+        requiredRole: 'reviewer',
+        evidenceTier: 'studio-preview',
+        description: 'List missing references, lore nobody can find out, lines nobody can hear and texts that are too long.',
+        params: []
+    },
+    {
+        id: 'document.save',
+        title: 'Save a Revision',
+        shortLabel: 'Save',
+        category: 'writing',
+        kind: 'command',
+        minSelection: 1,
+        maxSelection: 1,
+        accepts: DOCUMENT_KINDS,
+        requiredRole: 'author',
+        evidenceTier: 'design-guidance',
+        description: 'Save a document based on the revision it was opened at. A stale save is kept as a conflict.',
+        params: [
+            {name: 'content', label: 'Content (JSON)', type: 'textarea', placeholder: '{"title": "…"}', defaultValue: ''},
+            {name: 'expectedRevision', label: 'Based on revision (empty if new)', type: 'text', placeholder: '', defaultValue: ''},
+            {name: 'requestId', label: 'Request ID (repeat it to retry)', type: 'text', placeholder: '', defaultValue: ''}
+        ]
+    },
+    {
+        id: 'document.remove',
+        title: 'Remove a Document',
+        shortLabel: 'Remove',
+        category: 'writing',
+        kind: 'command',
+        minSelection: 1,
+        maxSelection: 1,
+        accepts: DOCUMENT_KINDS,
+        requiredRole: 'author',
+        evidenceTier: 'design-guidance',
+        description: 'Take a document out of the story. Its history stays, and saving it again brings it back.',
+        params: [
+            {name: 'expectedRevision', label: 'Based on revision', type: 'text', placeholder: '', defaultValue: ''},
+            {name: 'requestId', label: 'Request ID (repeat it to retry)', type: 'text', placeholder: '', defaultValue: ''}
         ]
     }
 ]);

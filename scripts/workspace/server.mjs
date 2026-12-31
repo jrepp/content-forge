@@ -1491,7 +1491,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 return send(result.status === 'conflict' ? 409 : 201, result);
             }
             send(404, {error: 'Not found'});
-        } catch (error) { send(400, {error: error.message}); }
+        } catch (error) { send(error.code === 'FORBIDDEN' ? 403 : 400, {error: error.message}); }
     });
     server.on('close', () => {events.closeAll();characters.close();registry?.close();audit?.close();for(const catalog of packCatalogs.values())catalog.close();});
     server.shutdown = async () => { events.closeAll(); captureController?.abort(); await activeCapture; await jobRunner.shutdown(); await runtimes?.close(); };

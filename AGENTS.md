@@ -26,6 +26,7 @@ Isomorphic domain kernel (`scripts/domain.js`) shared across CLI (`node scripts/
 - `cohort` / `cohort-entry` / `corner`: `artwork-models-001`, `artwork-models-001#minecraft:crimson_nylium`, `corner:corner-foundry-smeltery` · `family`: `family:ingots`
 - `actor` / `clip`: `actor:seven_kettles/glass_widow`, `clip:seven_kettles/glass_widow#animation.glass_widow.walk`
 - `world-scene` / `world-biome`: `world:enigmatica_2_179`, `scene:forge_machinery:foundry_outpost`, `biome:seven_kettles:desecrated_swamp`
+- `story` / `passage` / `subject` / `lore`: `passage:seven_kettles/ferryman` (signed-in people only, see [documents](docs/documents-tables-and-writing.md#what-works-today))
 - `directive`: `dir-<id>` · `stack-slot`: `slot:<id>` · `reference`: `e2:<mod>` · `runtime`: `minosoft` · `job`: `job:<uuid>`
 
 ## Guardrails
