@@ -35,7 +35,7 @@ final class Jetpack extends Item implements Equipment {
         if (ticks <= 0) {
             ItemStack fuel = player.getOffHandStack();
             if (!fuel.isOf(Items.COAL) && !fuel.isOf(Items.CHARCOAL)) {
-                if (player.age % 20 == 0) player.sendMessage(Text.literal("Jetpack empty • Hold coal or charcoal in your offhand"), true);
+                if (player.age % 20 == 0) player.sendMessage(Text.literal("Jetpack empty • Fill at a hydrogen tank or hold coal or charcoal offhand"), true);
                 return;
             }
             fuel.decrement(1);

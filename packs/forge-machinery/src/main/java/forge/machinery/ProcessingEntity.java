@@ -56,6 +56,13 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
     }
 
     // Fuel is consumed only on demand. All transfers happen on the server thread.
+    boolean receiveCharge() {
+        if (!cell || charge >= CAPACITY) return false;
+        charge++;
+        markDirty();
+        return true;
+    }
+
     private boolean supply() {
         if (!cell) return false;
         if (charge == 0) {

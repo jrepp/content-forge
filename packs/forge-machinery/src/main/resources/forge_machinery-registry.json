@@ -52,6 +52,13 @@
       "material": "metal_stone"
     },
     {
+      "id": "hydrogen_generator",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "liquid_tank",
       "kind": "cube",
       "baseBlock": null,

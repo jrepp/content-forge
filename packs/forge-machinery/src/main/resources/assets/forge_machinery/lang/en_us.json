@@ -1,4 +1,5 @@
 {
+  "block.forge_machinery.hydrogen_generator": "Hydrogen Generator",
   "block.forge_machinery.liquid_tank": "Liquid Tank",
   "block.forge_machinery.gas_tank": "Gas Tank",
   "block.forge_machinery.mechanical_pipe": "Mechanical Pipe",

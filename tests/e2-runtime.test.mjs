@@ -50,7 +50,7 @@ test('E2 tech recipes reach every registered output starting from vanilla ingred
         before=available.size;
         for(const {needs,result} of recipes)if(needs.every(satisfied))available.add(result);
     }while(before!==available.size);
-    assert.ok(required.size>=140);
+    assert.ok(required.size>=141);
     assert.deepEqual([...required].filter(id=>!available.has(id)),[]);
 });
 
@@ -58,7 +58,7 @@ test('liquid and gas blocks have separate recipes and preserve tank contents on 
     const root=mods.find(m=>m.id==='forge_machinery').resources;
     const data=join(root,'data/forge_machinery');
     const blocks=read(join(root,'forge_machinery-registry.json')).blocks;
-    for(const id of ['liquid_tank','gas_tank','mechanical_pipe','pressurized_tube']){
+    for(const id of ['liquid_tank','gas_tank','mechanical_pipe','pressurized_tube','hydrogen_generator']){
         assert.ok(blocks.some(b=>b.id===id));
         const recipe=read(join(data,'recipes',id+'.json'));
         assert.equal(recipe.result.item,'forge_machinery:'+id);
@@ -69,6 +69,18 @@ test('liquid and gas blocks have separate recipes and preserve tank contents on 
             assert.equal(copy.function,'minecraft:copy_nbt');
             assert.deepEqual(copy.ops.map(op=>op.target),['BlockEntityTag.Medium','BlockEntityTag.Volume']);
         }
+    }
+});
+
+test('foundry drops keep lava and the controller melt separate',()=>{
+    const root=mods.find(m=>m.id==='forge_smeltery').resources;
+    for(const [block,keys] of [['smeltery_controller',['Metal','Molten']],['seared_fuel_tank',['Lava']]]){
+        const drop=read(join(root,'data/forge_smeltery/loot_tables/blocks',block+'.json')).pools[0].entries[0];
+        assert.equal(drop.name,'forge_smeltery:'+block);
+        const [copy]=drop.functions;
+        assert.equal(copy.function,'minecraft:copy_nbt');
+        assert.equal(copy.source,'block_entity');
+        assert.deepEqual(copy.ops,keys.map(source=>({source,target:'BlockEntityTag.'+source,op:'replace'})));
     }
 });
 

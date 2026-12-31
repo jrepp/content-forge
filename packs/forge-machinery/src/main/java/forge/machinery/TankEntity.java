@@ -27,7 +27,8 @@ import net.minecraft.world.World;
 final class TankEntity extends BlockEntity {
     static BlockEntityType<TankEntity> TYPE;
     static Block smelter;
-    private static Block pipe, tube, separator;
+    private static Block pipe, tube, separator, generator;
+    private static final Identifier JETPACK = new Identifier("forge_utilities:jetpack");
     private static final int CAPACITY = 16000, INGOT = 144, BUCKET = 1000, MAX_PIPES = 64;
     private enum Medium {
         WATER(false, Items.WATER_BUCKET), LAVA(false, Items.LAVA_BUCKET),
@@ -48,6 +49,7 @@ final class TankEntity extends BlockEntity {
     static void register(Map<String, Block> blocks) {
         smelter = blocks.get("alloy_smelter");
         separator = blocks.get("electrolytic_separator");
+        generator = blocks.get("hydrogen_generator");
         pipe = blocks.get("mechanical_pipe");
         tube = blocks.get("pressurized_tube");
         TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("forge_machinery:tank"),
@@ -98,6 +100,17 @@ final class TankEntity extends BlockEntity {
 
     void interact(PlayerEntity player, Hand hand) {
         ItemStack held = player.getStackInHand(hand);
+        if (stored == Medium.HYDROGEN && JETPACK.equals(Registries.ITEM.getId(held.getItem()))) {
+            // Same per-stack fuel ledger as the utility pack. No dependency on its Java classes.
+            int left = Math.max(0, held.getOrCreateNbt().getInt("ThrustTicks"));
+            int ticks = Math.min(amount / 10, 200 - left);
+            if (ticks > 0) {
+                held.getOrCreateNbt().putInt("ThrustTicks", left + ticks);
+                remove(10 * ticks);
+            }
+            player.sendMessage(Text.literal("Jetpack • " + Math.min(200, left + ticks) + " / 200 thrust ticks"), true);
+            return;
+        }
         Medium incoming = held.isOf(Items.WATER_BUCKET) ? Medium.WATER : held.isOf(Items.LAVA_BUCKET) ? Medium.LAVA : null;
         if (incoming != null && accepts(incoming, BUCKET)) {
             add(incoming, BUCKET);
@@ -133,6 +146,8 @@ final class TankEntity extends BlockEntity {
         for (Direction face : Direction.values()) {
             if (route(world, pos.offset(face), gas ? tube : pipe, target -> {
                 if (target.equals(pos)) return false;
+                if (stored == Medium.HYDROGEN && amount >= 400 && world.getBlockState(target).isOf(generator))
+                    return generate(world, target);
                 if (stored == Medium.WATER && amount >= 100 && world.getBlockState(target).isOf(separator))
                     return separate(world, target);
                 if (!(world.getBlockEntity(target) instanceof TankEntity tank) || world.isReceivingRedstonePower(target)) return false;
@@ -144,6 +159,22 @@ final class TankEntity extends BlockEntity {
                 return true;
             })) return;
         }
+    }
+
+    // Two electrolysis cycles produce one charge, so a closed loop always loses energy.
+    private boolean generate(World world, BlockPos machine) {
+        if (!(world.getBlockEntity(machine.down()) instanceof ProcessingEntity cell)) return false;
+        for (Direction face : Direction.values()) {
+            BlockPos source = find(world, machine.offset(face), tube, p ->
+                world.getBlockEntity(p) instanceof TankEntity tank && tank.stored == Medium.OXYGEN
+                    && tank.amount >= 200 && !world.isReceivingRedstonePower(p));
+            if (source == null) continue;
+            if (!(world.getBlockEntity(source) instanceof TankEntity oxygen) || !cell.receiveCharge()) return false;
+            oxygen.remove(200);
+            remove(400);
+            return true;
+        }
+        return false;
     }
 
     private boolean separate(World world, BlockPos machine) {

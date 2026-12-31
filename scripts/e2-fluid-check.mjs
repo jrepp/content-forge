@@ -36,6 +36,17 @@ export async function fluidCheck(boot,run,waitFor){
     await waitFor(check(water,liquid,'',0));
     await run(check(hydrogen,gas,'hydrogen',2000),check(oxygen,gas,'oxygen',1000),
         check('12 270 8',gas,'oxygen',16000),charge(10));
+    // The generator must not debit either tank without oxygen and free charge capacity.
+    const fuel='3 275 6',air='7 275 6',cell='5 274 6';
+    const state=n=>'execute if block '+cell+' '+ns+'flux_cell{Charge:'+n+'}';
+    await run('setblock '+cell+' '+ns+'flux_cell{Charge:319}',
+        'setblock 5 275 6 '+ns+'hydrogen_generator','setblock 4 275 6 '+tube,'setblock 6 275 6 '+tube,
+        'setblock '+fuel+' '+gas+content('hydrogen',800),'setblock 2 275 6 redstone_block');
+    await sleep(1100);
+    await run(state(319),check(fuel,gas,'hydrogen',800),'setblock '+air+' '+gas+content('oxygen',400));
+    await waitFor(state(320));
+    await sleep(1100);
+    await run(state(320),check(fuel,gas,'hydrogen',400),check(air,gas,'oxygen',200));
     // Ask Minecraft to evaluate the actual harvest tables, including the block entity payload.
     await run('setblock 14 270 14 barrel',
         'loot insert 14 270 14 mine '+hydrogen+' minecraft:iron_pickaxe',

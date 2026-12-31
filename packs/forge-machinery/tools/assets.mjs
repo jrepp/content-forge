@@ -500,7 +500,7 @@ function generateItems() {
 
 function generateFluidBlocks() {
     for (const [name,gas,tank] of [
-        ['liquid_tank',false,true], ['gas_tank',true,true],
+        ['hydrogen_generator',true,false], ['liquid_tank',false,true], ['gas_tank',true,true],
         ['mechanical_pipe',false,false], ['pressurized_tube',true,false]
     ]) {
         const base=gas?[105,65,30]:[16,64,83];
@@ -511,7 +511,23 @@ function generateFluidBlocks() {
         c.rect(1,1,14,14,STEEL_DARK);
         c.rect(1,1,14,1,STEEL_LIGHT);
         c.rect(1,2,1,12,STEEL_MID);
-        if(tank){
+        if(name==='hydrogen_generator'){
+            // Paired pressure rails around a copper induction coil.
+            for(const x of [2,11]){
+                c.rect(x,3,3,10,STEEL_EDGE);
+                c.rect(x+1,4,1,8,stripe);
+                c.rect(x+1,4,1,2,light);
+            }
+            c.rect(5,2,6,12,STEEL_EDGE);
+            for(const y of [3,6,9,12]){
+                c.rect(5,y,6,2,COPPER_DARK);
+                c.rect(5,y,5,1,COPPER_MID);
+                c.rect(6,y,2,1,COPPER_LIGHT);
+            }
+            c.rect(6,5,4,6,STEEL_EDGE);
+            for(const [x,y] of [[8,5],[7,6],[6,7],[7,7],[8,7],[8,8],[7,9]])
+                c.put(x,y,[106,240,246]);
+        }else if(tank){
             c.rect(3,2,10,12,STEEL_EDGE);
             c.rect(4,3,8,10,base);
             c.rect(4,3,1,9,stripe);
@@ -561,6 +577,7 @@ function generateFluidBlocks() {
 
 function generateLang() {
     writeJson('lang/en_us.json', {
+        [`block.${NS}.hydrogen_generator`]: 'Hydrogen Generator',
         [`block.${NS}.liquid_tank`]: 'Liquid Tank',
         [`block.${NS}.gas_tank`]: 'Gas Tank',
         [`block.${NS}.mechanical_pipe`]: 'Mechanical Pipe',

@@ -34,7 +34,7 @@ import net.minecraft.util.Identifier;
 import net.minecraft.util.math.Direction;
 
 public final class ForgeSmelteryMod implements ModInitializer {
-    private static final class MachineFacingBlock extends HorizontalFacingBlock {
+    static class MachineFacingBlock extends HorizontalFacingBlock {
         static final MapCodec<MachineFacingBlock> CODEC = Codec.BOOL.fieldOf("luminous")
             .xmap(l -> new MachineFacingBlock(l, false), b -> b.getDefaultState().getLuminance() > 0);
 
@@ -84,7 +84,13 @@ public final class ForgeSmelteryMod implements ModInitializer {
                     AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
                         .luminance(state -> b.luminous ? 12 : 0);
                     Block block;
-                    if ("slab".equals(b.kind)) {
+                    if ("smeltery_controller".equals(b.id)) {
+                        block = new Foundry.Controller();
+                    } else if ("seared_fuel_tank".equals(b.id)) {
+                        block = new Foundry.FuelTank(settings);
+                    } else if ("seared_faucet".equals(b.id)) {
+                        block = new Foundry.Faucet();
+                    } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
                         Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
@@ -112,6 +118,7 @@ public final class ForgeSmelteryMod implements ModInitializer {
             throw new IllegalStateException("Failed to initialize forge_smeltery registry", e);
         }
 
+        Foundry.register(registeredBlocks);
         Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_smeltery", "casting_basin")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)
         );
