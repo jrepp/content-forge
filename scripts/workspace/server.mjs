@@ -23,7 +23,7 @@ import {createServer} from 'node:http';
 import {readFileSync,existsSync,mkdirSync,writeFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {MAX_SOURCE_BYTES} from './store.mjs';
-import {WorkspaceSessions} from './sessions.mjs';
+import {WorkspaceSessions, requirePerson} from './sessions.mjs';
 import {sha256, containedPath} from '../asset-files.mjs';
 import {captureCandidate} from './minosoft.mjs';
 import {constructionDashboard,constructionReport} from './construction.mjs';
@@ -376,6 +376,8 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 }
                 if(req.method==='POST'){
                     if(actor.role!=='author')return send(403,{error:'Author access is required'});
+                    // Otherwise an agent could invite a person and sign in as one.
+                    if(actor.kind!=='local'||path!=='/api/invitations/agent-token')requirePerson(actor,'Managing access');
                     const body=await readJSON();
                     if(path==='/api/invitations'){
                         return send(201,sessions.invite({name:body.name,role:body.role||'reviewer',expiresInMinutes:body.expiresInMinutes??120}));

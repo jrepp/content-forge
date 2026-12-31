@@ -237,7 +237,8 @@ For a static item candidate:
 3. Have an eligible reviewer record findings against the exact candidate snapshot
    and sheet hash. Approval requires the current family revision and matching
    consumer evidence for every family member. An export author cannot review
-   their own export through this workflow.
+   their own export through this workflow. Only a person who signed in with an
+   invitation can approve; agents and passwordless access may record the other decisions.
 4. Select 1–12 current approved candidates, one per family, to build the ZIP.
    Their profiles must agree, output ownership must not overlap, and dependencies
    and evidence must remain intact.
@@ -269,7 +270,7 @@ These local endpoints are implemented in
 | Method and route | Purpose / input |
 | --- | --- |
 | `GET /api/identity` | Current person, authentication requirement, pinned editor ID. |
-| `POST /api/invitations/agent-token` | Author-only: mint a revocable CLI/HTTP `Bearer` token (`name`, `role`, `expiresInHours`). |
+| `POST /api/invitations/agent-token` | For a signed-in author or passwordless local access, not for agents: mint a revocable CLI/HTTP `Bearer` token (`name`, `role`, `expiresInHours`). |
 | `POST /api/logout` | Send `{}`; clears the client cookie. |
 | `GET /api/events` | Real-time Server-Sent Events (`text/event-stream`) for job progress and multi-user invalidations (`job:updated`, `directive:updated`, `design:updated`, `catalog:updated`, `family:updated`, `registry:updated`, `audit:updated`). |
 | `GET /api/assets` | Full asset query; CLI filter names as query parameters, repeated `tag`/`property` supported. |

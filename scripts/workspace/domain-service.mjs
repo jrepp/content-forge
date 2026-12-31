@@ -40,7 +40,8 @@ import {
     buildDynamicCohortSheet,
     inspectAssetCohortContext
 } from './cohort-reviews.mjs';
-import {DocumentStore, requirePerson} from './documents.mjs';
+import {DocumentStore} from './documents.mjs';
+import {requirePerson} from './sessions.mjs';
 import {multiModOverview} from './multi-mod.mjs';
 import {RuntimeController} from './runtimes.mjs';
 import {queryEnigmaticaMods, getEnigmaticaModDetail} from './enigmatica.mjs';
@@ -64,7 +65,7 @@ import {
 
 // Documents may hold secrets, so every way to them starts here.
 function documentsFor(ctx) {
-    requirePerson(ctx.actor);
+    requirePerson(ctx.actor, 'Opening documents');
     return ctx.documents ??= new DocumentStore(ctx.store);
 }
 function requirePack(ctx, id) {

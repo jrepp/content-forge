@@ -150,12 +150,11 @@ Content Forge does not call a model itself; agents connect as they do now.
 
 ### Enforcement
 
-- `workspace_people` gains `kind`: `person` or `agent`. Tokens minted for agents
+- `workspace_people` has a `kind`: `person`, `agent` or `local`. Tokens minted for agents
   set `agent`; existing `agent-…` IDs are migrated.
 - `document.save` and `suggestion.decide` need a signed-in `person`. The server checks
   this, not the page.
-- Release approval should need a `person` too. Today a token with the reviewer role is
-  enough.
+- Approving a candidate needs a `person` too.
 - Passwordless local access cannot tell a person from a program on the same
   computer, so these two commands do not accept it. Writers sign in with an invitation.
 - A secret is withheld by the server from agents and from people without access: the entry,
@@ -205,8 +204,11 @@ holds the rules, which the prototype shares. Use `inspect`, `query documents`, a
 Missing so far: tables, and so the items' texts and what they tell; `cast`; reference passages; vocabularies, for which the
 prototype's events and facts stand in; publishing; and suggestions.
 
-An agent whose token has the author role can still invite a person and sign in as one. The
-`person` and `agent` accounts have to close that.
+Accounts are a `person`, an `agent`, or `local` for passwordless access, set when they are made. Over HTTP only a person may
+invite, renew or revoke, or approve a candidate for a pack; `local` may still make tokens for agents. Older approvals by
+agents or passwordless access no longer count, so those candidates need a new one.
+This holds against tokens, not against a program with a shell on the same computer, which can run
+`workspace.mjs invite` or read the database. Run agents you do not trust elsewhere or as another user.
 
 ## Order of work
 

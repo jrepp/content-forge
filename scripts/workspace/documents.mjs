@@ -9,12 +9,6 @@ export const MAX_DOCUMENT_BYTES = 1024 * 1024;
 const requireValue = (ok, message) => { if (!ok) throw new Error(message); };
 const hash = value => sha256(Buffer.from(JSON.stringify(value)));
 
-// An agent's token and passwordless local access both look like an author, so the ID has to tell them apart.
-export function requirePerson(actor) {
-    if (actor?.id && !/^(agent|local-dev)-/.test(actor.id)) return;
-    throw Object.assign(new Error('Documents are open to people who signed in with an invitation, not to agents or passwordless access'), {code: 'FORBIDDEN'});
-}
-
 // ---- What each kind may hold. An unknown field is an error, because dropping it would lose somebody's work.
 const text = (max, min = 0) => (v, at) => requireValue(typeof v === 'string' && v.length >= min && v.length <= max, `${at} must be ${min}–${max} characters of text`);
 const match = (pattern, what) => (v, at) => requireValue(typeof v === 'string' && pattern.test(v), `${at} must be ${what}`);
