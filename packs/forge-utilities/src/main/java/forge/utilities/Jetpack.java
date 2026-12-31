@@ -32,6 +32,14 @@ final class Jetpack extends Item implements Equipment {
         ItemStack pack = player.getEquippedStack(EquipmentSlot.CHEST);
         if (!(pack.getItem() instanceof Jetpack)) return;
         int ticks = pack.hasNbt() ? Math.min(BURN_TICKS, pack.getNbt().getInt(FUEL)) : 0;
+        if (ticks <= 0 && pack.hasNbt()) {
+            // Legacy packs hold mB. Refill one burn at a time and retain fractional fuel.
+            int reserve = pack.getNbt().getInt("RecoveredHydrogen");
+            if (reserve >= 10 && reserve <= 1_000_000) {
+                ticks = Math.min(BURN_TICKS, reserve / 10);
+                pack.getNbt().putInt("RecoveredHydrogen", reserve - ticks * 10);
+            }
+        }
         if (ticks <= 0) {
             ItemStack fuel = player.getOffHandStack();
             if (!fuel.isOf(Items.COAL) && !fuel.isOf(Items.CHARCOAL)) {

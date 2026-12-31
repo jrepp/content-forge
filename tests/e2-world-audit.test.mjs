@@ -164,11 +164,94 @@ fluid={'tier':1,'fluidTank':{'Amount':27000,'FluidName':'water'}}
 assert convert(gas,'forge_machinery:gas_tank',counts)==dict(Medium='hydrogen',Volume=250000,Capacity=256000)
 assert convert(fluid,'forge_machinery:liquid_tank',counts)==dict(Medium='water',Volume=27000,Capacity=32000)
 fluid['fluidTank']['FluidName']='hydrogen'
+assert convert(fluid,'forge_machinery:liquid_tank',counts)['Medium']=='liquid_hydrogen'
+fluid['fluidTank']['FluidName']='unsupported'
 assert convert(fluid,'forge_machinery:liquid_tank',counts) is None
 gas['gasTank']['stored']['amount']=256001
 assert convert(gas,'forge_machinery:gas_tank',counts) is None
 assert counts['quarantinedTankContents']==2
 assert counts['millibuckets:hydrogen']==250000
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
+test('recovery keeps identities, claims and disk balances separate from the offline player',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import json, runpy, tempfile, uuid, nbtlib as n
+from pathlib import Path
+from collections import Counter
+d=runpy.run_path('scripts/e2-convert.py')
+m=d['migration']
+def stack(item,slot):
+    return n.Compound({'id':n.String(item),'Slot':n.Byte(slot),'Count':n.Byte(1)})
+def signed(value):
+    return n.Long((value+2**63)%2**64-2**63)
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    src=root/'source'
+    stage=root/'preview'
+    for folder in ('playerdata','betterquesting','data/ftb_lib/players','data/ftb_lib/teams/claimedchunks','DIM7/region'):
+        (src/folder).mkdir(parents=True)
+    (src/'DIM7/region/r.0.0.mca').touch()
+    assert list(m['dimensions'](src,stage))[-1][1]==stage/'dimensions/artemis/twilight_forest'
+    assert (stage/'datapacks/artemis_recovery/data/artemis/dimension/twilight_forest.json').is_file()
+    u=uuid.uuid4()
+    original=src/'playerdata'/(str(u)+'.dat')
+    jet=stack('mekanism:armoredjetpack',3)
+    jet['tag']=n.Compound({'mekData':n.Compound({'stored':n.Compound({'amount':n.Int(1234),'gasName':n.String('hydrogen')})})})
+    n.File({'UUIDMost':signed(u.int>>64),'UUIDLeast':signed(u.int),'DataVersion':n.Int(1343),'Dimension':n.Int(0),
+            'Inventory':n.List([jet,stack('unknown:machine',7)]),'XpLevel':n.Int(21),'XpTotal':n.Int(500),'Pos':n.List([n.Double(1)]*3)}).save(original,gzipped=True)
+    db={'questDatabase:9':{'0:10':{'questID:3':3,'properties:10':{'betterquesting:10':{'name:8':'First steps'}}}}}
+    member={'uuid:8':str(u),'timestamp:4':1600000000000,'claimed:1':0}
+    progress={'questProgress:9':{'0:10':{'questID:3':3,'completed:9':{'0:10':member}}}}
+    for name,data in [('QuestDatabase',db),('QuestProgress',progress)]:
+        (src/'betterquesting'/(name+'.json')).write_text(json.dumps(data))
+    stats=m['migrate_profiles'](src,stage,d['clean_stack'])
+    assert stats['players']==1 and stats['importedStacks']==1 and stats['quarantinedStacks']==1
+    assert stats['jetpackHydrogen']==1234 and stats['unclaimedQuests']==1
+    assert (stage/'recovery/playerdata'/original.name).read_bytes()==original.read_bytes()
+    actual=n.load(stage/'playerdata'/original.name)
+    assert actual['Inventory'][0]['Slot']==3 and actual['Inventory'][0]['tag']['RecoveredHydrogen']==1234
+    assert json.loads((stage/'advancements'/(str(u)+'.json')).read_text())['artemis:quests/q_3']['done']
+    ftb=src/'data/ftb_lib'
+    n.File({'UUID':n.String(u.hex),'TeamID':n.String('first')}).save(ftb/'players/p.dat',gzipped=True)
+    n.File({'ID':n.String('first')}).save(ftb/'teams/first.dat',gzipped=True)
+    for name in ['first','stale']:
+        n.File({'ClaimedChunks':n.Compound({'0':n.List([n.Compound({'x':n.Int(-1),'z':n.Int(2)})])})}).save(
+            ftb/'teams/claimedchunks'/(name+'.dat'),gzipped=True)
+    claims=m['migrate_claims'](src,stage)
+    assert claims['uniqueClaims']==1 and claims['memberships']==1 and claims['records']==2
+    assert json.loads((stage/'recovery/claims-overworld.json').read_text())[0]['members']==[str(u)]
+    (root/'usernamecache.json').write_text(json.dumps({str(u):'OldName'}))
+    (root/'login-evidence.txt').write_text(f'UUID of player NewName is {u}'+chr(10))
+    audit=m['audit_profiles'](src,stage,root)
+    assert audit==dict(profiles=1,sharedNames=0,named=1,logEvidence=1,multipleNames=1,imported=1,archived=1)
+    file=root/'profile-audit'/(str(u)+'.json')
+    row=json.loads(file.read_text())
+    assert row['names']=={'NewName':['server log'],'OldName':['usernamecache.json']}
+    assert row['chunks']==1 and len(row['quests'])==1 and file.stat().st_mode & 0o077==0
+def potential(name):
+    return n.Compound({'Entity':n.Compound({'id':n.String(name)})})
+missing=potential('unknown:mob')
+native=potential('minecraft:skeleton')
+for choices in ([missing],[missing,native]):
+    tile=n.Compound({'SpawnData':missing['Entity'],'SpawnPotentials':n.List(choices),'SpawnCount':n.Short(4)})
+    m['filter_spawns'](tile,Counter())
+    assert 'SpawnData' not in tile
+    if len(choices)==1:
+        assert tile['SpawnCount']==0 and 'SpawnPotentials' not in tile
+    else:
+        assert tile['SpawnCount']==4 and list(tile['SpawnPotentials'])==[native]
+tag={'it':1,'ic':100,'#0':{'Cnt':100,'id':'minecraft:stone'},'@0':100,'#1':{'Cnt':50},'@1':50}
+drive={'inv':{'item0':{'id':'cell','tag':tag}}}
+counts=Counter()
+assert len(m['drive_slots'](drive,counts))==1 and counts['diskItems']==100
+tag['ic']=101
+try:
+    m['drive_slots'](drive,Counter())
+    raise AssertionError('Corrupt drive accepted')
+except ValueError:
+    pass
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });

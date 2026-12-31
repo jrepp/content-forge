@@ -26,6 +26,8 @@ final class RecoveryBlocks {
     static void configure() {
         String root = System.getenv("CONTENT_FORGE_RECOVERY");
         if (root == null || root.isBlank()) return;
+        RecoveredClaims.configure(Path.of(root));
+        RecoveredDrives.configure();
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) ->
             pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos()));
@@ -36,6 +38,9 @@ final class RecoveryBlocks {
             if (world.getRegistryKey().equals(World.OVERWORLD)) dimension = "";
             else if (world.getRegistryKey().equals(World.NETHER)) dimension = "DIM-1";
             else if (world.getRegistryKey().equals(World.END)) dimension = "DIM1";
+            else if (world.getRegistryKey().getValue().getNamespace().equals("artemis")
+                    && world.getRegistryKey().getValue().getPath().matches("[a-z0-9_]+"))
+                dimension = "dimensions/artemis/" + world.getRegistryKey().getValue().getPath();
             else return;
             Path folder = Path.of(root, dimension, "replacements");
             for (var chunk : chunks) {
@@ -53,7 +58,7 @@ final class RecoveryBlocks {
                 var pos = new BlockPos(row.get(0).getAsInt(), row.get(1).getAsInt(), row.get(2).getAsInt());
                 var id = new Identifier(row.get(3).getAsString());
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255
-                        || !(id.toString().equals("minecraft:light") || Set.of("forge_smeltery",
+                        || !(Set.of("minecraft:light", "minecraft:bee_nest").contains(id.toString()) || Set.of("forge_smeltery",
                             "forge_agrarian", "forge_machinery", "forge_logistics").contains(id.getNamespace())))
                     throw new IllegalArgumentException("Invalid recovery entry");
                 // Keep the plan through restarts. Never overwrite a revised or mined block.

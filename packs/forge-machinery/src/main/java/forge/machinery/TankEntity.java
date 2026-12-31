@@ -33,7 +33,12 @@ final class TankEntity extends BlockEntity {
     private enum Medium {
         WATER(false, Items.WATER_BUCKET), LAVA(false, Items.LAVA_BUCKET),
         MOLTEN_IRON(false, Items.IRON_INGOT), MOLTEN_COPPER(false, Items.COPPER_INGOT),
-        HYDROGEN(true, null), OXYGEN(true, null);
+        HYDROGEN(true, null), OXYGEN(true, null), TRITIUM(true, null), DEUTERIUM(true, null), LITHIUM(true, null),
+        LIQUID_HYDROGEN(false, null), SEED_OIL(false, null), OIL(false, null),
+        APPLE_BRANDY(false, null), CHERRY_BRANDY(false, null), HEAVYWATER(false, null),
+        SEWAGE(false, null), BLOOD(false, null), MANYULLYN(false, null), STONE(false, null),
+        XPJUICE(false, null), GLOWSTONE(false, null), STEEL(false, null), SAND(false, null),
+        MANA_FLUID(false, null);
 
         final boolean gas;
         final Item container;

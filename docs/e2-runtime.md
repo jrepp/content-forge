@@ -140,6 +140,7 @@ for action in prepare compose pair resolve; do
     node scripts/e2-runtime.mjs "$action" --restored || exit 1
 done
 uv run --locked python scripts/e2-convert.py --preview
+node scripts/e2-runtime.mjs upgrade --restored
 node scripts/e2-runtime.mjs server --restored
 ```
 
@@ -151,9 +152,21 @@ node scripts/e2-runtime.mjs client --restored
 
 From another terminal, run `node scripts/e2-runtime.mjs check-restored --restored` near spawn before editing the world. It compares the planned block IDs in nearby chunks with both RCON and Minosoft. It fails when no replacement mod blocks are nearby. A discrepancy after gameplay may be an intentional edit. Disconnect the client before running `node scripts/e2-runtime.mjs save-stop --restored`. With the server stopped, run `uv run --locked python scripts/e2-convert.py --audit-spawn` to check for missing chunks, coordinate changes and decreases in inhabited time after upgrade. A reset can indicate silent regeneration. Unchanged counters alone cannot prove preservation. Restart and repeat the client check.
 
-The preview builds a fresh copy only. For a faster rehearsal add `--spawn-only` to the conversion command. The full preview covers the Overworld, Nether and End. New terrain uses the default generator. Vanilla upgrades numeric sections on load. For selected mod cells the converter reserves structure voids and records exact positions in private per-chunk plans. The restored server fills only reserved positions using default replacement states. No legacy code runs. The gallery and machine fixture commands are disabled for this profile.
+### Verify a full migration
 
-The private three-dimension rehearsal converted 227,456 chunks in 455 regions and planned 3,004 mod placements across 25 replacement IDs. The spawn check matched 395 placements across 13 IDs before and after restart. The client check covers block identity. The server also checks planned tank medium, volume and capacity near the player. In a separate server check, all 18 supported tank contents matched, including hydrogen, oxygen, water, lava and molten iron. A further 22 filled tanks contain unsupported media or volumes. These remain available only in the source copy. Machine networks, inventories, orientation, fuel, other dimensions, quest progress and returning player identities still need migration and verification. The conversion report separately counts visual proxies, omitted entities and unsupported stacks encountered in retained containers. Omitted data remains in the source copy. Do not promote this preview to production.
+The preview requires a fresh destination. For a faster Overworld rehearsal use `--spawn-only` with `--preview` and skip the offline upgrade and full migration checks. Keep the original snapshot immutable and use a new private directory for retries.
+
+The full preview covers nine dimension trees. The six extra dimensions use a private datapack that generates air outside historical terrain. Before first launch, `upgrade --restored` applies Minecraft's chunk data fixer through version 1493 and removes the obsolete structure-update flag in those dimensions. Without this step the server can discard saved terrain during load. Minecraft completes the upgrade on demand. Vanilla dimensions use normal generation outside the save. Private chunk plans reserve structure voids for replacement blocks. The gallery and machine fixtures are disabled here.
+
+Run `node scripts/e2-runtime.mjs check-migrations --restored` before gameplay changes storage balances. It checks region coverage, staged profiles, quest history, drive balances, claims and custom dimension availability. With the server stopped, `uv run --locked python scripts/e2-convert.py --audit-coverage` checks original occupied region slots and staged player records. Slot coverage alone cannot detect regenerated terrain. Sample real terrain and check placements on both sides of a restart.
+
+The rehearsal covered 327,001 chunks across 654 regions. Server checks matched 4,941 planned replacements and 51 filled tanks, including their medium, amount and capacity. The preview preserves some blocks as visual substitutes. Unsupported spawns are disabled. Original block entities, inventories and network configuration stay in private archives. Drive inspection and limited withdrawal of ordinary untagged items do not establish network parity. Recovered chunk claims restrict direct player actions only. Quest completions appear as historical advancements without replaying rewards. Jetpacks keep hydrogen where supported and lose legacy armor attributes.
+
+### Audit individual profiles privately
+
+Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.
+
+Names alone never grant access. The converter stages original authenticated UUIDs. A loopback offline account has a separate UUID. Verify ownership and back up the stopped private world before rehearsing an individual login with a copy of that profile. Never expose this preview as a public server.
 
 ## Ore processing in the 1.20.4 lab
 

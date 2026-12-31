@@ -2,6 +2,7 @@
 """Create a separate, explicitly lossy 1.12 terrain rehearsal for the vanilla data fixer."""
 import argparse
 from collections import Counter
+from copy import deepcopy
 from concurrent.futures import ProcessPoolExecutor
 import io
 import json
@@ -15,7 +16,7 @@ import nbtlib as n
 import numpy as np
 
 states = runpy.run_path(str(Path(__file__).with_name('e2-save-demand.py')))['states']
-DIMENSIONS = ('', 'DIM-1', 'DIM1')
+migration = runpy.run_path(str(Path(__file__).with_name('e2-migration.py')))
 
 
 # These blocks require namespaced states after vanilla has upgraded the numeric sections.
@@ -34,6 +35,9 @@ NATIVE = {
     'enderio:block_alloy_smelter': 'forge_machinery:alloy_smelter',
     'mekanism:gastank': 'forge_machinery:gas_tank',
     'mekanism:energycube': 'forge_machinery:flux_cell',
+    'forestry:beehives': 'minecraft:bee_nest',
+    'rustic:beehive': 'minecraft:bee_nest',
+    'harvestcraft:beehive': 'minecraft:bee_nest',
     'torchmaster:invisible_light': 'minecraft:light',
 }
 TRANSMITTERS = {
@@ -49,9 +53,9 @@ MACHINES = {
     'mekanism:crusher': 'forge_machinery:crusher',
     'mekanism:enrichment_chamber': 'forge_machinery:enrichment_chamber',
 }
-ITEMS = {**NATIVE, 'mekanism:jetpack': 'forge_utilities:jetpack',
+ITEMS = {**{k:v for k,v in NATIVE.items() if not v.startswith('minecraft:')}, 'mekanism:jetpack': 'forge_utilities:jetpack',
          'notenoughwands:teleportation_wand': 'forge_utilities:teleportation_wand'}
-del ITEMS['torchmaster:invisible_light']
+
 TILES = set(('banner beacon bed brewing_stand chest comparator daylight_detector dispenser dropper '
              'enchanting_table end_gateway end_portal ender_chest flower_pot furnace hopper jukebox '
              'mob_spawner noteblock piston shulker_box sign skull trapped_chest').split())
@@ -60,10 +64,14 @@ MARKER = 217 * 16  # structure_void survives vanilla flattening.
 
 def visual_proxy(key):
     # Diagnostic materials only. Never infer machine behavior or recreate an inventory from a facade.
+    if key.startswith('harvestcraft:pam') and 'crop' not in key:
+        return 30 * 16 if key.endswith('spiderweb') else 18 * 16 + 4
     if key.startswith('quark:colored_flowerpot_'):
         return 140 * 16
     name = key.split(':', 1)[1]
     for token, block, meta in (
+        ('shadedgarden', 31, 1), ('garden', 31, 1), ('lantern', 89, 0),
+        ('chamomile', 38, 8), ('wildberry', 18, 4), ('block_wild', 31, 1),
         ('leaf_carpet', 171, 13), ('carpet_green', 171, 13), ('hops', 106, 1),
         ('block_rice', 59, 7), ('fused_quartz', 20, 0), ('slabs', 126, 0),
         ('mushroom', 39, 0), ('ginseng', 31, 1), ('barrel', 5, 1),
@@ -114,10 +122,28 @@ def mappings(metadata):
 
 def clean_stack(stack, counts):
     key = str(stack.get('id', ''))
+    if key.startswith('chisel:'):
+        variant = key.split(':')[1].rstrip('0123456789')
+        base = {'basalt': 'basalt', 'cobblestone': 'cobblestone', 'stonebrick': 'stone_bricks',
+                'ironpane': 'iron_bars'}.get(variant)
+        if base:
+            stack['id'] = n.String('minecraft:'+base)
+            stack['Damage'] = n.Short(0)
+            key = str(stack['id'])
+            counts['simplifiedChiselStacks'] += 1
+    if key == 'mekanism:armoredjetpack':
+        key = 'mekanism:jetpack'
+        counts['convertedArmoredPacks'] += 1
     if key in ITEMS:
         stack['id'] = n.String(ITEMS[key])
         stack['Damage'] = n.Short(0)
-        stack.pop('tag', None)  # Old fuel, capabilities and upgrades have no compatible schema.
+        tag = stack.pop('tag', {})
+        if key == 'mekanism:jetpack':
+            stored = tag.get('mekData', {}).get('stored', {})
+            amount = int(stored.get('amount', 0))
+            if stored.get('gasName') == 'hydrogen' and 0 < amount <= 1000000:
+                stack['tag'] = n.Compound({'RecoveredHydrogen': n.Int(amount)})
+                counts['jetpackHydrogen'] += amount
         counts['replacementStacks'] += 1
     elif not key.startswith('minecraft:'):
         counts['quarantinedStacks'] += 1
@@ -136,7 +162,11 @@ def tank_data(tile, target, counts):
     amount = int(stored.get('amount' if gas else 'Amount', 0))
     if not name and not amount:
         return None
-    media = {'hydrogen': 'hydrogen', 'oxygen': 'oxygen'} if gas else {
+    media = {k: k for k in ('hydrogen', 'oxygen', 'tritium', 'deuterium', 'lithium')} if gas else {
+        'hydrogen': 'liquid_hydrogen', 'seed.oil': 'seed_oil',
+        'binnie.brandy.apple': 'apple_brandy', 'binnie.brandy.cherry': 'cherry_brandy',
+        **{k: k for k in ('oil', 'heavywater', 'sewage', 'blood', 'manyullyn', 'stone', 'xpjuice',
+                          'glowstone', 'steel', 'sand', 'mana_fluid')},
         'water': 'water', 'lava': 'lava', 'iron': 'molten_iron', 'copper': 'molten_copper'}
     tier = int(tile.get('tier', -1))
     capacity = int(tag.get('maxGas', 0)) if gas else (16000 << tier if 0 <= tier <= 3 else 0)
@@ -213,6 +243,8 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                 continue
             for tag in ('ForgeCaps', 'ForgeData'):
                 entry.pop(tag, None)
+            if ident == 'minecraft:mob_spawner':
+                migration['filter_spawns'](entry, counts)
             if 'Attributes' in entry:
                 entry['Attributes'] = n.List[n.Compound]([
                     a for a in entry['Attributes'] if str(a.get('Name', '')) in {
@@ -276,6 +308,7 @@ def audit_spawn(source, world, spawn):
 def region(args):
     path, output = args
     counts = Counter()
+    records = n.List[n.Compound]()
     _, rx, rz, _ = path.name.split('.')
     with path.open('rb') as src, output.open('xb') as dst:
         offsets = struct.unpack('>1024I', src.read(4096))
@@ -288,6 +321,8 @@ def region(args):
             level = doc['Level']
             if (int(level['xPos']), int(level['zPos'])) != (int(rx)*32+index%32, int(rz)*32+index//32):
                 raise ValueError('Misplaced source chunk')
+            if level.get('TileEntities'):
+                migration['archive_tiles']({'TileEntities': deepcopy(level['TileEntities'])}, records, counts)
             replacements = rewrite(level, *TABLES, counts)
             if replacements:
                 file = output.parent.parent/'replacements'/f"{int(level['xPos'])}.{int(level['zPos'])}.json"
@@ -304,6 +339,7 @@ def region(args):
             counts['chunks'] += 1
         dst.seek(0)
         dst.write(struct.pack('>1024I', *slots))
+    migration['save_records'](output, records)
     return counts
 
 
@@ -317,6 +353,8 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--preview', action='store_true')
     mode.add_argument('--audit-spawn', action='store_true')
+    mode.add_argument('--audit-coverage', action='store_true')
+    mode.add_argument('--audit-profiles', action='store_true')
     parser.add_argument('--spawn-only', action='store_true')
     parser.add_argument('--workers', type=int, default=4, choices=range(1, 9))
     args = parser.parse_args()
@@ -335,6 +373,11 @@ def main():
     if int(data['DataVersion']) != 1343:
         raise ValueError('Expected Minecraft 1.12.2')
     spawn = (int(data['SpawnX'])//512, int(data['SpawnZ'])//512)
+    if args.audit_profiles:
+        return print(json.dumps(migration['audit_profiles'](source, world, root)))
+    if args.audit_coverage:
+        report = json.loads((home/'conversion.json').read_text())
+        return print(json.dumps(migration['check_coverage'](source, world, report)))
     if args.audit_spawn:
         return audit_spawn(source, world, spawn)
     if not (home / 'server/server.properties').is_file() or world.exists() or (home/'conversion.json').exists():
@@ -347,8 +390,9 @@ def main():
     stage = home/'converted.pending'
     stage.mkdir()
     jobs = []
-    for dim in (('',) if args.spawn_only else DIMENSIONS):
-        target = stage/dim/'region'
+    trees = [('', stage)] if args.spawn_only else list(migration['dimensions'](source, stage))
+    for dim, destination in trees:
+        target = destination/'region'
         target.mkdir(parents=True)
         (target.parent/'replacements').mkdir()
         paths = sorted((source/dim/'region').glob('r.*.*.mca'))
@@ -365,8 +409,14 @@ def main():
                 print(f'Regions processed {i+1}/{len(jobs)}', flush=True)
     if not counts['chunks']:
         raise ValueError('Empty conversion')
+    players = {}
+    claims = {}
+    if not args.spawn_only:
+        migration['import_drives'](trees, counts)
+        players = migration['migrate_profiles'](source, stage, clean_stack)
+        claims = migration['migrate_claims'](source, stage)
     n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
-    report = dict(counts,regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=False)
+    report = dict(counts,regionTrees=len(trees),regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=bool(players.get("players")),profiles=players,claims=claims)
     stage.rename(world)
     (home/'conversion.json').write_text(json.dumps(report)+'\n')
     print(json.dumps(report))
