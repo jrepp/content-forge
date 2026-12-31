@@ -89,7 +89,7 @@ export function checkMaterialPack(home,registry){
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
             if(entry.original){
-                if(!/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy)||(!body.elements?.length&&!body.parent))
+                if(!/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy??Object.keys(entry.placements)[0])||(!body.elements?.length&&!body.parent))
                     throw Error('Invalid original model for '+id);
                 for(const texture of Object.values(body.textures)){
                     if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
@@ -146,6 +146,7 @@ export function displayIdentity(entry){
         return {id:'architecturecraft:shape',name:title(entry.family)+' '+shape};
     }
     const path=id.split(':')[1];
+    if(entry.chisel)return {id,name:title(path.replace(/[12]$/,''))+' · '+title(entry.chisel.replaceAll('-',' '))};
     const label=path.replace(/^blockshingleslab$/,'shingle_slab').replace(/^blockshingle_(.*)$/,'$1_shingle')
         .replace(/^blocktimberframe_/,'timber_frame_').replace(/^block_/,'');
     const meta=keys.length===1?keys[0].split('@')[1]:undefined;

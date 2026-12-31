@@ -173,8 +173,19 @@ def mappings(metadata):
     return mapping, biomes, blocks, candidates
 
 
-def clean_stack(stack, counts):
+def clean_stack(stack, counts, registered=None):
     key = str(stack.get('id', ''))
+    if key.startswith('chisel:') and registered and 'tag' not in stack:
+        meta = int(stack.get('Damage', 0))
+        target = material_id(key, meta) or legacy_id(key, meta)
+        if target in registered:
+            # Only plain block stacks whose exact state is already paired with a BlockItem.
+            stack['id'] = n.String(target)
+            stack['Damage'] = n.Short(0)
+            for field in ('ForgeCaps', 'ForgeData'):
+                stack.pop(field, None)
+            counts['indexedChiselStacks'] += 1
+            return True
     if key.startswith('chisel:'):
         variant = key.split(':')[1].rstrip('0123456789')
         base = {'basalt': 'basalt', 'cobblestone': 'cobblestone', 'stonebrick': 'stone_bricks',
@@ -565,14 +576,7 @@ def main():
                 print(f'Regions processed {i+1}/{len(jobs)}', flush=True)
     if not counts['chunks']:
         raise ValueError('Empty conversion')
-    players = {}
-    claims = {}
-    if not args.spawn_only:
-        migration['import_drives'](trees, counts)
-        players = migration['migrate_profiles'](source, stage, clean_stack)
-        claims = migration['migrate_claims'](source, stage)
-    n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
-    report = dict(counts,regionTrees=len(trees),regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=bool(players.get("players")),profiles=players,claims=claims)
+    registered = set()
     if args.materials:
         ids = sorted(key.removeprefix('pending:') for key in counts
                      if key.startswith('pending:forge_unification:recovered_'))
@@ -592,6 +596,15 @@ def main():
         if not ids:
             raise ValueError('No supported building materials in selection')
         (stage/'recovered-materials.json').write_text(json.dumps(ids))
+        registered.update(ids)
+    players = {}
+    claims = {}
+    if not args.spawn_only:
+        migration['import_drives'](trees, counts)
+        players = migration['migrate_profiles'](source, stage, lambda stack, totals: clean_stack(stack, totals, registered))
+        claims = migration['migrate_claims'](source, stage)
+    n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
+    report = dict(counts,regionTrees=len(trees),regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=bool(players.get("players")),profiles=players,claims=claims)
     stage.rename(world)
     (home/'conversion.json').write_text(json.dumps(report)+'\n')
     print(json.dumps(report))

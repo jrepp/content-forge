@@ -52,6 +52,11 @@ function run(bin,args,cwd,vars=env){
 }
 function artifacts(){
     const files=['fabric-api-0.97.3+1.20.4.jar','geckolib-fabric-1.20.4-4.4.4.jar'].slice(0,tech?1:2).map(f=>join(seed,'dependencies',f));
+    if(restored&&process.argv.includes('--jei')){
+        const jei=join(config.consumerRoot,'server','mods','jei-1.20.4-fabric-17.3.1.5.jar');
+        if(!existsSync(jei))throw Error('Missing the supported JEI 17.3.1.5 Fabric artifact in the consumer server');
+        files.push(jei);
+    }
     for(const p of mods){
         const meta=json(join(p.root,'content-pack.json'));
         const jar=join(p.root,meta.artifact||('build/libs/'+basename(p.root)+'-'+json(join(p.resources,'fabric.mod.json')).version+'.jar'));

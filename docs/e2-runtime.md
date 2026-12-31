@@ -324,3 +324,19 @@ Base           brick   brick    brick       brick   brick
 The controller checks the shell on every melt and pour. Breaking the shell pauses both operations. The melt and lava persist across restarts. This first version uses manual inputs and outputs. It does not support alloy mixing or pipe connections to the seared multiblock.
 
 The `verify-machines --staging --travel` probe places the actual foundry template in a disposable world. It tests a dry tank, a missing brick, a mixed ore, a restart with ten ingots in the controller and pours from both faucets. The same run checks hydrogen thrust, missing oxygen and generator backpressure.
+
+### Private port audit and Overworld overview
+
+Run the audit in an owner-only rehearsal workspace after conversion, pack generation and the local Enigmatica reference index. It reads the original profiles, staged profile slots, material manifest, paired artifact list and verified local JARs. The class scan looks for references without loading or executing legacy code. An installed target or an archive-derived texture alone cannot establish runtime parity.
+
+```sh
+uv run --locked python scripts/e2-save-demand.py "$E2_PRIVATE/source/world" > "$E2_PRIVATE/demand.json"
+uv run --locked python scripts/e2-port-audit.py
+uv run --locked python scripts/e2-atlas.py
+```
+
+Keep the generated JSON and CSV files outside the checkout. The audit lists each reference JAR separately, including duplicate metadata IDs. It records unresolved namespace ownership explicitly. P0 covers known regressions, missing player stacks and at least 1,000 saved tile entities. P1 includes other saved content, scripts, required providers and core plugins. P2 covers the remaining reference set. Proposed routes are for planning. The atlas contains shaded biome and height tiles for generated Overworld chunks at two blocks per pixel. It does not track player exploration.
+
+For a stopped private server, use `prepare --restored --jei` with the supported Fabric JEI 17.3.1.5 artifact installed in the consumer server mods folder. Run `pair` and `resolve` with `--restored` before starting both processes. Verify the recipe viewer hook and exercise search and usage in the inventory. The legacy JEI plugin set needs separate testing.
+
+The private Chisel adapter resolves the registered page, metadata and named texture for the indexed 1.12.2 build. Static appearances still need neighbor-aware CTM and animation review. Full player conversions retain plain Chisel block stacks when the exact target already exists in the recovered registry. Previously staged profiles keep their original conversion until rebuilt.
