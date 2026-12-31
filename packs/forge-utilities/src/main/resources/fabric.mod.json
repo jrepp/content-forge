@@ -6,6 +6,7 @@
   "description": "Forge Utilities — Extra Utilities 2 / Iron Chests / OpenBlocks / Draconic Evolution replacement for Minosoft 1.20.4",
   "environment": "*",
   "license": "GPL-3.0-or-later",
+  "mixins": ["forge_utilities.mixins.json"],
   "entrypoints": {
     "main": [
       "forge.utilities.ForgeUtilitiesMod"

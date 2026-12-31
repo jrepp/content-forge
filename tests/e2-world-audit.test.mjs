@@ -630,3 +630,42 @@ runpy.run_path('scripts/e2-furnishings.py')['orientations'](root)
     assert.equal(result.status,0,result.stderr);
     assert.deepEqual(JSON.parse(readFileSync(join(dir,'furnishings/-1.1.json'))),[[-1,64,17,95,'panel']]);
 });
+
+test('door adapters cover every facing, hinge and half without ambiguous selectors',()=>{
+    const fixture=spawnSync(uvCommand,[...uvPython,'-c',`
+import io, itertools, pathlib, runpy, tempfile, zipfile
+from PIL import Image
+adapt=runpy.run_path('scripts/e2-doors.py')['adapt']
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp)
+    (root/'jars').mkdir()
+    (root/'textures/block').mkdir(parents=True)
+    png=io.BytesIO()
+    Image.new('RGBA',(16,16),'brown').save(png,format='PNG')
+    for ns,jar,stems in [('forestry','forestry_test',['maple_lower','maple_upper']),
+                         ('malisisdoors','malisisdoors-test',['sliding_door_iron_lower','sliding_door_iron_upper','trapdoor_birch'])]:
+        with zipfile.ZipFile(root/'jars'/(jar+'.jar'),'w') as z:
+            for stem in stems:
+                name=('doors/' if ns=='forestry' else '')+stem
+                z.writestr(f'assets/{ns}/textures/blocks/{name}.png',png.getvalue())
+    palette={'x:'+k:dict(legacy=key,variant=meta) for k,key,meta in [
+        ('a','forestry:doors.maple',5),('b','forestry:doors.maple',9),
+        ('c','malisisdoors:iron_sliding_door',1),('d','malisisdoors:trapdoor_birch',13)]}
+    traits={k:{} for k in palette}
+    models={}
+    adapt(root/'lab',palette,traits,root,lambda p,v:models.update({str(p.relative_to(root)):v}))
+    assert [b['door'] for b in palette.values()]==['door','upper_marker','sliding','hatch']
+    assert [s['meta'] for s in traits.values()]==[5,9,1,13]
+    for name in 'acd':
+        variants=models['blockstates/'+name+'.json']['variants']
+        for facing,half,hinge,opened in itertools.product(('east','south','west','north'),
+                ('top','bottom') if name=='d' else ('lower','upper'),('left','right'),('true','false')):
+            props={'facing':facing,'half':half,'hinge':hinge,'open':opened}
+            match,=[v for k,v in variants.items() if all(props[a]==b for a,b in (s.split('=') for s in k.split(',')))]
+            body=models['models/'+match['model'].split(':')[1]+'.json']
+            if name=='c' and opened=='true':
+                box=body['elements'][0]
+                assert [b-a for a,b in zip(box['from'],box['to'])]==[3,16,3]
+`],{encoding:'utf8'});
+    assert.equal(fixture.status,0,fixture.stderr);
+});

@@ -17,8 +17,24 @@ import net.minecraft.util.Hand;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.World;
 
-final class Jetpack extends Item implements Equipment {
+public final class Jetpack extends Item implements Equipment {
     private static final int BURN_TICKS = 200;
+    private static final String HOVER = "HoverMode";
+
+    static int toggleHover(ServerPlayerEntity player) {
+        var pack = player.getEquippedStack(EquipmentSlot.CHEST);
+        if (!(pack.getItem() instanceof Jetpack) || player.isSpectator()) {
+            player.sendMessage(Text.literal("Equip a jetpack to use hover mode"), true);
+            return 0;
+        }
+        var tag = pack.getOrCreateNbt();
+        boolean enabled = !tag.getBoolean(HOVER);
+        tag.putBoolean(HOVER, enabled);
+        gauge(player, pack);
+        player.sendMessage(Text.literal(enabled ? "Hover on • Sneak to rise" : "Hover off"), true);
+        return 1;
+    }
+
     private static final String FUEL = "ThrustTicks";
 
     Jetpack() { super(new Settings().maxCount(1)); }
@@ -32,7 +48,14 @@ final class Jetpack extends Item implements Equipment {
     // Private protocol-native gauge. Keep the action bar free for other interactions.
     private static final IdentityHashMap<ServerPlayerEntity, ServerBossBar> gauges = new IdentityHashMap<>();
 
+    private static final IdentityHashMap<ServerPlayerEntity, ItemStack> burns = new IdentityHashMap<>();
+
+    public static boolean powered(ServerPlayerEntity player) {
+        return player.isAlive() && burns.get(player) == player.getEquippedStack(EquipmentSlot.CHEST);
+    }
+
     static void clearGauge(ServerPlayerEntity player) {
+        burns.remove(player);
         var gauge = gauges.remove(player);
         if (gauge != null) gauge.removePlayer(player);
     }
@@ -55,17 +78,23 @@ final class Jetpack extends Item implements Equipment {
         int capacity = tag != null && tag.contains("RecoveredHydrogen") ? Math.max(2400, available) : BURN_TICKS;
         bar.setPercent((float)available / capacity);
         bar.setColor(available == 0 ? BossBar.Color.RED : BossBar.Color.BLUE);
+        boolean hover = tag != null && tag.getBoolean(HOVER);
         bar.setName(Text.literal(available == 0 ? "Jetpack • Empty • Offhand coal or hydrogen tank"
-            : "Jetpack • " + (available / 20) + "." + (available % 20 / 2) + " s • Sneak to thrust"));
+            : "Jetpack • " + (available / 20) + "." + (available % 20 / 2) + " s • " + (hover ? "Hover • Sneak to rise" : "Sneak to thrust") + " • /hover"));
     }
 
     static void tick(ServerPlayerEntity player) {
+        burns.remove(player);
         var equipped = player.getEquippedStack(EquipmentSlot.CHEST);
         if (player.age % 4 == 0 || !(equipped.getItem() instanceof Jetpack)) gauge(player, equipped);
-        if (!player.isAlive() || !player.isSneaking() || player.isSpectator() || player.hasVehicle()
+        if (!player.isAlive() || player.isSpectator() || player.hasVehicle()
                 || player.getAbilities().flying || player.isFallFlying() || player.isSleeping()) return;
         ItemStack pack = equipped;
         if (!(pack.getItem() instanceof Jetpack)) return;
+        boolean rising = player.isSneaking();
+        if (!rising && (player.isOnGround() || player.isTouchingWater() || player.isInLava()
+                || !pack.hasNbt() || !pack.getNbt().getBoolean(HOVER)
+                || !player.getWorld().isSpaceEmpty(player, player.getBoundingBox().offset(0, -0.01, 0)))) return;
         int ticks = pack.hasNbt() ? Math.min(BURN_TICKS, pack.getNbt().getInt(FUEL)) : 0;
         if (ticks <= 0 && pack.hasNbt()) {
             // Legacy packs hold mB. Refill one burn at a time and retain fractional fuel.
@@ -85,8 +114,9 @@ final class Jetpack extends Item implements Equipment {
             ticks = BURN_TICKS;
         }
         pack.getOrCreateNbt().putInt(FUEL, ticks - 1);
+        burns.put(player, pack);
         var v = player.getVelocity();
-        player.setVelocity(v.x, Math.min(0.48, Math.max(0.18, v.y + 0.14)), v.z);
+        player.setVelocity(v.x, rising ? Math.min(0.48, Math.max(0.18, v.y + 0.14)) : 0.0, v.z);
         player.velocityModified = true;
         player.fallDistance = 0;
         if (player.age % 2 == 0) player.getServerWorld().spawnParticles(ParticleTypes.FLAME,

@@ -269,6 +269,7 @@ final class RecoveredMaterials {
         String geometry = spec.get("shape").getAsString();
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
+            case "door", "hatch" -> RecoveredDoors.create(spec);
             case "glow_panel" -> new GlowPanel(settings);
             case "garden" -> new Garden(settings);
             case "crop" -> new Harvest(settings, spec);
