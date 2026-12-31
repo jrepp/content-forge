@@ -71,7 +71,7 @@ class Reader:
         return self.value(10)
 
 
-FIELDS = set(b'FML Registries minecraft:blocks ids K V Level Sections Blocks Add Data TileEntities id'.split())
+FIELDS = set(b'FML Registries minecraft:blocks ids K V Level Sections Blocks Add Add2 Data TileEntities id'.split())
 
 
 def namespace(name):
@@ -83,11 +83,11 @@ def states(section):
     low = np.frombuffer(section[b'Blocks'], dtype=np.uint8)
     if len(low) != 4096:
         raise ValueError('Invalid section')
-    values = low.astype(np.uint16) << 4
-    for name, shift in ((b'Add', 12), (b'Data', 0)):
-        if name == b'Add' and name not in section:
+    values = low.astype(np.uint32) << 4
+    for name, shift in ((b'Add', 12), (b'Add2', 16), (b'Data', 0)):
+        if name != b'Data' and name not in section:
             continue
-        pairs = np.frombuffer(section[name], dtype=np.uint8).astype(np.uint16)
+        pairs = np.frombuffer(section[name], dtype=np.uint8).astype(np.uint32)
         if len(pairs) != 2048:
             raise ValueError('Invalid nibble data')
         values[0::2] |= (pairs & 15) << shift
@@ -115,7 +115,7 @@ def scan(root):
     registry = {r[b'V']:r[b'K'] for r in entries}
     if len(registry) != len(entries) or registry.get(0) != b'minecraft:air':
         raise ValueError('Ambiguous registry')
-    counts = np.zeros(65536, dtype=np.int64)
+    counts = np.zeros(1 << 20, dtype=np.int64)
     tiles = Counter()
     chunks = errors = 0
     for path in sorted(root.rglob('region/*.mca')):
@@ -127,7 +127,8 @@ def scan(root):
                     arrays = [states(s) for s in level[b'Sections']]
                     tile_ids = [namespace(t.get(b'id', b'')) for t in level.get(b'TileEntities', [])]
                     if arrays:
-                        counts += np.bincount(np.concatenate(arrays), minlength=65536)
+                        hist = np.bincount(np.concatenate(arrays))
+                        counts[:len(hist)] += hist
                     tiles.update(tile_ids)
                     chunks += 1
                 except (ValueError, KeyError, TypeError, AttributeError, struct.error, zlib.error):

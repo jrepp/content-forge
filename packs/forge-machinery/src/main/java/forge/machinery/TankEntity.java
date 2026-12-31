@@ -45,6 +45,7 @@ final class TankEntity extends BlockEntity {
     private final boolean gas;
     private Medium stored;
     private int amount;
+    private int capacity = CAPACITY;
 
     static void register(Map<String, Block> blocks) {
         smelter = blocks.get("alloy_smelter");
@@ -65,14 +66,22 @@ final class TankEntity extends BlockEntity {
         super.writeNbt(tag);
         tag.putString("Medium", stored == null ? "" : stored.id());
         tag.putInt("Volume", amount);
+        tag.putInt("Capacity", capacity);
     }
 
     @Override public void readNbt(NbtCompound tag) {
         super.readNbt(tag);
         amount = 0;
         stored = null;
+        int saved = tag.getInt("Capacity");
+        // Larger tiers exist only on migrated tanks. Ordinary tanks keep their original limit.
+        capacity = switch (saved) {
+            case 32000, 64000, 128000 -> saved;
+            case 256000, 512000 -> gas ? saved : CAPACITY;
+            default -> CAPACITY;
+        };
         int volume = tag.getInt("Volume");
-        if (volume <= 0 || volume > CAPACITY) return;
+        if (volume <= 0 || volume > capacity) return;
         for (Medium kind : Medium.values()) {
             if (gas == kind.gas && kind.id().equals(tag.getString("Medium"))) {
                 stored = kind;
@@ -83,7 +92,7 @@ final class TankEntity extends BlockEntity {
     }
 
     private boolean accepts(Medium kind, int volume) {
-        return gas == kind.gas && (stored == null || kind == stored) && volume <= CAPACITY - amount;
+        return gas == kind.gas && (stored == null || kind == stored) && volume <= capacity - amount;
     }
 
     private void add(Medium kind, int volume) {
@@ -122,7 +131,7 @@ final class TankEntity extends BlockEntity {
             player.getInventory().offerOrDrop(new ItemStack(stored.container));
             remove(INGOT);
         }
-        player.sendMessage(Text.literal((stored == null ? "Empty" : stored.id().replace('_', ' ')) + " • " + amount + " / " + CAPACITY + " mB"), true);
+        player.sendMessage(Text.literal((stored == null ? "Empty" : stored.id().replace('_', ' ')) + " • " + amount + " / " + capacity + " mB"), true);
     }
 
     // All endpoints are resolved and capacity checked on the server thread before any debit.
@@ -151,7 +160,7 @@ final class TankEntity extends BlockEntity {
                 if (stored == Medium.WATER && amount >= 100 && world.getBlockState(target).isOf(separator))
                     return separate(world, target);
                 if (!(world.getBlockEntity(target) instanceof TankEntity tank) || world.isReceivingRedstonePower(target)) return false;
-                int volume = Math.min(amount, Math.min(BUCKET, CAPACITY - tank.amount));
+                int volume = Math.min(amount, Math.min(BUCKET, tank.capacity - tank.amount));
                 if (stored.metal()) volume -= volume % INGOT;
                 if (volume == 0 || !tank.accepts(stored, volume)) return false;
                 tank.add(stored, volume);

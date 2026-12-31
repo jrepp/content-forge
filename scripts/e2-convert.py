@@ -1,0 +1,376 @@
+# Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+"""Create a separate, explicitly lossy 1.12 terrain rehearsal for the vanilla data fixer."""
+import argparse
+from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
+import io
+import json
+import os
+from pathlib import Path
+import runpy
+import struct
+import zlib
+
+import nbtlib as n
+import numpy as np
+
+states = runpy.run_path(str(Path(__file__).with_name('e2-save-demand.py')))['states']
+DIMENSIONS = ('', 'DIM-1', 'DIM1')
+
+
+# These blocks require namespaced states after vanilla has upgraded the numeric sections.
+NATIVE = {
+    'tconstruct:seared': 'forge_smeltery:seared_bricks',
+    'tconstruct:seared_tank': 'forge_smeltery:seared_fuel_tank',
+    'tconstruct:smeltery_controller': 'forge_smeltery:smeltery_controller',
+    'tconstruct:smeltery_io': 'forge_smeltery:seared_drain',
+    'tconstruct:faucet': 'forge_smeltery:seared_faucet',
+    'tconstruct:toolforge': 'forge_smeltery:tool_forge',
+    'forestry:apiary': 'forge_agrarian:apiary_hive',
+    'forestry:carpenter': 'forge_agrarian:carpenter_bench',
+    'forestry:fabricator': 'forge_agrarian:thermionic_fabricator',
+    'appliedenergistics2:drive': 'forge_logistics:me_drive',
+    'appliedenergistics2:controller': 'forge_logistics:me_controller',
+    'enderio:block_alloy_smelter': 'forge_machinery:alloy_smelter',
+    'mekanism:gastank': 'forge_machinery:gas_tank',
+    'mekanism:energycube': 'forge_machinery:flux_cell',
+    'torchmaster:invisible_light': 'minecraft:light',
+}
+TRANSMITTERS = {
+    'mekanism:universal_cable': 'forge_machinery:copper_flux_cable',
+    'mekanism:logistical_transporter': 'forge_logistics:fluix_glass_cable',
+    'mekanism:mechanical_pipe': 'forge_machinery:mechanical_pipe',
+    'mekanism:pressurized_tube': 'forge_machinery:pressurized_tube',
+}
+MACHINES = {
+    'mekanism:fluid_tank': 'forge_machinery:liquid_tank',
+    'mekanism:electrolytic_separator': 'forge_machinery:electrolytic_separator',
+    'mekanism:metallurgic_infuser': 'forge_machinery:metallurgic_infuser',
+    'mekanism:crusher': 'forge_machinery:crusher',
+    'mekanism:enrichment_chamber': 'forge_machinery:enrichment_chamber',
+}
+ITEMS = {**NATIVE, 'mekanism:jetpack': 'forge_utilities:jetpack',
+         'notenoughwands:teleportation_wand': 'forge_utilities:teleportation_wand'}
+del ITEMS['torchmaster:invisible_light']
+TILES = set(('banner beacon bed brewing_stand chest comparator daylight_detector dispenser dropper '
+             'enchanting_table end_gateway end_portal ender_chest flower_pot furnace hopper jukebox '
+             'mob_spawner noteblock piston shulker_box sign skull trapped_chest').split())
+MARKER = 217 * 16  # structure_void survives vanilla flattening.
+
+
+def visual_proxy(key):
+    # Diagnostic materials only. Never infer machine behavior or recreate an inventory from a facade.
+    if key.startswith('quark:colored_flowerpot_'):
+        return 140 * 16
+    name = key.split(':', 1)[1]
+    for token, block, meta in (
+        ('leaf_carpet', 171, 13), ('carpet_green', 171, 13), ('hops', 106, 1),
+        ('block_rice', 59, 7), ('fused_quartz', 20, 0), ('slabs', 126, 0),
+        ('mushroom', 39, 0), ('ginseng', 31, 1), ('barrel', 5, 1),
+        ('hardenedclay', 172, 0), ('thatch', 170, 0), ('shingle_spruce', 134, 0),
+        ('glasspane', 102, 0), ('hemp', 59, 5), ('crop', 59, 4), ('berrybush', 18, 4),
+        ('rubber_wood', 17, 0), ('resources', 16, 0), ('sewage', 95, 13),
+        ('leaves', 18, 4), ('sapling', 6, 0), ('log', 17, 0), ('plank', 5, 0),
+        ('flower', 38, 0), ('grass', 2, 0), ('dirt', 3, 0), ('glass', 20, 0),
+        ('marble', 155, 0), ('limestone', 24, 2), ('basalt', 1, 5), ('slate', 1, 5),
+        ('cobblestone', 4, 0), ('sandstone', 24, 0), ('brick', 98, 0),
+        ('stone', 1, 0), ('ore', 1, 0), ('sand', 12, 0), ('gravel', 13, 0),
+        ('wood', 5, 0), ('light', 89, 0), ('lamp', 89, 0),
+        ('cable', 101, 0), ('duct', 101, 0), ('pipe', 101, 0),
+        ('fluid', 95, 11), ('water', 95, 3), ('lava', 95, 1),
+        ('plant', 31, 1), ('vine', 106, 1), ('fence', 85, 0),
+    ):
+        if token in name:
+            return block * 16 + meta
+    return 159 * 16 + 2  # Magenta terracotta marks unclassified mod blocks.
+
+
+def mappings(metadata):
+    registry = metadata['FML']['Registries']
+    blocks = {int(i['V']): str(i['K']) for i in registry['minecraft:blocks']['ids']}
+    if len(blocks) != len(registry['minecraft:blocks']['ids']):
+        raise ValueError('Ambiguous registry')
+    if blocks.get(0) != 'minecraft:air' or blocks.get(1) != 'minecraft:stone':
+        raise ValueError('Unexpected source block registry')
+    mapping = np.full(65536 * 16, 65535, np.uint16)
+    for raw, key in blocks.items():
+        if not 0 <= raw < 65536:
+            raise ValueError('Block outside NotEnoughIDs range')
+        mapping[raw*16:raw*16+16] = (np.arange(raw*16, raw*16+16) if raw < 256 and key.startswith('minecraft:')
+                                     else visual_proxy(key))
+    biomes = np.ones(256, np.uint8)
+    for entry in registry['minecraft:biomes']['ids']:
+        raw, key = int(entry['V']), str(entry['K'])
+        if 0 <= raw < 256:
+            biomes[raw] = raw if key.startswith('minecraft:') else next((v for k, v in (
+                ('forest', 4), ('swamp', 6), ('marsh', 6), ('desert', 2), ('snow', 12),
+                ('tundra', 12), ('rainforest', 21), ('alps', 3), ('mountain', 3), ('beach', 16)
+            ) if k in key), 1)
+    candidates = np.zeros(65536, bool)
+    for raw, key in blocks.items():
+        candidates[raw] = key in NATIVE or key.startswith('mekanism:machineblock') or key in ('mekanism:transmitter', 'tconstruct:casting')
+    return mapping, biomes, blocks, candidates
+
+
+def clean_stack(stack, counts):
+    key = str(stack.get('id', ''))
+    if key in ITEMS:
+        stack['id'] = n.String(ITEMS[key])
+        stack['Damage'] = n.Short(0)
+        stack.pop('tag', None)  # Old fuel, capabilities and upgrades have no compatible schema.
+        counts['replacementStacks'] += 1
+    elif not key.startswith('minecraft:'):
+        counts['quarantinedStacks'] += 1
+        return False
+    for key in ('ForgeCaps', 'ForgeData'):
+        stack.pop(key, None)
+    return True
+
+
+def tank_data(tile, target, counts):
+    """Import only known media in the correct phase. Never clip excess or convert liquid hydrogen to gas."""
+    gas = target == 'forge_machinery:gas_tank'
+    tag = tile.get('gasTank' if gas else 'fluidTank', {})
+    stored = tag.get('stored', {}) if gas else tag
+    name = str(stored.get('gasName' if gas else 'FluidName', ''))
+    amount = int(stored.get('amount' if gas else 'Amount', 0))
+    if not name and not amount:
+        return None
+    media = {'hydrogen': 'hydrogen', 'oxygen': 'oxygen'} if gas else {
+        'water': 'water', 'lava': 'lava', 'iron': 'molten_iron', 'copper': 'molten_copper'}
+    tier = int(tile.get('tier', -1))
+    capacity = int(tag.get('maxGas', 0)) if gas else (16000 << tier if 0 <= tier <= 3 else 0)
+    if name not in media or not 0 < amount <= capacity or (gas and capacity not in (64000, 128000, 256000, 512000)):
+        counts['quarantinedTankContents'] += 1
+        return None
+    counts['millibuckets:'+media[name]] += amount
+    counts['plannedTankContents'] += 1
+    return dict(Medium=media[name], Volume=amount, Capacity=capacity)
+
+
+def rewrite(level, mapping, biomes, blocks, candidates, counts):
+    replacements = []
+    sections = {}
+    tiles = {(int(t['x']), int(t['y']), int(t['z'])): t for t in level.get('TileEntities', [])}
+    for section in level['Sections']:
+        original = states({k.encode(): v for k,v in section.items()})
+        mapped = mapping[original]
+        if np.any(mapped == 65535):
+            raise ValueError('Block absent from source registry')
+        proxies = int(np.count_nonzero(original != mapped))
+        for offset in np.flatnonzero(candidates[original >> 4]):
+            state = int(original[offset])
+            key = blocks[state >> 4]
+            x = int(level['xPos'])*16 + int(offset % 16)
+            y = int(section['Y'])*16 + int(offset // 256)
+            z = int(level['zPos'])*16 + int(offset // 16 % 16)
+            tile = tiles.get((x, y, z), {})
+            target = NATIVE.get(key)
+            if key == 'mekanism:transmitter':
+                target = TRANSMITTERS.get(str(tile.get('id', '')))
+            if key.startswith('mekanism:machineblock'):
+                target = MACHINES.get(str(tile.get('id', '')))
+            if key == 'tconstruct:casting':
+                target = {0: 'forge_smeltery:casting_table', 1: 'forge_smeltery:casting_basin'}.get(state & 15)
+            if target:
+                mapped[offset] = MARKER
+                row = [x, y, z, target]
+                if target in ('forge_machinery:gas_tank', 'forge_machinery:liquid_tank'):
+                    contents = tank_data(tile, target, counts)
+                    if contents:
+                        row.append(contents)
+                replacements.append(row)
+                proxies -= 1
+                counts['pending:'+target] += 1
+        counts['proxyBlocks'] += proxies
+        counts['nonAir'] += int(np.count_nonzero(original >> 4))
+        sections[int(section['Y'])] = mapped
+        section['Blocks'] = n.ByteArray((mapped >> 4).astype(np.int8))
+        section['Data'] = n.ByteArray(((mapped[::2] & 15) | ((mapped[1::2] & 15) << 4)).astype(np.int8))
+        section.pop('Add', None)
+        section.pop('Add2', None)
+    if 'Biomes' in level:
+        raw = level['Biomes'].view(np.uint8)
+        counts['proxyBiomeColumns'] += int(np.count_nonzero(raw != biomes[raw]))
+        level['Biomes'] = n.ByteArray(biomes[raw].view(np.int8))
+    for key in ('TileEntities', 'Entities'):
+        kept = n.List[n.Compound]()
+        for entry in level.get(key, []):
+            ident = str(entry.get('id', ''))
+            if key == 'TileEntities':
+                x, y, z = (int(entry[k]) for k in 'xyz')
+                cells = sections.get(y//16)
+                raw = int(cells[(y%16)*256+(z%16)*16+x%16]) >> 4 if cells is not None else 0
+                # DFU aborts the entire chunk if a legacy pot or bed survives flattening.
+                if ident == 'minecraft:flower_pot' and raw != 140 or ident == 'minecraft:bed' and raw != 26:
+                    counts['quarantinedTileEntities'] += 1
+                    continue
+            if key == 'TileEntities' and ident.removeprefix('minecraft:') not in TILES:
+                counts['quarantinedTileEntities'] += 1
+                continue
+            if not ident.startswith('minecraft:') or '.' in ident or 'command_block' in ident:
+                counts['quarantined'+key] += 1
+                continue
+            for tag in ('ForgeCaps', 'ForgeData'):
+                entry.pop(tag, None)
+            if 'Attributes' in entry:
+                entry['Attributes'] = n.List[n.Compound]([
+                    a for a in entry['Attributes'] if str(a.get('Name', '')) in {
+                        'generic.maxHealth', 'generic.followRange', 'generic.knockbackResistance',
+                        'generic.movementSpeed', 'generic.attackDamage', 'generic.armor', 'generic.armorToughness',
+                        'generic.attackSpeed', 'generic.luck', 'horse.jumpStrength', 'zombie.spawnReinforcements'
+                    }])
+            if 'Items' in entry:
+                entry['Items'] = n.List[n.Compound]([s for s in entry['Items'] if clean_stack(s, counts)])
+            if isinstance(entry.get('Item'), n.Compound) and not clean_stack(entry['Item'], counts):
+                continue
+            kept.append(entry)
+        level[key] = kept
+        counts['kept'+key] += len(kept)
+    level.pop('ForgeCaps', None)
+    level.pop('TileTicks', None)
+    level['LightPopulated'] = n.Byte(0)
+    return replacements
+
+
+def read_chunk(src, location):
+    src.seek((location >> 8) * 4096)
+    length, codec = struct.unpack('>IB', src.read(5))
+    if codec not in (1, 2) or not 1 < length <= (location & 255) * 4096 - 4:
+        raise ValueError('Bad Anvil entry')
+    dec = zlib.decompressobj(31 if codec == 1 else 15)
+    raw = dec.decompress(src.read(length-1), 32 << 20)
+    if not dec.eof or dec.unused_data:
+        raise ValueError('Invalid or oversized NBT')
+    return n.File.parse(io.BytesIO(raw))
+
+
+def audit_spawn(source, world, spawn):
+    """Look for evidence of silent regeneration after DFU. Use a stopped preview or snapshot."""
+    name = 'r.%d.%d.mca' % spawn
+    counts = Counter()
+    with (source/'region'/name).open('rb') as src, (world/'region'/name).open('rb') as dst:
+        before = struct.unpack('>1024I', src.read(4096))
+        after = struct.unpack('>1024I', dst.read(4096))
+        for old, new in zip(before, after):
+            if not old:
+                continue
+            if not new:
+                counts['missing'] += 1
+                continue
+            saved = read_chunk(dst, new)
+            if 'Level' in saved:
+                counts['awaitingUpgrade'] += 1
+                continue
+            original = read_chunk(src, old)['Level']
+            counts['upgraded'] += 1
+            if any(saved.get(k) != original[k] for k in ('xPos', 'zPos')):
+                counts['misplaced'] += 1
+            if saved.get('InhabitedTime', -1) < original.get('InhabitedTime', 0):
+                counts['inhabitedTimeRegressed'] += 1
+    print(json.dumps(counts))
+    if not counts['upgraded'] or counts['missing'] or counts['misplaced'] or counts['inhabitedTimeRegressed']:
+        raise SystemExit(1)
+
+
+def region(args):
+    path, output = args
+    counts = Counter()
+    _, rx, rz, _ = path.name.split('.')
+    with path.open('rb') as src, output.open('xb') as dst:
+        offsets = struct.unpack('>1024I', src.read(4096))
+        dst.write(bytes(4096) + src.read(4096))
+        slots = [0] * 1024
+        for index, location in enumerate(offsets):
+            if not location:
+                continue
+            doc = read_chunk(src, location)
+            level = doc['Level']
+            if (int(level['xPos']), int(level['zPos'])) != (int(rx)*32+index%32, int(rz)*32+index//32):
+                raise ValueError('Misplaced source chunk')
+            replacements = rewrite(level, *TABLES, counts)
+            if replacements:
+                file = output.parent.parent/'replacements'/f"{int(level['xPos'])}.{int(level['zPos'])}.json"
+                file.write_text(json.dumps(replacements))
+            buf = io.BytesIO()
+            doc.write(buf)
+            data = zlib.compress(buf.getvalue(), 1)
+            size = (len(data)+4100)//4096
+            if size > 255:
+                raise ValueError('Oversized Anvil chunk')
+            slots[index] = (dst.tell() // 4096 << 8) | size
+            dst.write(struct.pack('>IB', len(data)+1, 2) + data)
+            dst.write(bytes(size*4096-5-len(data)))
+            counts['chunks'] += 1
+        dst.seek(0)
+        dst.write(struct.pack('>1024I', *slots))
+    return counts
+
+
+def init(source):
+    global TABLES
+    TABLES = mappings(n.load(source / 'level.dat'))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--preview', action='store_true')
+    mode.add_argument('--audit-spawn', action='store_true')
+    parser.add_argument('--spawn-only', action='store_true')
+    parser.add_argument('--workers', type=int, default=4, choices=range(1, 9))
+    args = parser.parse_args()
+    os.umask(0o077)
+    root = Path(os.environ['E2_PRIVATE']).resolve(strict=True)
+    repo = Path(__file__).resolve().parents[1]
+    if root.is_relative_to(repo) or root.stat().st_mode & 0o077:
+        raise ValueError('Expected private storage outside the checkout')
+    source = root / 'source/world'
+    home = root / 'e2-1204-restored'
+    world = home / 'server/e2-lab'
+    if (home/'server').resolve() != home/'server' or home.is_relative_to(source.resolve()):
+        raise ValueError('Unsafe destination')
+    metadata = n.load(source / 'level.dat')
+    data = metadata['Data']
+    if int(data['DataVersion']) != 1343:
+        raise ValueError('Expected Minecraft 1.12.2')
+    spawn = (int(data['SpawnX'])//512, int(data['SpawnZ'])//512)
+    if args.audit_spawn:
+        return audit_spawn(source, world, spawn)
+    if not (home / 'server/server.properties').is_file() or world.exists() or (home/'conversion.json').exists():
+        raise ValueError('Prepare a fresh private runtime first')
+    data['generatorName'] = n.String('default')
+    data['generatorOptions'] = n.String('')
+    data['hardcore'] = n.Byte(0)
+    for key in ('Player','DimensionData','ForgeDataVersion'):
+        data.pop(key, None)
+    stage = home/'converted.pending'
+    stage.mkdir()
+    jobs = []
+    for dim in (('',) if args.spawn_only else DIMENSIONS):
+        target = stage/dim/'region'
+        target.mkdir(parents=True)
+        (target.parent/'replacements').mkdir()
+        paths = sorted((source/dim/'region').glob('r.*.*.mca'))
+        if args.spawn_only:
+            paths = [source/'region'/('r.%d.%d.mca'%spawn)]
+        if not paths:
+            raise ValueError('Missing dimension')
+        jobs.extend((p, target/p.name) for p in paths)
+    counts = Counter()
+    with ProcessPoolExecutor(args.workers, initializer=init, initargs=(source,)) as executor:
+        for i, result in enumerate(executor.map(region, jobs)):
+            counts.update(result)
+            if i % 20 == 0:
+                print(f'Regions processed {i+1}/{len(jobs)}', flush=True)
+    if not counts['chunks']:
+        raise ValueError('Empty conversion')
+    n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
+    report = dict(counts,regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=False)
+    stage.rename(world)
+    (home/'conversion.json').write_text(json.dumps(report)+'\n')
+    print(json.dumps(report))
+
+
+if __name__ == '__main__':
+    main()

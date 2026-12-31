@@ -13,8 +13,8 @@
         "gates": [
           {"id": "source", "status": "verified", "requires": "Verify a private immutable snapshot against the stopped source and a separate restored copy."},
           {"id": "runtime", "status": "in-progress", "requires": "Port required mod behavior to Minecraft 1.20.4 Fabric and verify event delivery, persistence and Minosoft compatibility without loading legacy code."},
-          {"id": "conversion", "status": "pending", "requires": "Account for persisted registries, dimensions, block entities, items, quests and player data. Block silent loss."},
-          {"id": "survival", "status": "pending", "requires": "Join the migrated copy with Minosoft, test survival and persistence across restart and rehearse rollback."}
+          {"id": "conversion", "status": "in-progress", "requires": "Account for persisted registries, dimensions, block entities, items, quests and player data. Block silent loss."},
+          {"id": "survival", "status": "in-progress", "requires": "Join the migrated copy with Minosoft, test survival and persistence across restart and rehearse rollback."}
         ]
       },
       "entries": [
