@@ -51,16 +51,38 @@ final class RecoveryBlocks {
             Path folder = Path.of(root, dimension, "replacements");
             for (var chunk : chunks) {
                 Path file = folder.resolve(chunk.x + "." + chunk.z + ".json");
-                if (!Files.isRegularFile(file)) continue;
+                Path furniture = folder.resolveSibling("furnishings").resolve(file.getFileName());
+                if (!Files.isRegularFile(file) && !Files.isRegularFile(furniture)) continue;
                 // A chunk can be announced before it is available through the world.
                 // Retain its plan until ready, without forcing a load during teardown.
                 if (!world.isChunkLoaded(chunk.x, chunk.z)) {
                     pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk);
                     continue;
                 }
-                restore(world, chunk, file, materials);
+                if (Files.isRegularFile(file)) restore(world, chunk, file, materials);
+                if (Files.isRegularFile(furniture)) orient(world, chunk, furniture);
             }
         });
+    }
+
+    private static void orient(ServerWorld world, ChunkPos chunk, Path file) {
+        try (var reader = Files.newBufferedReader(file)) {
+            for (var element : JsonParser.parseReader(reader).getAsJsonArray()) {
+                var row = element.getAsJsonArray();
+                var pos = new BlockPos(row.get(0).getAsInt(), row.get(1).getAsInt(), row.get(2).getAsInt());
+                if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
+                    throw new IllegalArgumentException("Invalid furniture position");
+                var state = world.getBlockState(pos);
+                if (!(state.getBlock() instanceof RecoveredMaterials.Furniture)) continue;
+                var result = state.with(RecoveredMaterials.Furniture.TURN, row.get(3).getAsInt());
+                if (state.getBlock() instanceof RecoveredMaterials.Bookcase)
+                    result = result.with(RecoveredMaterials.Bookcase.FILLED, row.get(4).getAsBoolean());
+                if (state != result)
+                    world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            }
+        } catch (IOException ex) {
+            throw new UncheckedIOException(ex);
+        }
     }
 
     private static void restore(ServerWorld world, ChunkPos chunk, Path file, Set<Identifier> materials) {

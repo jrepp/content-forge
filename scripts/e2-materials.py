@@ -148,6 +148,7 @@ def build(home, archives):
         entry['placements'][key+'@'+number] = count
     legacy = home/'server/e2-lab/legacy-states.json'
     traits = {}
+    furnishing = runpy.run_path(str(repo/'scripts/e2-furnishings.py'))
     if legacy.is_file():
         surfaces = runpy.run_path(str(repo/'scripts/e2-surfaces.py'))
         identity = runpy.run_path(str(repo/'scripts/e2-convert.py'))['legacy_id']
@@ -156,10 +157,13 @@ def build(home, archives):
             if target != identity(key, meta) or target in palette or int(raw) & 15 != meta:
                 raise ValueError('Inconsistent legacy identity')
             entry = surfaces['describe'](key, meta)
+            furnishing['style'](entry)
             entry['placements'] = {f'{key}@{meta}': report['legacy:'+raw]}
             entry['evidence'] = 'saved-state'
             palette[target] = entry
             traits[target] = dict(surface='aquatic' if key=='biomesoplenty:seaweed' else entry['family'], light=entry['light'], shape=entry['shape'])
+            if entry.get('rotates'):
+                traits[target]['surface'] = 'bookcase' if entry.get('bookcase') else 'furniture'
         for label, amount in report.items():
             if not label.startswith('detail:'):
                 continue
@@ -185,6 +189,9 @@ def build(home, archives):
         def template(path, name):
             return json.loads((templates/path).read_text().replace('guild_stone_bricks_stairs',name)
                               .replace('forge_unification:block/guild_stone_bricks','forge_unification:block/'+name))
+        if any(entry.get('family')=='joinery' for entry in palette.values()):
+            for accent, color in furnishing['ACCENTS'].items():
+                furnishing['tile'](color,accent).save(assets/'textures/block'/('detail_'+accent+'.png'))
         labels = {}
         columns = 48 if traits else 12
         sheet = Image.new('RGB',(16*columns,16*((len(ids)+columns-1)//columns)))
@@ -196,6 +203,8 @@ def build(home, archives):
             labels['block.forge_unification.'+name] = f'{label} ({source})'
             model = 'forge_unification:block/'+name
             image = surfaces['swatch'](entry) if full in traits else texture(entry['family'], entry['variant'])
+            if entry.get('herb'):
+                image = furnishing['herb'](entry['herb'], entry['variant'])
             sheet.paste(image, (i%columns*16,i//columns*16))
             image.save(assets/'textures/block'/(name+'.png'))
             if entry['family']=='shingle':
@@ -208,7 +217,24 @@ def build(home, archives):
                 body = dict(parent='minecraft:block/cube_all',textures={'all':model})
                 shape = entry.get('shape','cube')
                 detail = entry.get('detail')
-                if detail is not None and detail not in (90,91,92,93):
+                if entry['family']=='joinery':
+                    body=furnishing['model'](entry,model)
+                    if entry.get('rotates'):
+                        variants={}
+                        for turn in range(4):
+                            # A south-facing front rotates west, north, east, south for angles 0..3.
+                            result=dict(model=model,y=(turn+1)*90%360)
+                            if entry.get('bookcase'):
+                                variants[f'turn={turn},filled=true']=result
+                                variants[f'turn={turn},filled=false']=dict(result,model=model+'_empty')
+                            else:
+                                variants[f'turn={turn}']=result
+                        if entry.get('bookcase'):
+                            write(assets/'models/block'/(name+'_empty.json'),furnishing['model'](entry,model,True))
+                        states=dict(variants=variants)
+                    elif entry['legacy'].startswith(('rustic:chair_', 'rustic:cabinet', 'rustic:apiary', 'rustic:brewing_barrel')):
+                        states['variants']['']['y']=90*(entry['variant']&3)
+                elif detail is not None and detail not in (90,91,92,93):
                     body = surfaces['architecture_model'](entry, model)
                     states['variants']['']['y'] = (-90*entry['turn']) % 360
                 elif shape.startswith('stair'):
@@ -234,6 +260,8 @@ def build(home, archives):
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
         write(stage/'materials.json',dict(artwork='original-procedural',evidence='source-family',blocks=palette))
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
+        if any(entry.get('rotates') for entry in palette.values()):
+            furnishing['orientations'](legacy.parent)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)

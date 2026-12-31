@@ -195,6 +195,12 @@ Before launching the server, run `uv run --locked python scripts/e2-block-check.
 
 The new surfaces are procedural interpretations of saved IDs and metadata. Fixed stairs retain direction and half, single slabs retain height, and plants and liquids allow movement. Specialized native replacements take precedence. ArchitectureCraft plans group by shape, turn, support side and material family. Symmetric parts share rotations. Timber frames and shingle slabs keep their saved metadata. The procedural models approximate curved parts with boxes, and collision is simplified for decorative pieces. Exact source materials and auxiliary tile data remain in private storage. Connected geometry, liquid physics, machine behavior and tile entity contents require independent verification. The offline palette check cannot establish rendering quality or human approval.
 
+### BiblioCraft and Rustic previews
+
+The complete overlay includes original furniture, lights, racks, pottery, timber and garden assets. The material build reads saved tile angles and bookcase occupancy from the private archive. Chunk loading applies these visual properties only to registered furniture. The generated furnishing rows contain coordinates, a turn and a boolean. The occupied model uses decorative books and conveys no inventory contents. Rustic chairs and cabinets use approximate metadata rotations. Decorative collision, seat interaction, signs, paintings, container access and brewing behavior remain separate work.
+
+Build the paired mod before preparing a fresh rehearsal. An older running client and server cannot adopt the additional state properties through a resource reload. Run the restored registry probe after launch to validate variants and referenced furniture textures.
+
 ### Audit individual profiles privately
 
 Place optional account caches alongside the private source world. Extract only `UUID of player NAME is UUID` entries into `login-evidence.txt` in the private root, one per line. Run `uv run --locked python scripts/e2-convert.py --audit-profiles`. The command writes an index and owner-only JSON records under `profile-audit` in that root. Each UUID retains observed aliases and sources, original save checksum, level, position, inventory slot dispositions, historical quest claims, team and protected chunk count. Staged item IDs precede vanilla flattening. Imported slots may lose metadata. Keep these records and all identity mappings outside source control.

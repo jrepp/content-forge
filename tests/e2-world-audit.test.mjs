@@ -486,3 +486,50 @@ test('client aliases preserve actual block IDs and metadata while the runtime re
     assert.throws(()=>displayIdentity({placements:{'sample:a@0':1,'sample:b@0':1}}),/Ambiguous/);
     assert.throws(()=>displayIdentity({placements:{'sample:a@99':1}}),/metadata/);
 });
+
+test('furniture models distinguish bookcase contents, orientation and Rustic herb silhouettes',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'e2-furnish-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const home=join(dir,'e2-1204-restored'),world=join(home,'server/e2-lab');
+    const run=args=>spawnSync(uvCommand,[...uvPython,...args],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
+    const fixture=run(['-c',`
+import os,json,runpy,nbtlib as n
+from pathlib import Path
+root=Path(os.environ['E2_PRIVATE'])
+home=root/'e2-1204-restored'
+world=home/'server/e2-lab'
+(world/'recovery').mkdir(parents=True)
+identity=runpy.run_path('scripts/e2-convert.py')['legacy_id']
+rows={}
+for i,key in enumerate(['bibliocraft:bookcase','bibliocraft:seat','rustic:chandelier_gold','rustic:chamomile','rustic:barrel']):
+    rows[str((300+i)*16)]=dict(id=identity(key,0),key=key,meta=0)
+(world/'legacy-states.json').write_text(json.dumps(rows))
+(world/'recovered-materials.json').write_text(json.dumps(sorted(s['id'] for s in rows.values())))
+(home/'conversion.json').write_text(json.dumps({'legacy:'+k:1 for k in rows}))
+(root/'archive-index.json').write_text('[]')
+tag=n.Compound(dict(x=n.Int(-1),y=n.Int(74),z=n.Int(31),angle=n.Int(3),filledSlots=n.Int(2),private=n.String('omit')))
+n.File({'BlockEntities':n.List[n.Compound]([tag])}).save(world/'recovery/r.-1.0.nbt',gzipped=True)
+art=runpy.run_path('scripts/e2-furnishings.py')
+assert art['herb']('chamomile',0).tobytes()!=art['herb']('mooncap_mushroom',0).tobytes()
+`]);
+    assert.equal(fixture.status,0,fixture.stderr);
+    const result=run(['scripts/e2-materials.py','build']);
+    assert.equal(result.status,0,result.stderr);
+    const read=file=>JSON.parse(readFileSync(file));
+    assert.deepEqual(read(join(world,'furnishings/-1.1.json')),[[-1,74,31,3,true]]);
+    const [book,seat,lamp,herb,barrel]=Object.values(read(join(world,'legacy-states.json'))).map(r=>r.id);
+    const registry={blocks:{},items:{}};
+    for(const id of [book,seat,lamp,herb,barrel]){
+        const states=id===book||id===seat?[0,1,2,3].flatMap(turn=>id===book?
+            ['false','true'].map(filled=>({turn:String(turn),filled})):[{turn:String(turn)}]):[{}];
+        registry.blocks[id]={geometry:id===herb?'passable':'generic',states,luminance:id===lamp?14:0};
+        registry.items[id]=1;
+    }
+    assert.equal(checkMaterialPack(home,registry),5);
+    const assets=join(home,'material-pack/assets/forge_unification');
+    const stem=book.split(':')[1],body=join(assets,'models/block',stem);
+    assert.ok(read(body+'.json').elements.length>read(body+'_empty.json').elements.length);
+    assert.equal(read(join(assets,'blockstates',stem+'.json')).variants['turn=3,filled=true'].y,0);
+    rmSync(join(assets,'textures/block/detail_wax.png'));
+    assert.throws(()=>checkMaterialPack(home,registry),/Missing furnishing texture/);
+});

@@ -25,6 +25,9 @@ import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.state.StateManager;
+import net.minecraft.state.property.BooleanProperty;
+import net.minecraft.state.property.IntProperty;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
@@ -35,6 +38,27 @@ import net.minecraft.world.BlockView;
 final class RecoveredMaterials {
     private static final Pattern NAME = Pattern.compile("forge_unification:recovered_(?:legacy_[a-f0-9]{20}|shingle_(?:oak|spruce|acacia)"
         + "|(?:cobblestone|andesite|hardenedclay|factory|technical|technicalnew|diorite|stonebrick|marblepillar)[12]?_(?:[0-9]|1[0-5]))");
+
+    static class Furniture extends Block {
+        static final IntProperty TURN = IntProperty.of("turn", 0, 3);
+
+        Furniture(AbstractBlock.Settings settings) { super(settings.nonOpaque()); }
+
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(TURN);
+        }
+    }
+
+    static final class Bookcase extends Furniture {
+        static final BooleanProperty FILLED = BooleanProperty.of("filled");
+
+        Bookcase(AbstractBlock.Settings settings) { super(settings); }
+
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            super.appendProperties(builder);
+            builder.add(FILLED);
+        }
+    }
 
     static class Passable extends Block {
         Passable(AbstractBlock.Settings settings) { super(settings.noCollision().nonOpaque()); }
@@ -89,6 +113,8 @@ final class RecoveredMaterials {
         String geometry = spec.get("shape").getAsString();
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
+            case "furniture" -> new Furniture(settings);
+            case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);
             case "water", "liquid", "plant" -> new Passable(settings);
             case "glass", "canopy", "joinery" -> new Block(settings.nonOpaque());
