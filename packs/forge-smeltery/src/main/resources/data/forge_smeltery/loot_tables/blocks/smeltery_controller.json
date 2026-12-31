@@ -6,7 +6,25 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "forge_smeltery:smeltery_controller"
+          "name": "forge_smeltery:smeltery_controller",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "Metal",
+                  "target": "BlockEntityTag.Metal",
+                  "op": "replace"
+                },
+                {
+                  "source": "Molten",
+                  "target": "BlockEntityTag.Molten",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
         }
       ],
       "conditions": [

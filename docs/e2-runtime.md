@@ -50,7 +50,7 @@ node scripts/runtimes.mjs stop-server --id work:e2-1204
 
 ## Evidence and open work
 
-The fluid staging server exported 179 custom blocks, 1,082 states, 284 items, 23 entity types and 231 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 140 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
+The foundry staging server exported 180 custom blocks, 1,083 states, 285 items, 23 entity types and 232 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 141 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
 
 The Minosoft adapter supplies generic block, item and entity representations. A registry match does not establish interactive machines, entity animation, collision parity, inventory behavior or survival balance. Check model warnings, lighting and shaders separately. The gallery is staged consumer evidence (T6). Human release approval remains separate.
 
@@ -159,7 +159,7 @@ The disposable `verify-machines` check fills the last copper slot in a crusher, 
 
 | Item | Crafting grid, top row first | Use |
 | --- | --- | --- |
-| Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Use to equip in the chest slot. Hold coal or charcoal in the offhand and hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
+| Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Charge from hydrogen or carry coal or charcoal in the offhand. Use to equip in the chest slot. Hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
 | Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Use while aiming at a full, solid floor within 32 blocks. Leave two air blocks above it. A successful jump costs one ender pearl in survival and has a two-second cooldown. |
 
 Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
@@ -196,8 +196,32 @@ Hydrogen tank ─ tube ─ separator ─ tube ─ Oxygen tank
                 water tank + lever
 ```
 
-Turn on the lever. Each cycle spends one flux charge and 100 mB of water to produce 200 mB of hydrogen on the separator's left and 100 mB of oxygen on its right, relative to its facing. If either outlet is blocked the entire cycle waits. These are gameplay units. The gases can be stored and routed. Gas-consuming machines are still pending.
+Turn on the lever. Each cycle spends one flux charge and 100 mB of water to produce 200 mB of hydrogen on the separator's left and 100 mB of oxygen on its right, relative to its facing. If either outlet is blocked the entire cycle waits. These are gameplay units.
 
-**Melting and casting** use the powered alloy smelter. Place a liquid tank directly in front of the smelter or run a mechanical pipe from that face. Use an iron or copper ingot on the smelter. One charge produces 144 mB of the corresponding molten metal. Sneak with empty hands and use the tank to cast one ingot. The separate seared smeltery multiblock, faucets and casting tables still need integration.
+**Hydrogen power** uses two separate gas lines. Put a Hydrogen Generator on top of a Flux Cell. Run a pressurized tube from a redstone-powered hydrogen tank to one face and a separate tube from an unpowered oxygen tank to another. Tanks can also touch the generator directly. A cycle converts 400 mB of hydrogen and 200 mB of oxygen into one charge. Making that gas requires two charges. A full or missing cell or insufficient oxygen stops the cycle without consuming gas.
+
+**Jetpack refueling** works with a jetpack in hand. Use it on a hydrogen tank before equipping it. Every 10 mB adds one thrust tick, up to 200 ticks. Topping off a partly used pack draws only the difference. A full pack draws nothing. Stored fuel is spent before offhand coal or charcoal.
+
+**Melting and casting** use the powered alloy smelter. Place a liquid tank directly in front of the smelter or run a mechanical pipe from that face. Use an iron or copper ingot on the smelter. One charge produces 144 mB of the corresponding molten metal. Sneak with empty hands and use the tank to cast one ingot.
 
 Run `npm run e2 -- verify-machines --staging` for the two-boot liquid and gas test. Add `--travel` with the optional protocol client above to check bucket exchange, powered melting, mixed-metal rejection and casting. These tests use a disposable world. Minosoft visual acceptance is separate.
+
+### Seared multiblock foundry
+
+The layout follows the pack's `forge_smeltery:foundry_kiln` structure. Build a solid 5×5 seared brick base and three perimeter layers. Keep the 3×3 interior open through all three layers. From the front, replace bricks as shown. Face the controller, drains and faucets outwards.
+
+```text
+Top wall       brick   brick    brick       brick   brick
+Middle wall    brick   drain    brick       drain   brick
+Bottom wall    brick   tank     controller  tank    brick
+Base           brick   brick    brick       brick   brick
+```
+
+1. Mount a seared faucet on the outside of each drain. Place a casting table underneath one faucet and a casting basin underneath the other.
+2. Use a lava bucket on the controller to fill a side tank. Each tank holds four buckets. An empty bucket retrieves a full bucket when available.
+3. Use raw iron or raw copper on the controller. Each piece consumes 100 mB of lava and yields two ingots of molten metal. Use an empty hand to check the stored amount. The controller holds 36 ingots of a single metal. Drain it before switching metals.
+4. Use a faucet above a table with a reusable gold ingot cast to collect one ingot. Use the basin faucet empty-handed to collect a storage block for nine ingots. Output goes directly to the player.
+
+The controller checks the shell on every melt and pour. Breaking the shell pauses both operations. The melt and lava persist across restarts. This first version uses manual inputs and outputs. It does not support alloy mixing or pipe connections to the seared multiblock.
+
+The `verify-machines --staging --travel` probe places the actual foundry template in a disposable world. It tests a dry tank, a missing brick, a mixed ore, a restart with ten ingots in the controller and pours from both faucets. The same run checks hydrogen thrust, missing oxygen and generator backpressure.

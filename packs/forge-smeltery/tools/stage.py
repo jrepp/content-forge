@@ -171,6 +171,13 @@ def stage_worldgen() -> None:
 
 def stage_loot_and_recipes() -> None:
     for block in BLOCKS:
+        drop = {"type": "minecraft:item", "name": f"{NS}:{block}"}
+        if block in ("smeltery_controller", "seared_fuel_tank"):
+            keys = ["Metal", "Molten"] if block == "smeltery_controller" else ["Lava"]
+            drop["functions"] = [{
+                "function": "minecraft:copy_nbt", "source": "block_entity",
+                "ops": [{"source": k, "target": f"BlockEntityTag.{k}", "op": "replace"} for k in keys],
+            }]
         write_json(
             f"loot_tables/blocks/{block}.json",
             {
@@ -178,7 +185,7 @@ def stage_loot_and_recipes() -> None:
                 "pools": [
                     {
                         "rolls": 1,
-                        "entries": [{"type": "minecraft:item", "name": f"{NS}:{block}"}],
+                        "entries": [drop],
                         "conditions": [{"condition": "minecraft:survives_explosion"}],
                     }
                 ],

@@ -277,8 +277,8 @@ async function verifyPorts(testMachines=false){
     }
     console.log(JSON.stringify({instance,matched:true,modules:mods.length,blocks:Object.keys(expected.blocks).length,
         items:Object.keys(expected.items).length,entities:Object.keys(expected.entities).length,recipes:expected.recipes.length,
-        ...(travel?{jetpack:true,teleportationWand:true,bucketExchange:true,metalCasting:true}:{}),
-        ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true,fluidTransfer:true,electrolysis:true}:{})}));
+        ...(travel?{jetpack:true,teleportationWand:true,bucketExchange:true,metalCasting:true,hydrogenFlight:true,foundry:true}:{}),
+        ...(fixture?{machineRestart:true,hopperTransfer:true,cableTransfer:true,fluidTransfer:true,electrolysis:true,hydrogenGeneration:true}:{})}));
 }
 
 async function bootProbe(temp,snapshot,expected,log,fixture,boot){

@@ -21,7 +21,7 @@ BLOCKS = [
     "metallurgic_infuser",
     "flux_cell",
     "copper_flux_cable",
-    "liquid_tank", "gas_tank", "mechanical_pipe", "pressurized_tube",
+    "hydrogen_generator", "liquid_tank", "gas_tank", "mechanical_pipe", "pressurized_tube",
 ]
 
 
@@ -201,6 +201,16 @@ def stage_loot_and_recipes() -> None:
         )
 
     recipes = {
+        "hydrogen_generator": {
+            "type": "minecraft:crafting_shaped",
+            "category": "misc",
+            "pattern": ["STS", "GCG", "SFS"],
+            "key": {key: {"item": f"{NS}:{item}"} for key, item in {
+                "S": "steel_ingot", "T": "pressurized_tube", "G": "gas_tank",
+                "C": "basic_control_circuit", "F": "copper_flux_cable",
+            }.items()},
+            "result": {"item": f"{NS}:hydrogen_generator", "count": 1},
+        },
         "steel_casing": {
             "type": "minecraft:crafting_shaped",
             "category": "building",

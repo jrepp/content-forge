@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {foundryCheck} from './e2-foundry-check.mjs';
 import {vesselCheck} from './e2-fluid-check.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -43,17 +44,18 @@ export async function travelCheck(port,run,previousFuel){
         const [data]=await run('data get entity '+name+' Inventory[{Slot:102b}].tag.ThrustTicks');
         return Number(data.response.match(/: (\d+)$/)?.[1]);
     };
+    const click=async(x,z,y=261)=>{
+        client.write('block_place',{hand:0,location:{x,y,z},direction:1,cursorX:0.5,cursorY:1,
+            cursorZ:0.5,insideBlock:false,sequence:++sequence});
+        await sleep(300);
+    };
     try{
         await until(()=>position,'join');
         await sleep(400);
         if(previousFuel===undefined){
-            const click=async(x,z)=>{
-                client.write('block_place',{hand:0,location:{x,y:261,z},direction:1,cursorX:0.5,cursorY:1,
-                    cursorZ:0.5,insideBlock:false,sequence:++sequence});
-                await sleep(300);
-            };
             await run('fill 3 260 3 6 260 15 stone','tp '+name+' 4.5 261 4.5 0 0','gamemode survival '+name);
             await sleep(350);
+            await foundryCheck(run,name,click,true);
             await vesselCheck(run,name,click,sneak);
             await run('item replace entity '+name+' hotbar.0 with forge_utilities:jetpack',
                 'item replace entity '+name+' weapon.offhand with charcoal 2');
@@ -72,6 +74,7 @@ export async function travelCheck(port,run,previousFuel){
             assert.equal(await fuel(),left,'sneak release');
             return left;
         }
+        await foundryCheck(run,name,click,false);
         assert.equal(await fuel(),previousFuel,'fuel after server restart');
         await run('item replace entity '+name+' weapon.offhand with air',
             'item replace entity '+name+' armor.chest with forge_utilities:jetpack{ThrustTicks:2}');
@@ -85,6 +88,23 @@ export async function travelCheck(port,run,previousFuel){
         await sleep(300);
         sneak(false);
         await run(inv('{Slot:-106b,id:"minecraft:coal",Count:2b}'),
+            'item replace entity '+name+' weapon.offhand with air',
+            'item replace entity '+name+' hotbar.0 with forge_utilities:jetpack{ThrustTicks:20}',
+            'setblock 3 261 4 forge_machinery:gas_tank{Medium:"hydrogen",Volume:2000}');
+        await click(3,4);
+        await click(3,4);
+        await run(inv('{Slot:0b,id:"forge_utilities:jetpack",tag:{ThrustTicks:200}}'),
+            'execute if block 3 261 4 forge_machinery:gas_tank{Medium:"hydrogen",Volume:200}');
+        use();
+        await sleep(350);
+        lift=0;
+        sneak(true);
+        await until(()=>lift>=3,'hydrogen thrust');
+        sneak(false);
+        await sleep(200);
+        const rest=await fuel();
+        assert.ok(rest>0&&rest<200,'hydrogen fuel burn');
+        await run('item replace entity '+name+' armor.chest with air',
             'item replace entity '+name+' hotbar.0 with forge_utilities:teleportation_wand',
             'item replace entity '+name+' hotbar.1 with ender_pearl 2',
             'tp '+name+' 4.5 261 4.5 0 11.45','setblock 4 262 12 stone');

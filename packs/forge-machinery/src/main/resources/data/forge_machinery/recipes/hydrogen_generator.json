@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "GCG",
+    "SFS"
+  ],
+  "key": {
+    "S": {
+      "item": "forge_machinery:steel_ingot"
+    },
+    "T": {
+      "item": "forge_machinery:pressurized_tube"
+    },
+    "G": {
+      "item": "forge_machinery:gas_tank"
+    },
+    "C": {
+      "item": "forge_machinery:basic_control_circuit"
+    },
+    "F": {
+      "item": "forge_machinery:copper_flux_cable"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:hydrogen_generator",
+    "count": 1
+  }
+}
