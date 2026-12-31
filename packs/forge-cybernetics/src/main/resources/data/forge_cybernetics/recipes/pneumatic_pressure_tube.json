@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_cybernetics:compressed_iron_ingot"
+    },
+    {
+      "item": "minecraft:glass"
+    },
+    {
+      "item": "forge_cybernetics:compressed_iron_ingot"
+    }
+  ],
+  "result": {
+    "item": "forge_cybernetics:pneumatic_pressure_tube",
+    "count": 1
+  }
+}

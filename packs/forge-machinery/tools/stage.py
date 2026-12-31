@@ -320,6 +320,24 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:configurator_wrench", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "crushed_copper_dust": ["minecraft:raw_copper", "minecraft:flint"],
+        "crushed_iron_dust": ["minecraft:raw_iron", "minecraft:flint"],
+        "bronze_ingot": [f"{NS}:crushed_copper_dust", f"{NS}:crushed_copper_dust", f"{NS}:crushed_iron_dust", "minecraft:charcoal"],
+        "steel_ingot": ["minecraft:iron_ingot", "minecraft:coal", f"{NS}:crushed_iron_dust"],
+        "osmium_ingot": [f"{NS}:steel_ingot", "minecraft:lapis_lazuli", "minecraft:amethyst_shard"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

@@ -84,7 +84,9 @@ public final class ForgeMachineryMod implements ModInitializer {
                     AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
                         .luminance(state -> b.luminous ? 12 : 0);
                     Block block;
-                    if ("slab".equals(b.kind)) {
+                    if ("crusher".equals(b.id) || "flux_cell".equals(b.id)) {
+                        block = new ProcessingBlock("flux_cell".equals(b.id));
+                    } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
                         Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
@@ -111,6 +113,9 @@ public final class ForgeMachineryMod implements ModInitializer {
         } catch (Exception e) {
             throw new IllegalStateException("Failed to initialize forge_machinery registry", e);
         }
+
+        ProcessingEntity.register(registeredBlocks.get("crusher"), registeredBlocks.get("flux_cell"),
+            registeredBlocks.get("copper_flux_cable"));
 
         Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_machinery", "alloy_smelter")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)
