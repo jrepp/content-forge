@@ -1,4 +1,8 @@
 {
+  "block.forge_machinery.liquid_tank": "Liquid Tank",
+  "block.forge_machinery.gas_tank": "Gas Tank",
+  "block.forge_machinery.mechanical_pipe": "Mechanical Pipe",
+  "block.forge_machinery.pressurized_tube": "Pressurized Tube",
   "block.forge_machinery.steel_casing": "Steel Casing",
   "block.forge_machinery.crusher": "Crusher",
   "block.forge_machinery.alloy_smelter": "Alloy Smelter",

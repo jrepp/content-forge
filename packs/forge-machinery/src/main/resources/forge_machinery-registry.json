@@ -45,10 +45,38 @@
       "material": "metal_stone"
     },
     {
+      "id": "gas_tank",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "liquid_tank",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "mechanical_pipe",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "metallurgic_infuser",
       "kind": "facing",
       "baseBlock": null,
       "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "pressurized_tube",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
       "material": "metal_stone"
     },
     {

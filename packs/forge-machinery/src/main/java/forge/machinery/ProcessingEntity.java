@@ -69,7 +69,7 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
         return true;
     }
 
-    private boolean drawPower(World world) {
+    static boolean drawPower(World world, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             for (int distance = 1; distance <= MAX_CABLES + 1; distance++) {
                 BlockPos target = pos.offset(direction, distance);
@@ -89,7 +89,7 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
         Item item = dust(input);
         if (item == null) return;
         if (!output.isEmpty() && (!output.isOf(item) || output.hasNbt() || output.getCount() > output.getMaxCount() - 2)) return;
-        if (!drawPower(world)) return;
+        if (!drawPower(world, pos)) return;
         if (++progress == CYCLE) {
             input.decrement(1);
             if (output.isEmpty()) stacks.set(1, new ItemStack(item, 2));

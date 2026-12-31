@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {vesselCheck} from './e2-fluid-check.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {setTimeout as sleep} from 'node:timers/promises';
@@ -46,8 +47,15 @@ export async function travelCheck(port,run,previousFuel){
         await until(()=>position,'join');
         await sleep(400);
         if(previousFuel===undefined){
-            await run('fill 3 260 3 6 260 15 stone','tp '+name+' 4.5 261 4.5 0 0','gamemode survival '+name,
-                'item replace entity '+name+' hotbar.0 with forge_utilities:jetpack',
+            const click=async(x,z)=>{
+                client.write('block_place',{hand:0,location:{x,y:261,z},direction:1,cursorX:0.5,cursorY:1,
+                    cursorZ:0.5,insideBlock:false,sequence:++sequence});
+                await sleep(300);
+            };
+            await run('fill 3 260 3 6 260 15 stone','tp '+name+' 4.5 261 4.5 0 0','gamemode survival '+name);
+            await sleep(350);
+            await vesselCheck(run,name,click,sneak);
+            await run('item replace entity '+name+' hotbar.0 with forge_utilities:jetpack',
                 'item replace entity '+name+' weapon.offhand with charcoal 2');
             await sleep(350);
             use();
