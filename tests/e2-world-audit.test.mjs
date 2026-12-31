@@ -503,6 +503,10 @@ identity=runpy.run_path('scripts/e2-convert.py')['legacy_id']
 rows={}
 for i,key in enumerate(['bibliocraft:bookcase','bibliocraft:seat','rustic:chandelier_gold','rustic:chamomile','rustic:barrel']):
     rows[str((300+i)*16)]=dict(id=identity(key,0),key=key,meta=0)
+for i,(key,meta) in enumerate([('gardenstuff:metal_lattice',1),('chisel:ironpane',8),
+                               ('immersiveengineering:metal_decoration2',4),('tconstruct:tooltables',0),
+                               ('forestry:candle',3)]):
+    rows[str((310+i)*16+meta)]=dict(id=identity(key,meta),key=key,meta=meta)
 (world/'legacy-states.json').write_text(json.dumps(rows))
 (world/'recovered-materials.json').write_text(json.dumps(sorted(s['id'] for s in rows.values())))
 (home/'conversion.json').write_text(json.dumps({'legacy:'+k:1 for k in rows}))
@@ -517,19 +521,66 @@ assert art['herb']('chamomile',0).tobytes()!=art['herb']('mooncap_mushroom',0).t
     assert.equal(result.status,0,result.stderr);
     const read=file=>JSON.parse(readFileSync(file));
     assert.deepEqual(read(join(world,'furnishings/-1.1.json')),[[-1,74,31,3,true]]);
-    const [book,seat,lamp,herb,barrel]=Object.values(read(join(world,'legacy-states.json'))).map(r=>r.id);
+    const [book,seat,lamp,herb,barrel,lattice,pane,lantern,bench,candle]=Object.values(read(join(world,'legacy-states.json'))).map(r=>r.id);
     const registry={blocks:{},items:{}};
-    for(const id of [book,seat,lamp,herb,barrel]){
-        const states=id===book||id===seat?[0,1,2,3].flatMap(turn=>id===book?
+    for(const id of [book,seat,lamp,herb,barrel,lattice,pane,lantern,bench,candle]){
+        const states=id===lattice||id===pane?Array.from({length:16},(_,i)=>({links:String(i)})):
+            id===book||id===seat?[0,1,2,3].flatMap(turn=>id===book?
             ['false','true'].map(filled=>({turn:String(turn),filled})):[{turn:String(turn)}]):[{}];
-        registry.blocks[id]={geometry:id===herb?'passable':'generic',states,luminance:id===lamp?14:0};
+        registry.blocks[id]={geometry:id===herb?'passable':'generic',states,luminance:id===lantern?15:id===lamp||id===candle?14:0};
         registry.items[id]=1;
     }
-    assert.equal(checkMaterialPack(home,registry),5);
+    assert.equal(checkMaterialPack(home,registry),10);
     const assets=join(home,'material-pack/assets/forge_unification');
+    for(const id of [lattice,pane]){
+        const variants=read(join(assets,'blockstates',id.split(':')[1]+'.json')).variants;
+        for(let mask=0;mask<16;mask++){
+            const ref=variants['links='+mask].model.split(':')[1];
+            const {elements}=read(join(assets,'models',ref+'.json'));
+            const edges=[['from',2,0],['to',0,16],['to',2,16],['from',0,0]];
+            for(const [i,[end,axis,value]] of edges.entries())
+                assert.equal(elements.some(box=>box[end][axis]===value),Boolean(mask&(1<<i)));
+        }
+    }
     const stem=book.split(':')[1],body=join(assets,'models/block',stem);
     assert.ok(read(body+'.json').elements.length>read(body+'_empty.json').elements.length);
     assert.equal(read(join(assets,'blockstates',stem+'.json')).variants['turn=3,filled=true'].y,0);
     rmSync(join(assets,'textures/block/detail_wax.png'));
     assert.throws(()=>checkMaterialPack(home,registry),/Missing furnishing texture/);
+});
+
+test('private Rustic adapter preserves PNG bytes and resolves model parents without executing classes',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'e2-originals-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+from pathlib import Path
+import os,runpy,zipfile,json,io,hashlib
+from PIL import Image
+root=Path(os.environ['E2_PRIVATE'])
+home=root.resolve()/'lab'
+assets=home/'assets'
+(assets/'textures/block').mkdir(parents=True)
+(root/'jars').mkdir()
+buf=io.BytesIO()
+Image.new('RGBA',(16,16),(16,38,40,255)).save(buf,format='PNG')
+data=buf.getvalue()
+with zipfile.ZipFile(root/'jars/rustic-fixture.jar','w') as z:
+    z.writestr('mcmod.info',json.dumps([dict(modid='rustic',version='1.1.7',mcversion='1.12.2')]))
+    z.writestr('unused.class',b'invalid')
+    z.writestr('assets/rustic/blockstates/chair_oak.json',json.dumps({'variants':{'facing=west':{'model':'rustic:test','y':270}}}))
+    z.writestr('assets/rustic/models/block/test.json',json.dumps({'parent':'rustic:block/base','textures':{'surface':'rustic:blocks/sample'}}))
+    z.writestr('assets/rustic/models/block/base.json',json.dumps({'textures':{'particle':'#surface'},'elements':[{'faces':{'up':{'texture':'#surface'},'down':{'texture':'#-1'}}}]}))
+    z.writestr('assets/rustic/textures/blocks/sample.png',data)
+adapter=runpy.run_path('scripts/e2-originals.py')
+palette={'chair':dict(legacy='rustic:chair_oak',variant=1),'fallback':dict(legacy='rustic:absent',variant=0)}
+result=adapter['original_models'](home,palette,assets)
+assert list(result)==['chair']
+body,state=result['chair']
+assert state['y']==270 and palette['chair']['original']['selector']=='facing=west'
+assert list(body['elements'][0]['faces'])==['up']
+assert body['textures']['particle']==body['textures']['surface']
+assert (assets/'textures/block'/('source_'+hashlib.sha256(data).hexdigest()+'.png')).read_bytes()==data
+assert not list(assets.rglob('*.class'))
+`],{encoding:'utf8',env:{...process.env,E2_PRIVATE:dir}});
+    assert.equal(check.status,0,check.stderr);
 });

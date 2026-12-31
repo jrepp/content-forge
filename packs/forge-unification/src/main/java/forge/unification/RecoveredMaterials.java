@@ -33,6 +33,11 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 import net.minecraft.util.shape.VoxelShape;
 import net.minecraft.world.BlockView;
+import net.minecraft.world.WorldAccess;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.math.ChunkPos;
+import net.minecraft.util.shape.VoxelShapes;
+import net.minecraft.item.ItemPlacementContext;
 
 /** Private preview palette. Its IDs must be present before the first registry sync. */
 final class RecoveredMaterials {
@@ -57,6 +62,66 @@ final class RecoveredMaterials {
         @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
             super.appendProperties(builder);
             builder.add(FILLED);
+        }
+    }
+
+    // Bits run clockwise from north and match the generated links=0..15 models.
+    static final class Screen extends Block {
+        static final IntProperty LINKS = IntProperty.of("links", 0, 15);
+        private static final VoxelShape[] SHAPES = new VoxelShape[16];
+        static {
+            var arms = new VoxelShape[] {
+                createCuboidShape(7,0,0,9,16,7), createCuboidShape(9,0,7,16,16,9),
+                createCuboidShape(7,0,9,9,16,16), createCuboidShape(0,0,7,7,16,9)
+            };
+            for (int mask = 0; mask < 16; mask++) {
+                var shape = createCuboidShape(7,0,7,9,16,9);
+                for (int i = 0; i < 4; i++)
+                    if ((mask & (1 << i)) != 0) shape = VoxelShapes.union(shape, arms[i]);
+                SHAPES[mask] = shape;
+            }
+        }
+
+        Screen(AbstractBlock.Settings settings) { super(settings.nonOpaque()); }
+
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(LINKS);
+        }
+
+        @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
+            return SHAPES[state.get(LINKS)];
+        }
+
+        @Override public BlockState getPlacementState(ItemPlacementContext context) {
+            return Block.postProcessState(getDefaultState(), context.getWorld(), context.getBlockPos());
+        }
+
+        @Override public BlockState getStateForNeighborUpdate(BlockState state, Direction side, BlockState neighbor,
+                WorldAccess world, BlockPos pos, BlockPos other) {
+            if (!side.getAxis().isHorizontal()) return state;
+            int bit = 1 << ((side.getHorizontal() + 2) % 4);
+            boolean connect = neighbor.getBlock() instanceof Screen || neighbor.getBlock() instanceof net.minecraft.block.PaneBlock
+                || neighbor.isSideSolidFullSquare(world, other, side.getOpposite());
+            int mask = state.get(LINKS);
+            return state.with(LINKS, connect ? mask | bit : mask & ~bit);
+        }
+
+        // Flattened saves have no connection properties. Revisit adjacent edges when
+        // another chunk arrives without requesting missing chunks from the generator.
+        static void reconnect(ServerWorld world, ChunkPos chunk) {
+            var manager = world.getChunkManager();
+            var current = manager.getWorldChunk(chunk.x, chunk.z, false);
+            if (current == null) return;
+            current.forEachBlockMatchingPredicate(s -> s.getBlock() instanceof Screen, (pos, state) -> {
+                var result = state;
+                for (var side : Direction.Type.HORIZONTAL) {
+                    var other = pos.offset(side);
+                    var adjacent = manager.getWorldChunk(other.getX() >> 4, other.getZ() >> 4, false);
+                    if (adjacent != null)
+                        result = result.getStateForNeighborUpdate(side, adjacent.getBlockState(other), world, pos, other);
+                }
+                if (result != state) world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+            });
         }
     }
 
@@ -113,6 +178,7 @@ final class RecoveredMaterials {
         String geometry = spec.get("shape").getAsString();
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
+            case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);

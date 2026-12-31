@@ -116,7 +116,7 @@ def describe(key, meta):
     return family, index, {'technicalnew':'technical/new','stonebrick':'stone'}.get(family, family)
 
 
-def build(home, archives):
+def build(home, archives, originals=False):
     import runpy
     import tempfile
     from PIL import Image
@@ -162,6 +162,8 @@ def build(home, archives):
             entry['evidence'] = 'saved-state'
             palette[target] = entry
             traits[target] = dict(surface='aquatic' if key=='biomesoplenty:seaweed' else entry['family'], light=entry['light'], shape=entry['shape'])
+            if entry.get('screen'):
+                traits[target]['surface'] = 'screen'
             if entry.get('rotates'):
                 traits[target]['surface'] = 'bookcase' if entry.get('bookcase') else 'furniture'
         for label, amount in report.items():
@@ -192,6 +194,10 @@ def build(home, archives):
         if any(entry.get('family')=='joinery' for entry in palette.values()):
             for accent, color in furnishing['ACCENTS'].items():
                 furnishing['tile'](color,accent).save(assets/'textures/block'/('detail_'+accent+'.png'))
+        imported = {}
+        if originals:
+            adapter=runpy.run_path(str(repo/'scripts/e2-originals.py'))
+            imported=adapter['original_models'](home,palette,assets)
         labels = {}
         columns = 48 if traits else 12
         sheet = Image.new('RGB',(16*columns,16*((len(ids)+columns-1)//columns)))
@@ -219,7 +225,14 @@ def build(home, archives):
                 detail = entry.get('detail')
                 if entry['family']=='joinery':
                     body=furnishing['model'](entry,model)
-                    if entry.get('rotates'):
+                    if entry.get('screen'):
+                        variants = {'links=0':dict(model=model)}
+                        for mask in range(1,16):
+                            suffix = '_links_'+str(mask)
+                            write(assets/'models/block'/(name+suffix+'.json'),furnishing['model'](entry,model,links=mask))
+                            variants['links='+str(mask)] = dict(model=model+suffix)
+                        states = dict(variants=variants)
+                    elif entry.get('rotates'):
                         variants={}
                         for turn in range(4):
                             # A south-facing front rotates west, north, east, south for angles 0..3.
@@ -252,13 +265,16 @@ def build(home, archives):
                     body = template('models/block/guild_stone_bricks_slab'+suffix+'.json',name)
                 elif full in traits and entry['family']=='plant':
                     body = dict(parent='minecraft:block/cross',textures={'all':model,'cross':model})
+                if full in imported:
+                    body,state=imported[full]
+                    states={'variants':{'':dict(state,model=model)}}
                 write(assets/'models/block'/(name+'.json'),body)
             write(assets/'blockstates'/(name+'.json'),states)
             write(assets/'models/item'/(name+'.json'),dict(parent=model))
         (assets/'lang').mkdir()
         write(assets/'lang/en_us.json',labels)
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
-        write(stage/'materials.json',dict(artwork='original-procedural',evidence='source-family',blocks=palette))
+        write(stage/'materials.json',dict(artwork='private-mixed' if imported else 'original-procedural',evidence='source-family',blocks=palette))
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
         if any(entry.get('rotates') for entry in palette.values()):
             furnishing['orientations'](legacy.parent)
@@ -269,11 +285,11 @@ def build(home, archives):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:] != ['build']:
-        raise SystemExit('Use index MODS_DIRECTORY or build')
+    if sys.argv[1:] not in (['build'],['build','--originals']):
+        raise SystemExit('Use index MODS_DIRECTORY or build [--originals]')
     root = Path(os.environ['E2_PRIVATE']).resolve(strict=True)
     home = root/'e2-1204-restored'
     if root.is_relative_to(Path(__file__).resolve().parents[1]) or root.stat().st_mode & 0o077 or home.resolve()!=home:
         raise ValueError('Expected private external workspace')
     os.umask(0o077)
-    print(json.dumps(build(home,json.loads((root/'archive-index.json').read_text()))))
+    print(json.dumps(build(home,json.loads((root/'archive-index.json').read_text()),'--originals' in sys.argv)))
