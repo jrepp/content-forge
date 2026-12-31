@@ -29,7 +29,7 @@
         {"id": "z7gk", "by": "ferryman", "direction": "too quickly", "text": "It would not fit me."}]},
       {"id": "f3", "when": {"event": "talk", "to": "ferryman"}, "if": [{"fact": "suspects", "of": "7qd2"}, {"fact": "night"}], "tells": [], "lines": [
         {"id": "p4ye", "by": "ferryman", "text": "Nobody asked which of us came out."},
-        {"id": "a9lr", "by": "ferryman", "text": "They saw Osk's boots and said, Osk, thank God.", "pause": 2},
+        {"id": "a9lr", "by": "ferryman", "text": "They saw Osk’s boots and said, Osk, thank God.", "pause": 2},
         {"id": "k5tm", "by": "ferryman", "direction": "quietly", "text": "I was cold. I said yes.", "pause": 3}]},
       {"id": "f4", "when": {"event": "talk", "to": "ferryman"}, "if": [{"fact": "knows", "of": "7qd2"}], "tells": [], "lines": [
         {"id": "d2qw", "by": "ferryman", "text": "The lamp on the landing has oil in it."},

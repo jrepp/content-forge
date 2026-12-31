@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {writingPalettes} from '../scripts/workspace/design-tokens.mjs';
-import {act, brief, check, newPlayer, newWorld, publish, level} from '../docs/writing-journey/story.js';
+import {act, brief, check, fromText, toText, newPlayer, newWorld, publish, level} from '../docs/writing-journey/story.js';
 
 const draft = () => JSON.parse(readFileSync(new URL('../docs/writing-journey/story.json', import.meta.url)));
 const block = (s, id) => s.passages.flatMap(p => p.blocks).find(b => b.id === id);
@@ -75,4 +75,38 @@ test('every writing page is easy to read', () => {
     for (const [name, c] of Object.entries(writingPalettes)) for (const back of ['bg', 'tile'])
         for (const [ink, least] of Object.entries({ink: 7, muted: 4.5, mint: 4.5, gold: 4.5, lilac: 4.5}))
             assert.ok(contrast(c[ink], c[back]) >= least, `${name}: ${ink} on ${back} is ${contrast(c[ink], c[back]).toFixed(1)}`);
+});
+
+test('a script survives being typed', async t => {
+    const s = finished(), all = s.passages.flatMap(p => p.blocks);
+    for (const b of all) assert.deepEqual(fromText(s, toText(s, b), b.lines, [], () => 'new'), b.lines.map(l => ({...l})), `${b.id} reads back as it was`);
+    const old = [{id: 'a', by: 'ferryman', text: 'The ferry is not running.'}, {id: 'b', by: 'ferryman', text: 'You did not see a boot, did you?', pause: 2}, {id: 'c', by: 'ferryman', text: 'Small one.'}];
+    const [A, B, C] = ['The Ferryman: The ferry is not running.', '[2s] You did not see a boot, did you?', 'Small one.'];
+    const cases = {
+        'a letter changes': [[A, B, 'Small ones.'], 'a b c'],
+        'a line is rewritten': [[A, 'Go home.', C], 'a b c'],
+        'a line goes in between': [[A, 'It is late.', B, C], 'a new b c'],
+        'a line is taken out': [[A, C], 'a c'],
+        'a line moves up': [['The Ferryman: Small one.', 'The ferry is not running.', B], 'c a b'],
+        'a line is split': [[A, 'You did not see a boot,', 'did you?', C], 'a b new c'],
+        'two are joined': [[A, '[2s] You did not see a boot, did you? Small one.'], 'a b'],
+        'an empty line is only space': [[A, '', B, C], 'a b c'],
+    };
+    for (const [name, [typed, want]] of Object.entries(cases)) await t.test(name, () =>
+        assert.equal(fromText(s, typed.join('\n'), old, [], () => 'new').map(l => l.id).join(' '), want));
+    const gone = [], less = fromText(s, [A, C].join('\n'), old, gone, () => 'new');
+    assert.equal(fromText(s, [A, B, C].join('\n'), less, gone, () => 'new')[1].id, 'b', 'undo brings the same line back');
+});
+
+test('what a typed line means', async t => {
+    const s = finished(), read = typed => fromText(s, typed, [], [], () => 'x').map(({id, ...l}) => l);
+    const cases = {
+        'innkeeper: Boots.': [{by: 'innkeeper', text: 'Boots.'}],
+        'THE FERRYMAN: (quietly) [3s] Yes.\nNo.': [{by: 'ferryman', text: 'Yes.', pause: 3, direction: 'quietly'}, {by: 'ferryman', text: 'No.'}],
+        'Innkeeper: One.\nor: Two.\nor: Three.\nFour.': [{by: 'innkeeper', text: 'One.', group: 1}, {by: 'innkeeper', text: 'Two.', group: 1}, {by: 'innkeeper', text: 'Three.', group: 1}, {by: 'innkeeper', text: 'Four.'}],
+        'Listen: the river.': [{text: 'Listen: the river.'}],
+        'MILLER: No.': [{by: 'MILLER', text: 'No.'}],
+        'Room 1. A tinker.': [{text: 'Room 1. A tinker.'}],
+    };
+    for (const [typed, want] of Object.entries(cases)) await t.test(typed.split('\n')[0], () => assert.deepEqual(read(typed), want));
 });

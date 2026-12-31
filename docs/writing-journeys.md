@@ -58,17 +58,18 @@ flowchart LR
 | 6. Try it | A doubt about the order | Plays it as two players | One knows the secret, and both know the ferry runs |
 | 7. Publish | An approved story | Sees what goes where | A change is ready for normal review |
 
-## Writing lore
+## Writing
 
+Lore and scripts share one page and one set of settings.
 Writing, sorting and checking are different kinds of attention, so they are three
 pages that look alike and never mix:
 
 1. **Write.** A title and a text. No menus, counts, warnings or panels. What little there is
    at the top fades with the first key and returns when the mouse moves.
-2. **Connect.** Four questions, once the text is there: what is it about, who knows it, how do players
-   learn it, is it a secret? Names found in the text are offered first, so nobody
+2. **Connect.** A few questions, once the text is there. For lore: what is it about, who knows it, how do
+   players learn it, is it a secret? For each scene: when is it heard, and what do players learn from it? Names found in the text are offered first, so nobody
    stops writing to make a link.
-3. **Check.** One sentence says whether players can find it out, and one button leads to
+3. **Check.** One sentence says whether players can find it out, or how much is unsettled, and one button leads to
    the place that needs work.
 
 `⌘ ↵` goes on. A new entry opens on its title, and Enter leads into the text.
@@ -76,6 +77,22 @@ pages that look alike and never mix:
 **Coming back costs nothing.** The caret returns to the same letter after every detour, and undo
 is the browser's own. A stray thought goes into one line with `⌘ J` and waits
 under Connect. Problems with an entry show in the list and under Check, never while someone writes.
+
+**A script is typed as one text**, scene by scene, under the sentence that sets each off:
+
+```text
+The Ferryman: The ferry is not running.
+[2s] You did not see a boot, did you? Small one.
+(quietly) If you do, there is no need to look inside it.
+or: Never mind.
+```
+
+A name and a colon says who speaks until somebody else does. Round brackets hold a note for staging, square ones
+a pause, and `or:` another version of the line above. A name that nobody has is reported under Check. The
+arrow keys go from one scene into the next. **Look up** shows voices and lore beside the text, only when asked.
+
+Writers never see IDs, but every line keeps its own while it is edited, moved, split or joined, and
+gets it back after an undo. Reviews and translations depend on that, so tests cover each case.
 
 **The page belongs to the writer.** *Aa* opens it beside the text, and changes show at once:
 
@@ -120,7 +137,6 @@ who ask their system for less of it.
 - **A player's knowledge is their own**, unless the lore says that everyone learns it at once.
 - **Speakers are checked.** Someone who does not know a thing cannot reveal it.
 - **The script looks like a script.** Conditions are sentences. IDs never show.
-- **Enter adds a line** by the same speaker, or another version if the line is one of several.
 - **Secrets cost an agent quality, and the app admits it.** An agent that did not know the
   ferryman was lying suggested a line that spoiled the lie. The suggestion shows
   a warning beside it instead of telling the agent why.
@@ -140,6 +156,6 @@ who ask their system for less of it.
 
 ## Not in the prototype
 
-The writing page for scripts, which should share the writer's settings. Editing conditions, casts and pauses, moving blocks, comparing revisions, index cards,
+Creating subjects, roles played by anyone of a kind, moving whole scenes, comparing revisions, index cards,
 sign-in, and saving the story. Settings are kept in the browser, not with an account. Suggestions are prepared, not made by an agent. Nobody has tried it with
 a real writer yet. Watch one do steps 1, 2 and 4 without help before building it.

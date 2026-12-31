@@ -16,7 +16,8 @@
 .quiet button{border-color:transparent;background:transparent;color:var(--muted);font-weight:400;padding:8px 12px}
 .quiet button:hover{color:var(--ink)}
 .quiet>button{justify-self:start}
-.quiet #aa{justify-self:end;font-family:var(--page-face);font-size:18px}
+.quiet .tools{justify-self:end;margin:0;gap:4px}
+.quiet #aa{font-family:var(--page-face);font-size:18px}
 .quiet [aria-current]{color:var(--ink);font-weight:600}
 .typing .quiet,.typing .foot{opacity:0}
 .typing .quiet:focus-within{opacity:1}
@@ -27,12 +28,28 @@
 .title:focus,.prose:focus{outline:none}
 .prose{white-space:pre-wrap;overflow-wrap:break-word;text-wrap:pretty;min-height:40vh;caret-color:var(--mint);cursor:text}
 .prose:empty::before{content:attr(data-empty);color:var(--muted)}
-::highlight(away){color:var(--muted)}
+::highlight(away),.prose.away{color:var(--muted)}
+::highlight(who){color:var(--gold)}
+::highlight(aside){color:var(--muted)}
 .writing ::selection{background:var(--cue)}
 .foot{position:fixed;bottom:0;left:0;background:var(--bg);border-radius:8px;padding:8px 24px 16px;color:var(--muted);font-size:14px;transition:opacity .4s}
 .park{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);width:min(560px,calc(100vw - 32px));background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:16px;display:grid;gap:8px}
 .park input,.own input{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--edge);border-radius:6px;padding:10px;font:inherit}
 [hidden]{display:none!important}
+
+/* A script: each scene is one text, under the sentence that sets it off */
+.script section{margin-bottom:44px}
+.script .prose{min-height:0}
+.cue{max-width:none;margin:0 0 10px;font-size:var(--page-small);font-style:italic;color:var(--muted)}
+.cue b{font-weight:400;color:inherit}
+.more{background:transparent;border-color:transparent;color:var(--muted);padding:8px 0;font-weight:400}
+.scene{border-top:1px solid var(--edge);padding-top:24px}
+.scene.now{border-top-color:var(--gold)}
+.scene blockquote{margin:0 0 20px}
+.scene .chips+h2{margin-top:24px}
+.scene h2+.chips{margin-top:8px}
+.ask select{max-width:100%}
+.ask .chip b{font-weight:600}
 
 /* Connect and check keep the same page */
 .ask{padding-top:6vh}
@@ -53,13 +70,17 @@
 .link{background:transparent;border:0;padding:0;font:inherit;text-decoration:underline;color:var(--ink)}
 
 /* Your page. It sits beside the text, so that every change is seen at once. */
-@media(min-width:1100px){.writing main:has(#desk:not([hidden])){padding-right:368px}}
+@media(min-width:1100px){.writing main:has(.desk-panel:not([hidden])){padding-right:368px}}
 .desk-panel{position:fixed;z-index:2;right:24px;top:72px;width:320px;max-height:calc(100vh - 96px);overflow:auto;background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:18px;font-size:14px;line-height:1.5}
 .desk-panel h2{font-size:16px;letter-spacing:0}
 .desk-panel .between button{border-color:transparent;background:transparent;padding:4px 10px}
 .desk-panel p{font-size:12px;margin:0}
 .desk-panel .pick{font-size:14px}
 .desk-panel kbd{font-family:var(--cf-font-sans);color:var(--ink)}
+.desk-panel section{border-top:1px solid var(--edge);padding:12px 0}
+.desk-panel h3{font-size:14px;letter-spacing:0;margin-bottom:4px}
+.desk-panel section p,.desk-panel details{font-size:14px;margin:0 0 6px;white-space:pre-line}
+summary{cursor:pointer}
 fieldset{border:0;padding:0;margin:14px 0}
 legend{padding:0;margin-bottom:6px;color:var(--muted)}
 .opt input{position:absolute;opacity:0}

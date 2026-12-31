@@ -7,31 +7,17 @@ main{padding-top:24px}
 .guide p{margin:2px 0 0;color:var(--ink);max-width:82ch}
 .guide .row{margin:0;flex-wrap:nowrap}
 .done{color:var(--mint)}
-.desk{display:grid;grid-template-columns:200px minmax(0,1fr) 300px;gap:24px;align-items:start}
+.desk{display:grid;gap:24px;align-items:start}
 .desk.wide{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
-.list{display:grid;gap:4px}
-.list h3{font-size:12px;letter-spacing:0;color:var(--muted);margin:14px 0 4px}
-.list h3:first-child{margin-top:0}
-.list button{background:transparent;border-color:transparent;text-align:left;padding:8px 10px;font-weight:400}
-.list button[aria-current=true]{background:var(--cue);border-color:var(--mint)}
-.list button.bad::after{content:" · to fix";color:var(--gold)}
 .page{background:var(--tile);border:1px solid var(--edge);border-radius:12px;padding:24px 32px}
 .page h1{font-size:26px;margin-bottom:6px}
 .page>p{margin:0 0 18px}
 .block{border-top:1px solid var(--edge);padding:16px 0}
-.block.now{border-top-color:var(--gold)}
 .when{font-size:14px;color:var(--muted);margin-bottom:10px}
 .when b{color:var(--ink);font-weight:600}
 .line{display:grid;grid-template-columns:130px minmax(0,1fr) 34px;gap:10px;align-items:baseline;padding:2px 0}
 .line .by{font-size:12px;font-weight:600;color:var(--gold);text-align:right}
 .line .aside{color:var(--muted);font-size:14px}
-.line div .aside{padding-left:10px}
-.line input{width:100%;background:transparent;border:1px solid transparent;border-radius:6px;color:var(--ink);font:inherit;padding:4px 8px}
-.line input:hover{border-color:var(--edge)}
-.line input:focus{background:var(--bg);border-color:var(--mint)}
-.line button{padding:2px 8px;border-color:transparent;background:transparent;color:var(--muted)}
-.tell{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
-.tell button,.tell select,.chip{padding:4px 10px;font-size:12px}
 .chip{display:inline-block;border:1px solid var(--edge);border-radius:12px;background:var(--bg);color:var(--ink);cursor:default}
 button.chip{cursor:pointer}
 .chip.secret{border-color:var(--lilac);color:var(--lilac)}
@@ -42,8 +28,6 @@ button.chip{cursor:pointer}
 .side h2{font-size:16px;letter-spacing:0;margin-bottom:8px}
 .side p{font-size:14px;margin:0 0 10px}
 .side p:last-child{margin-bottom:0}
-.field{display:grid;gap:6px;margin:16px 0}
-.field textarea{margin:0;font-size:16px;min-height:104px}
 .issue{border-left:2px solid var(--gold);padding:2px 0 2px 12px;margin:10px 0;font-size:14px;color:var(--ink)}
 .issue button{display:block;margin-top:6px;padding:4px 10px;font-size:12px}
 table{width:100%;border-collapse:collapse}
@@ -72,7 +56,7 @@ td input.over{border-color:var(--gold)}
 .files ul{margin:8px 0 0;padding-left:18px;font-size:14px;color:var(--muted)}
 button:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:1000px){
-  .desk,.desk.wide{grid-template-columns:minmax(0,1fr)}
+  .desk.wide{grid-template-columns:minmax(0,1fr)}
   .guide{flex-direction:column;align-items:start}
   .files{grid-template-columns:minmax(0,1fr)}
 }

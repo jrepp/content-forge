@@ -65,16 +65,16 @@ export function explore(story) {
 }
 const words = t => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '');
 export function check(story) {
-    const issues = [], add = (text, view, id) => issues.push({text, view, id});
+    const issues = [], add = (text, view, id, phase = 'connect') => issues.push({text, view, id, phase});
     const all = tellers(story), {heard, known} = explore(story);
-    const lost = (id, view, at, what) => { if (!story.subjects[id]) add(`${what} "${id}", which does not exist.`, view, at); };
+    const lost = (id, view, at, what) => { if (!story.subjects[id]) add(`${what} "${id}", which does not exist.`, view, at, what.endsWith('spoken by') ? 'write' : 'connect'); };
     for (const [id, l] of Object.entries(story.lore)) {
         for (const s of [...l.about, ...l.known_by]) lost(s, 'lore', id, `"${l.title}" points to`);
         const told = all.filter(b => b.tells.some(t => t.lore === id && LEVEL[t.how]));
         if (l.found === 'never') { if (told.length) add(`"${l.title}" is for the team only, but ${told[0].title} tells players about it.`, told[0].view, told[0].id); continue; }
         if (known(id) < 2) add(`Players can never find out "${l.title}". ${all.some(b => b.tells.some(t => t.lore === id && t.how === 'reveals')) ? 'What reveals it can never happen.' : 'Nothing reveals it.'}`, 'lore', id);
         for (const b of all) for (const line of [...b.lines.map(x => x.text), ...(b.item?.text ?? [])])
-            if (l.secret && words(line).split(' ').length > 3 && words(l.truth).includes(words(line)) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id);
+            if (l.secret && words(line).split(' ').length > 3 && words(l.truth).includes(words(line)) && !b.tells.some(t => t.lore === id && t.how === 'reveals')) add(`${b.title} gives away "${l.title}" word for word.`, b.view, b.id, 'write');
     }
     for (const b of all) {
         lost(b.when.to, b.view, b.id, `${b.title} waits for`);
@@ -91,8 +91,8 @@ export function check(story) {
         const most = b.passage?.kind === 'book' ? LIMITS.bookLine : LIMITS.line;
         for (const l of b.lines) {
             if (l.by) lost(l.by, b.view, b.id, `${b.title} is spoken by`);
-            if (!l.text.trim()) add(`${b.title} has an empty line.`, b.view, b.id);
-            if (l.text.length > most) add(`${b.title}: "${l.text}" is ${l.text.length - most} characters too long.`, b.view, b.id);
+            if (!l.text.trim()) add(`${b.title} has an empty line.`, b.view, b.id, 'write');
+            if (l.text.length > most) add(`${b.title}: "${l.text}" is ${l.text.length - most} characters too long.`, b.view, b.id, 'write');
         }
         for (const l of b.item?.text ?? []) if (l.length > LIMITS.itemLine) add(`${b.title}: "${l}" is ${l.length - LIMITS.itemLine} characters too long.`, 'items', b.id);
     }
@@ -121,4 +121,66 @@ export function publish(story) {
         },
         client: {items: story.items.map(i => ({of: i.of, name: story.subjects[i.of].name, text: i.text.filter(Boolean)}))},
     };
+}
+// ---- A block as a writer types it. Every line of text is a line of the script:
+//   The Ferryman: Text.    said by someone; the lines below are theirs too
+//   (quietly) Text.        a note for whoever stages it
+//   [2s] Text.             a pause before it
+//   or: Text.              another version of the line above
+const bare = t => t.toLowerCase().replace(/^the /, '').trim();
+export function speaker(story, said) {
+    return Object.keys(story.subjects).find(id => story.subjects[id].kind === 'character' && bare(story.subjects[id].name) === bare(said));
+}
+export function toText(story, block) {
+    let by, group;
+    return block.lines.map(l => {
+        const or = l.group && l.group === group, who = l.by !== by && !or ? (story.subjects[l.by]?.name ?? l.by ?? '') + ': ' : '';
+        by = l.by; group = l.group;
+        return (or ? 'or: ' : who) + (l.pause ? `[${l.pause}s] ` : '') + (l.direction ? `(${l.direction}) ` : '') + l.text;
+    }).join('\n');
+}
+// Where the parts of one typed line are, so that the page can color them.
+export function parts(story, typed) {
+    const out = {}; let rest = typed, at = 0;
+    const eat = re => { const m = rest.match(re); if (m) { rest = rest.slice(m[0].length); at += m[0].length; } return m; };
+    const or = eat(/^\s*or:\s*/i);
+    if (or) out.or = true;
+    else {
+        const m = rest.match(/^\s*([^:.!?]{1,40}):\s*/), id = m && speaker(story, m[1]);
+        // A known name, or one in capitals, which is somebody new. "Listen: the river." is neither.
+        if (m && (id || /^[\p{Lu}\s\d'’-]+$/u.test(m[1]))) { out.by = id ?? m[1].trim(); eat(/^\s*[^:]+:\s*/); }
+    }
+    out.name = at;
+    for (let m; (m = eat(/^\[(\d+(?:\.\d+)?)\s*s\]\s*|^\(([^)]*)\)\s*/));) { if (m[1]) out.pause = +m[1]; else out.direction = m[2]; }
+    out.aside = at; out.text = rest.trimEnd();
+    return out;
+}
+const alike = (a, b) => {
+    const x = new Set(words(a).split(' ')), y = new Set(words(b).split(' '));
+    return [...x].filter(w => y.has(w)).length / Math.max(x.size, y.size);
+};
+// Reads what was typed. A line that was moved, edited or brought back keeps its ID; only a new one gets a new ID.
+export function fromText(story, typed, old, gone, newId) {
+    const lines = []; let by, group;
+    for (const t of typed.split('\n')) {
+        if (!t.trim()) continue;
+        const p = parts(story, t), above = lines.at(-1);
+        if (p.or && above) { above.group ??= group = 1 + Math.max(0, ...lines.map(l => l.group ?? 0)); } else group = undefined;
+        if (p.by) by = p.by;
+        lines.push(Object.fromEntries(Object.entries({by, text: p.text, pause: p.pause, direction: p.direction, group: p.or && above ? above.group : undefined}).filter(([, v]) => v !== undefined && v !== '')));
+        lines.at(-1).text ??= '';
+    }
+    const free = new Set(old), take = (l, o) => { l.id = o.id; free.delete(o); };
+    for (const l of lines) { const o = [...free].find(x => x.text === l.text && l.text); if (o) take(l, o); }
+    const index = new Map(old.map((o, i) => [o.id, i]));
+    for (const [i, l] of lines.entries()) if (!l.id) {
+        // Between the lines that are known on either side, the most similar one; a lone one is the same line rewritten.
+        const from = index.get(lines.slice(0, i).findLast(x => index.has(x.id))?.id) ?? -1, to = index.get(lines.slice(i + 1).find(x => index.has(x.id))?.id) ?? old.length;
+        const near = [...free].filter(o => index.get(o.id) > from && index.get(o.id) < to), unnamed = lines.filter(x => !x.id);
+        const best = near.map(o => [Math.max(...unnamed.map(x => alike(o.text, x.text))) === alike(o.text, l.text) ? alike(o.text, l.text) : 0, o]).sort((a, b) => b[0] - a[0])[0];
+        if (best && (best[0] > 0.3 || (near.length === 1 && unnamed.length === 1))) take(l, best[1]);
+    }
+    for (const l of lines) if (!l.id) { const i = gone.findIndex(o => o.text === l.text && l.text); l.id = i < 0 ? newId() : gone.splice(i, 1)[0].id; }
+    gone.push(...free);
+    return lines.map(({id, by, text, ...rest}) => ({id, ...(by && {by}), text, ...rest}));
 }

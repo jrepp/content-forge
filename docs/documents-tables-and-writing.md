@@ -106,6 +106,9 @@ A passage holds a cast and blocks; a block holds lines. The
   A block can require that another was heard, which the runtime has to remember for each player.
 - **Line**: ID, text and, all optional, speaker, `direction` (a staging note that is never
   exported), `pause` and group. Lines in one group are versions, of which the game picks one.
+- **Typed form**: a block is typed as plain text, with `Name:`, `(note)`, `[2s]` and `or:`, and stored as
+  lines. When it is saved, each typed line is matched with the stored one it came from, so that IDs survive
+  editing. An ID is given up only when its line is gone.
 - **Limits**: characters and lines, set by the type of passage, such as a book page.
 
 Conditions come from a list, not from typed code. A runtime publishes that list as a
