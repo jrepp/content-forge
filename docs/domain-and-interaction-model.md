@@ -30,6 +30,7 @@ Every domain object resolves to a canonical `forge:<kind>/<scope>` URI while acc
 | `world-biome` | `forge:world-biome/seven_kettles:desecrated_swamp` | `biome:seven_kettles:desecrated_swamp`, `biome:swamp` | `data/*/worldgen/biome/*.json`, `world-ecology.mjs` |
 | `world-scene` | `forge:world-scene/enigmatica_2_179/forge_machinery:foundry_outpost` | `world:enigmatica_2_179`, `scene:forge_machinery:foundry_outpost` | `data/*/structures/*.nbt`, `world-ecology.mjs` |
 | `corner` | `forge:corner/corner-foundry-smeltery` | `corner:corner-foundry-smeltery`, `corner-foundry-smeltery` | `review/corners/*.json`, `work/corners/*`, `asset-corners.mjs` |
+| `story`, `passage`, `subject`, `lore` | `forge:passage/seven_kettles/ferryman` (or `@<revision>`) | `passage:seven_kettles/ferryman` | `workspace.sqlite` (`documents`, `document_revisions`), signed-in people only |
 
 `projectAssetTarget(target, pack)` in [`scripts/domain.js`](../scripts/domain.js) performs deterministic projection between pack-relative paths (`assets/minecraft/models/block/crimson_nylium.json`), logical IDs (`minecraft:crimson_nylium`), design keys (`block:minecraft:crimson_nylium`), and 3D cohort entry specs.
 

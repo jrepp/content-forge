@@ -10,5 +10,5 @@ mkdirSync(dest, {recursive: true});
 writeFileSync(join(dest, 'index.html'), read('index.html')
     .replace('/* style */', () => tokenCss({standalone: true}) + read('../animation-journey/journey.css') + read('writing.css') + read('desk.css') + writingPages())
     .replace('/* data */{}', () => read('story.json').replaceAll('<', '\\u003c'))
-    .replace('/* interaction */', () => read('story.js').replace(/^export /gm, '') + read('desk.js') + read('lore.js') + read('script.js') + read('writing.js')));
+    .replace('/* interaction */', () => read('../../scripts/story.js').replace(/^export /gm, '') + read('desk.js') + read('lore.js') + read('script.js') + read('writing.js')));
 console.log(join(dest, 'index.html'));

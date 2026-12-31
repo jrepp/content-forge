@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {writingPalettes} from '../scripts/workspace/design-tokens.mjs';
-import {act, brief, check, fromText, toText, newPlayer, newWorld, publish, level} from '../docs/writing-journey/story.js';
+import {act, brief, check, fromText, toText, newPlayer, newWorld, publish, level} from '../scripts/story.js';
 
 const draft = () => JSON.parse(readFileSync(new URL('../docs/writing-journey/story.json', import.meta.url)));
 const block = (s, id) => s.passages.flatMap(p => p.blocks).find(b => b.id === id);

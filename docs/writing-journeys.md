@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Writing journeys
 
-Status: design with a clickable prototype. None of it is in the workspace yet.
+Status: design with a clickable prototype. The workspace can [store it](documents-tables-and-writing.md#what-works-today), but has no pages for it yet.
 
 This follows one small story, *The Low Crossing*, from a secret only the writers
 know to the moment a player works it out. Build the prototype and open the file
@@ -11,10 +11,9 @@ it names:
 node docs/writing-journey/build.mjs
 ```
 
-The [story](writing-journey/story.json) is made up. The [rules](writing-journey/story.js)
+The [story](writing-journey/story.json) is made up. The [rules](../scripts/story.js)
 are real code with a [test](../tests/writing-journey.test.mjs): the checks, what an
-agent is given, what is published and what a player learns. They can move
-into the workspace when it is built.
+agent is given, what is published and what a player learns. The workspace uses the same ones.
 
 ## Who does what
 

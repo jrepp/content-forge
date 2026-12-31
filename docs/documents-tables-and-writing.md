@@ -1,7 +1,8 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Documents: a table editor and a writing app
 
-Status: proposed, 2026-12-30. Nothing here is implemented yet. It builds on the
+Status: stories, passages, subjects and lore can be saved, with their history and checks
+([what works today](#what-works-today)). The rest is proposed. It builds on the
 domain kernel, directives and agent tokens. The [writing journeys](writing-journeys.md) show who
 uses it and how, with a prototype.
 
@@ -178,6 +179,34 @@ roots from `forge.config.json`; it reads only `packs/` today.
 Existing tiers apply: a passing check is a studio preview, a line shown in the game is
 consumer evidence, and only a person approves. Evidence names the line and
 revision, so an edit invalidates it for that line alone.
+
+## What works today
+
+[`documents.mjs`](../scripts/workspace/documents.mjs) stores them and [`story.js`](../scripts/story.js)
+holds the rules, which the prototype shares. Use `inspect`, `query documents`, and the commands `document.check`,
+`document.save` and `document.remove`, over HTTP:
+
+```json
+{"command": "document.save", "selection": ["passage:seven_kettles/ferryman"],
+ "params": {"expectedRevision": "<sha256, or empty if new>", "requestId": "<uuid>",
+   "content": {"kind": "script", "title": "The Ferryman", "blocks": [
+     {"when": {"event": "talk", "to": "ferryman"}, "typed": "The Ferryman: The ferry is not running."}]}}}
+```
+
+- A block takes `typed` text or `lines`. The answer holds the lines with their IDs. Send a block's `id` back with
+  the next save, or its lines are matched by their exact text alone.
+- A line keeps its ID while it is edited or moved in its scene, moved unchanged to another scene of the passage,
+  or typed again later. An ID never passes to another document, so a line moved there gets a new one.
+- Problems with the story are returned with the save and never stop it. A field, event or fact nobody knows does.
+- `removed` is a revision like any other. Saving on top of it brings the document back.
+- **Agents and passwordless access are refused altogether**, reading included, until the server can withhold
+  secrets. That includes the local CLI. Events never name a document.
+
+Missing so far: tables, and so the items' texts and what they tell; `cast`; reference passages; vocabularies, for which the
+prototype's events and facts stand in; publishing; and suggestions.
+
+An agent whose token has the author role can still invite a person and sign in as one. The
+`person` and `agent` accounts have to close that.
 
 ## Order of work
 
