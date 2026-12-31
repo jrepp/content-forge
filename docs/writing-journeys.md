@@ -1,7 +1,9 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Writing journeys
 
-Status: design with a clickable prototype. The workspace can [store it](documents-tables-and-writing.md#what-works-today), but has no pages for it yet.
+Status: steps 1 and 2 work in the workspace, at `/writing`: scripts, lore, people and places, outlines and history
+([what works today](documents-tables-and-writing.md#what-works-today)). The other steps are a clickable prototype, which shares
+those pages.
 
 This follows one small story, *The Low Crossing*, from a secret only the writers
 know to the moment a player works it out. Build the prototype and open the file

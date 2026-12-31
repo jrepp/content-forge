@@ -53,6 +53,7 @@
     "workspace:paint-check": "node scripts/workspace/paint-check.mjs",
     "workspace:journey-check": "node scripts/workspace/journey-check.mjs",
     "workspace:browser-check": "node scripts/workspace/browser-check.mjs",
+    "workspace:writing-check": "node scripts/workspace/writing-check.mjs",
     "workspace:editor-build": "node scripts/workspace/editor-build.mjs",
     "workspace:editor-check": "node scripts/workspace/editor-check.mjs",
     "workspace:animation-review": "node scripts/workspace/animation-review.mjs",

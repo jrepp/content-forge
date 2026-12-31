@@ -136,7 +136,7 @@ test('what does not fit is refused, not dropped', async t => {
 function withSecrets(f) {
     f.fill();
     const edit = (ref, change) => { const doc = f.inspect(ref), content = structuredClone(doc.content); change(content); return f.save(ref, content, doc.revision); };
-    edit(F, p => { p.note = 'Tam must never say his own name.'; p.blocks[2].tells = [{lore: '7qd2', how: 'reveals'}]; });
+    edit(F, p => { p.note = 'Tam must never say his own name.'; p.blocks[2].tells = [{lore: '7qd2', how: 'reveals'}]; p.thoughts = ['Is the younger brother too obvious?']; });
     edit('subject:low_crossing/ferryman', s => { s.note = 'He is the younger brother.'; });
     edit('passage:low_crossing/notices', p => { p.blocks.push({when: {event: 'enter', to: 'landing'}, lines: [{text: 'The ferryman is Tam.'}]}); });
     f.save('story:low_crossing/main', {title: 'The Low Crossing', note: 'It turns on who drowned.', passages: ['ferryman', 'dry_step', 'ledger', 'notices']}, f.inspect('story:low_crossing/main').revision);
@@ -163,7 +163,8 @@ test('without access a story is readable, and its secrets are only counted', t =
     assert.deepEqual([f2.lines.map(l => l.text), f2.tells, f2.withheld], [['That is a right boot.', 'It would not fit me.'], [], undefined], 'nothing shows that this is a lie');
     for (const b of [f3, f4]) assert.deepEqual([b.lines, b.tells, b.withheld], [[], [], true]);
     assert.deepEqual([f3.if, f4.if], [[{fact: 'night'}], []]);
-    assert.deepEqual(ferryman.withheld, {secrets: 1, blocks: 2, notes: 2});
+    assert.deepEqual(ferryman.withheld, {secrets: 1, blocks: 2, notes: 3});
+    assert.ok(open.list({pack: 'low_crossing', content: true}).every(d => d.content && !SECRET.test(JSON.stringify(d))), 'whole packs are no way around it');
     assert.deepEqual(read('subject:low_crossing/ferryman').withheld, {secrets: 1, blocks: 0, notes: 1});
     assert.equal(read('subject:low_crossing/ferryman').content.voice, sample.subjects.ferryman.voice);
     assert.equal(read('passage:low_crossing/notices').content.blocks[1].withheld, true, 'a line that repeats a secret needs no mark');
