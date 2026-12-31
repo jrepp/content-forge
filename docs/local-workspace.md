@@ -43,6 +43,9 @@ node scripts/workspace.mjs renew --person PERSON_ID
 node scripts/workspace.mjs revoke-person --person PERSON_ID
 ```
 
+Passwordless access can create agent tokens, but only a signed-in person can invite, renew or revoke
+from the browser, approve a candidate or open [documents](documents-tables-and-writing.md#what-works-today). Use the commands above for the first one.
+
 Browser invitations are single-use (`12h` HttpOnly cookie); agent tokens (`cf_...`)
 authenticate headless scripts via `Authorization: Bearer <token>` without sharing
 browser cookies, and can be revoked independently at any time.

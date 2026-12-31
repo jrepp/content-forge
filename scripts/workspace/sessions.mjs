@@ -5,11 +5,20 @@ import {sha256} from '../asset-files.mjs';
 const requireValue = (ok, message) => { if (!ok) throw new Error(message); };
 const token = () => randomBytes(32).toString('base64url');
 const now = () => Date.now();
+// Passwordless local access is a kind of its own: it cannot tell a person from a program on the same computer.
+const kindOf = id => /^agent-/.test(id) ? 'agent' : /^local-dev-/.test(id) ? 'local' : 'person';
+// Records written before accounts had a kind have only the ID to go by.
+export const isPerson = account => Boolean(account?.id) && (account.kind ?? kindOf(account.id)) === 'person';
+// An account always carries its kind, so one without it is refused.
+export function requirePerson(actor, what) {
+    if (actor?.kind === 'person') return;
+    throw Object.assign(new Error(`${what} needs a person who signed in with an invitation, not an agent or passwordless access`), {code: 'FORBIDDEN'});
+}
 export class WorkspaceSessions {
     constructor(store, editor) {
         this.store = store; this.db = store.db; this.editor = editor;
         this.db.exec(`
-            CREATE TABLE IF NOT EXISTS workspace_people (id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, revoked INTEGER NOT NULL DEFAULT 0);
+            CREATE TABLE IF NOT EXISTS workspace_people (id TEXT PRIMARY KEY, name TEXT NOT NULL, role TEXT NOT NULL, revoked INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'agent');
             CREATE TABLE IF NOT EXISTS workspace_invites (hash TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES workspace_people(id), expires INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS workspace_logins (hash TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES workspace_people(id), expires INTEGER NOT NULL);
             CREATE TABLE IF NOT EXISTS editor_sessions (id TEXT PRIMARY KEY, person TEXT NOT NULL REFERENCES workspace_people(id), family TEXT NOT NULL REFERENCES families(id),
@@ -17,6 +26,13 @@ export class WorkspaceSessions {
                 instance TEXT, generation TEXT, project TEXT, state TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS editor_session_revisions (session TEXT NOT NULL REFERENCES editor_sessions(id), revision TEXT NOT NULL REFERENCES revisions(id), PRIMARY KEY (session, revision));
         `);
+        this.store.transaction(() => {
+            if (this.db.prepare('PRAGMA table_info(workspace_people)').all().some(c => c.name === 'kind')) return;
+            // Whoever is added without a kind counts as an agent, which may do the least.
+            this.db.exec("ALTER TABLE workspace_people ADD COLUMN kind TEXT NOT NULL DEFAULT 'agent'");
+            const set = this.db.prepare('UPDATE workspace_people SET kind = ? WHERE id = ?');
+            for (const {id} of this.db.prepare('SELECT id FROM workspace_people').all()) set.run(kindOf(id), id);
+        });
     }
     invite({name, role, expiresInMinutes = 15}) {
         requireValue(typeof name === 'string' && name.trim() && name.length <= 200, 'A person name is required');
@@ -25,7 +41,7 @@ export class WorkspaceSessions {
         requireValue(Number.isInteger(ttl) && ttl >= 1 && ttl <= 10080, 'Invitation expiry must be 1–10080 minutes');
         const id = randomUUID(), secret = token(), expires = now() + ttl * 60 * 1000;
         this.store.transaction(() => {
-            this.db.prepare('INSERT INTO workspace_people VALUES (?, ?, ?, 0)').run(id, name.trim(), role);
+            this.db.prepare("INSERT INTO workspace_people (id, name, role, kind) VALUES (?, ?, ?, 'person')").run(id, name.trim(), role);
             this.db.prepare('INSERT INTO workspace_invites VALUES (?, ?, ?)').run(sha256(secret), id, expires);
         });
         return {id, name: name.trim(), role, token: secret, expiresInMinutes: ttl, expiresAt: new Date(expires).toISOString()};
@@ -44,7 +60,7 @@ export class WorkspaceSessions {
     listPeople() {
         const current = now();
         return this.db.prepare(`
-            SELECT p.id, p.name, p.role, p.revoked,
+            SELECT p.id, p.name, p.role, p.kind, p.revoked,
                 (SELECT count(*) FROM workspace_logins l WHERE l.person = p.id AND p.revoked = 0 AND l.expires > ?) AS activeLogins,
                 (SELECT max(i.expires) FROM workspace_invites i WHERE i.person = p.id AND p.revoked = 0 AND i.expires > ?) AS inviteExpires
             FROM workspace_people p
@@ -53,6 +69,7 @@ export class WorkspaceSessions {
             id: row.id,
             name: row.name,
             role: row.role,
+            kind: row.kind,
             revoked: Boolean(row.revoked),
             hasActiveSession: row.activeLogins > 0,
             inviteExpiresAt: row.inviteExpires ? new Date(row.inviteExpires).toISOString() : null
@@ -76,7 +93,7 @@ export class WorkspaceSessions {
         requireValue(Number.isInteger(hours) && hours >= 1 && hours <= 2160, 'Agent token expiry must be 1–2160 hours');
         const id = 'agent-' + randomUUID(), bearer = 'cf_' + token(), expires = now() + hours * 60 * 60 * 1000;
         this.store.transaction(() => {
-            this.db.prepare('INSERT INTO workspace_people VALUES (?, ?, ?, 0)').run(id, name.trim(), role);
+            this.db.prepare("INSERT INTO workspace_people (id, name, role, kind) VALUES (?, ?, ?, 'agent')").run(id, name.trim(), role);
             this.db.prepare('INSERT INTO workspace_logins VALUES (?, ?, ?)').run(sha256(bearer), id, expires);
         });
         return {
@@ -97,7 +114,7 @@ export class WorkspaceSessions {
         requireValue(issuer&&subject&&name&&['author','reviewer'].includes(role)&&Number.isInteger(lifetime)&&lifetime>0&&lifetime<=43200,'Invalid identity');
         const id='oidc-'+sha256(JSON.stringify([issuer,subject])),secret=token();
         return this.store.transaction(()=>{
-            this.db.prepare('INSERT INTO workspace_people VALUES (?,?,?,0) ON CONFLICT(id) DO UPDATE SET name=excluded.name, role=excluded.role')
+            this.db.prepare("INSERT INTO workspace_people (id, name, role, kind) VALUES (?,?,?,'person') ON CONFLICT(id) DO UPDATE SET name=excluded.name, role=excluded.role")
                 .run(id,name,role);
             this.person(id);
             this.db.prepare('DELETE FROM workspace_logins WHERE expires<=?').run(now());
@@ -114,8 +131,8 @@ export class WorkspaceSessions {
         const id = role === 'reviewer' ? 'local-dev-reviewer' : 'local-dev-operator';
         const label = role === 'reviewer' && !name.toLowerCase().includes('reviewer') ? `${name.trim()} (Reviewer)` : name.trim();
         return this.store.transaction(() => {
-            this.db.prepare(`INSERT INTO workspace_people (id, name, role, revoked) VALUES (?, ?, ?, 0)
-                ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, revoked = 0`)
+            this.db.prepare(`INSERT INTO workspace_people (id, name, role, kind) VALUES (?, ?, ?, 'local')
+                ON CONFLICT(id) DO UPDATE SET name = excluded.name, role = excluded.role, kind = excluded.kind, revoked = 0`)
                 .run(id, label, role);
             return this.person(id);
         });

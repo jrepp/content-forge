@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {sha256, containedPath} from '../asset-files.mjs';
 import {capabilities} from './families.mjs';
+import {isPerson, requirePerson} from './sessions.mjs';
 import {exportFiles} from '../../producers/blockbench/item-family.mjs';
 import {auditPack} from '../audit.mjs';
 import {buildSheet} from '../review-sheet.mjs';
@@ -120,12 +121,13 @@ export class WorkspaceWorkflow {
         requireValue(['needs-work', 'reviewed', 'approved'].includes(input.decision) && typeof input.note === 'string' && input.note.trim(), 'A review decision and findings are required');
         requireValue(!this.db.prepare("SELECT record FROM workspace_jobs WHERE COALESCE(json_extract(record, '$.kind'), 'export') = 'export' AND json_extract(record, '$.candidate') = ? AND json_extract(record, '$.author') = ?").get(id, person.id), 'A candidate author cannot approve their own export');
         if (input.decision === 'approved') {
+            requirePerson(person, 'Approval');
             requireValue(this.store.head(candidate.family) === candidate.revision, 'The family has a newer source revision');
             requireValue(Array.isArray(input.evidence) && input.evidence.length, 'Approval requires matching in-game evidence');
             for (const evidence of input.evidence) this.evidence(id, evidence);
         }
         const record = {id: randomUUID(), candidate: id, revision: candidate.revision, snapshot: candidate.snapshot, sheetSha256: candidate.sheetSha256,
-            reviewer: {id: person.id, name: person.name}, decision: input.decision, note: input.note.trim(), evidence: input.evidence || [], createdAt: new Date().toISOString()};
+            reviewer: {id: person.id, name: person.name, kind: person.kind}, decision: input.decision, note: input.note.trim(), evidence: input.evidence || [], createdAt: new Date().toISOString()};
         this.db.prepare('INSERT INTO workspace_reviews VALUES (?, ?, ?, ?)').run(record.id, id, person.id, JSON.stringify(record));
         return record;
     }
@@ -190,6 +192,7 @@ export class WorkspaceWorkflow {
             const latest = this.db.prepare('SELECT record FROM workspace_reviews WHERE candidate = ? ORDER BY rowid DESC LIMIT 1').get(id);
             const review = latest && JSON.parse(latest.record);
             requireValue(review?.decision === 'approved' && review.evidence.length, 'Selected candidate lacks current approval and consumer evidence');
+            requireValue(isPerson(review.reviewer), 'Selected candidate was not approved by a person');
             for (const evidenceId of review.evidence) {
                 const evidence = this.evidence(id, evidenceId);
                 if (profile) requireValue(JSON.stringify(profile) === JSON.stringify(evidence.profile), 'Selected candidates have incompatible consumer profiles');

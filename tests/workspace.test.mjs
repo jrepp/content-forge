@@ -277,7 +277,7 @@ async function candidateFixture(t) {
     // test exercises the real codecs and rendered review sheet.
     const sheetBuilder = async ({output}) => { writeFileSync(output, '<html>Unit review snapshot</html>'); writeFileSync(output.replace('.html', '.json'), JSON.stringify({snapshot: 'fixture-snapshot', entries: [{issues: []}]})); };
     const workflow = new WorkspaceWorkflow(f.store, editor, {sheetBuilder}), source = JSON.parse(f.original);
-    const author = {id: 'test-author', name: 'Test author', role: 'author'}, reviewer = {id: 'test-reviewer', name: 'Test reviewer', role: 'reviewer'};
+    const author = {id: 'test-author', name: 'Test author', role: 'author'}, reviewer = {id: 'test-reviewer', name: 'Test reviewer', role: 'reviewer', kind: 'person'};
     const result = {version: editor.manifest.version, models: ['iron_ingot', 'gold_ingot'].map(group => ({group,
         content: JSON.stringify({textures: {all: `minecraft:item/${group}`}, elements: [{from: [0, 0, 7], to: [16, 16, 9], faces: {north: {uv: [0, 0, 16, 16], texture: '#all'}}}]})})),
         textures: source.textures.map(texture => ({name: texture.name, status: 'ok', content: texture.source.split(',')[1]}))};
@@ -335,6 +335,19 @@ test('approval requires exact consumer images and all family members; selected a
     const pack = f.workflow.buildPack(f.reviewer, [c.id]), second = f.workflow.buildPack(f.reviewer, [c.id]);
     assert.equal(pack.archiveSha256, second.archiveSha256); assert.equal(pack.selected[0].approval, approval.id);
     assert.deepEqual(f.workflow.pack(pack.id).archive, f.workflow.pack(second.id).archive);
+    for (const kind of ['agent', 'local', undefined]) {
+        const other = {...f.reviewer, id: `other-${kind}`, kind};
+        assert.throws(() => f.workflow.review(other, c.id, {...decision, evidence: [evidence.id]}), /needs a person/);
+        f.workflow.review(other, c.id, {...decision, decision: 'reviewed'});
+    }
+    // An approval from before accounts had a kind counts only if a person gave it.
+    const old = f.store.db.prepare('INSERT INTO workspace_reviews VALUES (?, ?, ?, ?)');
+    for (const [id, counts] of [['agent-1', false], ['local-dev-reviewer', false], ['5f0c', true]]) {
+        const {kind, ...reviewer} = {...approval.reviewer, id};
+        old.run(randomUUID(), c.id, id, JSON.stringify({...approval, reviewer}));
+        if (counts) f.workflow.buildPack(f.reviewer, [c.id]);
+        else assert.throws(() => f.workflow.buildPack(f.reviewer, [c.id]), /not approved by a person/);
+    }
     f.workflow.review(f.reviewer, c.id, {...decision, decision: 'needs-work', note: 'New defect found'});
     assert.throws(() => f.workflow.buildPack(f.reviewer, [c.id]), /lacks current approval/);
     assert.equal(f.workflow.pack(pack.id).record.archiveSha256, pack.archiveSha256, 'historical builds remain immutable');

@@ -539,7 +539,7 @@ export function createAuthController(request){
                         ui.el('div',{class:'flex flex-wrap items-center gap-2'},
                             ui.el('strong',{class:'text-sm font-semibold text-ink'},member.name),
                             ui.badge({label:member.role,tone:member.role==='author'?'mint':'neutral'}),
-                            ...(member.id.startsWith('agent-')?[ui.badge({label:'Bearer agent',tone:'gold'})]:[]),
+                            ...(member.kind==='person'?[]:[ui.badge({label:member.kind==='agent'?'Bearer agent':'Passwordless',tone:'gold'})]),
                             ui.badge({label:statusText,tone:statusTone})
                         ),
                         ui.el('span',{class:'font-mono text-xs text-muted'},member.id.slice(0,12))
@@ -708,7 +708,7 @@ export function createAuthController(request){
                     ui.el('div',{class:'text-xs font-semibold text-ink'},'Create a one-time invitation'),
                     ui.el('div',{class:'grid gap-3 sm:grid-cols-2'},
                         ui.el('label',{class:'grid gap-1 text-xs text-muted'},'Member name',
-                            ui.input({value:newName,placeholder:'Collaborator or agent operator…',required:true})
+                            ui.input({value:newName,placeholder:'Person or agent…',required:true})
                         ),
                         ui.el('div',{class:'grid grid-cols-2 gap-2'},
                             ui.el('label',{class:'grid gap-1 text-xs text-muted'},'Role',
