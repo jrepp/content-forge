@@ -669,3 +669,49 @@ with tempfile.TemporaryDirectory() as tmp:
 `],{encoding:'utf8'});
     assert.equal(fixture.status,0,fixture.stderr);
 });
+
+test('Chisel selector order respects page padding and per-page clamping',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy,collections,nbtlib as n
+resolve=runpy.run_path('scripts/e2-chisel.py')['resolve']
+assert resolve('chisel:cobblestone@0')==('cobblestone','cracked')
+assert resolve('chisel:cobblestone@15')[1]=='layers'
+assert resolve('chisel:cobblestone1@0')[1]=='mosaic'
+assert resolve('chisel:cobblestone1@10') is None
+assert resolve('chisel:cobblestone2@0')[1]=='bricks-solid'
+assert resolve('chisel:cobblestone2@15')[1]=='marker'
+assert resolve('chisel:limestone2@15')[1]=='raw'
+assert resolve('chisel:cobblestone@16') is None
+assert resolve('chisel:factory2@0') is None
+converter=runpy.run_path('scripts/e2-convert.py')
+counts=collections.Counter()
+for key,meta in [('chisel:cobblestone1',6),('chisel:basalt2',7)]:
+    target=converter['material_id'](key,meta) or converter['legacy_id'](key,meta)
+    stack=n.Compound(dict(id=n.String(key),Damage=n.Short(meta),Count=n.Byte(12)))
+    assert converter['clean_stack'](stack,counts,{target})
+    assert stack['id']==target and stack['Damage']==0 and stack['Count']==12
+    loose=n.Compound(dict(id=n.String(key),Damage=n.Short(meta)))
+    assert converter['clean_stack'](loose,counts,set())
+    assert loose['id'].startswith('minecraft:')
+assert counts['indexedChiselStacks']==2 and counts['simplifiedChiselStacks']==2
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+    assert.deepEqual(displayIdentity({placements:{'chisel:cobblestone1@0':2},chisel:'mosaic'}),
+        {id:'chisel:cobblestone1',name:'Cobblestone · Mosaic'});
+});
+
+test('mod audit distinguishes shared assets, nested owners and legacy tile aliases',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+audit=runpy.run_path('scripts/e2-port-audit.py')
+def mod(key,*names):
+    return dict(id=key,modIds=[key],namespaces=['minecraft',*names])
+owners=audit['attribution']([mod('minecolonies'),mod('examplemod','a','common'),
+                            mod('examplemod','b','common'),mod('opencomputers'),mod('extrautils2')])
+assert set(owners[0])=={'minecolonies','structurize'}
+assert owners[1]==['a'] and owners[2]==['b']
+assert 'oc' in owners[3] and 'xu2' in owners[4]
+assert not {'minecraft','examplemod','common'}.intersection(sum(owners.values(),[]))
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
