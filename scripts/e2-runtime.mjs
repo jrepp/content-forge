@@ -9,7 +9,7 @@ import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
 import {modelOverrides} from './e2-model-overrides.mjs';
-import {withDisposableServer} from './e2-rehearsal.mjs';
+import {checkMaterialPack,withDisposableServer} from './e2-rehearsal.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
@@ -197,6 +197,7 @@ async function probe(){
     if(statSync(snapshot).mtimeMs<statSync(join(home,'artifacts.json')).mtimeMs)
         throw Error('Restart lab to refresh registry after preparing mods');
     const registry=json(snapshot);
+    if(restored)checkMaterialPack(home,registry);
     const [enabled]=await commands(['datapack list enabled']);
     if(registry.minecraft!=='1.20.4'||mods.some(p=>!enabled.response.includes('['+p.id+' (')))throw Error('Missing lab data packs');
     const missing=[];
@@ -391,9 +392,12 @@ async function checkRestored(){
                 throw Error('Invalid restoration plan');
         }
         const bottom=Math.min(...rows.map(r=>r[1])),top=Math.max(...rows.map(r=>r[1]));
-        const data=sample([16*x,bottom,16*z,16*x+15,top,16*z+15].join(' '));
         const cells=[];
-        for(const [i,count] of data.runs)for(let k=0;k<count;k++)cells.push(data.palette[i]);
+        // Minosoft limits a single sample to 32,768 blocks.
+        for(let y=bottom;y<=top;y+=128){
+            const data=sample([16*x,y,16*z,16*x+15,Math.min(y+127,top),16*z+15].join(' '));
+            for(const [i,count] of data.runs)for(let k=0;k<count;k++)cells.push(data.palette[i]);
+        }
         for(const [a,b,c,id,tank] of rows){
             const actual=cells[(b-bottom)*256+(c-16*z)*16+a-16*x];
             if(actual?.split("[",1)[0]!==id){
@@ -402,7 +406,15 @@ async function checkRestored(){
             }
             checked[id]=(checked[id]||0)+1;
             let predicate=id;
-            if(tank){
+            if(id.startsWith('forge_unification:recovered_shingle_')){
+                const {facing,half}=tank||{};
+                if(!['east','west','south','north'].includes(facing)||!['top','bottom'].includes(half))
+                    throw Error('Invalid shingle plan');
+                predicate+='[facing='+facing+',half='+half+']';
+                const props=new Set(actual?.split(/[\[\],]/));
+                const side=half==='top'?'upper':'lower';
+                if(!props.has('facing='+facing)||(!props.has('half='+half)&&!props.has('half='+side)))clientMismatch++;
+            }else if(tank){
                 const {Medium,Volume,Capacity}=tank;
                 if(typeof Medium!=='string'||!/^[a-z_]{1,40}$/.test(Medium)||
                     !Number.isSafeInteger(Volume)||!Number.isSafeInteger(Capacity)||Volume<=0||Volume>Capacity)
@@ -566,6 +578,8 @@ switch(action){
         env.MINOSOFT_LAB_ADDRESS=env.MINECRAFT_SERVER_ADDRESS;
         const content=json(join(home,'compose.json')).composition.path;
         const sources=['--content-source','directory='+content];
+        if(restored&&existsSync(join(server,'e2-lab/recovered-materials.json')))
+            sources.push('--content-source','directory='+join(home,'material-pack'));
         const overlay=mkdtempSync(join(home,'model-overrides-'));
         try{
             const repairs=modelOverrides(content,join(config.repoRoot,'out'),overlay);

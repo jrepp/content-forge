@@ -13,6 +13,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.StairsBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
@@ -26,11 +27,16 @@ final class RecoveryBlocks {
     static void configure() {
         String root = System.getenv("CONTENT_FORGE_RECOVERY");
         if (root == null || root.isBlank()) return;
+        var materials = RecoveredMaterials.register(Path.of(root));
         RecoveredClaims.configure(Path.of(root));
         RecoveredDrives.configure();
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) ->
             pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos()));
+        ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
+            var chunks = pending.get(world);
+            if (chunks != null) chunks.remove(chunk.getPos());
+        });
         ServerTickEvents.END_WORLD_TICK.register(world -> {
             var chunks = pending.remove(world);
             if (chunks == null) return;
@@ -45,28 +51,39 @@ final class RecoveryBlocks {
             Path folder = Path.of(root, dimension, "replacements");
             for (var chunk : chunks) {
                 Path file = folder.resolve(chunk.x + "." + chunk.z + ".json");
-                if (Files.isRegularFile(file) && world.isChunkLoaded(chunk.x, chunk.z))
-                    restore(world, chunk, file);
+                if (!Files.isRegularFile(file)) continue;
+                // A chunk can be announced before it is available through the world.
+                // Retain its plan until ready, without forcing a load during teardown.
+                if (!world.isChunkLoaded(chunk.x, chunk.z)) {
+                    pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk);
+                    continue;
+                }
+                restore(world, chunk, file, materials);
             }
         });
     }
 
-    private static void restore(ServerWorld world, ChunkPos chunk, Path file) {
+    private static void restore(ServerWorld world, ChunkPos chunk, Path file, Set<Identifier> materials) {
         try (var reader = Files.newBufferedReader(file)) {
             for (var element : JsonParser.parseReader(reader).getAsJsonArray()) {
                 var row = element.getAsJsonArray();
                 var pos = new BlockPos(row.get(0).getAsInt(), row.get(1).getAsInt(), row.get(2).getAsInt());
                 var id = new Identifier(row.get(3).getAsString());
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255
-                        || !(Set.of("minecraft:light", "minecraft:bee_nest").contains(id.toString()) || Set.of("forge_smeltery",
+                        || !(materials.contains(id) || Set.of("minecraft:light", "minecraft:bee_nest").contains(id.toString()) || Set.of("forge_smeltery",
                             "forge_agrarian", "forge_machinery", "forge_logistics").contains(id.getNamespace())))
                     throw new IllegalArgumentException("Invalid recovery entry");
                 // Keep the plan through restarts. Never overwrite a revised or mined block.
                 if (!world.getBlockState(pos).isOf(Blocks.STRUCTURE_VOID)) continue;
                 var block = Registries.BLOCK.getOrEmpty(id).orElseThrow();
-                if (!world.setBlockState(pos, block.getDefaultState(), Block.NOTIFY_LISTENERS | Block.FORCE_STATE))
+                boolean slope = materials.contains(id) && block instanceof StairsBlock;
+                var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject()) : block.getDefaultState();
+                // Recompute corners from adjacent stairs and allow existing slopes to update.
+                if (slope) state = Block.postProcessState(state, world, pos);
+                int flags = slope ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+                if (!world.setBlockState(pos, state, flags))
                     throw new IllegalStateException("Could not restore " + id);
-                if (row.size() == 5) {
+                if (!slope && row.size() == 5) {
                     if (!Set.of("forge_machinery:liquid_tank", "forge_machinery:gas_tank").contains(id.toString()))
                         throw new IllegalArgumentException("Unexpected tank data");
                     var tank = world.getBlockEntity(pos);
