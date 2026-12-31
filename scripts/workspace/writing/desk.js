@@ -1,7 +1,9 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-// The page someone writes on, for lore and for scripts. Writing, connecting and checking never mix.
+// The page someone writes on, for lore, scripts and subjects. Writing, connecting and checking never mix.
+// The workspace (app.js) and the prototype in docs/writing-journey each supply s, story, draw, fresh, newDoc and newLine.
 const PAGES = {}; // each kind adds its own
 const page = () => s.phase ? PAGES[s.view] : null;
+let locked = false; // someone who may read but not write
 const FACES = {serif: 'ui-serif, "New York", "Iowan Old Style", Charter, Georgia, serif', sans: 'var(--cf-font-sans)', mono: 'var(--cf-font-mono)'};
 const DEFAULTS = {face: 'serif', own: '', size: 20, width: 65, space: 1.7, page: 'night', focus: 'page', middle: false, quotes: true, count: false, spelling: false};
 // The writer's own, so it belongs to the person and not to the story.
@@ -24,11 +26,11 @@ function setDesk() {
 }
 const PHASES = {write: 'Write', connect: 'Connect', check: 'Check'};
 const wordCount = t => (t.match(/[\p{L}\p{N}'’]+/gu) ?? []).length;
-const surface = (key, text, label, empty) => `<div class="prose" data-key="${key}" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="${esc(label)}" data-empty="${esc(empty)}">${esc(text)}</div>`;
+const surface = (key, text, label, empty) => `<div class="prose" data-key="${key}" contenteditable="${locked ? 'false' : 'plaintext-only'}" role="textbox" aria-multiline="true" aria-label="${esc(label)}" data-empty="${esc(empty)}">${esc(text)}</div>`;
 const thoughts = doc => doc.thoughts?.length ? `<section><h2>Thoughts you kept</h2>${doc.thoughts.map((t, i) => `<label class="pick"><input type="checkbox" data-thought="${i}"> ${esc(t)}</label>`).join('')}</section>` : '';
 // Where the writer is, or was last.
 const active = () => $(`.prose[data-key="${s.key}"]`) ?? $('.prose');
-const quiet = body => `<div class="quiet"><button data-library>‹ ${VIEWS[s.view]}</button><div class="phases" role="group" aria-label="Steps">${Object.entries(PHASES).map(([k, v]) => `<button data-phase="${k}" ${k === s.phase ? 'aria-current="step"' : ''}>${v}</button>`).join('')}</div><div class="tools">${PAGES[s.view].aside ? '<button id="look" aria-expanded="false" aria-controls="aside">Look up</button>' : ''}<button id="aa" aria-expanded="false" aria-controls="desk" aria-label="Change how the page looks and behaves">Aa</button></div></div>${body}${PAGES[s.view].aside ? `<aside id="aside" class="desk-panel" aria-label="Look up" hidden>${PAGES[s.view].aside()}</aside>` : ''}${settings()}
+const quiet = body => `<div class="quiet"><button data-library>‹ ${VIEWS[s.view]}</button><div class="phases" role="group" aria-label="Steps">${Object.entries(PHASES).map(([k, v]) => `<button data-phase="${k}" ${k === s.phase ? 'aria-current="step"' : ''}>${v}</button>`).join('')}</div><div class="tools">${PAGES[s.view].tools?.() ?? ''}${PAGES[s.view].aside ? '<button id="look" aria-expanded="false" aria-controls="aside">Look up</button>' : ''}<button id="aa" aria-expanded="false" aria-controls="desk" aria-label="Change how the page looks and behaves">Aa</button></div></div>${body}${PAGES[s.view].aside ? `<aside id="aside" class="desk-panel" aria-label="Look up" hidden>${PAGES[s.view].aside()}</aside>` : ''}${PAGES[s.view].panels?.() ?? ''}${settings()}
     ${s.phase === 'write' ? '<div class="foot"><span id="words" hidden></span></div><form class="park" id="park" hidden><label for="thought">Keep a thought for later</label><input id="thought" autocomplete="off"><small>Enter keeps it and takes you back. Esc drops it.</small></form>' : ''}`;
 function settings() {
     const radios = (key, label, options) => `<fieldset><legend>${label}</legend><div class="chips">${Object.entries(options).map(([v, t]) => `<label class="opt opt-${key}-${v}"><input type="radio" name="desk-${key}" data-desk="${key}" value="${v}" ${desk[key] === v ? 'checked' : ''}><span>${t}</span></label>`).join('')}</div></fieldset>`;
@@ -90,6 +92,7 @@ const typing = on => document.body.classList.toggle('typing', on);
 function mount() {
     document.body.classList.toggle('writing', !!s.phase);
     typing(false); setDesk();
+    if (locked) for (const x of $('#main').querySelectorAll('.ask :is(input,select,textarea,.chip)')) x.disabled = true;
     if (s.phase !== 'write') return;
     const doc = page().doc(), title = $('#title'), words = () => { $('#words').textContent = `${page().words()} words`; };
     words(); page().mounted?.();
@@ -113,6 +116,7 @@ function mount() {
             e.preventDefault(); place(next, down ? 0 : textOf(next).length); active().scrollIntoView({block: 'nearest'});
         });
     }
+    title.readOnly = locked;
     if (!doc.title) title.focus(); else back();
 }
 const back = () => { const el = active(); if (el) place(el, s.caret[el.dataset.key] ?? textOf(el).length); };
@@ -138,12 +142,12 @@ addEventListener('keydown', e => {
     const open = Object.keys(PANELS).find(b => $('#' + PANELS[b]) && !$('#' + PANELS[b]).hidden);
     if (e.key === 'Escape') { if (open) panel(open, false); else if ($('#park') && !$('#park').hidden) park(false); else typing(false); }
     else if (mod(e) && e.key === 'Enter') { e.preventDefault(); toPhase({write: 'connect', connect: 'check', check: 'write'}[s.phase]); }
-    else if (mod(e) && e.key.toLowerCase() === 'j' && s.phase === 'write') { e.preventDefault(); park(true); }
+    else if (mod(e) && e.key.toLowerCase() === 'j' && s.phase === 'write' && !locked) { e.preventDefault(); park(true); }
 });
 document.addEventListener('submit', e => {
     if (e.target.id !== 'park') return;
     e.preventDefault(); const v = $('#thought').value.trim();
-    if (v) (page().doc().thoughts ??= []).push(v);
+    if (v) { (page().doc().thoughts ??= []).push(v); fresh(); }
     park(false); $('#say').textContent = v ? 'Kept for later' : '';
 });
 // Both return whether the page dealt with it.
@@ -151,7 +155,7 @@ function deskClick(el, d) {
     if ('library' in d) { s.phase = null; draw(); scrollTo(0, 0); }
     else if (d.phase && !d.go) toPhase(d.phase);
     else if (PANELS[el.id]) panel(el.id, $('#' + PANELS[el.id]).hidden);
-    else if ('deskClose' in d) panel(el.closest('#aside') ? 'look' : 'aa', false);
+    else if ('deskClose' in d) panel(Object.keys(PANELS).find(b => PANELS[b] === el.closest('.desk-panel').id), false);
     else if ('deskReset' in d) { desk = {...DEFAULTS}; keepDesk(); $('#desk').outerHTML = settings(); setDesk(); $('#desk').hidden = false; $('#desk input:checked').focus(); }
     else if ('full' in d) document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
     else return PAGES[s.view]?.click(el, d) ?? false;

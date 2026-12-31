@@ -23,7 +23,7 @@ PAGES.lore = {
         const people = Object.keys(story.subjects).filter(id => story.subjects[id].kind === 'character');
         return `<article class="sheet ask"><h1>${esc(l.title || 'Untitled')}</h1>
             <section><h2>Who or what is this about?</h2><p>${mentioned.length ? 'Names found in your text come first.' : 'Your text names nobody yet.'}</p><div class="chips">${[...new Set([...mentioned, ...l.about])].map(id => toggle(id, 'about')).join('')}
-                ${rest.length ? `<select data-about aria-label="Add someone or something else"><option value="">Something else…</option>${rest.map(id => `<option value="${id}">${esc(name(id))}</option>`).join('')}</select>` : ''}</div></section>
+                ${rest.length ? `<select data-domain="subject" data-about aria-label="Add someone or something else"><option value="">Something else…</option>${rest.map(id => `<option value="${id}">${esc(name(id))}</option>`).join('')}</select>` : ''}</div></section>
             <section><h2>Who in the story knows it?</h2><p>Only they can give it away.</p><div class="chips">${people.map(id => toggle(id, 'known_by')).join('')}</div></section>
             <section><h2>How do players learn it?</h2>${Object.entries(GROUPS).map(([k, v]) => `<label class="pick"><input type="radio" name="found" value="${k}" ${l.found === k ? 'checked' : ''}> ${v}</label>`).join('')}</section>
             <section><h2>Is it a secret?</h2><label class="pick"><input type="checkbox" data-secret ${l.secret ? 'checked' : ''}> Keep it from agents, and from people outside this story</label></section>
@@ -33,7 +33,7 @@ PAGES.lore = {
     check: l => {
         const bad = check(story).some(i => i.view === 'lore' && i.id === s.lore), ways = Object.entries({hints: 'Hinted at', reveals: 'Revealed', denies: 'Denied'})
             .flatMap(([how, label]) => told(s.lore, how).map(b => `<li><small>${label} in <button class="link" data-go="${b.view}" data-id="${b.id}">${esc(b.title)}</button></small><p>${esc(b.lines.at(-1)?.text ?? b.item.text.filter(Boolean).at(-1))}</p></li>`));
-        const at = told(s.lore, 'reveals')[0]?.id ?? tellers(story).find(b => b.view === 'script' && b.if.some(c => c.fact === 'suspects' && c.of === s.lore))?.id ?? (s.lore === 'c2wp' ? 'f3' : '');
+        const at = told(s.lore, 'reveals')[0]?.id ?? tellers(story).find(b => b.view === 'script' && b.if.some(c => c.fact === 'suspects' && c.of === s.lore))?.id ?? '';
         return `<article class="sheet ask"><h1>${l.found === 'never' ? 'This stays with the team.' : bad ? 'Players cannot find this out yet.' : 'Players can find this out.'}</h1>
             <p>${l.found === 'never' ? (ways.length ? 'But a text touches on it:' : 'Nothing tells them.') : bad ? (told(s.lore, 'reveals').length ? 'Something reveals it, but that can never happen.' : 'No text reveals it.') : 'Someone who tries everything will get there.'}</p>
             <div class="row"><button data-phase="write">Keep writing</button>${bad ? `<button class="primary" data-go="script" data-id="${at}" data-phase="connect">Find a place for it</button>` : '<button class="primary" data-library>Done</button>'}</div>
@@ -42,7 +42,7 @@ PAGES.lore = {
     typed: (key, text) => { lore().truth = text; },
     words: () => wordCount(lore().truth),
     click(el, d) {
-        if ('new' in d) { const id = 'new' + ++s.lines; story.lore[id] = {title: '', truth: '', secret: false, found: 'player', about: [], known_by: []}; s.lore = id; }
+        if ('new' in d) s.lore = newDoc('lore');
         else if (d.open) s.lore = d.open;
         else if (d.toggle) { const list = lore()[d.toggle], i = list.indexOf(d.id); i < 0 ? list.push(d.id) : list.splice(i, 1); fresh(); el.setAttribute('aria-pressed', i < 0); return true; }
         else return false;

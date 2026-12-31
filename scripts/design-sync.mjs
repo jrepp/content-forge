@@ -58,6 +58,7 @@ const pages={
     'scripts/workspace/journey.html':'/',
     'scripts/workspace/index.html':'/assets',
     'scripts/workspace/paint.html':'/paint',
+    'scripts/workspace/writing/index.html':'/writing',
     'docs/animation-journey/guides.html':'/docs'
 };
 // Loom emits standalone HTML diagnostics and JUnit CSS alongside each pack.

@@ -9,6 +9,7 @@ import {analyzeModpackWorldEcology,syncModpackPbrShaders,authorModpackTransition
 import {queryEnigmaticaMods,getEnigmaticaModDetail,readEnigmaticaJarAsset,syncEnigmaticaIndex} from './enigmatica.mjs';
 import {RuntimeController} from './runtimes.mjs';
 import {forgeMark} from './journey-navigation.js';
+import {writingScript, writingStyles} from './writing-page.mjs';
 import {palette} from './design-tokens.mjs';
 import {compileWorkspaceDesignSystem} from './design-system.mjs';
 import {Registry} from './registry.mjs';
@@ -106,6 +107,7 @@ for(const [path,file,type] of [
     ['/assets','index.html','text/html'],['/paint','paint.html','text/html'],
     ...scripts.map(id=>['/'+id+'.js',id+'.js','text/javascript']),
     ...styles.map(id=>['/'+id+'.css',id+'.css','text/css']),
+    ['/writing','writing/index.html','text/html'],
     ['/','journey.html','text/html'],['/workspace.js','workspace.js','text/javascript'],
     ['/docs','../../docs/animation-journey/guides.html','text/html'],
     ['/docs/','../../docs/animation-journey/guides.html','text/html'],
@@ -296,6 +298,8 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             if(req.method==='GET'&&path==='/favicon.ico')return send(200,forgeMark(palette),'image/svg+xml');
             if(req.method==='GET'&&path==='/platform.js')return send(200,await platformScript(),'text/javascript');
             if(req.method==='GET'&&path==='/design-system.css')return send(200,await designSystemStyles(),'text/css');
+            if(req.method==='GET'&&path==='/writing.js')return send(200,writingScript('subject','app'),'text/javascript');
+            if(req.method==='GET'&&path==='/writing.css')return send(200,writingStyles('app'),'text/css');
             if (req.method === 'GET' && staticFiles.has(path)) {
                 const [file, type] = staticFiles.get(path);
                 return send(200, readFileSync(new URL(file, import.meta.url)), type,type==='text/html'&&path!=='/assets'?{

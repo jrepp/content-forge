@@ -66,11 +66,14 @@ jobs:
       - run: uv sync --locked
       - run: npm ci
       - run: npm run workspace:browser-check
+      - run: npm run workspace:writing-check
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: workspace-browser-evidence
-          path: work/reviews/workspace.png
+          path: |
+            work/reviews/workspace.png
+            work/reviews/writing-*.png
           if-no-files-found: ignore
 
   animations:

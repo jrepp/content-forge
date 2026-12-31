@@ -3,7 +3,7 @@
 import {randomInt} from 'node:crypto';
 import {sha256} from '../asset-files.mjs';
 import {DOCUMENT_KINDS} from '../domain.js';
-import {EVENTS, FACTS, TELLS, check, fromText, loreIn, withhold} from '../story.js';
+import {EVENTS, FACTS, TELLS, assemble, check, fromText, loreIn, withhold} from '../story.js';
 
 export const MAX_DOCUMENT_BYTES = 1024 * 1024;
 const requireValue = (ok, message) => { if (!ok) throw new Error(message); };
@@ -42,11 +42,13 @@ const block = (v, at) => {
         tells: list(object({lore: name, how: oneOf(Object.keys(TELLS))}), 64), lines: list(line, 1000), typed: text(100000)})(v, at);
     requireValue((v.lines === undefined) !== (v.typed === undefined), `${at} needs either lines or typed`);
 };
+// What someone noted down while writing. Theirs and the team's, so nobody else is given it.
+const thoughts = list(text(2000), 200);
 const SHAPES = {
     story: object({title: text(200)}, {note: text(20000), passages: list(name, 1000)}),
-    subject: object({kind: oneOf(['character', 'item', 'place', 'group', 'event']), name: text(120, 1)}, {voice: text(4000), note: text(20000), at: name}),
-    lore: object({title: text(200), truth: text(50000)}, {secret: bool, found: oneOf(['player', 'world', 'never']), about: list(name, 200), known_by: list(name, 200)}),
-    passage: object({kind: oneOf(['script', 'book', 'messages']), title: text(200)}, {note: text(20000), blocks: list(block, 1000)}),
+    subject: object({kind: oneOf(['character', 'item', 'place', 'group', 'event']), name: text(120, 1)}, {voice: text(4000), note: text(20000), at: name, thoughts}),
+    lore: object({title: text(200), truth: text(50000)}, {secret: bool, found: oneOf(['player', 'world', 'never']), about: list(name, 200), known_by: list(name, 200), thoughts}),
+    passage: object({kind: oneOf(['script', 'book', 'messages']), title: text(200)}, {note: text(20000), blocks: list(block, 1000), thoughts}),
 };
 const DEFAULTS = {story: {passages: []}, subject: {}, lore: {secret: false, found: 'player', about: [], known_by: []}, passage: {blocks: []}};
 
@@ -199,21 +201,15 @@ export class DocumentStore {
         return this.db.prepare('SELECT * FROM documents WHERE pack = ? AND head IS NOT NULL ORDER BY id').all(pack)
             .map(row => ({...row, ...this.revision(row.id, row.head)})).filter(d => d.content);
     }
-    list({pack, kind, q} = {}) {
+    // With `content`, everything a page needs to show a pack in one answer.
+    list({pack, kind, q, content} = {}) {
         const packs = pack ? [pack] : this.db.prepare('SELECT DISTINCT pack FROM documents ORDER BY pack').all().map(r => r.pack);
         const term = String(q ?? '').trim().toLowerCase();
         return packs.flatMap(p => this.current(p)).filter(d => (!kind || d.kind === kind) && (!term || JSON.stringify([d.name, d.content]).toLowerCase().includes(term)))
             .map(d => ({document: d.id, kind: d.kind, pack: d.pack, name: d.name, title: d.content.title ?? d.content.name,
-                revision: d.head, author: d.record.author.name, updatedAt: d.record.createdAt}));
+                revision: d.head, author: d.record.author.name, updatedAt: d.record.createdAt, ...(content && {content: d.content})}));
     }
-    // A pack's documents as the one story that the rules in story.js read, in the order of its outlines.
-    assemble(pack) {
-        const all = this.current(pack), of = kind => all.filter(d => d.kind === kind);
-        const outline = of('story').flatMap(d => d.content.passages), place = d => { const i = outline.indexOf(d.name); return i < 0 ? outline.length : i; };
-        const named = kind => Object.assign(Object.create(null), Object.fromEntries(of(kind).map(d => [d.name, d.content])));
-        return {pack, subjects: named('subject'), lore: named('lore'), items: [],
-            passages: of('passage').sort((a, b) => place(a) - place(b)).map(d => ({id: d.name, ...d.content}))};
-    }
+    assemble(pack) { return assemble(pack, this.current(pack)); }
     check(pack) {
         const story = this.assemble(pack), passages = new Set(story.passages.map(p => p.id));
         const holder = new Map(story.passages.flatMap(p => p.blocks.map(b => [b.id, p.id])));
@@ -249,6 +245,8 @@ export class OpenDocuments extends DocumentStore {
                 withheld.blocks = content.blocks.filter(b => b.withheld).length;
                 withheld.notes = content.blocks.flatMap((b, i) => b.withheld ? [] : d.content.blocks[i].lines.filter((l, j) => l.direction && !b.lines[j].direction)).length;
             }
+            if (content.thoughts?.length) withheld.notes++;
+            delete content.thoughts;
             // A note is written for the team, so one beside a secret is likely to be about it.
             if (content.note !== undefined && (withheld.secrets || withheld.blocks)) { delete content.note; withheld.notes++; }
             return {...d, content, withheld};

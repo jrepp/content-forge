@@ -5,6 +5,13 @@ export const FACTS = {carries: 'the player carries', suspects: 'the player has a
 export const EVENTS = {talk: 'a player talks to', enter: 'a player enters', read: 'a player reads', take: 'a player picks up', light: 'a player lights'};
 export const TELLS = {hints: 'Hints at', reveals: 'Reveals', denies: 'Says the opposite of'};
 
+// Saved documents as the one story that these rules read, with the passages in the order of the outlines.
+export function assemble(pack, documents) {
+    const of = kind => documents.filter(d => d.kind === kind), named = kind => Object.assign(Object.create(null), Object.fromEntries(of(kind).map(d => [d.name, d.content])));
+    const outline = of('story').flatMap(d => d.content.passages), place = d => { const i = outline.indexOf(d.name); return i < 0 ? outline.length : i; };
+    return {pack, subjects: named('subject'), lore: named('lore'), items: [],
+        passages: of('passage').sort((a, b) => place(a) - place(b)).map(d => ({id: d.name, ...d.content}))};
+}
 // Everything that can tell a player something, items included.
 export function tellers(story) {
     return [

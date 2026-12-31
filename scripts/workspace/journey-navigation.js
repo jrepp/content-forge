@@ -5,7 +5,7 @@ const tools={
     workspace:['Workspace','/'],stack:['Multi-mod','/#area=stack'],
     vistas:['Vistas','/#area=stack&sub=vistas'],assets:['Assets','/assets'],
     paint:['Pixel painter','/paint'],review:['Review','/journey#queue'],
-    world:['World generation','/journey#world'],docs:['Docs','/docs']
+    world:['World generation','/journey#world'],writing:['Writing','/writing'],docs:['Docs','/docs']
 };
 const stageKinds={brief:'reference',author:'design',review:'corner',verify:'world-scene'};
 const destinations={
@@ -23,6 +23,7 @@ const stackStages={
 export function journeyLocation({pathname,hash}){
     const p=new URLSearchParams(hash.slice(1)),area=p.get('area'),sub=p.get('sub');
     if(pathname==='/docs')return ['docs',null];
+    if(pathname==='/writing')return ['writing',null];
     if(pathname==='/assets')return ['assets','review'];
     if(pathname==='/paint')return ['paint','author'];
     if(area==='stack')return [sub==='vistas'?'vistas':'stack',stackStages[sub]||'brief'];

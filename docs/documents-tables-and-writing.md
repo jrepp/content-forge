@@ -1,7 +1,7 @@
 <!-- Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later -->
 # Documents: a table editor and a writing app
 
-Status: stories, passages, subjects and lore can be saved, with their history and checks
+Status: stories, passages, subjects and lore can be written at `/writing`, with their history and checks
 ([what works today](#what-works-today)). The rest is proposed. It builds on the
 domain kernel, directives and agent tokens. The [writing journeys](writing-journeys.md) show who
 uses it and how, with a prototype.
@@ -199,6 +199,16 @@ holds the rules, which the prototype shares. Use `inspect`, `query documents`, a
 - Problems with the story are returned with the save and never stop it. A field, event or fact nobody knows does.
 - `removed` is a revision like any other. Saving on top of it brings the document back.
 - Only a person who signed in can save or remove. Events never name a document.
+- `query documents` with `content` set returns a whole pack in one answer.
+
+**The writing pages** are at `/writing`, for people who signed in. Reviewers can read there.
+
+- A pause of ten seconds, leaving the page or `⌘ S` saves. Each save is a revision. Until the server has a text, the browser keeps it, and brings
+  it back after a crash or a lost connection.
+- If someone else saved first, the page shows both and asks. The one not chosen stays under *History*, from where any revision can come back.
+- New scripts and lore get IDs that say nothing about them, because agents see IDs. People and places are named after what they are called.
+- Thoughts kept with `⌘ J` are saved with the document and never given to agents.
+- `npm run workspace:writing-check` writes a small story in a real browser and tries each way of losing it.
 
 **Agents and passwordless access, the local CLI included, read everything but the secrets.** The server takes out:
 

@@ -8,6 +8,13 @@ function start() {
     s = {view: 'lore', lore: '7qd2', passage: 'ferryman', step: 0, decided: {}, marks: {}, approved: null, lines: 0, phase: null, caret: {}, key: '', gone: {}, scroll: 0,
         world: newWorld(), players: [newPlayer(), newPlayer()], who: 0, log: [[], []], published: false};
 }
+const newLine = () => 'n' + ++s.lines;
+function newDoc(kind) {
+    const id = 'new' + ++s.lines;
+    if (kind === 'lore') story.lore[id] = {title: '', truth: '', secret: false, found: 'player', about: [], known_by: []};
+    else story.passages.push({id, kind: 'script', title: '', note: '', blocks: []});
+    return id;
+}
 const name = id => story.subjects[id]?.name ?? id;
 const find = id => story.passages.flatMap(p => p.blocks).find(b => b.id === id);
 const revision = () => JSON.stringify([story.passages, story.items]);
