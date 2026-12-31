@@ -48,6 +48,7 @@ final class RecoveryBlocks {
         var screens = new HashMap<ServerWorld, Map<ChunkPos, List<BlockPos>>>();
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
+            RecoveredDoors.restore(chunk);
             var positions = new ArrayList<BlockPos>();
             chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable,
                 (pos, state) -> positions.add(pos.toImmutable()));

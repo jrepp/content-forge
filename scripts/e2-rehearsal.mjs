@@ -47,10 +47,10 @@ export function checkMaterialPack(home,registry){
         const entry=audit.blocks[id];
         if(id.startsWith('forge_unification:recovered_legacy_')){
             const block=registry.blocks[id];
-            const geometry=entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
+            const geometry=entry.door?(entry.door==='upper_marker'?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.door?(entry.door==='upper_marker'?1:64):entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -64,7 +64,12 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(entry.fixture||entry.crop){
+            if(entry.door){
+                const suffixes=entry.door==='sliding'?['','_upper','_left','_right','_upper_left','_upper_right']:
+                    entry.door==='hatch'?['','_top','_vertical']:['','_upper'];
+                if(!suffixes.some(suffix=>result.model===model+suffix)||![0,90,180,270].includes(result.y??0))
+                    throw Error('Invalid door model for '+id);
+            }else if(entry.fixture||entry.crop){
                 const index=Number(parts[0]?.[1]),key=entry.crop?'age':entry.fixture==='cable'?'links':'panel';
                 const suffix=entry.crop?'_age_':'_part_';
                 if(selector!==key+'='+index||!Number.isInteger(index)||index<0||index>=registry.blocks[id].states.length||
@@ -84,7 +89,7 @@ export function checkMaterialPack(home,registry){
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
             if(entry.original){
-                if(!/^(rustic|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy)||(!body.elements?.length&&!body.parent))
+                if(!/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy)||(!body.elements?.length&&!body.parent))
                     throw Error('Invalid original model for '+id);
                 for(const texture of Object.values(body.textures)){
                     if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
@@ -145,7 +150,7 @@ export function displayIdentity(entry){
         .replace(/^blocktimberframe_/,'timber_frame_').replace(/^block_/,'');
     const meta=keys.length===1?keys[0].split('@')[1]:undefined;
     if(meta!==undefined&&!/^(?:[0-9]|1[0-5])$/.test(meta))throw Error('Invalid metadata');
-    return {id,name:title(label)+(meta!==undefined?' #'+meta:'')};
+    return {id,name:title(label)+(meta!==undefined&&!entry.door?' #'+meta:'')};
 }
 
 export function clientRegistry(registry,materials){

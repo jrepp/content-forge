@@ -83,10 +83,26 @@ export async function travelCheck(port,run,previousFuel){
         await sleep(650);
         assert.equal(await fuel(),0);
         assert.equal(lift,2,'no lift after depletion');
+        sneak(false);
+        // Keep reporting a stationary airborne position past the vanilla floating timeout.
+        await run('item replace entity '+name+' armor.chest with forge_utilities:jetpack{ThrustTicks:200,HoverMode:1b}',
+            'tp '+name+' 4.5 263 4.5');
+        await sleep(350);
+        for(let tick=0;tick<105;tick++){
+            if(error)throw error;
+            client.write('position',{x:4.5,y:263,z:4.5,onGround:false});
+            await sleep(50);
+        }
+        const hovering=await fuel();
+        assert.ok(hovering>0&&hovering<200,'hover burns fuel, remaining '+hovering);
+        await run('tp '+name+' 4.5 261 4.5');
+        await sleep(350);
+        const grounded=await fuel();
+        await sleep(300);
+        assert.equal(await fuel(),grounded,'no hover burn on the ground');
         await run('item replace entity '+name+' armor.chest with air',
             'item replace entity '+name+' weapon.offhand with coal 2');
         await sleep(300);
-        sneak(false);
         await run(inv('{Slot:-106b,id:"minecraft:coal",Count:2b}'),
             'item replace entity '+name+' weapon.offhand with air',
             'item replace entity '+name+' hotbar.0 with forge_utilities:jetpack{ThrustTicks:20}',

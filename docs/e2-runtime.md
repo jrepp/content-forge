@@ -255,7 +255,7 @@ The disposable `verify-machines` check fills the last copper slot in a crusher, 
 | Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Charge from hydrogen or carry coal or charcoal in the offhand. Use to equip in the chest slot. Hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
 | Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Aim at a solid floor with two air blocks above it. Restored worlds use a 30-block range and four XP points in survival. The standard lab uses 32 blocks and one ender pearl. Cooldown is two seconds. |
 
-An equipped jetpack displays a private fuel gauge with remaining thrust time. Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
+An equipped jetpack displays a private fuel gauge with remaining thrust time. Run `/hover` to switch hover mode on or off for that pack. Hold Sneak to climb and release it to hover. Hover consumes one fuel tick per airborne tick and stops burning on landing. Switch hover off to descend. Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
 
 For a disposable server check, use the updated tech profile after a fresh build, prepare and server boot. To test all twelve modules, replace `--tech` with `--staging` after booting the staging profile. The optional protocol client lives in the ignored lab directory.
 
@@ -265,6 +265,12 @@ npm run e2 -- verify-machines --tech --travel
 ```
 
 This tests server behavior through a protocol client. The separate Minosoft acceptance pass covers equip, thrust and release, inventory display, aiming, teleportation and cooldown feedback. Rebuild and refresh the paired profile before joining with new registry entries.
+
+### Recovered doors
+
+The private original-art build reads the Forestry and MalisisDoors archives in the private jars directory. The server pairs saved upper and lower metadata before sending the chunk. Use either half to toggle the door. Iron, wooden and shoji sliding panels retract to a narrow jamb. A right-click on a trapdoor toggles the hatch. The server and Minosoft must use the matching registry and resource pack.
+
+Single-anchor high-tech, forcefield and large doors use a two-block interaction where the upper space is empty. Wide multiblock motion, custom animation and proximity controllers remain incomplete. The adapter preserves occupied cells above the anchor.
 
 ### Liquids and gases
 

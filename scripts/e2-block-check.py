@@ -82,6 +82,9 @@ def region(args):
 
 def nearby(world, cx, cz):
     # One cell per recovered ID per nearby chunk keeps live RCON traffic bounded.
+    traits = world/'recovered-traits.json'
+    doors = {key: spec for key,spec in json.loads(traits.read_text()).items()
+             if spec.get('surface') == 'door'} if traits.is_file() else {}
     result = {}
     for x in range(cx-4, cx+5):
         for z in range(cz-4, cz+5):
@@ -99,7 +102,8 @@ def nearby(world, cx, cz):
             if doc['DataVersion'] != 1493:
                 raise ValueError('Expected an offline upgraded preview')
             rows = {}
-            for section in doc['Level']['Sections']:
+            sections = {int(s['Y']):s for s in doc['Level']['Sections']}
+            for section in sections.values():
                 indices = unpack(section)
                 for i, cell in enumerate(section['Palette']):
                     name = str(cell['Name'])
@@ -107,7 +111,18 @@ def nearby(world, cx, cz):
                         found = np.flatnonzero(indices == i)
                         if found.size:
                             index = int(found[0])
-                            rows[name] = [x*16+index%16, int(section['Y'])*16+index//256, z*16+index//16%16, name]
+                            y = int(section['Y'])*16+index//256
+                            expected = name
+                            # Native door halves share the lower leaf's ID after chunk load.
+                            if name in doors and doors[name]['meta'] & 8:
+                                below = sections.get((y-1)//16)
+                                if below is not None:
+                                    cells = indices if below is section else unpack(below)
+                                    lower = str(below['Palette'][int(cells[(index-256)%4096])]['Name'])
+                                    spec = doors.get(lower)
+                                    if spec and spec['door'] == doors[name]['door'] and spec['meta'] < 8:
+                                        expected = lower
+                            rows[name] = [x*16+index%16, y, z*16+index//16%16, expected]
             if rows:
                 result[f'{x}.{z}'] = list(rows.values())
     return result
