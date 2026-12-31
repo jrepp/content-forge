@@ -1,13 +1,13 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
-import {mkdtempSync,rmSync,readFileSync,existsSync} from 'node:fs';
+import {mkdtempSync,readFileSync,existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {decodePNG} from '../../producers/raster/png.mjs';
 import {repoRoot} from '../config.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {createWorkspaceServer} from './server.mjs';
-import {launchChrome,until,delay} from './chrome.mjs';
+import {launchChrome,until,delay,removeProfile} from './chrome.mjs';
 
 const profile=mkdtempSync(join(tmpdir(),'forge-paint-'));
 const store=new WorkspaceStore({repoRoot,path:':memory:'});
@@ -87,5 +87,5 @@ try{
     await e('document.getElementById("agentDialog").close()');
     console.log('Paint passed · strokes, playback, onion skin, history, downloads, draft, layout, agent automation');
 }finally{
-    await chrome?.close();server.close();await server.shutdown();store.close();rmSync(profile,{recursive:true,force:true});
+    await chrome?.close();server.close();await server.shutdown();store.close();removeProfile(profile);
 }

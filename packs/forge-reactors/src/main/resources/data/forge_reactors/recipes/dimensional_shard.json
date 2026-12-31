@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "forge_reactors:cyanite_reprocessed_ingot"
+    }
+  ],
+  "result": {
+    "item": "forge_reactors:dimensional_shard",
+    "count": 1
+  }
+}

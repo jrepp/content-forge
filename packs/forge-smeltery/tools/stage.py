@@ -285,6 +285,24 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:manyullyn_cleaver", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "ardite_ingot": ["minecraft:gold_ingot", "minecraft:magma_cream", "minecraft:nether_brick"],
+        "cobalt_ingot": ["minecraft:iron_ingot", "minecraft:lapis_lazuli", "minecraft:blaze_powder"],
+        "blank_wood_pattern": ["minecraft:stick", "minecraft:stick", "minecraft:oak_planks", "minecraft:oak_planks"],
+        "gold_ingot_cast": [f"{NS}:blank_wood_pattern", "minecraft:gold_ingot", "minecraft:gold_ingot", "minecraft:iron_ingot"],
+        "gold_pickaxe_cast": [f"{NS}:blank_wood_pattern", "minecraft:gold_ingot", "minecraft:gold_ingot", "minecraft:iron_pickaxe"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

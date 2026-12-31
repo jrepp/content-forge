@@ -325,6 +325,24 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:orbital_guidance_computer", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "compressed_iron_ingot": ["minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:piston"],
+        "pneumatic_pressure_tube": [f"{NS}:compressed_iron_ingot", "minecraft:glass", f"{NS}:compressed_iron_ingot"],
+        "titanium_aluminide_ingot": [f"{NS}:compressed_iron_ingot", "minecraft:quartz", "minecraft:quartz", "minecraft:blaze_powder"],
+        "rocket_launch_pad": [f"{NS}:titanium_aluminide_ingot", "minecraft:obsidian", "minecraft:redstone_block", f"{NS}:compressed_iron_ingot"],
+        "orbital_tracking_chip": [f"{NS}:microchip_tier3", "minecraft:compass", "minecraft:ender_eye", f"{NS}:titanium_aluminide_ingot"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

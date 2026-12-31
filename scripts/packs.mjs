@@ -99,6 +99,7 @@ export function resolveStackReadiness(config, stackId = 'enigmatica_2_179') {
         name: stack.name,
         baseline: stack.baseline,
         consumer: stack.consumer,
+        recovery: stack.recovery,
         readyForClientCompose: missingCoreRefs.length === 0 && packRows.every(p => p.hasPackMcmeta || p.hasFabricMod),
         packCount: packRows.length,
         missingCoreRefs,

@@ -9,8 +9,9 @@ import {PRODUCER_LANES} from '../producers/index.mjs';
 import {resolveCohort} from '../scripts/review/resolve.mjs';
 import {auditPack} from '../scripts/audit.mjs';
 import {resolveStackReadiness} from '../scripts/packs.mjs';
+import {needsPack} from './generated.mjs';
 
-test('wave-8 core-client-stabilization repairs invisible blocks, stateful blockstates, and 3D/handheld item bindings', () => {
+test('wave-8 core-client-stabilization repairs invisible blocks, stateful blockstates, and 3D/handheld item bindings', needsPack, () => {
     const config = loadConfig();
     const outDir = config.outDir;
     const modelTax = PRODUCER_LANES.find(l => l.id === 'model-taxonomy');
@@ -73,7 +74,7 @@ test('wave-8 core-client-stabilization repairs invisible blocks, stateful blocks
     assert.deepEqual(audit.issues, []);
 });
 
-test('expanded en_us.json covers client UI, equipment attributes, enchantments, potions, biomes, and Enigmatica stack readiness', () => {
+test('expanded en_us.json covers client UI, equipment attributes, enchantments, potions, biomes, and Enigmatica stack readiness', needsPack, () => {
     const config = loadConfig();
     const lang = JSON.parse(readFileSync(join(config.outDir, 'assets/minecraft/lang/en_us.json'), 'utf8'));
     assert.ok(Object.keys(lang).length >= 3000);

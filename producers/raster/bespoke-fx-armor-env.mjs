@@ -13,7 +13,7 @@ import {
     writeShardOutputs
 } from './pixel-canvas.mjs';
 
-const SHARD_FILE = 'work/placeholder-shards/shard-4-fx-armor-env.json';
+const SHARD_FILE = 'producers/raster/shards/4-fx-armor-env.json';
 
 // 26 authentic Standard Galactic Alphabet 7x7 rune bitmaps placed at (x=4..10, y=4..10)
 // with a +1,+1 drop shadow inside x=4..11, y=4..11.

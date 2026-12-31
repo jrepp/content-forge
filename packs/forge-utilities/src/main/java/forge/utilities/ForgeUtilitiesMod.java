@@ -104,7 +104,11 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             if (spec.items != null) {
                 for (String itemName : spec.items) {
                     Identifier id = new Identifier("forge_utilities", itemName);
-                    Item item = Registry.register(Registries.ITEM, id, new Item(new Item.Settings()));
+                    Item item = Registry.register(Registries.ITEM, id, switch (itemName) {
+                        case "jetpack" -> new Jetpack();
+                        case "teleportation_wand" -> new TeleportationWand();
+                        default -> new Item(new Item.Settings());
+                    });
                     creativeEntries.add(item);
                 }
             }
@@ -112,6 +116,9 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             throw new IllegalStateException("Failed to initialize forge_utilities registry", e);
         }
 
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
+            for (var player : server.getPlayerManager().getPlayerList()) Jetpack.tick(player);
+        });
         Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_utilities", "angel_block")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)
         );

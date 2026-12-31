@@ -11,11 +11,11 @@ test('missing-model generation retains blockers, promotes recipe dependencies, a
     try {
         const out=join(dir,'out');mkdirSync(out);writeFileSync(join(out,'.producers.json'),'{}');
         const config=join(dir,'config.json');writeFileSync(config,JSON.stringify({out}));
-        const queue=JSON.parse(readFileSync('work/queue.json'));
+        const queue={fingerprint:'test',entries:[]}, queuePath=join(dir,'queue.json');writeFileSync(queuePath,JSON.stringify(queue));
         const target=n=>`assets/minecraft/models/item/${n}.json`;
         const input=join(dir,'input.json');
         writeFileSync(input,JSON.stringify({queueFingerprint:queue.fingerprint,assets:['iron_pickaxe','apple','bow'].map(n=>({target:target(n),category:'item'}))}));
-        const run=()=>spawnSync(process.execPath,[resolve('scripts/missing-models.mjs'),input,'--build'],{env:{...process.env,FORGE_CONFIG:config},encoding:'utf8'});
+        const run=()=>spawnSync(process.execPath,[resolve('scripts/missing-models.mjs'),input,'--build','--queue='+queuePath],{env:{...process.env,FORGE_CONFIG:config},encoding:'utf8'});
         const first=run();assert.equal(first.status,0,first.stderr);
         const report=JSON.parse(readFileSync(join(dir,'generation.json')));
         assert.deepEqual(report.counts,{generated:1,blocked:2});
@@ -34,7 +34,8 @@ test('missing-model generation rejects a changed queue before writing outputs',(
     const dir=mkdtempSync(join(tmpdir(),'forge-missing-stale-'));
     try {
         const input=join(dir,'input.json');writeFileSync(input,JSON.stringify({queueFingerprint:'stale',assets:[]}));
-        const run=spawnSync(process.execPath,[resolve('scripts/missing-models.mjs'),input,'--build'],{encoding:'utf8'});
+        const queuePath=join(dir,'queue.json');writeFileSync(queuePath,JSON.stringify({fingerprint:'new',entries:[]}));
+        const run=spawnSync(process.execPath,[resolve('scripts/missing-models.mjs'),input,'--build','--queue='+queuePath],{encoding:'utf8'});
         assert.notEqual(run.status,0);assert.match(run.stderr,/Queue changed/);
         assert.ok(!existsSync(join(dir,'pack')));
     } finally {rmSync(dir,{recursive:true,force:true});}

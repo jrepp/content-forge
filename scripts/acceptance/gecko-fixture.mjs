@@ -1,11 +1,11 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 // Build a disposable Bedrock fixture using the pinned Blockbench browser build.
 import {createServer} from 'node:http';
-import {mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync, existsSync} from 'node:fs';
+import {mkdtempSync, readFileSync, mkdirSync, writeFileSync, existsSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {resolve, join, extname} from 'node:path';
 import {readEditorBuild} from '../workspace/editor-build.mjs';
-import {launchChrome, until} from '../workspace/chrome.mjs';
+import {launchChrome, until, removeProfile} from '../workspace/chrome.mjs';
 import {sha256} from '../asset-files.mjs';
 
 const SCALE_CASES = [
@@ -210,5 +210,5 @@ try {
 } finally {
     if (chrome) await chrome.close();
     await new Promise(resolve => server.close(resolve));
-    rmSync(profile,{recursive:true,force:true});
+    removeProfile(profile);
 }

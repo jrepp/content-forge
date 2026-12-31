@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_unification:chapter_seal_magic"
+    },
+    {
+      "item": "forge_unification:trophy_plinth_gold"
+    },
+    {
+      "item": "minecraft:nether_star"
+    }
+  ],
+  "result": {
+    "item": "forge_unification:chapter_seal_endgame",
+    "count": 1
+  }
+}

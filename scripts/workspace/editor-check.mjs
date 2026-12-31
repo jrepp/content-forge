@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync, mkdirSync, writeFileSync} from 'node:fs';
+import {mkdtempSync, mkdirSync, writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {repoRoot} from '../config.mjs';
@@ -9,7 +9,7 @@ import {WorkspaceSessions} from './sessions.mjs';
 import {readEditorBuild} from './editor-build.mjs';
 import {createWorkspaceServer} from './server.mjs';
 import {WorkspaceWorkflow} from './workflow.mjs';
-import {launchChrome, until, delay} from './chrome.mjs';
+import {launchChrome, until, delay, removeProfile} from './chrome.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'forge-editor-check-'));
 const store = new WorkspaceStore({repoRoot, path: join(temporary, 'workspace.sqlite')});
@@ -159,5 +159,5 @@ try {
     }
     throw error;
 } finally {
-    await reviewerChrome?.close(); await chrome?.close(); await server.shutdown(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); store.close(); rmSync(temporary, {recursive: true, force: true});
+    await reviewerChrome?.close(); await chrome?.close(); await server.shutdown(); server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); store.close(); removeProfile(temporary);
 }

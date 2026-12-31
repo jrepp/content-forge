@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "minecraft:honey_bottle"
+    },
+    {
+      "item": "minecraft:golden_carrot"
+    },
+    {
+      "item": "forge_agrarian:propolis_drop"
+    },
+    {
+      "item": "forge_agrarian:beeswax_comb"
+    }
+  ],
+  "result": {
+    "item": "forge_agrarian:royal_jelly",
+    "count": 1
+  }
+}

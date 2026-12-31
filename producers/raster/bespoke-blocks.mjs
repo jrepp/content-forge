@@ -1092,7 +1092,7 @@ function renderTarget(target){
 }
 
 export function buildBespokeBlocks({outDir}={}){
-    const targets=loadShardTargets('work/placeholder-shards/shard-1-blocks.json');
+    const targets=loadShardTargets('producers/raster/shards/1-blocks.json');
     const entries=targets.map(target=>{
         const {bytes,recipe}=renderTarget(target);
         return {target,bytes,recipe};

@@ -1,0 +1,178 @@
+# Content Forge E2 lab on Minecraft 1.20.4
+
+This is a local Fabric adaptation of the Enigmatica 2 design brief. The original 1.12.2 pack is reference material. The full lab uses the core asset tree, eight Forge-named tech modules, Ashen Winter, The Lantern Road, Seven Kettles and Veilstone. Fabric API and GeckoLib bring the paired JAR count to 14.
+
+## Start an isolated world
+
+This checkout needs the configured Minosoft sibling with the Fabric lab reader, Java 21 for Minecraft, the Minosoft Java toolchain, cached Gradle dependencies, generated resources and four existing adventure module artifacts. The bootstrap reuses the already configured 1.20.4 Fabric Loader 0.15.11 installation under work/seven-kettles-creative, its accepted EULA, Fabric API 0.97.3 and GeckoLib 4.4.4. It leaves that world alone. The local packwiz URLs use the Minosoft cache only.
+
+Run from Content Forge. Stop this lab before changing its files. Wait for server startup before invoking the second group.
+
+```sh
+npm run e2 -- build
+npm run e2 -- prepare
+npm run e2 -- compose
+npm run e2 -- pair
+npm run e2 -- resolve
+npm run e2 -- server
+```
+
+In a second terminal run
+
+```sh
+npm run e2 -- probe
+npm run e2 -- client
+```
+
+The first launch creates a creative, peaceful, offline world on loopback port 25679. Keep it private. The random RCON secret stays in the ignored server directory. The tech-only profile uses ports 25681 and 25682, a separate world and the same composed resource stack. Append `--tech` to each command for that profile. Use `--staging` for an isolated full-stack world on ports 25683 and 25684 when the primary server must stay running. Prepare, compose and boot the same profile before probing it. Only one Minosoft client should run at a time.
+
+## Verify the game
+
+```sh
+npm run e2 -- status
+# Once per empty world, with a connected client near spawn
+npm run e2 -- gallery
+# Repeat any time the gallery chunks are loaded
+npm run e2 -- check-gallery
+node --test tests/e2-runtime.test.mjs
+```
+
+The gallery occupies the sky above spawn between X/Z −25 and 25 at Y 259–269. The builder checks for empty space and creates a lit display surrounded by eight structure templates. Visit with the Minecraft command `/tp @s 0.5 260 10.5 180 -2` as an operator. The checker reads the Minosoft block volume and asks Minecraft to verify each identifier and its reported properties. Inspect work/e2-1204/gallery.json for coordinates and the state of each sample.
+
+The lab checks the paired server and cache files against their SHA-256 inventory. The unification module exports registry.json on server startup only when CONTENT_FORGE_REGISTRY_EXPORT is set. Minosoft preloads this local file before model baking for the exact opted-in loopback address, validates custom raw IDs during Fabric synchronization and checks the state offsets. A profile comparison alone cannot establish that the client rendered the blocks.
+
+Stop this lab with
+
+```sh
+(cd ../Minosoft && ./play.sh stop client --trajectory forge-e2-1204)
+node scripts/runtimes.mjs stop-server --id work:e2-1204
+```
+
+## Evidence and open work
+
+The powered travel staging server exported 175 custom blocks, 1,078 states, 280 items, 23 entity types and 227 recipes. The earlier Minosoft gallery pass matched 72 tech display positions after reconnect. The current 136 tech recipes reach every tech output when vanilla inputs are assumed available. The 35 starter recipes are provisional crafting routes while machine processing is under development.
+
+The Minosoft adapter supplies generic block, item and entity representations. A registry match does not establish interactive machines, entity animation, collision parity, inventory behavior or survival balance. Check model warnings, lighting and shaders separately. The gallery is staged consumer evidence (T6). Human release approval remains separate.
+
+## Artemis survival recovery
+
+Run `npm run e2 -- recovery` for the current goal and the next unverified step. The existing gallery exercises a fresh world. Recovery requires a returning player to continue in the existing world after a save and restart.
+
+Keep host details, source locations, raw inventories, logs, credentials, player identifiers, configs, backups and worlds in private operator storage outside the checkout. Supply locations at execution time. Record only the method, aggregate findings and outstanding decisions here.
+
+1. **Preserve the source.** Confirm the server is stopped or use a consistent storage snapshot. Retain the original and a separate immutable restore point. Verify a private copy against the snapshot. Include mod-specific data stored outside the save, dimension directories at every depth, scripts and server configuration. Review configuration differences before changing defaults.
+2. **Port behavior to the new runtime.** Use Minecraft 1.20.4 Fabric and Minosoft. Treat the old save and mod metadata as read-only migration inputs. Do not boot the old server or put its JARs on the new classpath. Prefer maintained compatible dependencies where available. Track licenses and pin versions before porting source. Verify event delivery and save persistence for each adapted feature.
+3. **Plan conversion from persisted data.** Inventory actual saved IDs, metadata and mod-specific NBT on a private clone. Classify each as preserved, transformed or unresolved. Keep unresolved records recoverable and stop on silent substitution, missing dimensions or unexpected inventory loss. Never point the 1.20.4 server at the original save.
+4. **Prove continuity.** Join a separately converted world with Minosoft. Compare representative builds and player state, craft and store an item, travel between dimensions, save, restart and rejoin. Rehearse restoring the last verified copy before any production cutover.
+
+### Read-only preflight
+
+On the storage host, run `python3 - "$WORLD_ROOT" < scripts/e2-world-audit.py` with the script supplied over standard input. It emits aggregate counts and exits nonzero on detected container errors. It checks Anvil allocation and compression, plus compressed level and player metadata envelopes. A pass leaves NBT semantics, mod registry availability, backup integrity and actual restart unverified. Use the scan on a consistent snapshot for acceptance.
+
+The initial read-only scan found 327,001 readable compressed chunks across 654 regions in nine region trees. The level and 28 player save envelopes passed. The reference comparison matched 239 top-level mod JARs and 38 scripts. Of 132 changed client configurations, four still differed after simple comment and whitespace normalization. Review those differences and the 62 server-only configuration files on the private clone.
+
+
+The source gate passed on a stopped world. The private archive matched the source, the extracted clone matched the archive and SHA-256 verification passed. The archive and digest are immutable on the same storage host. This gives a local restore point only. The legacy runtime was never launched.
+
+## Porting mods to Fabric
+
+Run `npm run e2 -- events` to inspect the reference cache offline. The scan counts distinct JARs whose subscriber classes mention each Forge event. It never loads those classes. A reference can occur outside a callback, so treat these counts as prioritization evidence. The first scan found 213 subscriber references among 239 JARs, including 120 references to typed registration.
+
+The unification module owns a small Forge-style Java API for **recompiled source ports**. Declare a dependency on `forge_unification` and a Fabric entrypoint named `content-forge:ports` implementing `forge.unification.PortInitializer`. Its `subscribe` method receives the shared event bus before the block and item registration phases. Register a public subscriber instance for instance handlers or a class for static handlers. Use public void methods with one event argument. For example, a port can register its items with this handler.
+
+```java
+@SubscribeEvent
+public void items(RegistryEvent.Register<Item> event) {
+    Registry.register(event.getRegistry(), new Identifier("example", "wrench"),
+        new Item(new Item.Settings()));
+}
+```
+
+Use the 1.20.4 Yarn types and modern Fabric dependencies in the port. The adapter dispatches block registration before item registration, server tick start/end, login/logout and cancellable player block breaks. Handlers run synchronously in priority order. An observer can opt into canceled events with `receiveCanceled = true`. Registration changes apply to subsequent posts. Raw typed registry handlers are rejected to prevent cross-registration.
+
+The lab registry export uses the first end-of-tick event. Switching the unification module to typed registration preserved the previous server export on both the eight-module and twelve-module labs. Direct dispatch tests cover cancellation, ordering, typed listeners, unregistering during delivery and exception handling. The full lab also passed live join, disconnect and break checks with a Minosoft client. Legacy binary loading, client rendering hooks, automatic subscriber discovery, capabilities, network payloads and save conversion remain outside this API.
+
+### NeoForge source ports
+
+The Fabric runtime embeds the NeoForged bus 7.2.0 and TypeTools 0.6.3 as nested libraries. A first build needs the configured Gradle repositories to populate the offline cache. The Fabric loader remains the only loader. Do not add a NeoForge distribution or unmodified NeoForge mods to this classpath.
+
+A recompiled port declares a Fabric entrypoint named `content-forge:neoports` implementing `forge.unification.NeoPortInitializer`. The port receives its own lifecycle bus in `subscribe`. Register a listener for `net.neoforged.neoforge.registries.RegisterEvent` on that bus. Use the global `net.neoforged.neoforge.common.NeoForge.EVENT_BUS` for gameplay callbacks. The adapter provides server tick phases, player joins and departures, and cancellable player block breaks. A cancellation by either route prevents the break. For observers of canceled events, use the tested explicit overload `addListener(priority, true, eventClass, observer)`. An annotation-only observer missed canceled events in the 7.2.0 test.
+
+The unification module registers blocks using the Forge-style typed handler and items through the NeoForge helper. Both use 1.20.4 Yarn types. The supported surface is intentionally small. Deferred registers, automatic discovery, loaders, client hooks, capabilities and networking need separate porting. A successful registration does not establish machine or storage compatibility.
+
+After building, run `npm run e2 -- verify-ports` against an existing lab baseline. It boots current artifacts in a temporary, loopback-only world, waits for the registry export, compares it with the paired baseline and stops the disposable server. It leaves the current lab profile and world alone. Use `--tech` for the tech baseline.
+
+### Live event checks
+
+With the gallery loaded and only the test player connected in creative mode, run
+`npm run e2 -- verify-events --player="$LAB_PLAYER"`. This temporarily moves that player to the gallery, clears overlays and injects three balanced left clicks through the selected Minosoft client. Keep the client idle during the test. The command checks both event traces, the server block and the client block for each attempt. First Forge cancels, then NeoForge cancels independently, then both permit the break. Cleanup removes the test tags and temporary block and restores the starting pose.
+
+The probe listener is enabled only with CONTENT_FORGE_PORT_TRACE, set by the lab launcher. The trace records event names without player or world identifiers. Run the command again after a clean restart to verify both routes and the gallery. A pass verifies the staged interaction, leaving machine-specific state migration and survival qualification open.
+
+### Evaluate upstream candidates
+
+Check a release's exact game and loader pair before considering its code or assets. Record licensing and dependency requirements separately. No upstream code or assets were imported for the event bridge.
+
+- [Biomes O' Plenty 19.0.0.90](https://modrinth.com/mod/biomes-o-plenty/version/TCPjNaJ0) is a Fabric 1.20.4 beta candidate with GlitchCore, TerraBlender and Fabric API dependencies. Check saved biome ID translation and new chunk boundaries before enabling generation.
+- The [Applied Energistics 2 release list](https://api.modrinth.com/v2/project/ae2/version?game_versions=%5B%221.20.4%22%5D) and [Mekanism release list](https://api.modrinth.com/v2/project/mekanism/version?game_versions=%5B%221.20.4%22%5D) returned NeoForge builds only for 1.20.4 during this check. Evaluate a source port or an adapter with inventory and energy round-trip tests.
+
+### Inspect a private restoration
+
+Run the following commands in the private operator environment using a verified uncompressed tar and a stopped clone. Supply paths in the environment. The comparison covers occupied chunk slots and selected mod data. The demand scan uses Python and NumPy to count non-air blocks by namespace, combining low IDs, extended ID nibbles and metadata. Both emit aggregate reports only.
+
+```sh
+python3 scripts/e2-restore-check.py "$SNAPSHOT" "$CLONE"
+python3 scripts/e2-save-demand.py "$CLONE/world"
+```
+
+The initial comparison found zero missing or added chunk slots and zero file differences in the selected groups, including player data, quests, AE2 storage and colonies. These checks do not establish semantic equivalence after conversion.
+
+
+The private scan decoded all 327,001 chunks and found 4,524 occupied non-air combinations of block ID and metadata across 50 namespaces. All block IDs resolved in the source registry. No target mapping is implied. Prioritize Chisel, Twilight Forest and Biomes O’ Plenty for terrain fidelity. Prioritize Forestry, Twilight Forest and Mekanism for block entity coverage. Preserve storage data independently of placement frequency.
+
+## Ore processing in the 1.20.4 lab
+
+The machinery module now runs the flux cell and crusher on the server. These are original starter machines. They do not read legacy machine inventories or implement a general energy API.
+
+1. Place a **flux cell** beside a **crusher**, or link them with one to eight copper flux cables in a straight line. Power stays within loaded chunks. Each crusher checks the six cardinal directions, including up and down.
+2. Use coal or charcoal on the cell and raw iron or raw copper on the crusher. One click inserts one item. A hopper can feed either block from above.
+3. Each ore takes 80 powered server ticks and makes two matching dust. One fuel item supplies 320 ticks. These are provisional balance values. Output that cannot fit two matching dust pauses the cycle without consuming energy.
+4. Use an empty hand to collect dust, or put a hopper directly underneath the crusher. Sneak with an empty hand to retrieve unprocessed ore. Using an empty hand on the cell retrieves unused fuel. Breaking a machine drops its inventory and discards its remaining charge or progress.
+
+Run `npm run e2 -- verify-machines` after building the JARs. Append `--tech` to select the eight-module registry baseline. This creates a disposable loopback server and a new world, checks the exported registry, starts a partial iron cycle, disconnects the cable, saves, stops and starts again. It checks saved charge, fuel and partial work before reconnecting power. The final checks use vanilla hoppers to feed copper, reject stone, drain the iron output and collect copper dust. The original lab and the private recovery copy stay untouched.
+
+### Tech lab demonstration
+
+In a new, empty tech lab, `npm run e2 -- machine-bench --tech` places the demonstration once. It requires a clear area and no connected players. In the existing tech lab, the bench is already built. The operator viewing command is `/tp @s 47.5 260 73.5 180 0`. Feed ore through the upper chest. The lower chest collects the processed dust.
+
+Run `npm run e2 -- check-machine-bench --tech` to verify the initial result before changing the bench. It checks for four iron dust, two copper dust, 80 remaining energy and one spare charcoal. Both commands temporarily load the two chunks spanning the bench and release only the loads they added.
+
+### Item routing
+
+Place an ME controller and put a barrel on top. Run Fluix glass cables horizontally from any side of the controller. Put a crusher immediately below a cable and an overflow barrel below a more distant cable. Use a barrel for overflow because a solid cable can obstruct a chest lid. Re-place controllers from older builds once to start scheduling transfers.
+
+Every eight game ticks the controller tries to move one item from the bottom of the source into the top of the nearest accepting inventory. A redstone signal pauses the controller. Each search visits up to 64 loaded cable blocks, follows branches and ignores loops. A blocked transfer leaves the item at the source. There is no in-flight inventory to recover.
+
+The disposable `verify-machines` check fills the last copper slot in a crusher, saves with the route blocked, restarts, verifies a redstone pause and sends the remaining copper and stone to overflow. Look for `cableTransfer: true` in the result. This is server evidence. A Minosoft player still needs to verify placement and inventory interaction.
+
+### Powered travel
+
+| Item | Crafting grid, top row first | Use |
+| --- | --- | --- |
+| Jetpack | Iron ingots in both corners, copper ingots around a furnace in the middle row, blast furnaces in both bottom corners | Use to equip in the chest slot. Hold coal or charcoal in the offhand and hold Sneak to rise. Release to coast. Each fuel item supplies 200 thrust ticks. Remaining fuel stays on the pack. |
+| Teleportation wand | Eye of ender at top right, gold ingot in the center, amethyst shard at bottom left | Use while aiming at a full, solid floor within 32 blocks. Leave two air blocks above it. A successful jump costs one ender pearl in survival and has a two-second cooldown. |
+
+Thrust consumes fuel even in creative mode. Disable creative flight first. Normal gravity and fall damage resume when thrust stops. The wand stays in the current dimension, follows the player's sight line, and rejects unloaded terrain, occupied landings, fluids and magma blocks.
+
+For a disposable server check, use the updated tech profile after a fresh build, prepare and server boot. To test all twelve modules, replace `--tech` with `--staging` after booting the staging profile. The optional protocol client lives in the ignored lab directory.
+
+```sh
+npm install --prefix work/e2-1204-tech/travel-check --ignore-scripts --no-audit --no-fund minecraft-protocol@1.68.0
+npm run e2 -- verify-machines --tech --travel
+```
+
+This tests server behavior through a protocol client. The separate Minosoft acceptance pass covers equip, thrust and release, inventory display, aiming, teleportation and cooldown feedback. Rebuild and refresh the paired profile before joining with new registry entries.
+
+### Fluid and gas gap
+
+The seared fuel tank, drain and faucet currently have block identities and recipes. They still need storage, transfer and machine behavior. Track liquids and gases separately from item routes. Verify type compatibility, volume conservation, blocked destinations and restart recovery before connecting them to processing.

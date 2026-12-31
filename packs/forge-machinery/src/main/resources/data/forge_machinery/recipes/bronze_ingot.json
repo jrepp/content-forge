@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_machinery:crushed_copper_dust"
+    },
+    {
+      "item": "forge_machinery:crushed_copper_dust"
+    },
+    {
+      "item": "forge_machinery:crushed_iron_dust"
+    },
+    {
+      "item": "minecraft:charcoal"
+    }
+  ],
+  "result": {
+    "item": "forge_machinery:bronze_ingot",
+    "count": 1
+  }
+}

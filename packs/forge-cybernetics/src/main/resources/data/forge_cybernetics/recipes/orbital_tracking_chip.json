@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "forge_cybernetics:microchip_tier3"
+    },
+    {
+      "item": "minecraft:compass"
+    },
+    {
+      "item": "minecraft:ender_eye"
+    },
+    {
+      "item": "forge_cybernetics:titanium_aluminide_ingot"
+    }
+  ],
+  "result": {
+    "item": "forge_cybernetics:orbital_tracking_chip",
+    "count": 1
+  }
+}

@@ -345,6 +345,24 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:reactor_calibrator", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "graphite_bar": ["minecraft:coal", "minecraft:charcoal", "minecraft:clay_ball"],
+        "uranium_ingot": ["minecraft:iron_ingot", "minecraft:glowstone_dust", "minecraft:lime_dye", f"{NS}:graphite_bar"],
+        "thorium_ingot": [f"{NS}:graphite_bar", "minecraft:copper_ingot", "minecraft:ghast_tear"],
+        "cyanite_reprocessed_ingot": [f"{NS}:uranium_ingot", f"{NS}:graphite_bar", "minecraft:lapis_lazuli"],
+        "dimensional_shard": ["minecraft:amethyst_shard", "minecraft:ender_eye", f"{NS}:cyanite_reprocessed_ingot"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

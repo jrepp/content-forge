@@ -287,6 +287,29 @@ def stage_loot_and_recipes() -> None:
             },
             "result": {"item": f"{NS}:draconic_energy_core", "count": 1},
         },
+        "jetpack": {
+            "type": "minecraft:crafting_shaped",
+            "category": "equipment",
+            "pattern": ["I I", "CFC", "B B"],
+            "key": {
+                "I": {"item": "minecraft:iron_ingot"},
+                "C": {"item": "minecraft:copper_ingot"},
+                "F": {"item": "minecraft:furnace"},
+                "B": {"item": "minecraft:blast_furnace"},
+            },
+            "result": {"item": f"{NS}:jetpack", "count": 1},
+        },
+        "teleportation_wand": {
+            "type": "minecraft:crafting_shaped",
+            "category": "equipment",
+            "pattern": ["  E", " G ", "A  "],
+            "key": {
+                "E": {"item": "minecraft:ender_eye"},
+                "G": {"item": "minecraft:gold_ingot"},
+                "A": {"item": "minecraft:amethyst_shard"},
+            },
+            "result": {"item": f"{NS}:teleportation_wand", "count": 1},
+        },
         "builders_wand": {
             "type": "minecraft:crafting_shaped",
             "category": "equipment",
@@ -321,6 +344,24 @@ def stage_loot_and_recipes() -> None:
             "result": {"item": f"{NS}:wyvern_flux_capacitor", "count": 1},
         },
     }
+    # Crafting-table routes for the 1.20.4 lab, before machine processing is available.
+    starter_recipes = {
+        "draconium_ingot": ["minecraft:gold_ingot", "minecraft:end_stone", "minecraft:dragon_breath"],
+        "awakened_draconium_ingot": [f"{NS}:draconium_ingot", "minecraft:nether_star", "minecraft:end_crystal"],
+        "ender_pouch": ["minecraft:leather", "minecraft:string", "minecraft:ender_pearl"],
+        "golden_lasso": ["minecraft:lead", "minecraft:gold_ingot", "minecraft:golden_carrot"],
+        "xp_tome": ["minecraft:book", "minecraft:lapis_lazuli", "minecraft:emerald"],
+    }
+    for name, ingredients in starter_recipes.items():
+        if name in recipes:
+            raise ValueError(f"Duplicate recipe: {NS}:{name}")
+        recipes[name] = {
+            "type": "minecraft:crafting_shapeless",
+            "category": "misc",
+            "ingredients": [{"item": ingredient} for ingredient in ingredients],
+            "result": {"item": f"{NS}:{name}", "count": 1},
+        }
+
     for name, recipe in recipes.items():
         write_json(f"recipes/{name}.json", recipe)
 

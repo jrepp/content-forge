@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
-import {mkdtempSync, rmSync, writeFileSync, mkdirSync} from 'node:fs';
+import {mkdtempSync, writeFileSync, mkdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
 import {repoRoot} from '../config.mjs';
@@ -8,7 +8,7 @@ import {WorkspaceStore} from './store.mjs';
 import {WorkspaceSessions} from './sessions.mjs';
 import {readEditorBuild} from './editor-build.mjs';
 import {createWorkspaceServer} from './server.mjs';
-import {launchChrome, until} from './chrome.mjs';
+import {launchChrome, until, removeProfile} from './chrome.mjs';
 import {renderAnimationReview} from './animation-review.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'forge-wizard-check-'));
@@ -77,5 +77,5 @@ try {
 } finally {
     if (chrome) await chrome.close();
     await new Promise(resolve => server.close(resolve)); store.close();
-    rmSync(temporary, {recursive: true, force: true});
+    removeProfile(temporary);
 }

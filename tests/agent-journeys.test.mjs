@@ -20,6 +20,7 @@ import {repoRoot} from '../scripts/config.mjs';
 import {WorkspaceStore} from '../scripts/workspace/store.mjs';
 import {WorkspaceSessions} from '../scripts/workspace/sessions.mjs';
 import {createWorkspaceServer} from '../scripts/workspace/server.mjs';
+import {needsMotion} from './generated.mjs';
 
 test('isomorphic paint-agent executes deterministic drawing, outline, wrap-shift, and multi-frame tween ops with ASCII telemetry', () => {
     const base = createPaintProject({width: 16, height: 16, frames: 1, fps: 8});
@@ -140,7 +141,7 @@ test('automated pixel-painting agent journey works over HTTP /api/paint/* and /a
     assert.ok(existsSync(join(root, 'out/assets/minecraft/textures/block/amethyst_block_s.png')));
 });
 
-test('automated animation agent journey inspects keyframes, extracts paired pose PNGs, records clip decisions, and edits @draft keyframes', async t => {
+test('automated animation agent journey inspects keyframes, extracts paired pose PNGs, records clip decisions, and edits @draft keyframes', needsMotion, async t => {
     // Parse actor & clip ForgeRefs + /journey URL shorthands
     const clipRef = parseForgeRef('/journey#pack=seven_kettles&id=glass_widow&clip=animation.glass_widow.walk');
     assert.equal(clipRef.kind, 'clip');

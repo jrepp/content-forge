@@ -511,6 +511,54 @@ function generateItems() {
     addCutoutOutline(cap);
     writePng('textures/item/wyvern_flux_capacitor.png', cap);
 
+}
+
+function generateTravel() {
+    const jet = makeCanvas(16, 16);
+    jet.rect(5, 2, 6, 10, IRON_EDGE);
+    jet.rect(6, 3, 4, 7, IRON_DARK);
+    jet.rect(7, 4, 2, 4, [60, 212, 222]);
+    jet.rect(7, 4, 2, 1, [204, 255, 250]);
+    jet.rect(7, 8, 2, 1, GOLD_MID);
+    for (const x of [2, 10]) {
+        jet.rect(x + 1, 1, 2, 2, IRON_LIGHT);
+        jet.rect(x, 3, 4, 8, IRON_DARK);
+        jet.rect(x, 3, 3, 7, IRON_MID);
+        jet.rect(x + 1, 3, 1, 7, IRON_LIGHT);
+        for (const y of [4, 8]) {
+            jet.rect(x, y, 4, 2, [167, 64, 31]);
+            jet.rect(x, y, 3, 1, [246, 128, 48]);
+            jet.put(x + 1, y, GOLD_LIGHT);
+        }
+        jet.rect(x + 1, 11, 2, 1, IRON_EDGE);
+        jet.rect(x, 12, 4, 1, IRON_MID);
+        jet.rect(x + 1, 13, 2, 2, [254, 116, 36]);
+        jet.put(x + 1, 13, GOLD_LIGHT);
+    }
+    addCutoutOutline(jet);
+    writePng('textures/item/jetpack.png', jet);
+
+    const blink = makeCanvas(16, 16);
+    for (let i = 1; i <= 9; i++) {
+        blink.put(i, 15 - i, i % 4 === 1 ? GOLD_MID : [121, 76, 167]);
+        blink.put(i + 1, 15 - i, [53, 33, 91]);
+    }
+    for (let y = -3; y <= 3; y++) {
+        for (let x = -3; x <= 3; x++) {
+            const radius = Math.abs(x) + Math.abs(y);
+            if (radius > 3) continue;
+            blink.put(11 + x, 4 + y, radius === 3 ? (y < 0 ? GOLD_LIGHT : GOLD_DARK)
+                : x === 0 ? [23, 35, 53] : x + y < 0 ? [63, 243, 206] : [12, 141, 136]);
+        }
+    }
+    blink.put(10, 3, [233, 255, 243]);
+    addCutoutOutline(blink);
+    writePng('textures/item/teleportation_wand.png', blink);
+
+    for (const item of ['jetpack', 'teleportation_wand']) writeItemModel(item);
+}
+
+function generateItemModels() {
     const items = [
         'builders_wand',
         'angel_wing_ring',
@@ -521,12 +569,14 @@ function generateItems() {
         'awakened_draconium_ingot',
         'wyvern_flux_capacitor'
     ];
-    for (const item of items) {
-        writeJson(`models/item/${item}.json`, {
-            parent: 'minecraft:builtin/generated',
-            textures: {layer0: `${NS}:item/${item}`}
-        });
-    }
+    for (const item of items) writeItemModel(item);
+}
+
+function writeItemModel(item) {
+    writeJson(`models/item/${item}.json`, {
+        parent: 'minecraft:builtin/generated',
+        textures: {layer0: `${NS}:item/${item}`}
+    });
 }
 
 function generateLang() {
@@ -539,6 +589,8 @@ function generateLang() {
         [`block.${NS}.trash_void_can`]: 'Trash Void Can',
         [`block.${NS}.vector_plate`]: 'Vector Plate',
         [`block.${NS}.draconic_energy_core`]: 'Draconic Energy Core',
+        [`item.${NS}.jetpack`]: 'Jetpack',
+        [`item.${NS}.teleportation_wand`]: 'Teleportation Wand',
         [`item.${NS}.builders_wand`]: "Builder's Wand",
         [`item.${NS}.angel_wing_ring`]: 'Angel Wing Ring',
         [`item.${NS}.golden_lasso`]: 'Golden Lasso',
@@ -546,12 +598,17 @@ function generateLang() {
         [`item.${NS}.xp_tome`]: 'XP Tome',
         [`item.${NS}.draconium_ingot`]: 'Draconium Ingot',
         [`item.${NS}.awakened_draconium_ingot`]: 'Awakened Draconium Ingot',
-        [`item.${NS}.wyvern_flux_capacitor`]: 'Wyvern Flux Capacitor'
+        [`item.${NS}.wyvern_flux_capacitor`]: 'Wyvern Flux Capacitor',
+        [`itemGroup.${NS}.main`]: 'Forge Utilities'
     });
 }
 
-generateBlockTextures();
-generateBlockModelsAndStates();
-generateItems();
+if (!process.argv.includes('--travel')) {
+    generateBlockTextures();
+    generateBlockModelsAndStates();
+    generateItems();
+    generateItemModels();
+}
+generateTravel();
 generateLang();
 console.log('Generated Forge Utilities assets into', ASSETS_ROOT);
