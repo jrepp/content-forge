@@ -91,7 +91,7 @@ final class RecoveredMaterials {
         return switch (spec.get("surface").getAsString()) {
             case "aquatic" -> new Aquatic(settings);
             case "water", "liquid", "plant" -> new Passable(settings);
-            case "glass", "canopy" -> new Block(settings.nonOpaque());
+            case "glass", "canopy", "joinery" -> new Block(settings.nonOpaque());
             default -> new Block(settings);
         };
     }

@@ -160,6 +160,15 @@ def build(home, archives):
             entry['evidence'] = 'saved-state'
             palette[target] = entry
             traits[target] = dict(surface='aquatic' if key=='biomesoplenty:seaweed' else entry['family'], light=entry['light'], shape=entry['shape'])
+        for label, amount in report.items():
+            if not label.startswith('detail:'):
+                continue
+            key = label.removeprefix('detail:')
+            target = identity(key, 0)
+            entry = surfaces['architectural_surface'](key)
+            entry.update(placements={key:amount}, evidence='saved-shape')
+            palette[target] = entry
+            traits[target] = dict(surface='joinery', light=0, shape=entry['shape'])
     if sorted(palette) != ids:
         raise ValueError('Mismatched recovered material IDs')
     templates = repo/'packs/forge-unification/src/main/resources/assets/forge_unification'
@@ -198,13 +207,20 @@ def build(home, archives):
                 states = {'variants':{'':{'model':model}}}
                 body = dict(parent='minecraft:block/cube_all',textures={'all':model})
                 shape = entry.get('shape','cube')
-                if shape.startswith('stair'):
+                detail = entry.get('detail')
+                if detail is not None and detail not in (90,91,92,93):
+                    body = surfaces['architecture_model'](entry, model)
+                    states['variants']['']['y'] = (-90*entry['turn']) % 360
+                elif shape.startswith('stair'):
                     bits = int(shape[-1])
                     facing = ('east','west','south','north')[bits & 3]
                     half = 'top' if bits & 4 else 'bottom'
                     stair = template('blockstates/guild_stone_bricks_stairs.json',name)
-                    states['variants'][''] = stair['variants'][f'facing={facing},half={half},shape=straight']
-                    body = template('models/block/guild_stone_bricks_stairs.json',name)
+                    corner = {92:'outer_right',93:'inner_right'}.get(detail, 'straight')
+                    states['variants'][''] = stair['variants'][f'facing={facing},half={half},shape={corner}']
+                    states['variants']['']['model'] = model
+                    suffix = {92:'_outer',93:'_inner'}.get(detail,'')
+                    body = template('models/block/guild_stone_bricks_stairs'+suffix+'.json',name)
                 elif shape in ('upper','lower'):
                     suffix = '_top' if shape == 'upper' else ''
                     body = template('models/block/guild_stone_bricks_slab'+suffix+'.json',name)

@@ -382,7 +382,8 @@ tile=dict(id='architecturecraft:shape',Shape=15,BaseName='minecraft:stone',x=4,y
 counts=Counter()
 rows=d['rewrite'](dict(xPos=0,zPos=0,Sections=[section],TileEntities=[tile]),*tables,counts)
 assert list(section['ForgePalette'][:5])==[0,4800,4815,0,0]
-assert rows==[[3,0,0,'forge_smeltery:seared_bricks']]
+assert rows==[[3,0,0,'forge_smeltery:seared_bricks'],[4,0,0,d['legacy_id']('architecturecraft:shape_15_stone_0_0',0)]]
+assert counts['proxyBlocks']==0
 assert counts['legacy:4800']==counts['legacy:4815']==1
 assert section['Blocks'][0]&255==159 and section['Data'][0]&15==2
 assert d['legacy_id']('example:jasper',0)!=d['legacy_id']('example:jasper',15)
@@ -447,4 +448,26 @@ for i,(key,meta) in enumerate([('sample:stairs',7),('sample:slab',8),('biomesopl
     assert.equal(checkMaterialPack(home,registry),3);
     registry.blocks[stairs].geometry='generic';
     assert.throws(()=>checkMaterialPack(home,registry),/surface mismatch/);
+});
+
+test('architectural details preserve orientation and produce bounded nonempty models',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+d=runpy.run_path('scripts/e2-convert.py')
+art=runpy.run_path('scripts/e2-surfaces.py')
+tile=dict(id='architecturecraft:shape',BaseName='chisel:marble2',turn=1,side=1)
+def key(shape):return d['architectural_key'](dict(tile,Shape=shape))
+assert key(15)=='architecturecraft:shape_15_marble_0_1'
+assert art['architectural_surface'](key(91))['shape']=='stair4'
+assert art['architectural_surface'](key(90))['shape']=='upper'
+for shape in [0,1,2,3,4,7,8,9,10,11,12,13,15,16,19,20,22,24,26,30,38,56,61,62,66,67,68,*range(70,89)]:
+    entry=art['architectural_surface'](key(shape))
+    body=art['architecture_model'](entry,'sample:block/test')
+    assert 1<=len(body['elements'])<=24
+    for box in body['elements']:
+        assert len(box['faces'])==6
+        assert all(0<=a<b<=16 for a,b in zip(box['from'],box['to']))
+assert art['describe']('structurize:blockshingleslab',0)['shape']=='lower'
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
 });
