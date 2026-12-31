@@ -1,0 +1,74 @@
+{
+  "pack": "low_crossing",
+  "title": "The Low Crossing",
+  "subjects": {
+    "ferryman": {"kind": "character", "name": "The Ferryman", "voice": "Says as little as he can. Never lies outright if silence will do."},
+    "innkeeper": {"kind": "character", "name": "The Innkeeper", "voice": "Gives orders instead of comfort. Kind when nobody can prove it."},
+    "landing": {"kind": "place", "name": "The Landing", "note": "Not built yet. A jetty, a lamp, a bell without a clapper."},
+    "inn": {"kind": "place", "name": "The Dry Step", "note": "The inn above the river. Two rooms."},
+    "wet_boot": {"kind": "item", "name": "Wet Boot", "at": "landing"},
+    "night_ledger": {"kind": "item", "name": "Night Ledger", "at": "inn"},
+    "ferry_lamp": {"kind": "item", "name": "Ferry Lamp", "at": "landing"},
+    "flood": {"kind": "event", "name": "The Night the River Rose"}
+  },
+  "lore": {
+    "b4kt": {"title": "Two brothers ran the ferry", "truth": "Osk steered and Tam rang the bell. People could only tell them apart by the boots.", "secret": false, "found": "player", "about": ["ferryman", "landing"], "known_by": ["ferryman", "innkeeper"]},
+    "7qd2": {"title": "Which of us came out", "truth": "The ferryman is Tam. Osk drowned. Tam had lost his own boots and put on Osk's, and when people called him Osk he was too cold to argue.", "secret": true, "found": "player", "about": ["ferryman", "wet_boot", "flood"], "known_by": ["ferryman", "innkeeper"]},
+    "n9hx": {"title": "Who sleeps in Room 3", "truth": "There is no Room 3. It is what the innkeeper calls the landing, where she leaves a blanket for Osk.", "secret": true, "found": "player", "about": ["innkeeper", "night_ledger", "landing"], "known_by": ["innkeeper"]},
+    "c2wp": {"title": "The ferry runs again", "truth": "Once someone who knows his name lights the lamp, Tam takes the ferry out.", "secret": false, "found": "world", "about": ["ferry_lamp", "landing", "ferryman"], "known_by": []},
+    "x5mz": {"title": "Why the river rose", "truth": "The mill upstream opened its sluice and never said so. Nobody in the game finds out. It is why the miller is never seen at the inn.", "secret": true, "found": "never", "about": ["flood"], "known_by": []}
+  },
+  "passages": [
+    {"id": "ferryman", "kind": "script", "title": "The Ferryman", "note": "There is no quest log. The boot is the log.", "blocks": [
+      {"id": "f1", "when": {"event": "talk", "to": "ferryman"}, "if": [], "tells": [], "lines": [
+        {"id": "r8ca", "by": "ferryman", "text": "The ferry is not running."},
+        {"id": "u3jn", "by": "ferryman", "text": "You did not see a boot, did you? Small one.", "pause": 2},
+        {"id": "e6vb", "by": "ferryman", "text": "If you do, there is no need to look inside it."}]},
+      {"id": "f2", "when": {"event": "talk", "to": "ferryman"}, "if": [{"fact": "carries", "of": "wet_boot"}], "tells": [{"lore": "7qd2", "how": "denies"}], "lines": [
+        {"id": "h1sd", "by": "ferryman", "text": "That is a right boot."},
+        {"id": "z7gk", "by": "ferryman", "direction": "too quickly", "text": "It would not fit me."}]},
+      {"id": "f3", "when": {"event": "talk", "to": "ferryman"}, "if": [{"fact": "suspects", "of": "7qd2"}, {"fact": "night"}], "tells": [], "lines": [
+        {"id": "p4ye", "by": "ferryman", "text": "Nobody asked which of us came out."},
+        {"id": "a9lr", "by": "ferryman", "text": "They saw Osk's boots and said, Osk, thank God.", "pause": 2},
+        {"id": "k5tm", "by": "ferryman", "direction": "quietly", "text": "I was cold. I said yes.", "pause": 3}]},
+      {"id": "f4", "when": {"event": "talk", "to": "ferryman"}, "if": [{"fact": "knows", "of": "7qd2"}], "tells": [], "lines": [
+        {"id": "d2qw", "by": "ferryman", "text": "The lamp on the landing has oil in it."},
+        {"id": "w8fo", "by": "ferryman", "text": "I never lit it. It was his to light.", "pause": 2}]}]},
+    {"id": "dry_step", "kind": "script", "title": "The Dry Step", "note": "Remarks in passing, and what she lets slip.", "blocks": [
+      {"id": "m1", "when": {"event": "enter", "to": "inn"}, "if": [], "tells": [], "lines": [
+        {"id": "g3xa", "by": "innkeeper", "text": "Boots. Mat. In that order.", "group": 1},
+        {"id": "t6ub", "by": "innkeeper", "text": "You look like soup.", "group": 1},
+        {"id": "j9ic", "by": "innkeeper", "text": "Sit anywhere that is not on fire.", "group": 1}]},
+      {"id": "m2", "when": {"event": "talk", "to": "innkeeper"}, "if": [], "tells": [{"lore": "b4kt", "how": "reveals"}, {"lore": "7qd2", "how": "denies"}], "lines": [
+        {"id": "o1nd", "by": "innkeeper", "text": "Two brothers had the ferry. The river kept one."},
+        {"id": "s4pe", "by": "innkeeper", "text": "Osk came back. That is what we call him.", "pause": 2}]},
+      {"id": "m3", "when": {"event": "talk", "to": "innkeeper"}, "if": [{"fact": "suspects", "of": "n9hx"}], "tells": [{"lore": "n9hx", "how": "reveals"}, {"lore": "7qd2", "how": "hints"}], "lines": [
+        {"id": "y7rf", "by": "innkeeper", "text": "You have been reading behind my counter."},
+        {"id": "l2tg", "by": "innkeeper", "text": "Room 3 is the landing. I put a blanket out, nights.", "pause": 2},
+        {"id": "v5wh", "by": "innkeeper", "direction": "wiping a clean table", "text": "Somebody ought to keep a room for him.", "pause": 2}]}]},
+    {"id": "ledger", "kind": "book", "title": "The Night Ledger", "note": "Found under the counter. A neat hand.", "blocks": [
+      {"id": "b1", "when": {"event": "read", "to": "night_ledger"}, "if": [], "tells": [], "lines": [
+        {"id": "c8yi", "text": "Room 1. A tinker. Paid in spoons."},
+        {"id": "q1zj", "text": "Room 2. Two sisters. Quiet."},
+        {"id": "i4ak", "text": "Room 3. O. Did not come down."}]},
+      {"id": "b2", "when": {"event": "read", "to": "night_ledger"}, "if": [], "tells": [{"lore": "n9hx", "how": "hints"}], "lines": [
+        {"id": "f7bl", "text": "Room 1. The tinker. Wants the spoons back."},
+        {"id": "n2cm", "text": "Room 3. O. Blanket still folded."}]},
+      {"id": "b3", "when": {"event": "read", "to": "night_ledger"}, "if": [], "tells": [{"lore": "n9hx", "how": "hints"}], "lines": [
+        {"id": "x5dn", "text": "A man asked for Room 3. I said it was taken."},
+        {"id": "m8eo", "text": "We have only ever had two rooms."}]}]},
+    {"id": "notices", "kind": "messages", "title": "Notices", "note": "From the game itself. Short, clear, never funny.", "blocks": [
+      {"id": "n1", "when": {"event": "light", "to": "ferry_lamp"}, "if": [{"fact": "knows", "of": "7qd2"}], "tells": [{"lore": "c2wp", "how": "reveals"}], "lines": [
+        {"id": "r1fp", "text": "The ferry at the Low Crossing is running again."}]}]}
+  ],
+  "items": [
+    {"of": "wet_boot", "text": ["Still wet. It has not rained in weeks.", "Inside the heel, a letter: T."], "tells": [{"lore": "7qd2", "how": "hints"}]},
+    {"of": "night_ledger", "text": ["Every guest is written down.", "Some have not arrived yet."], "tells": []},
+    {"of": "ferry_lamp", "text": ["Full of oil. Nobody has lit it.", ""], "tells": []}
+  ],
+  "suggestions": [
+    {"id": "s1", "line": "r8ca", "op": "replace", "before": "The ferry is not running.", "after": "No ferry.", "reason": "He says as little as he can."},
+    {"id": "s2", "line": "z7gk", "op": "replace", "before": "It would not fit me.", "after": "That is not mine.", "reason": "Plainer, and one word shorter."},
+    {"id": "s3", "line": "j9ic", "op": "insert", "after": "The fire is for looking at.", "reason": "A fourth remark, so that players hear repeats less often."}
+  ]
+}
