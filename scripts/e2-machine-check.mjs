@@ -1,15 +1,23 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {travelCheck} from './e2-travel-check.mjs';
 import {createServer} from 'node:net';
 import {randomBytes} from 'node:crypto';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {sendRconCommands} from './workspace/runtimes.mjs';
 
 // Used only inside the disposable server started by verifyPorts.
-export async function machineCheck(){
+async function freePort(){
     const listener=createServer();
     await new Promise((resolve,reject)=>listener.once('error',reject).listen(0,'127.0.0.1',resolve));
     const port=listener.address().port;
     await new Promise(resolve=>listener.close(resolve));
+    return port;
+}
+
+export async function machineCheck(travel=false){
+    const port=await freePort();
+    let gamePort=0,remaining;
+    if(travel)do {gamePort=await freePort();} while(gamePort===port);
     const password=randomBytes(24).toString('hex');
     const crusher='0 260 0',cell='2 260 0',wire='1 260 0',hopper='0 259 0';
     const machine='forge_machinery:crusher',battery='forge_machinery:flux_cell';
@@ -21,7 +29,7 @@ export async function machineCheck(){
         const replies=await sendRconCommands({port,password,commands});
         for(const {command,response} of replies){
             if(command.startsWith('execute ')&&!response.startsWith('Test passed'))
-                throw Error('Machine assertion failed: '+command+' ('+response+')');
+                throw Error('Lab assertion failed: '+command+' ('+response+')');
         }
         return replies;
     }
@@ -58,10 +66,12 @@ export async function machineCheck(){
     const partial='{Progress:20,Items:[{Slot:0b,id:"minecraft:raw_iron",Count:2b}]}';
     const blocked='{Progress:0,Items:[{Slot:0b,id:"minecraft:raw_copper",Count:1b},{Slot:1b,id:"forge_machinery:crushed_iron_dust",Count:4b}]}';
     return {
+        gamePort,
         properties:['enable-rcon=true','rcon.port='+port,'rcon.password='+password],
         async exercise(boot){
             await run('forceload add 0 0');
             await waitFor('execute if loaded 0 260 0');
+            if(travel)remaining=await travelCheck(gamePort,run,remaining);
             if(boot===0){
                 await startRoute();
                 await run('setblock '+cell+' '+battery+'{Charge:20}',

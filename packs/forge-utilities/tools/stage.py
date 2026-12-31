@@ -287,6 +287,29 @@ def stage_loot_and_recipes() -> None:
             },
             "result": {"item": f"{NS}:draconic_energy_core", "count": 1},
         },
+        "jetpack": {
+            "type": "minecraft:crafting_shaped",
+            "category": "equipment",
+            "pattern": ["I I", "CFC", "B B"],
+            "key": {
+                "I": {"item": "minecraft:iron_ingot"},
+                "C": {"item": "minecraft:copper_ingot"},
+                "F": {"item": "minecraft:furnace"},
+                "B": {"item": "minecraft:blast_furnace"},
+            },
+            "result": {"item": f"{NS}:jetpack", "count": 1},
+        },
+        "teleportation_wand": {
+            "type": "minecraft:crafting_shaped",
+            "category": "equipment",
+            "pattern": ["  E", " G ", "A  "],
+            "key": {
+                "E": {"item": "minecraft:ender_eye"},
+                "G": {"item": "minecraft:gold_ingot"},
+                "A": {"item": "minecraft:amethyst_shard"},
+            },
+            "result": {"item": f"{NS}:teleportation_wand", "count": 1},
+        },
         "builders_wand": {
             "type": "minecraft:crafting_shaped",
             "category": "equipment",
