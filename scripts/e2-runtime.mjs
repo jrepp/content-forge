@@ -208,7 +208,7 @@ async function probe(){
     const [enabled]=await commands(['datapack list enabled']);
     if(registry.minecraft!=='1.20.4'||mods.some(p=>!enabled.response.includes('['+p.id+' (')))throw Error('Missing lab data packs');
     const missing=[];
-    for(const p of mods.filter(m=>m.id.startsWith('forge_'))){
+    for(const p of mods.filter(m=>m.registers&&m.id.startsWith('forge_'))){
         const result=validatePackBlocks(p);
         if(!result.ok)throw Error(result.errors.join('\n'));
         const spec=json(join(p.resources,p.id+'-registry.json'));
@@ -228,7 +228,7 @@ async function probe(){
 }
 async function gallery(build){
     const registry=await probe();
-    const modules=mods.filter(m=>m.id.startsWith('forge_')).sort((a,b)=>a.id.localeCompare(b.id));
+    const modules=mods.filter(m=>m.registers&&m.id.startsWith('forge_')).sort((a,b)=>a.id.localeCompare(b.id));
     const positions=[[-22,-22],[-5,-22],[12,-22],[-22,-5],[12,-5],[-22,12],[-5,12],[12,12]];
     const display=[], structures=[];
     let overflow=0;
@@ -593,7 +593,7 @@ switch(action){
         const registry=await probe();
         const manifest=restored&&existsSync(join(server,'e2-lab/recovered-materials.json'))
             ?json(join(home,'material-pack/materials.json')):{blocks:{}};
-        const modules=json(join(home,'artifacts.json')).filter(j=>mods.some(p=>p.id===j.id));
+        const modules=json(join(home,'artifacts.json')).filter(j=>mods.some(p=>p.registers&&p.id===j.id));
         const view=clientRegistry(registry,manifest,modules,restored?storedItemSources(home):{});
         env.MINOSOFT_LAB_REGISTRY=join(home,'client-registry.json');
         writeFileSync(env.MINOSOFT_LAB_REGISTRY,JSON.stringify(view),{mode:0o600});

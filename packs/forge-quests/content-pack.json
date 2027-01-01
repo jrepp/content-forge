@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "mod",
+  "id": "forge_quests",
+  "name": "Forge Quests",
+  "namespaces": [
+    "forge_quests"
+  ],
+  "registers": false,
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests"
+}

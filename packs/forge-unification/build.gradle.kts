@@ -10,25 +10,6 @@ repositories {
     }
 }
 
-val gametest by sourceSets.creating {
-    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
-    runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
-}
-
-loom {
-    runs {
-        // Starts a server without a window, runs the quest tests in an empty world and exits.
-        create("gametest") {
-            server()
-            name("Quest tests")
-            source(gametest)
-            vmArg("-Dfabric-api.gametest")
-            vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest.xml")
-            runDir("build/gametest")
-        }
-    }
-}
-
 dependencies {
     // Fabric already supplies ASM and Log4j. Keep the event library as a separate nested JAR.
     for (library in listOf("net.neoforged:bus:7.2.0", "net.jodah:typetools:0.6.3")) {

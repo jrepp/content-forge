@@ -164,7 +164,7 @@
           "domain": "utility",
           "status": "in-progress",
           "priority": "high",
-          "packages": ["forge_unification"],
+          "packages": ["forge_unification", "forge_quests"],
           "dependsOn": [
             "core_vanilla_replacement",
             "modular_smeltery_foundry",

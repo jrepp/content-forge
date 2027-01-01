@@ -148,7 +148,7 @@ export function auditItems(mods,{runtimeRegistry,pack}={}){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     const {values}=parseArgs({options:{pack:{type:'string'},json:{type:'boolean'},'runtime-registry':{type:'string'}}});
     const config=loadConfig(),stack=resolveStackReadiness(config,'enigmatica_2_179');
-    const mods=stack.packs.filter(p=>p.id.startsWith('forge_')).map(p=>selectContentPack(config,p.id));
+    const mods=stack.packs.filter(p=>p.id.startsWith('forge_')).map(p=>selectContentPack(config,p.id)).filter(p=>p.registers);
     const runtimeRegistry=values['runtime-registry']?read(values['runtime-registry']):undefined;
     const report=auditItems(mods,{runtimeRegistry,pack:values.pack});
     if(values.json)console.log(JSON.stringify(report,null,2));

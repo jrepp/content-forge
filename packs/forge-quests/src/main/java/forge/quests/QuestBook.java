@@ -1,5 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-package forge.unification.quests;
+package forge.quests;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;

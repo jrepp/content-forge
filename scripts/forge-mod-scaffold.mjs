@@ -191,7 +191,7 @@ function seedSource(path, text) {
 }
 
 export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = {}) {
-    const packs = discoverContentPacks(config).filter(p => p.kind === 'mod' && p.id.startsWith('forge_'));
+    const packs = discoverContentPacks(config).filter(p => p.kind === 'mod' && p.registers && p.id.startsWith('forge_'));
     const results = [];
 
     for (const info of packs) {

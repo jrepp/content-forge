@@ -15,10 +15,12 @@ import {validatePackBlocks} from '../scripts/validate-pack-blocks.mjs';
 
 const config=loadConfig();
 const mods=resolveStackReadiness(config,'enigmatica_2_179').packs.filter(p=>p.id.startsWith('forge_'))
-    .map(p=>selectContentPack(config,p.id));
+    .map(p=>selectContentPack(config,p.id)).filter(p=>p.registers);
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
 
 test('E2 tech modules have consistent block and item assets',()=>{
+    // It adds no blocks or items, so the asset and pairing checks skip it.
+    assert.equal(selectContentPack(config,'forge_quests').registers,false);
     assert.equal(mods.length,8);
     for(const pack of mods){
         const result=validatePackBlocks(pack);
