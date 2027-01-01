@@ -1,6 +1,7 @@
 """Stage Croft models, registry data, recipes, and structures into a new tree."""
 
 import argparse
+import sys
 import hashlib
 import json
 from pathlib import Path
@@ -10,6 +11,24 @@ from PIL import Image
 
 from croft import DOORS, FACING, NAMESPACE, write_json
 from croft_sites import generate
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "producers" / "raster"))
+from material_swatches import apply_swatches
+
+# Separate mill ironwork, fired tiles and framing from the light oak furniture.
+# Row-major swatch numbers from the authoring palette, applied after export.
+MATERIALS = {
+    'brass_lantern': {15: 16},
+    'clay_eave': {9: 20},
+    'fieldstone': {0: 1},
+    'larder_shelf': {9: 11},
+    'oak_post': {10: 11},
+    'round_window': {4: 2},
+    'settle': {9: 4},
+    'trestle_table': {10: 9},
+    'turf_cap': {5: 6},
+    'wheel_hub': {10: 9, 12: 15},
+}
 
 DISPLAY = {
     "gui": {"rotation": [23, 207, 0], "scale": [.68, .68, .68]},
@@ -69,6 +88,7 @@ def stage(seeds, exports, output):
         model = json.loads(compiled.read_text())
         model.pop("format_version", None)
         model["textures"]["particle"] = "#0"
+        apply_swatches(model, "lantern_road:block/croft", 5, MATERIALS.get(name))
         model["display"] = DISPLAY
         for element in model["elements"]:
             element.pop("name", None)
