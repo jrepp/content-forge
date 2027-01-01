@@ -367,12 +367,17 @@ export function solveAndGradeWorldHarmony(ctx, {
             try {
                 const cat = scopedAssets(ownerPack);
                 const modelJson = JSON.parse(cat.bytes(`assets/${ns}/models/block/${slug}.json`).toString('utf8'));
-                const firstTex = Object.values(modelJson.textures || {}).find(v => typeof v === 'string' && !v.startsWith('#'));
-                if (firstTex) {
+                const texMap = {};
+                for (const [k, v] of Object.entries(modelJson.textures || {})) if (typeof v === 'string' && !v.startsWith('#') && !(k in texMap)) texMap[k] = v;
+                // Prefer the same visual-primary face key the world-ecology profiler profiles,
+                // so the painted texture is the one the collapse was measured on.
+                const preferred = ['front', 'side', 'all', 'top', 'wall', 'texture', '0', 'shell', 'wool', 'board', 'still', 'particle'];
+                const ordered = [...preferred.map(k => [k, texMap[k]]), ...Object.entries(texMap)];
+                for (const [, firstTex] of ordered) {
+                    if (!firstTex) continue;
                     const [tNs, tRel] = firstTex.includes(':') ? firstTex.split(':') : [ns, firstTex];
                     const candidate = `assets/${tNs}/textures/${tRel}.png`;
-                    cat.bytes(candidate);
-                    return candidate;
+                    try { cat.bytes(candidate); return candidate; } catch {}
                 }
             } catch {}
         }

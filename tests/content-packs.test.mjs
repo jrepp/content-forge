@@ -65,7 +65,7 @@ test('thumbnail reads inherited core models and textures without changing catalo
  t.after(()=>{core.close();mod.close();});
  const owner=ns=>ns==='minecraft'?core:null;
  const local=mod.evidence(child),preview=mod.thumbnail(child,owner);
- assert.ok(local.issues.length);
+ assert.ok(!local.files.has(coreTexture)); // pack-local evidence never inherits runtime-host assets
  assert.equal(preview.issues.length,0);
  assert.deepEqual(preview.files.get(coreTexture),f.coreBytes);
  assert.deepEqual(preview.files.get(target),f.modBytes);

@@ -288,6 +288,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
 		case 'reject': setStatus(rest[0], 'rejected', rest); break;
 		case 'set-status': setStatus(rest[0], rest[1], rest.slice(2)); break;
 		case 'record-conversion': cmdRecordConversion(rest); break;
-		default: console.error('commands: index | report | list | approve | review | reject | set-status | record-conversion'); process.exit(2);
+		case 'gate': cmdGate(); break;
+		default: console.error('commands: index | report | list | approve | review | reject | set-status | record-conversion | gate'); process.exit(2);
 	}
 }

@@ -9,7 +9,7 @@ import {randomUUID} from 'node:crypto';
 import {sha256, containedPath} from '../asset-files.mjs';
 import {resourceTarget} from '../review/resolve.mjs';
 import {measureAsset,assessModelBudget} from '../asset-metrics.mjs';
-import {scanModAssets,selectContentPack,measureAuthoringSource} from '../content-packs.mjs';
+import {scanModAssets,selectContentPack,measureAuthoringSource,modLocalLoader} from '../content-packs.mjs';
 
 const builtInItemParents = new Set(['minecraft:item/generated', 'minecraft:item/template_spawn_egg']);
 const check = (ok, message) => { if (!ok) throw new Error(message); };
@@ -75,11 +75,11 @@ export class AssetCatalog {
             const insert = this.db.prepare('INSERT INTO catalog_assets VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
             for (const original of rows) {
                 const row={...original};
-                if(!row.metrics)try {row.metrics=row.kind==='structures'?decodeStructure(this.bytes(row.target)).metrics:measureAsset(row.target,this.bytes(row.target),{load:ref=>this.bytes(ref)});row.budget=assessModelBudget(row.metrics,this.contentPack?.modelBudget);}catch(error){row.metrics={kind:'unknown',issue:error.message};row.budget={status:'unmeasured',checks:[]};}
+                if(!row.metrics)try {row.metrics=row.kind==='structures'?decodeStructure(this.bytes(row.target)).metrics:measureAsset(row.target,this.bytes(row.target),{load:modLocalLoader(this.contentPack)});row.budget=assessModelBudget(row.metrics,this.contentPack?.modelBudget);}catch(error){row.metrics={kind:'unknown',issue:error.message};row.budget={status:'unmeasured',checks:[]};}
                 if(row.authoring?.path)row.authoring={...row.authoring,...measureAuthoringSource(this.contentPack,row.authoring)};
                 const parts = row.target.split('/'), ns = parts[1];
                 const type = row.kind === 'blockstates' ? 'block' : parts[3] === 'item' ? 'item' : parts[3] === 'block' ? 'block' : null;
-                const name = parts.slice(row.kind === 'blockstates' ? 3 : 4).join('/').replace(/\.(png|json)$/, '');
+                const name = parts.slice(row.kind === 'blockstates' ? 3 : 4).join('/').replace(/\.(png\.mcmeta|png|json)$/, '');
                 const properties = design.assets?.[`${type}:${ns}:${name}`]?.properties || {};
                 if(row.kind==='structures' && row.metrics.size) {
                     const [width,height,depth]=row.metrics.size;
@@ -157,6 +157,10 @@ export class AssetCatalog {
     }
     #resolve(target,refresh,owner) {
         const asset = this.asset(target,refresh), files = new Map(), issues = [];
+        // Namespaces a mod pack does not own are runtime-host dependencies (vanilla assets,
+        // sibling packs in the composed stack). A failed local read for one is not a defect.
+        const foreign = ref => this.contentPack?.kind==='mod'
+            && !this.contentPack.namespaces.includes(/^assets\/([^/]+)\//.exec(ref)?.[1] ?? this.contentPack.namespaces[0]);
         const visit = target => {
             if (files.has(target)) return;
             check(files.size < 256, 'Asset exceeds 256 dependencies');
@@ -172,7 +176,7 @@ export class AssetCatalog {
             }
             if (this.contentPack?.kind==='mod' && target.startsWith('data/')) {
                 for(const ref of dataRefs(target,bytes,this.contentPack.namespaces)) {
-                    try {visit(ref);} catch(error) {issues.push(ref+': '+error.message);}
+                    try {visit(ref);} catch(error) {if(!foreign(ref))issues.push(ref+': '+error.message);}
                 }
                 return;
             }
@@ -193,7 +197,10 @@ export class AssetCatalog {
             const walk = obj => { if (!obj || typeof obj !== 'object') return; if (typeof obj.model === 'string') add(obj.model, 'models'); for (const child of Object.values(obj)) if (typeof child === 'object') walk(child); };
             walk(value.variants); walk(value.multipart); walk(value.overrides);
             for(const dependency of this.contentPack?.dependencies?.[target] || [])refs.add(dependency);
-            for (const ref of refs) try { visit(ref); } catch (e) { issues.push(`${ref}: ${e.message}`); }
+            for (const ref of refs) try { visit(ref); } catch (e) {
+                if (foreign(ref)) continue; // runtime-host namespace: provided by the composed stack, never locally
+                issues.push(`${ref}: ${e.message}`);
+            }
         };
         try { visit(target); } catch (e) { issues.push(e.message); }
         const dependencies = [...files].map(([target, bytes]) => ({target, sha256: sha256(bytes)})).sort((a,b) => a.target.localeCompare(b.target));

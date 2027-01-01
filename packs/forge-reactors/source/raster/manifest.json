@@ -450,6 +450,120 @@
           ]
         }
       ]
+    },
+    "assets/forge_reactors/textures/block/graphite_moderator.png": {
+      "target": "assets/forge_reactors/textures/block/graphite_moderator.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/graphite_moderator.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "423c29fd476d39551318159f91ef9278460fc8b55c50ae026f5a3bbd67055ca2",
+      "outputSha256": "423c29fd476d39551318159f91ef9278460fc8b55c50ae026f5a3bbd67055ca2",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:10:38.267Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:10:38.267Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "423c29fd476d39551318159f91ef9278460fc8b55c50ae026f5a3bbd67055ca2",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "423c29fd476d39551318159f91ef9278460fc8b55c50ae026f5a3bbd67055ca2",
+          "previousOutputSha256": "144bb47ad34962a9709f680742e4152eb3e4e516800ce3c175df0b1e59521764",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Auto-graded OKLCH deltaL=-0.09 to resolve 3D palette value collapse (6 voxel faces)",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/graphite_moderator_n.png",
+              "sha256": "6682923936f18bdc22e987edbb21155e11619dd5ea57b55348e56a8791a96789"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/graphite_moderator_s.png",
+              "sha256": "a61f3c89d78c66976e6c3d589fcccf9d47e90fe8313c500294eec39eb2d720b8"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/solar_array_side.png": {
+      "target": "assets/forge_reactors/textures/block/solar_array_side.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/solar_array_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "077c9969f006fd2fb47fdcc22804abe25f72173b7e9128a4f81966b9eed08050",
+      "outputSha256": "077c9969f006fd2fb47fdcc22804abe25f72173b7e9128a4f81966b9eed08050",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:21:38.209Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:21:38.209Z",
+          "by": "jrepp",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "matte-default",
+          "sourceSha256": "077c9969f006fd2fb47fdcc22804abe25f72173b7e9128a4f81966b9eed08050",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "077c9969f006fd2fb47fdcc22804abe25f72173b7e9128a4f81966b9eed08050",
+          "previousOutputSha256": "f7fb38b322ac0638a1e71a9ab7df3d2d4fbec3075bd30eee4affe41e68e2e437",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Auto-graded OKLCH deltaL=+0.09 to resolve 3D palette value collapse (6 voxel faces)",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/solar_array_side_n.png",
+              "sha256": "d02d021fa3c0b594ca83a680cf9663abb1b82391784ea0673b141ae9f87181e2"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/solar_array_side_s.png",
+              "sha256": "eace2f740a75956aab143143366fa50601ae2e5c944b292fe135eca5482d21c7"
+            }
+          ]
+        }
+      ]
     }
   }
 }

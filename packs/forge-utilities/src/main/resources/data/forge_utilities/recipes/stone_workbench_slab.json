@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "forge_utilities:stone_workbench"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:stone_workbench_slab",
+    "count": 6
+  }
+}
