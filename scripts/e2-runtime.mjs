@@ -9,6 +9,7 @@ import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
 import {stageEffects} from './e2-sound-effects.mjs';
+import {stageEnglish} from './e2-language.mjs';
 import {modelOverrides} from './e2-model-overrides.mjs';
 import {checkMaterialPack,clientRegistry,storedItemSources,withDisposableServer} from './e2-rehearsal.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
@@ -607,7 +608,9 @@ switch(action){
             if(repairs.length)console.log('Using authored core assets for',repairs.join(', '));
             const effects=restored?stageEffects(overlay):0;
             if(restored)console.log(effects?'Local sound effects staged '+effects:'Local 1.20.4 sound effects unavailable');
-            if(repairs.length||effects)sources.push('--content-source','directory='+overlay);
+            const labels=restored?stageEnglish(content,overlay):0;
+            if(restored)console.log(labels?'Local English labels staged '+labels:'Local 1.20.4 English labels unavailable');
+            if(repairs.length||effects||labels)sources.push('--content-source','directory='+overlay);
             play(['start','client','--modpack',profile,'--trajectory',profile,'--standalone-content',...sources]);
         }finally{rmSync(overlay,{recursive:true,force:true})}
         break;
