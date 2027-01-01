@@ -228,6 +228,7 @@ function resolveBlockPrimaryTexture(blockId, packByNs, coreOutDir) {
     }
 
     const texMap = {};
+    let uvRects = null;
     let curRef = modelRef;
     for (let depth = 0; depth < 6 && curRef; depth++) {
         const [mNs, mPath] = curRef.includes(':') ? curRef.split(':') : ['minecraft', curRef];
@@ -237,6 +238,17 @@ function resolveBlockPrimaryTexture(blockId, packByNs, coreOutDir) {
         const doc = readJsonSafe(mFile, {});
         for (const [k, v] of Object.entries(doc.textures || {})) {
             if (!(k in texMap)) texMap[k] = v;
+        }
+        if (depth === 0 && Array.isArray(doc.elements) && doc.elements.length) {
+            const rects = [];
+            for (const element of doc.elements) {
+                for (const face of Object.values(element.faces || {})) {
+                    if (face.texture === null || face.texture === undefined) continue;
+                    const uv = face.uv;
+                    if (Array.isArray(uv) && uv.length === 4 && uv.every(v => typeof v === 'number')) rects.push(uv);
+                }
+            }
+            if (rects.length) uvRects = rects;
         }
         curRef = doc.parent || null;
     }
@@ -261,7 +273,8 @@ function resolveBlockPrimaryTexture(blockId, packByNs, coreOutDir) {
         pack: tNs === 'minecraft' ? 'core' : (packByNs.get(tNs)?.id || owner.id),
         ns: tNs,
         texPath: fullTex,
-        texRel: `assets/${tNs}/textures/${tPath}.png`
+        texRel: `assets/${tNs}/textures/${tPath}.png`,
+        uvRects
     };
 }
 
@@ -289,11 +302,54 @@ function profileBlock(blockId, packByNs, coreOutDir, tintHex = null) {
     }
 
     const st = statSync(resolved.texPath);
-    const cacheKey = `${resolved.texPath}:${st.mtimeMs}:${st.size}:${tintHex || ''}`;
+    // Atlas-based blocks UV-map only some tiles of their texture. Profile the
+    // referenced tiles instead of the whole file, or every block sharing the
+    // atlas reads an identical average and every pair looks like a collapse.
+    // Detect the finest square grid where every UV rect sits inside one tile
+    // (the same convention apply_swatches uses for material reassignment).
+    let maskedTiles = null;
+    if (resolved.uvRects?.length) {
+        for (const cols of [8, 6, 4, 3, 2]) {
+            const units = 16 / cols;
+            const inside = resolved.uvRects.every(([u1, v1, u2, v2]) => {
+                const eps = 1e-6;
+                return Math.floor(u1 / units + eps) === Math.floor(u2 / units - eps)
+                    && Math.floor(v1 / units + eps) === Math.floor(v2 / units - eps);
+            });
+            if (inside) {
+                maskedTiles = {cols, units};
+                break;
+            }
+        }
+    }
+    const cacheKey = `${resolved.texPath}:${st.mtimeMs}:${st.size}:${tintHex || ''}:${maskedTiles ? resolved.uvRects.map(r => r.join(',')).sort().join('|') : 'whole'}`;
     let texProfile = blockTexCache.get(cacheKey);
     if (!texProfile) {
         const dec = decodePNG(readFileSync(resolved.texPath));
-        texProfile = profileRgbaTexels(dec.data, dec.width, dec.height, {tintHex});
+        let data = dec.data;
+        if (maskedTiles) {
+            const {cols, units} = maskedTiles;
+            const tileW = dec.width / cols, tileH = dec.height / cols;
+            const tiles = new Set();
+            for (const [u1, v1, u2, v2] of resolved.uvRects) {
+                const mx = (u1 + u2) / 2, my = (v1 + v2) / 2;
+                const cx = Math.min(cols - 1, Math.max(0, Math.floor(mx / units)));
+                const cy = Math.min(cols - 1, Math.max(0, Math.floor(my / units)));
+                tiles.add(cy * cols + cx);
+            }
+            if (tiles.size && tiles.size < cols * cols) {
+                data = Buffer.from(dec.data);
+                for (let ty = 0; ty < cols; ty++) for (let tx = 0; tx < cols; tx++) {
+                    if (tiles.has(ty * cols + tx)) continue;
+                    for (let py = Math.floor(ty * tileH); py < Math.floor((ty + 1) * tileH); py++)
+                        for (let px = Math.floor(tx * tileW); px < Math.floor((tx + 1) * tileW); px++) {
+                            const o = (py * dec.width + px) * 4;
+                            data[o + 3] = 0;
+                        }
+                }
+            }
+        }
+        texProfile = profileRgbaTexels(data, dec.width, dec.height, {tintHex});
         blockTexCache.set(cacheKey, texProfile);
     }
 
