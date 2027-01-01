@@ -553,7 +553,7 @@
     "sunken_coffer": {
       "project": "a2a604b08e78285ee317b760b789e382f66d4945c2498f208e91ab07cc10b8b0",
       "export": "e6d7365326e5e859cab09ea70ae219fdbfc799d54afdfd9acdad5376f90c28c1",
-      "runtime": "649ef68dffda745f8318f41a058b1e64c9c62b82d0e605e1f3ae932495ab036f",
+      "runtime": "102012543b93f387769e7370163417b63c9c5fcbe54aaec0aa6edd9721864f7e",
       "cubes": 59,
       "faces": 137
     },
@@ -742,7 +742,7 @@
     "beacon": {
       "project": "a54bec044e392849d65ba85c33f5f65a62de2b5efe15697de84b59db635aa526",
       "export": "5c590ce044c0612c5a7648fb4b1c0b2ec296b7e9fb2206d8aa08b6c687bf18c7",
-      "runtime": "7bf6eeb0d9cb27c519dc3486c701b8174c175f31642dcab0fb812e33fa4ae35f",
+      "runtime": "6f6cad49ed98c66aea7f04780dec807436206499a8c54a5ee5ca0c82fefaa30d",
       "cubes": 70,
       "faces": 174
     },

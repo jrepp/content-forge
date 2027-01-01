@@ -527,7 +527,7 @@ export async function rebuildCohortSheet(repoRoot,id,{outDir=null,config=null}={
     }
 }
 
-export async function buildDynamicCohortSheet(repoRoot,input,{outDir=null,config=null}={}){
+export async function buildDynamicCohortSheet(repoRoot,input,{outDir=null,config=null,materialRoot=null}={}){
     const cfg={...(config||loadConfig()),repoRoot,outDir:outDir||loadConfig().outDir};
     const rawId=String(input?.id||'').trim().toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'');
     const id=rawId&&idPattern.test(rawId)?rawId:`dynamic-${Date.now().toString(36)}`;
@@ -577,6 +577,7 @@ export async function buildDynamicCohortSheet(repoRoot,input,{outDir=null,config
         }catch{}
     }
     const output=join(repoRoot,'work/reviews',`${id}.html`);
+    if(materialRoot)roots.push(materialRoot);
     const tmpDir=mkdtempSync(join(tmpdir(),'forge-cohort-dynamic-'));
     try{
         const cohortPath=join(tmpDir,`${id}.json`);

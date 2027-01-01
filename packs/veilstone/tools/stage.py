@@ -11,12 +11,13 @@ from material_swatches import apply_swatches
 # Basalt paving, slate pillars, limestone bases and bone insets.
 # Row-major swatch numbers from the authoring palette, applied after export.
 MATERIALS = {
+    'beacon': {3: 1},
     'chain': {3: 5},
     'herringbone': {3: 1, 4: 2, 2: 0, 1: 0},
     'lotus_base': {3: 4},
     'ossuary': {3: 2, 4: 3, 2: 1, 1: 0},
     'reed_shaft': {3: 2, 4: 3, 2: 1, 1: 0},
-    'sunken_coffer': {3: 5},
+    'sunken_coffer': {3: 5, 2: 5},
     'watcher': {3: 5},
 }
 

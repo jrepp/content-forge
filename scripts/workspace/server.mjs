@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
 import {catalogOptions,discoverContentPacks,selectContentPack,contentRequests} from '../content-packs.mjs';
+import {activationFile} from '../e2-materials.mjs';
 import {vistaFile,vistaIndex,streamVista} from './vistas.mjs';
 import {sample} from '../placement.mjs';
 import {studio} from './studio.mjs';
@@ -100,9 +101,10 @@ async function designSystemStyles(){
 // Old Bliss proofs can outlive a renderer upgrade in an existing workspace.
 // Resolve the renderer timestamp once, without re-auditing cached scenes.
 const blissRendererTime = statSync(new URL('../review/bliss-raster.mjs', import.meta.url)).mtimeMs;
-function needsCornerRender(path, bliss) {
+function needsCornerRender(path, bliss, repoRoot) {
     const file = statSync(path, {throwIfNoEntry: false});
-    return !file || (bliss && file.mtimeMs < blissRendererTime);
+    const activation = statSync(activationFile(repoRoot), {throwIfNoEntry: false});
+    return !file || file.mtimeMs < (activation?.mtimeMs ?? 0) || (bliss && file.mtimeMs < blissRendererTime);
 }
 
 const staticFiles = new Map();
@@ -675,7 +677,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     if(view==='contact'){
                         const sTag=reqSize?`-${reqSize}`:'';
                         pngFile=join(store.repoRoot,'work/corners',`${cId||'asset-corners-001'}${sTag}${suffix}-contact.png`);
-                        if(cId&&needsCornerRender(pngFile,isBliss)){
+                        if(cId&&needsCornerRender(pngFile,isBliss,store.repoRoot)){
                             inspectAssetCornersSync(cornerCtx,{suiteFilter:cId,sizeOverride:reqSize,renderPngs:true});
                         }
                     }else{
@@ -684,7 +686,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                         const nativeSz=definition?.nativeSize||definition?.size||'1x';
                         const fTag=(reqSize&&reqSize!==nativeSz)?`-${reqSize}`:'';
                         pngFile=join(store.repoRoot,'work/corners',cId,`${view}${fTag}${suffix}.png`);
-                        if(cId&&needsCornerRender(pngFile,isBliss)){
+                        if(cId&&needsCornerRender(pngFile,isBliss,store.repoRoot)){
                             inspectAssetCornersSync(cornerCtx,{cornerIds:[cId],sizeOverride:reqSize,renderPngs:true,suiteId:cId});
                         }
                     }
