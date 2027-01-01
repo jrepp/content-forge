@@ -1,0 +1,46 @@
+{
+  "appliedenergistics2": {
+    "material@0": "forge_logistics:certus_quartz_crystal",
+    "material@7": "forge_logistics:fluix_crystal",
+    "material@22": "forge_logistics:logic_processor",
+    "material@24": "forge_logistics:engineering_processor",
+    "storage_cell_1k": "forge_logistics:storage_cell_1k",
+    "storage_cell_4k": "forge_logistics:storage_cell_4k"
+  },
+  "extrautils2": {
+    "angelblock": "forge_utilities:angel_block",
+    "angelring": "forge_utilities:angel_wing_ring",
+    "goldenlasso@0": "forge_utilities:golden_lasso",
+    "itembuilderswand": "forge_utilities:builders_wand"
+  },
+  "mekanism": {
+    "basicblock@8": "forge_machinery:steel_casing",
+    "configurator": "forge_machinery:configurator_wrench",
+    "controlcircuit@0": "forge_machinery:basic_control_circuit",
+    "ingot@1": "forge_machinery:osmium_ingot",
+    "ingot@2": "forge_machinery:bronze_ingot",
+    "ingot@4": "forge_machinery:steel_ingot",
+    "machineblock@0": "forge_machinery:enrichment_chamber",
+    "machineblock@3": "forge_machinery:crusher",
+    "machineblock@8": "forge_machinery:metallurgic_infuser",
+    "machineblock2@4": "forge_machinery:electrolytic_separator",
+    "machineblock2@11": "forge_machinery:liquid_tank",
+    "transmitter@1": "forge_machinery:mechanical_pipe",
+    "transmitter@2": "forge_machinery:pressurized_tube"
+  },
+  "mekanismgenerators": {
+    "generator@3": "forge_machinery:hydrogen_generator"
+  },
+  "tconstruct": {
+    "casting@0": "forge_smeltery:casting_table",
+    "casting@1": "forge_smeltery:casting_basin",
+    "faucet": "forge_smeltery:seared_faucet",
+    "ingots@0": "forge_smeltery:cobalt_ingot",
+    "ingots@1": "forge_smeltery:ardite_ingot",
+    "materials@0": "forge_smeltery:seared_brick",
+    "pattern@0": "forge_smeltery:blank_wood_pattern",
+    "smeltery_controller": "forge_smeltery:smeltery_controller",
+    "soil@0": "forge_smeltery:grout_blend",
+    "toolforge": "forge_smeltery:tool_forge"
+  }
+}

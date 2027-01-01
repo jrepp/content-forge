@@ -50,7 +50,8 @@ function inspectModel(mods,id){
     return {gaps:[...new Set(gaps)],vanillaTextures:[...external].sort()};
 }
 
-function recipeGraph(mods){
+/** What can be crafted from vanilla items. grow(ids) adds items that come from elsewhere. */
+export function recipeGraph(mods){
     const recipes=[],available=new Set(),tags=new Map();
     for(const {resources,id} of mods){
         const dir=join(resources,'data',id,'recipes');
@@ -90,14 +91,18 @@ function recipeGraph(mods){
         const next=new Set(seen).add(tag);
         return tagValues(tag).some(v=>satisfied(v.startsWith('#')?{tag:v.slice(1)}:{item:v},next));
     }
-    let before;
-    do{
-        before=available.size;
-        for(const {needs,result} of recipes){
-            if(needs.length&&needs.every(v=>satisfied(v)))available.add(result);
-        }
-    }while(before!==available.size);
-    return {available,recipes};
+    function grow(ids=[]){
+        for(const id of ids)available.add(id);
+        let before;
+        do{
+            before=available.size;
+            for(const {needs,result} of recipes){
+                if(needs.length&&needs.every(v=>satisfied(v)))available.add(result);
+            }
+        }while(before!==available.size);
+    }
+    grow();
+    return {available,recipes,grow};
 }
 
 function exportedIds(registry){
