@@ -87,6 +87,9 @@ def adapt(path, rows, traits, assets, write, spec):
             if not model.get('elements'):
                 if parent not in ('minecraft:block/cross','minecraft:block/orientable','minecraft:block/cube_all'):
                     raise ValueError('Unsupported Botania parent '+parent)
+                # The target orientable parent resolves its underside through #bottom.
+                if parent == 'minecraft:block/orientable':
+                    textures.setdefault('bottom', textures['top'])
                 return dict(parent=parent,textures=textures)
             for element in model['elements']:
                 for face in element['faces'].values():

@@ -42,7 +42,10 @@ with tempfile.TemporaryDirectory() as tmp:
         add('blockstates/runealtar',dict(variants=dict(normal=dict(model='botania:altar'))))
         add('models/block/altar',dict(textures=dict(bottom=sprite('bottom')),elements=[
             {'from':[0,0,0],'to':[16,4,16],'faces':{'down':{'texture':'bottom'}}}]))
-    ids={'doubleflower1':0,'doubleflower2':15,'mushroom':8,'runealtar':0,'specialflower':0,'unknown':1}
+        add('blockstates/felpumpkin',dict(variants={'facing=south':dict(model='botania:pumpkin')}))
+        add('models/block/pumpkin',dict(parent='minecraft:block/orientable',textures=dict(
+            front=sprite('face'),side='minecraft:blocks/pumpkin_side',top='minecraft:blocks/pumpkin_top')))
+    ids={'felpumpkin':0,'doubleflower1':0,'doubleflower2':15,'mushroom':8,'runealtar':0,'specialflower':0,'unknown':1}
     rows={'test:'+k:dict(legacy='botania:'+k,variant=v) for k,v in ids.items()}
     traits={k:{} for k in rows}
     out={}
@@ -52,6 +55,7 @@ with tempfile.TemporaryDirectory() as tmp:
         return out[root/'models/block'/(stem+'.json')]
     for stem in ('doubleflower1','doubleflower2'):
         assert model(stem)['textures']['cross']==refs[stem]
+    assert model('felpumpkin')['textures']['bottom']=='minecraft:block/pumpkin_top'
     assert model('runealtar')['elements'][0]['faces']['down']['texture']=='#bottom'
     assert traits['test:mushroom']['light']==rows['test:mushroom']['light']==3
     assert model('mushroom')['textures']['cross']==refs['silver']
