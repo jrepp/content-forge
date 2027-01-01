@@ -9,6 +9,8 @@ import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityT
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
@@ -39,6 +41,7 @@ public final class CyclicMachines {
             case "plate_vector" -> new VectorPlate.Plate();
             default -> Plates.create(id);
         };
+        if (block == null) block = SimpleBlocks.create(id);
         if (block != null) BLOCKS.put(id, block);
         return block;
     }
@@ -51,6 +54,12 @@ public final class CyclicMachines {
         FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.vat, Machine.TYPE);
         ImbueStation.watchArrows();
         Plates.register();
+        SimpleBlocks.register();
+    }
+
+    /** The item of a block that {@link #create} made. */
+    public static BlockItem item(Block block, Item.Settings settings) {
+        return block instanceof Scaffold ? new Scaffold.Placer(block, settings) : new BlockItem(block, settings);
     }
 
     static Block block(String id) { return BLOCKS.get(id); }

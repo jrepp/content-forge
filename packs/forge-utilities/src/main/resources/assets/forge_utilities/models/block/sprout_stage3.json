@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/crop",
+  "textures": {
+    "crop": "forge_utilities:block/cyclic_sprout_stage_3"
+  }
+}

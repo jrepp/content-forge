@@ -14,6 +14,8 @@ from pathlib import Path
 NS = "forge_utilities"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 ASSETS, DATA = RES / "assets" / NS, RES / "data" / NS
+# Recipes and drops of blocks that the module does not register yet. They would fail to load without the blocks.
+TEST_DATA = RES.parent.parent / "gametest/resources/data" / NS
 
 NAMES = {
     "fan": "Fan", "harvester": "Harvester", "auto_crafter": "Auto Crafter",
@@ -27,7 +29,7 @@ NAMES = {
 RENAMED = {
     "sandstone_normal": "sandstone", "anvil_base": "anvil", "planks_oak": "oak_planks",
     "stonebrick": "stone_bricks", "stone_slab_top": "smooth_stone",
-    "stone_slab_side": "smooth_stone_slab_side", "cauldron_inner": "cauldron_inner",
+    "stone_slab_side": "smooth_stone_slab_side", "noteblock": "note_block", "cauldron_inner": "cauldron_inner",
 }
 ITEMS = {
     "tool_warp_spawn": "Ender Wing", "tool_warp_home": "Ender Wing Prime", "charm_speed": "Speed Charm",
@@ -43,6 +45,14 @@ PLATES = {
        for speed, prefix in (("", ""), ("_fast", "Fast "), ("_slow", "Slow "), ("_slowest", "Slowest "))
        for part, name in (("", ""), ("_corner", " Corner"), ("_angle" if speed else "_med_angle", " Ramp"))},
     "plate_vector": "Aerial Faith Plate",
+}
+# Blocks that the module does not register yet. Their art is staged with the rest.
+SIMPLE = {
+    "block_fragile": "Fragile Scaffolding", "block_fragile_auto": "Responsive Scaffolding",
+    "block_fragile_weak": "Replaceable Scaffolding", "spikes_iron": "Iron Spikes", "spikes_diamond": "Diamond Spikes",
+    "block_shears": "Shearing Block", "fire_dark": "Dark Fire", "fire_frost": "Frost Fire",
+    "apple": "Apple Sprout", "sprout": "Magic Bean Sprout", "glass_strong": "Tempered Glass",
+    "button_large": "Large Button", "doorbell_simple": "Doorbell", "block_soundproofing": "Soundproofing",
 }
 # What a tank holds. Lava, milk and biomass have their original art. The others are flat stand-ins: water
 # is grey until a client tints it, and the rest belonged to other mods. "other" is every medium not in Vat.
@@ -116,7 +126,10 @@ class Art:
     def model(self, name: str, target: str, display: bool = False) -> str:
         raw = self.load("block/" + name)
         elements = raw.get("elements")
-        body = {"parent": BLOCK_DISPLAY if elements else "minecraft:" + raw["parent"]}
+        parent = raw.get("parent", "")
+        if parent.startswith("block/fire_"):
+            parent = parent.replace("fire_", "template_fire_", 1)
+        body = {"parent": BLOCK_DISPLAY if elements else "minecraft:" + parent}
         body["textures"] = {k: self.texture(v) for k, v in raw["textures"].items()}
         if elements:
             for part in elements:
@@ -125,6 +138,7 @@ class Art:
                 part["faces"] = {k: v for k, v in part["faces"].items() if v["texture"] != "#-1"}
                 for face in part["faces"].values():
                     face.pop("tintindex", None)
+                    face["texture"] = "#" + face["texture"].removeprefix("#")
             body["elements"] = [p for p in elements if p["faces"]]
             if display and "display" in raw:
                 body["display"] = raw["display"]
@@ -268,6 +282,106 @@ def stage_plates(art: Art) -> None:
         write_drop(DATA, name, kept.get(name))
 
 
+def texts(when: dict) -> dict:
+    """Write the booleans of a multipart condition as text, which newer versions need."""
+    return {k: [texts(w) for w in v] if k == "OR" else str(v).lower() for k, v in when.items()}
+
+
+def stage_simple(art: Art) -> None:
+    old = {n: json.loads((art.root / "blockstates" / (n + ".json")).read_text()) for n in SIMPLE}
+    states, icons = {}, {}
+    for name in ("block_fragile", "block_fragile_auto", "block_fragile_weak", "block_shears", "glass_strong",
+                 "block_soundproofing"):
+        states[name] = {"variants": {"": turned(art.model(name, name))}}
+    for name in ("spikes_iron", "spikes_diamond"):
+        turns = old[name]["variants"]["facing"]
+        models = {flag: art.model(name + end, name + end) for flag, end in (("false", "_off"), ("true", "_on"))}
+        states[name] = {"variants": {f"activated={flag},facing={d}": {"model": m, **turn}
+                                     for flag, m in models.items() for d, turn in turns.items()}}
+        icons[name] = models["true"]
+    for name in ("button_large", "doorbell_simple"):
+        models = {"false": art.model(name, name, display=True), "true": art.model(name + "_pressed", name + "_pressed")}
+        wall = {"north": 0, "east": 90, "south": 180, "west": 270}
+        states[name] = {"variants": {
+            f"face={face},facing={d},powered={flag}": turned(m, y if face == "wall" else 0, **tip)
+            for flag, m in models.items() for d, y in wall.items()
+            for face, tip in (("floor", {}), ("ceiling", {"x": 180}), ("wall", {"x": 90}))}}
+        icons[name] = models["false"]
+    for name, model in (("apple", "apple_"), ("sprout", "sprout_stage")):
+        states[name] = {"variants": {f"age={age}": turned(art.model(model + str(age), model + str(age)))
+                                     for age in range(8)}}
+    icons["apple"] = f"{NS}:block/apple_2"
+    for name in ("fire_dark", "fire_frost"):
+        def moved(apply: dict) -> dict:
+            model = apply["model"].split(":")[1]
+            return {**apply, "model": art.model(model, model)}
+        states[name] = {"multipart": [{"when": texts(part["when"]), "apply": [moved(a) for a in part["apply"]]}
+                                      for part in old[name]["multipart"]]}
+    if set(states) != set(SIMPLE):
+        raise ValueError("Every simple block needs a block state")
+    for name, state in states.items():
+        write(ASSETS / "blockstates" / (name + ".json"), state)
+        if name.startswith("fire_"):
+            item = {"parent": "minecraft:item/generated", "textures": {"layer0": f"{NS}:block/cyclic_fire_{name}_layer_0"}}
+        else:
+            item = {"parent": icons.get(name, f"{NS}:block/{name}")}
+        write(ASSETS / "models/item" / (name + ".json"), item)
+    art.item("sprout")
+    art.item("sprout_seed")
+    lang = ASSETS / "lang/en_us.json"
+    text = json.loads(lang.read_text())
+    text.update({f"block.{NS}.{k}": v for k, v in SIMPLE.items()})
+    text[f"item.{NS}.sprout_seed"] = "Magic Bean"
+    write(lang, text)
+
+    spikes = [" s ", " s ", "ttt"]
+    recipes = {
+        "block_fragile": (["s s", " s ", "s s"], {"s": "stick"}, 16),
+        "block_fragile_auto": (["s s", "sxs", "s s"], {"s": "stick", "x": "redstone"}, 16),
+        "block_fragile_weak": (["s s", "s s", "s s"], {"s": "stick"}, 16),
+        "spikes_iron": (spikes, {"s": "iron_bars", "t": "stone_pressure_plate"}, 2),
+        "spikes_diamond": (spikes, {"s": "diamond", "t": "iron_block"}, 2),
+        "block_shears": ([" s ", "sos", " s "], {"s": "shears", "o": "black_wool"}),
+        "apple": (["as", "sa"], {"a": "apple", "s": "stick"}, 2),
+        "glass_strong": (["ggg", "gog", "ggg"], {"g": "glass", "o": "end_stone"}, 8),
+        "button_large": (["bn", "un"], {"b": "oak_button", "n": "iron_nugget", "u": "stone_pressure_plate"}),
+        "doorbell_simple": (["b ", " n"], {"b": "oak_button", "n": "note_block"}),
+        "block_soundproofing": ([" s ", "sos", " s "], {"s": "orange_dye", "o": "bone_block"}, 8),
+        "sprout_seed": (["waw", "bEc", "wdw"], {"w": "wheat_seeds", "a": "beetroot_seeds", "b": "melon_seeds",
+                                                "E": "emerald", "c": "pumpkin_seeds", "d": "nether_wart"}, 2),
+    }
+    for name, recipe in recipes.items():
+        write_recipe(TEST_DATA, name, *recipe)
+        if name not in ("apple", "sprout_seed"):
+            write_drop(TEST_DATA, name)
+
+    def item(name: str, *functions) -> dict:
+        entry = {"type": "minecraft:item", "name": name if ":" in name else "minecraft:" + name}
+        return {**entry, "functions": list(functions)} if functions else entry
+
+    def crop(name: str, young: str, pools: list) -> None:
+        ripe = {"condition": "minecraft:block_state_property", "block": f"{NS}:{name}", "properties": {"age": "7"}}
+        unripe = {"rolls": 1, "entries": [item(f"{NS}:{young}")], "conditions": [{"condition": "minecraft:inverted", "term": ripe}]}
+        write(TEST_DATA / "loot_tables/blocks" / (name + ".json"), {
+            "type": "minecraft:block", "functions": [{"function": "minecraft:explosion_decay"}],
+            "pools": [{**pool, "conditions": [ripe]} for pool in pools] + [unripe]})
+
+    chance = 8 / 14
+    crop("apple", "apple", [
+        {"rolls": 1, "entries": [item("apple")]},
+        {"rolls": 1, "entries": [item(
+            f"{NS}:apple", {"function": "minecraft:set_count", "count": {"type": "minecraft:binomial", "n": 3, "p": chance}},
+            {"function": "minecraft:apply_bonus", "enchantment": "minecraft:fortune",
+             "formula": "minecraft:binomial_with_bonus_count", "parameters": {"extra": 0, "probability": chance}})]}])
+    colors = ("white orange magenta light_blue yellow lime pink gray light_gray cyan purple blue brown green red black").split()
+    flowers = ("poppy blue_orchid allium azure_bluet red_tulip orange_tulip white_tulip pink_tulip oxeye_daisy "
+               "sunflower lilac tall_grass large_fern rose_bush peony").split()
+    dyes = "gray light_blue cyan red orange yellow lime magenta purple pink light_gray".split()
+    surprises = ["stick", "wheat_seeds", "dandelion", "short_grass", "dead_bush", *(c + "_dye" for c in dyes),
+                 *(c + "_stained_glass_pane" for c in colors), *flowers]
+    crop("sprout", "sprout_seed", [{"rolls": 2, "entries": [item(name) for name in surprises]}])
+
+
 def write_recipe(data: Path, name: str, pattern: list, key: dict, count: int = 1) -> None:
     write(data / "recipes" / (name + ".json"), {
         "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
@@ -333,6 +447,7 @@ if __name__ == "__main__":
         sys.exit("Expected the MIT licensed Cyclic checkout")
     stage_assets(Art(checkout))
     stage_plates(Art(checkout))
+    stage_simple(Art(checkout))
     stage_data()
     # Use the same missing-map pass as Content Forge. Keep hand-authored companions.
     subprocess.run(["node", "scripts/forge.mjs", "act", "world.sync-pbr",

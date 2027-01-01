@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " s ",
+    "sos",
+    " s "
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:orange_dye"
+    },
+    "o": {
+      "item": "minecraft:bone_block"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:block_soundproofing",
+    "count": 8
+  }
+}

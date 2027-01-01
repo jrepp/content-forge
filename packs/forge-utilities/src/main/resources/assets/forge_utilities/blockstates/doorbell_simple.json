@@ -1,0 +1,98 @@
+{
+  "variants": {
+    "face=floor,facing=north,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple"
+    },
+    "face=ceiling,facing=north,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "x": 180
+    },
+    "face=wall,facing=north,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "x": 90
+    },
+    "face=floor,facing=east,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple"
+    },
+    "face=ceiling,facing=east,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "x": 180
+    },
+    "face=wall,facing=east,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "y": 90,
+      "x": 90
+    },
+    "face=floor,facing=south,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple"
+    },
+    "face=ceiling,facing=south,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "x": 180
+    },
+    "face=wall,facing=south,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "y": 180,
+      "x": 90
+    },
+    "face=floor,facing=west,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple"
+    },
+    "face=ceiling,facing=west,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "x": 180
+    },
+    "face=wall,facing=west,powered=false": {
+      "model": "forge_utilities:block/doorbell_simple",
+      "y": 270,
+      "x": 90
+    },
+    "face=floor,facing=north,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed"
+    },
+    "face=ceiling,facing=north,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "x": 180
+    },
+    "face=wall,facing=north,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "x": 90
+    },
+    "face=floor,facing=east,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed"
+    },
+    "face=ceiling,facing=east,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "x": 180
+    },
+    "face=wall,facing=east,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "y": 90,
+      "x": 90
+    },
+    "face=floor,facing=south,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed"
+    },
+    "face=ceiling,facing=south,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "x": 180
+    },
+    "face=wall,facing=south,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "y": 180,
+      "x": 90
+    },
+    "face=floor,facing=west,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed"
+    },
+    "face=ceiling,facing=west,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "x": 180
+    },
+    "face=wall,facing=west,powered=true": {
+      "model": "forge_utilities:block/doorbell_simple_pressed",
+      "y": 270,
+      "x": 90
+    }
+  }
+}

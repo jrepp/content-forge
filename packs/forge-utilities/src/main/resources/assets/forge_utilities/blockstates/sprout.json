@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "forge_utilities:block/sprout_stage0"
+    },
+    "age=1": {
+      "model": "forge_utilities:block/sprout_stage1"
+    },
+    "age=2": {
+      "model": "forge_utilities:block/sprout_stage2"
+    },
+    "age=3": {
+      "model": "forge_utilities:block/sprout_stage3"
+    },
+    "age=4": {
+      "model": "forge_utilities:block/sprout_stage4"
+    },
+    "age=5": {
+      "model": "forge_utilities:block/sprout_stage5"
+    },
+    "age=6": {
+      "model": "forge_utilities:block/sprout_stage6"
+    },
+    "age=7": {
+      "model": "forge_utilities:block/sprout_stage7"
+    }
+  }
+}

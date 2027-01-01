@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " s ",
+    " s ",
+    "ttt"
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:iron_bars"
+    },
+    "t": {
+      "item": "minecraft:stone_pressure_plate"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:spikes_iron",
+    "count": 2
+  }
+}
