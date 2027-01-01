@@ -10,6 +10,7 @@ import hashlib, io, json, runpy, tempfile, zipfile
 from pathlib import Path
 from PIL import Image
 module=runpy.run_path('scripts/e2-wild.py')
+assert module['animation_data'](b'{"animation":{"frames":[0,1,2, ]}}')['animation']['frames']==[0,1,2]
 select=module['selection']
 assert [select('block_wild',i)['type'] for i in range(4)]==['canola','flax','rice','coffee']
 assert select('block_rice',6) is None

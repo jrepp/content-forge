@@ -333,6 +333,7 @@
     },
     {
       "namespace": "gardenstuff",
+      "additional": ["settlement"],
       "kind": "surface",
       "archive": "GardenStuff-1.12-2.1.1.jar",
       "sha256": "f87256f4781137e9ccefeccc4bce240079178257fa1585e92a454081338de935",
@@ -342,6 +343,7 @@
     },
     {
       "namespace": "environmentalmaterials",
+      "additional": ["settlement"],
       "kind": "surface",
       "archive": "environmentalmaterials-1.12.2-1.0.20.1.jar",
       "sha256": "3bb8d4919ce75ed324a2b303b8c5c131b3c189098486269db81a180d5b897413",
@@ -374,6 +376,60 @@
       "sha256": "61d9bb9eb409f3a3e0ded5870aa6cbb101cedc81f5fbb1ab6bfcd65b3ff51de1",
       "gaps": [
         "Machine dimension links and projectors"
+      ]
+    },
+    {
+      "namespace": "environmentaltech",
+      "kind": "settlement",
+      "archive": "environmentaltech-1.12.2-2.0.20.1.jar",
+      "sha256": "3331ac0d0f9093433b65ca7b18a8f2bca57bc45fef2d444267e7d7fc6b7bb3a1",
+      "gaps": [
+        "Block entity behavior and interactive state"
+      ]
+    },
+    {
+      "namespace": "minecolonies",
+      "kind": "settlement",
+      "archive": "minecolonies-1.12.2-0.11.804-RELEASE-universal.jar",
+      "sha256": "98329818db56958f3edf805d2ac26e2b84ae7a649b51ab34d60bad8e092f727e",
+      "gaps": [
+        "Block entity behavior and interactive state"
+      ]
+    },
+    {
+      "namespace": "rustic",
+      "kind": "settlement",
+      "archive": "rustic-1.1.7.jar",
+      "sha256": "30976de836d72cf3819338469e3e62c0c6943f5b50a6a2b10221c73909f184d8",
+      "gaps": [
+        "Block entity behavior and interactive state"
+      ]
+    },
+    {
+      "namespace": "mekanismgenerators",
+      "kind": "settlement",
+      "archive": "MekanismGenerators-1.12.2-9.8.3.390.jar",
+      "sha256": "2bc1f1b8601abd40180eab9666e34a947d1be9e9b878ffd788d4b44e7713313c",
+      "gaps": [
+        "Block entity behavior and interactive state"
+      ]
+    },
+    {
+      "namespace": "torchmaster",
+      "kind": "settlement",
+      "archive": "torchmaster_1.12.2-1.8.4.84.jar",
+      "sha256": "96d1200efaf3277fb6f295ef9a83f322be537114cbdfac469fb1cee79e214178",
+      "gaps": [
+        "Block entity behavior and interactive state"
+      ]
+    },
+    {
+      "namespace": "thermaldynamics",
+      "kind": "ducts",
+      "archive": "ThermalDynamics-1.12.2-2.5.6.1-universal.jar",
+      "sha256": "ce3f08c8a0f36ba02fceafa47f25e80c7130727bd8e11206b37a4454d51da3b0",
+      "gaps": [
+        "Transfer behavior and in-flight contents"
       ]
     }
   ]
