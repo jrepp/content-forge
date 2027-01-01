@@ -337,7 +337,7 @@ function profileBlock(blockId, packByNs, coreOutDir, tintHex = null) {
                 const cy = Math.min(cols - 1, Math.max(0, Math.floor(my / units)));
                 tiles.add(cy * cols + cx);
             }
-            if (tiles.size && tiles.size < cols * cols) {
+            if (tiles.size >= 2 && tiles.size < cols * cols) {
                 data = Buffer.from(dec.data);
                 for (let ty = 0; ty < cols; ty++) for (let tx = 0; tx < cols; tx++) {
                     if (tiles.has(ty * cols + tx)) continue;
