@@ -38,6 +38,25 @@ on 1 January 2027, for 22 mods related to the pack:
 
 See [the quest book](e2-quest-book.md) for quests.
 
+### Mods that every player meets
+
+Mods on the critical player journey are modernized from their own source and not replaced by something we invent. Each gets a
+repository of its own, keeps its files and behavior, and takes the look and the settings of Minosoft.
+
+| Mod | State |
+| --- | --- |
+| Better Questing | In use, from the MIT source |
+| JourneyMap | Map, minimap and waypoints work. Only from `TeamJM/journeymap-legacy`, which is LGPL 2.1. Its released JARs are all rights reserved. |
+
+Check the license of the source before the first line of a port. These were the license files of the repositories on 1 January 2027.
+Art often has its own terms, so check those as well:
+
+- **Open:** JEI, Mekanism, Tinkers' Construct, Actually Additions, Industrial Foregoing, RFTools, NuclearCraft, Cyclic (MIT); Ender IO (Unlicense);
+  Applied Energistics 2, Forestry (LGPL 3); Blood Magic (CC BY 4.0).
+- **Own terms, read them first:** Botania, Immersive Engineering, Astral Sorcery.
+- **Not without permission:** Draconic Evolution and Cooking for Blockheads are all rights reserved. Thermal Foundation, Thermal Expansion and
+  Pam's HarvestCraft have no license that GitHub recognizes, so look further before using them.
+
 ## Before handing off a port
 
 Run `npm run e2:audit-items -- --pack forge_utilities` with the target pack ID.
