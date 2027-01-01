@@ -4,6 +4,25 @@ group = "forge.machinery"
 version = "0.1.0"
 repositories { mavenCentral(); maven("https://maven.fabricmc.net/") }
 
+val gametest by sourceSets.creating {
+    compileClasspath += sourceSets.main.get().compileClasspath + sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().runtimeClasspath + sourceSets.main.get().output
+}
+
+loom {
+    runs {
+        // Starts a server without a window, runs the machine tests in an empty world and exits.
+        create("gametest") {
+            server()
+            name("Conduit tests")
+            source(gametest)
+            vmArg("-Dfabric-api.gametest")
+            vmArg("-Dfabric-api.gametest.report-file=${layout.buildDirectory.get()}/gametest.xml")
+            runDir("build/gametest")
+        }
+    }
+}
+
 dependencies {
     minecraft("com.mojang:minecraft:1.20.4")
     mappings(loom.officialMojangMappings())

@@ -26,10 +26,18 @@ test('E2 tech modules have consistent block and item assets',()=>{
     }
 });
 
-test('E2 tech recipes reach every registered output starting from vanilla ingredients',()=>{
-    const {required,unreachable}=auditItems(mods);
-    assert.ok(required.length>=141);
-    assert.deepEqual(unreachable,[]);
+test('E2 tech recipes reach every craftable output and expose missing world producers',()=>{
+    const {required,unreachable,items}=auditItems(mods);
+    assert.ok(required.length>=194);
+    const sprout=items.find(row=>row.id==='forge_utilities:sprout');
+    assert.equal(sprout.recipe,false);
+    assert.equal(sprout.createdBy,'forge_utilities:sprout_seed');
+    assert.equal(sprout.reachable,true);
+    // The two fire effects need J's Fire Starter. Keep them visible in the audit.
+    const fires=['forge_utilities:fire_dark','forge_utilities:fire_frost'];
+    assert.deepEqual(unreachable,fires);
+    for(const id of fires)assert.deepEqual(items.find(row=>row.id===id).gaps,
+        ['Missing reachable producer forge_utilities:fire_starter']);
 });
 
 test('liquid and gas blocks have separate recipes and preserve tank contents on harvest',()=>{
@@ -111,4 +119,15 @@ test('machine bench releases its own chunks on failure and preserves preexisting
     await assert.rejects(machineBench(commands,true),/clear sky/);
     assert.deepEqual(sent.filter(cmd=>cmd.startsWith('forceload remove')),['forceload remove 48 69']);
     assert.ok(!sent.some(cmd=>cmd.startsWith('fill ')||cmd.startsWith('setblock ')));
+});
+
+test('Cyclic fire models bind both vanilla and managed template texture names',()=>{
+    const root=mods.find(m=>m.id==='forge_utilities').resources;
+    for(const type of ['dark','frost'])for(const part of ['floor','side','side_alt','up','up_alt'])for(const layer of [0,1]){
+        const name='fire_'+type+'_'+part+layer;
+        const model=read(join(root,'assets/forge_utilities/models/block',name+'.json'));
+        assert.equal(model.parent,'minecraft:block/template_fire_'+part);
+        assert.match(model.textures.fire,/^forge_utilities:block\//);
+        assert.equal(model.textures.texture,model.textures.fire);
+    }
 });

@@ -1,0 +1,46 @@
+// Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {uvCommand,uvPython} from '../scripts/python.mjs';
+
+test('source surfaces preserve axes, plant ages, machine faces and missing variants',()=>{
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+resolve=runpy.run_path('scripts/e2-source-surfaces.py')['resolve']
+describe=runpy.run_path('scripts/e2-surfaces.py')['describe']
+def source(name,**options):
+    return name
+def model(name):
+    if name=='base_block':
+        return dict(textures=dict(north='industrialforegoing:blocks/base/side', up='industrialforegoing:blocks/base/top'))
+    if name=='tree_fluid_extractor':
+        return dict(parent='industrialforegoing:block/base_block', textures=dict(south='industrialforegoing:blocks/tree_fluid_extractor_back'))
+    if name=='light':
+        return dict(elements=[])
+def material(name,meta):
+    state={}
+    return resolve(name,meta,source,model,state),state
+for i,axis in enumerate([dict(x=90,y=90),{},dict(x=90)]):
+    body,state=material('thaumcraft:log_greatwood',i)
+    assert state==axis and body['textures']['end'].endswith('_top')
+for age in range(8):
+    plant,_=material('extrautils2:enderlilly',age)
+    assert plant['textures']['cross'].endswith('_'+str(age))
+assert material('extrautils2:enderlilly',8)[0] is None
+assert material('enderio:block_electric_light',3)[0]['textures']['face'].endswith('_off')
+assert not material('enderio:block_electric_light',11)[0]['textures']['face'].endswith('_off')
+for i,turn in enumerate((0,180,270,90)):
+    for offset,kind in ((3,'dry'),(7,'wet')):
+        log,state=material('ic2:rubber_wood',i+offset)
+        assert state==dict(y=turn) and log['textures']['front'].endswith(kind+'_front')
+    key='industrialforegoing:tree_fluid_extractor'
+    body,state=material(key,i+2)
+    assert describe(key,i+2)['family']=='panel'
+    assert state==dict(y=turn) and body['textures']['up']=='blocks/base/top'
+    assert body['textures']['south']=='blocks/tree_fluid_extractor_back'
+assert material('ic2:te',0)[0] is None
+assert material('industrialforegoing:unknown',2)[0] is None
+`],{encoding:'utf8'});
+    assert.equal(check.status,0,check.stderr);
+});

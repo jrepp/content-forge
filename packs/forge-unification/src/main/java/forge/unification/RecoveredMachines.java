@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
+import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -66,13 +67,17 @@ final class RecoveredMachines {
 
     // The game upgrades stacks in its own containers. These were saved by a mod it does not know.
     private static ListTag upgrade(ListTag goods) {
+        return upgrade(goods, id -> BuiltInRegistries.ITEM.containsKey(id));
+    }
+
+    static ListTag upgrade(ListTag goods, Predicate<ResourceLocation> known) {
         var result = new ListTag();
         int now = SharedConstants.getCurrentVersion().getDataVersion().getVersion(), skipped = 0;
         for (int i = 0; i < goods.size(); i++) {
             var old = goods.getCompound(i);
             var stack = (CompoundTag) DataFixers.getDataFixer().update(References.ITEM_STACK,
                 new Dynamic<Tag>(NbtOps.INSTANCE, old.copy()), LEGACY, now).getValue();
-            if (!BuiltInRegistries.ITEM.containsKey(new ResourceLocation(stack.getString("id")))) {
+            if (!known.test(new ResourceLocation(stack.getString("id")))) {
                 skipped++;
                 continue;
             }

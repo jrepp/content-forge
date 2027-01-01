@@ -20,7 +20,6 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -101,7 +100,7 @@ public final class ForgeUtilitiesMod implements ModInitializer {
                     ResourceLocation id = new ResourceLocation("forge_utilities", b.id);
                     Registry.register(BuiltInRegistries.BLOCK, id, block);
                     registeredBlocks.put(b.id, block);
-                    Item blockItem = Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
+                    Item blockItem = Registry.register(BuiltInRegistries.ITEM, id, CyclicMachines.item(block, new Item.Properties()));
                     creativeEntries.add(blockItem);
                 }
             }

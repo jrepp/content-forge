@@ -43,6 +43,8 @@ def describe(key, meta):
     family, _, base = next(style for style in STYLES if re.search(style[1], name))
     if 'blockshingleslab' in name:
         family, base = 'brick', (173, 81, 51)
+    if key == 'industrialforegoing:tree_fluid_extractor':
+        family, base = 'panel', (99, 104, 108)
     if 'blocktimberframe_' in name:
         family, base = 'grain', (113, 79, 52)
     shape = 'cube'

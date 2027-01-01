@@ -21,7 +21,6 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.AttachFace;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -51,11 +50,32 @@ public final class SimpleBlocks {
     static void register() { Scaffold.register(); }
 
     /** Each soundproofing block within six blocks of a sound divides what is left of it. */
-    public static float muffle(Level world, double x, double y, double z, float volume) {
+    public static float muffle(net.minecraft.server.level.ServerLevel world, double x, double y, double z, float volume) {
         Block quiet = CyclicMachines.block("block_soundproofing");
         if (quiet == null) return volume;
         BlockPos at = BlockPos.containing(x, y, z);
-        long count = world.getBlockStatesIfLoaded(AABB.encapsulatingFullBlocks(at, at).deflate(0.5).inflate(6)).filter(state -> state.is(quiet)).count();
+        // Entity loading can play sounds before its own chunk is ready. Never
+        // request a chunk here, even when the surrounding region reports loaded.
+        int count = 0;
+        var manager = world.getChunkSource();
+        if (!world.getServer().isSameThread()) return volume;
+        int minY = Math.max(world.getMinBuildHeight(), at.getY() - 6);
+        int maxY = Math.min(world.getMaxBuildHeight() - 1, at.getY() + 6);
+        for (int cx = (at.getX() - 6) >> 4; cx <= (at.getX() + 6) >> 4; cx++) {
+            for (int cz = (at.getZ() - 6) >> 4; cz <= (at.getZ() + 6) >> 4; cz++) {
+                var chunk = manager.getChunkNow(cx, cz);
+                if (chunk == null) continue;
+                for (int sy = minY >> 4; sy <= maxY >> 4; sy++) {
+                    var section = chunk.getSection(chunk.getSectionIndexFromSectionY(sy));
+                    if (!section.maybeHas(state -> state.is(quiet))) continue;
+                    for (BlockPos pos : BlockPos.betweenClosed(
+                            Math.max(cx * 16, at.getX() - 6), Math.max(sy * 16, minY), Math.max(cz * 16, at.getZ() - 6),
+                            Math.min(cx * 16 + 15, at.getX() + 6), Math.min(sy * 16 + 15, maxY), Math.min(cz * 16 + 15, at.getZ() + 6))) {
+                        if (chunk.getBlockState(pos).is(quiet)) count++;
+                    }
+                }
+            }
+        }
         return count == 0 ? volume : volume * 0.04f / count;
     }
 

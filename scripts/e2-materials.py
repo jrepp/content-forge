@@ -271,18 +271,24 @@ def build(home, archives, originals=False):
                 write(assets/'models/block'/(name+'.json'),body)
             write(assets/'blockstates'/(name+'.json'),states)
             write(assets/'models/item'/(name+'.json'),dict(parent=model))
+        fields=runpy.run_path(str(repo/'scripts/e2-field-models.py'))
         if originals:
-            fields=runpy.run_path(str(repo/'scripts/e2-field-models.py'))
             fields['adapt'](home,palette,traits,assets,write,labels)
             adapters = runpy.run_path(str(repo/'scripts/e2-adapters.py'))
             write(stage/'ports.json', adapters['adapt'](home,palette,traits,assets,write))
+        # After the fields, which draw their own produce.
+        gaps=fields['goods'](home,home.parent/'jars' if originals else None,assets,write,labels)
+        if gaps:
+            print('Stored goods without original art: '+'; '.join(gaps), file=sys.stderr)
         (assets/'lang').mkdir()
         write(assets/'lang/en_us.json',labels)
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
         write(stage/'materials.json',dict(artwork='private-mixed' if imported else 'original-procedural',evidence='source-family',blocks=palette))
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
-        if any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
-            furnishing['orientations'](legacy.parent)
+        ae2 = any(entry.get('ae2') for entry in palette.values())
+        tanks = any(entry.get('openblocks') == 'tank' for entry in palette.values())
+        if ae2 or tanks or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
+            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)

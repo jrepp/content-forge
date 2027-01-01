@@ -41,6 +41,11 @@ export function checkMaterialPack(home,registry){
     const pack=join(home,'material-pack'),assets=join(pack,'assets/forge_unification');
     const audit=read(join(pack,'materials.json'));
     const adapters=read(new URL('./e2-adapters.json',import.meta.url));
+    const goods=join(home,'server/e2-lab/recovered-items.json');
+    for(const name of existsSync(goods)?Object.keys(read(goods)):[]){
+        if(!/^(produce|stored)_[a-z0-9_]+$/.test(name)||!Object.hasOwn(registry.items,'forge_unification:'+name)||
+            !existsSync(join(assets,'models/item',name+'.json')))throw Error('Missing stored item '+name);
+    }
     for(const id of ids){
         if(!/^forge_unification:recovered_[a-z0-9_]+$/.test(id)||!audit.blocks[id]||!Object.hasOwn(registry.items,id))
             throw Error('Missing recovered material '+id);
@@ -49,9 +54,10 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
+            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort'}[spec?.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 entry.port.kind!==spec.kind||entry.original?.archiveSha256!==spec.sha256||
-                entry.port.kind!==(entry.chisel?'indexed':'door')||(!entry.chisel&&!entry.door))
+                !marker||!entry[marker])
                 throw Error('Invalid source adapter for '+id);
         }
         if(entry.door==='alias'){
@@ -65,8 +71,8 @@ export function checkMaterialPack(home,registry){
             const block=registry.blocks[id];
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
-                ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+                ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -80,11 +86,21 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(entry.door){
+            if(entry.openblocks==='tank'){
+                const level=Number(parts[0]?.[1]);
+                if(parts.length!==1||selector!=='level='+level||!Number.isInteger(level)||level<0||level>16||
+                    result.model!==(level===0?model:model+'_xp_'+level))throw Error('Invalid OpenBlocks XP model for '+id);
+            }else if(entry.door){
                 const suffixes=entry.door==='sliding'?['','_upper','_left','_right','_upper_left','_upper_right']:
                     entry.door==='hatch'?['','_top','_vertical']:['','_upper'];
                 if(!suffixes.some(suffix=>result.model===model+suffix)||![0,90,180,270].includes(result.y??0))
                     throw Error('Invalid door model for '+id);
+            }else if(entry.ae2){
+                const wire=parts[0]?.[1],mask=Number(parts[1]?.[1]);
+                const suffix=wire==='glass'&&mask===0?'':'_'+wire+'_'+mask;
+                if(!['glass','covered','smart','dense_smart','dense_covered','blue_glass','blue_covered'].includes(wire)||
+                    selector!=='wire='+wire+',links='+mask||!Number.isInteger(mask)||mask<0||mask>63||
+                    result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
             }else if(entry.fixture||entry.crop){
                 const index=Number(parts[0]?.[1]),key=entry.crop?'age':entry.fixture==='cable'?'links':'panel';
                 const suffix=entry.crop?'_age_':'_part_';
@@ -105,7 +121,9 @@ export function checkMaterialPack(home,registry){
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
             if(entry.original){
-                if(!/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(entry.legacy??Object.keys(entry.placements)[0])||(!body.elements?.length&&!body.parent))
+                const legacySource=entry.legacy??Object.keys(entry.placements)[0];
+                const direct=/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(legacySource);
+                if((!entry.port&&!direct)||(!body.elements?.length&&!body.parent))
                     throw Error('Invalid original model for '+id);
                 for(const texture of Object.values(body.textures)){
                     if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
@@ -162,6 +180,7 @@ export function displayIdentity(entry){
         return {id:'architecturecraft:shape',name:title(entry.family)+' '+shape};
     }
     const path=id.split(':')[1];
+    if(entry.openblocks)return {id,name:entry.openblocks==='xp_shower'?'XP Shower':title(entry.openblocks)};
     if(entry.chisel)return {id,name:title(path.replace(/[12]$/,''))+' · '+title(entry.chisel.replaceAll('-',' '))};
     const label=path.replace(/^blockshingleslab$/,'shingle_slab').replace(/^blockshingle_(.*)$/,'$1_shingle')
         .replace(/^blocktimberframe_/,'timber_frame_').replace(/^block_/,'');

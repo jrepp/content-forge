@@ -725,6 +725,59 @@ assert counts['indexedChiselStacks']==2 and counts['simplifiedChiselStacks']==2
         {id:'chisel:cobblestone1',name:'Cobblestone · Mosaic'});
 });
 
+test('player migration keeps Cyclic switches, wear, stored goods and exact plain block variants',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import nbtlib as n, runpy
+from collections import Counter
+from copy import deepcopy
+d=runpy.run_path('scripts/e2-convert.py')
+target=d['legacy_id']('rustic:planks',1)
+counts=Counter()
+def stack(key,meta=0,qty=1):
+    return n.Compound(Slot=n.Byte(3),id=n.String(key),Count=n.Byte(qty),Damage=n.Short(meta))
+def migrate(item,registered={target}):
+    return d['player_stack'](item,counts,registered)
+
+wear={'tool_warp_spawn':16,'tool_warp_home':12,'charm_speed':97,'charm_fire':16,
+      'tool_auto_torch':173,'sleeping_mat':7,'sack_ender':0}
+for name,damage in wear.items():
+    item=stack('cyclicmagic:'+name,damage)
+    item['tag']=n.Compound(onoff=n.Int(0))
+    item['ForgeCaps']=n.Compound(test=n.ByteArray([1,2]))
+    item['ForgeData']=n.Compound(mark=n.Long(42))
+    original=deepcopy(item)
+    assert migrate(item)
+    assert item['Slot']==3 and item['Count']==1 and item['id']=='forge_utilities:'+name and item['Damage']==0
+    assert item['tag']['onoff']==0 and item['tag'].get('Damage',0)==damage
+    for key in ('ForgeCaps','ForgeData'):
+        assert key not in item and item['tag'][key]==original[key]
+assert counts['cyclicItemStacks']==7 and not d['stored_items'](counts)
+
+chisel=stack('chisel:chisel_diamond',341)
+chisel['tag']=n.Compound(chiseldata=n.Compound(mode=n.Int(3)))
+assert migrate(chisel) and chisel['tag']['chiseldata']['mode']==3 and chisel['tag']['Damage']==341
+cherry=stack('harvestcraft:cherryitem',0,8)
+assert migrate(cherry) and cherry['Count']==8 and cherry['id']=='forge_unification:produce_cherry'
+machine=Counter()
+d['stored_good'](stack('natura:materials',2),machine)
+assert set(d['stored_items'](counts.keys()|machine.keys()))=={'stored_chisel_diamond','produce_cherry','stored_natura_wheat_flour'}
+wood=stack('rustic:planks',1,15)
+assert migrate(wood) and wood['id']==target and wood['Damage']==0 and wood['Count']==15
+tagged=stack('rustic:planks',1)
+tagged['tag']=n.Compound(custom=n.Int(1))
+for item in [tagged,stack('rustic:planks',2),stack('cyclicmagic:sack_ender',1),
+             stack('cyclicmagic:charm_fire',17),stack('cyclicmagic:tool_warp_home',0,2),
+             stack('harvestcraft:cherryitem',1),stack('chisel:chisel_diamond',5057)]:
+    original=deepcopy(item)
+    assert not migrate(item) and item==original
+assert not migrate(stack('harvestcraft:cherryitem'),set())
+machine_id=d['legacy_id']('mekanism:machineblock',13)
+assert not migrate(stack('mekanism:machineblock',13),{machine_id})
+assert counts['quarantinedStacks']==9
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
 test('Cyclic machines keep their direction, settings and goods',()=>{
     const result=spawnSync(uvCommand,[...uvPython,'-c',`
 import runpy
@@ -753,6 +806,27 @@ assert [(int(s['Slot']),str(s['id']),int(s['Count']),int(s['Damage'])) for s in 
     (3,'forge_unification:produce_mango',64,0),(4,'minecraft:log',5,2)]
 assert counts['machineStacks']==2 and counts['quarantinedStacks']==1
 
+# Goods that no restored block brings along keep their identity and the data of their old mods.
+chisel=stack(0,'chisel:chisel_diamond',1,7)
+chisel['tag']=n.parse_nbt('{chiseldata:{mode:"single",target:{id:"chisel:marble",Count:1b,Damage:3s}}}')
+chisel['ForgeCaps']=n.parse_nbt('{"mod:holder":{Most:1L,Least:2L}}')
+pot=stack(1,'harvestcraft:potitem',1)
+pot['ForgeCaps']=n.parse_nbt('{"mod:holder":{}}')
+before=n.List[n.Compound]([chisel,pot,stack(2,'natura:materials',9,2),stack(3,'natura:materials',9,3),
+    stack(4,'harvestcraft:soymilkitem',5),stack(5,'harvestcraft:soymilkitem',6),stack(6,'chisel:chisel_iron',1)])
+kept=before.snbt()
+_,anvil,counts=convert('powered_diamond_anvil',0,Inventory=before)
+assert before.snbt()==kept
+assert [(int(s['Slot']),str(s['id']).removeprefix('forge_unification:'),int(s['Count'])) for s in anvil['Items']]==[
+    (0,'stored_chisel_diamond',1),(1,'produce_pot',1),(2,'stored_natura_wheat_flour',9),(4,'produce_soymilk',5),(5,'produce_soymilk',6)]
+tool,pan,flour,*_=anvil['Items']
+assert tool['tag']['chiseldata']==chisel['tag']['chiseldata'] and tool['tag']['ForgeCaps']==chisel['ForgeCaps'] and tool['tag']['Damage']==7
+assert pan['tag']=={'ForgeCaps':pot['ForgeCaps']} and 'tag' not in flour
+assert counts['machineStacks']==5 and counts['quarantinedStacks']==2 and counts['storedPayloads']==2
+assert d['stored_items'](counts+counts)=={'produce_pot':{'source':'harvestcraft:potitem@0'},
+    'produce_soymilk':{'source':'harvestcraft:soymilkitem@0'},'stored_natura_wheat_flour':{'source':'natura:materials@2'},
+    'stored_chisel_diamond':{'maxDamage':5056,'source':'chisel:chisel_diamond'}}
+
 facing,tank,counts=convert('fluid_storage_tank',0,tankwater=fluid('milk_holstein',33000))
 assert facing is None and tank['Medium']=='milk_holstein' and tank['Volume']==33000
 assert counts['machineMillibuckets:milk_holstein']==33000
@@ -774,6 +848,43 @@ assert convert('dice',2)[1] is None and convert('dice',2)[0]=='north'
 names=runpy.run_path('scripts/e2-save-demand.py')['tile_namespace']
 assert [names(k) for k in (b'minecraft:harveseter_te',b'minecraft:cyclicmagicfan_te',b'minecraft:chest',b'mekanism:crusher')]==[
     'cyclicmagic','cyclicmagic','minecraft','mekanism']
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
+test('stored goods take their original art and names, and report what is missing',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import io,json,pathlib,runpy,tempfile,zipfile
+from PIL import Image
+draw=runpy.run_path('scripts/e2-field-models.py')['goods']
+def write(path,value): path.write_text(json.dumps(value))
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp).resolve()
+    world,jars,assets=root/'home/server/e2-lab',root/'jars',root/'assets'
+    for folder in (world,jars,assets/'models/item',assets/'textures/block'): folder.mkdir(parents=True)
+    assert draw(root/'home',jars,assets,write,{})==[]
+    (world/'recovered-items.json').write_text(json.dumps({'produce_pot':{'source':'harvestcraft:potitem@0'},
+        'produce_mango':{'source':'harvestcraft:mangoitem@0'},'produce_juicer':{'source':'harvestcraft:juiceritem@0'},
+        'stored_natura_wheat_flour':{'source':'natura:materials@2'},
+        'stored_chisel_diamond':{'maxDamage':5056,'source':'chisel:chisel_diamond'}}))
+    write(assets/'models/item/produce_mango.json',{'drawn':'by its field'})
+    png=io.BytesIO()
+    Image.new('RGBA',(16,16),'#456789').save(png,'PNG')
+    for name,ns,image,lang in (('Harvest-zg.jar','harvestcraft','potitem','item.potitem.name=Cooking Pot'),
+                               ('Chisel-MC1.12.2-1.0.2.45.jar','chisel','chisel_diamond','item.chisel.chisel_diamond.name=Fine Chisel')):
+        with zipfile.ZipFile(jars/name,'w') as jar:
+            jar.writestr(f'assets/{ns}/textures/items/{image}.png',png.getvalue())
+            jar.writestr(f'assets/{ns}/lang/en_us.lang',lang)
+    labels={}
+    gaps=draw(root/'home',jars,assets,write,labels)
+    assert [gap.split(':')[0] for gap in gaps]==['produce_juicer'],gaps
+    model=lambda name: json.loads((assets/f'models/item/{name}.json').read_text())
+    texture=model('produce_pot')['textures']['layer0']
+    assert (assets/'textures/block'/(texture.split('/')[1]+'.png')).read_bytes()==png.getvalue()
+    assert model('stored_natura_wheat_flour')['textures']['layer0'].startswith('forge_unification:block/source_')
+    assert model('stored_chisel_diamond')['parent'].endswith('handheld') and model('produce_mango')=={'drawn':'by its field'}
+    assert labels['item.forge_unification.produce_pot']=='Cooking Pot' and labels['item.forge_unification.stored_chisel_diamond']=='Fine Chisel'
+    assert labels['item.forge_unification.stored_natura_wheat_flour']=='Wheat Flour' and labels['item.forge_unification.produce_juicer']=='Juicer'
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });

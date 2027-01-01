@@ -101,6 +101,12 @@ public final class ForgeMachineryMod implements ModInitializer {
                         block = new ProcessingBlock("flux_cell".equals(b.id));
                     } else if ("liquid_tank".equals(b.id) || "gas_tank".equals(b.id)) {
                         block = new TankBlock("gas_tank".equals(b.id));
+                    } else if ("copper_flux_cable".equals(b.id)) {
+                        block = new ConduitBlock(settings, ConduitBlock.Medium.POWER);
+                    } else if ("mechanical_pipe".equals(b.id)) {
+                        block = new ConduitBlock(settings, ConduitBlock.Medium.LIQUID);
+                    } else if ("pressurized_tube".equals(b.id)) {
+                        block = new ConduitBlock(settings, ConduitBlock.Medium.GAS);
                     } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {

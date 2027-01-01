@@ -2,6 +2,7 @@
   "parent": "minecraft:block/template_fire_floor",
   "textures": {
     "particle": "forge_utilities:block/cyclic_fire_fire_dark_layer_0",
-    "fire": "forge_utilities:block/cyclic_fire_fire_dark_layer_0"
+    "fire": "forge_utilities:block/cyclic_fire_fire_dark_layer_0",
+    "texture": "forge_utilities:block/cyclic_fire_fire_dark_layer_0"
   }
 }

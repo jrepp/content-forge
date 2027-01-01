@@ -39,7 +39,6 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.Half;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.SlabType;
-import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.LootParams;
@@ -115,23 +114,6 @@ final class RecoveredMaterials {
             return state.setValue(LINKS, connect ? mask | bit : mask & ~bit);
         }
 
-        // Flattened saves have no connection properties. Revisit adjacent edges when
-        // another chunk arrives without requesting missing chunks from the generator.
-        static void reconnect(ServerLevel world, BlockPos pos) {
-            var manager = world.getChunkSource();
-            LevelChunk current = manager.getChunk(pos.getX() >> 4, pos.getZ() >> 4, false);
-            if (current == null) return;
-            var state = current.getBlockState(pos);
-            if (!(state.getBlock() instanceof Screen || state.getBlock() instanceof Cable)) return;
-            var result = state;
-            for (var side : Direction.values()) {
-                var other = pos.relative(side);
-                var adjacent = manager.getChunk(other.getX() >> 4, other.getZ() >> 4, false);
-                if (adjacent != null)
-                    result = result.updateShape(side, adjacent.getBlockState(other), world, pos, other);
-            }
-            if (result != state) world.setBlock(pos, result, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        }
     }
 
     static class Passable extends Block {
@@ -162,7 +144,7 @@ final class RecoveredMaterials {
         }
     }
 
-    static final class Cable extends Block {
+    static class Cable extends Block {
         static final IntegerProperty LINKS = IntegerProperty.create("links", 0, 63);
         Cable(BlockBehaviour.Properties settings) { super(settings.noOcclusion().noCollission()); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(LINKS); }
@@ -173,7 +155,10 @@ final class RecoveredMaterials {
                 LevelAccessor world, BlockPos pos, BlockPos other) {
             int mask = state.getValue(LINKS), bit = 1 << side.get3DDataValue();
             boolean connected = neighbor.getBlock() instanceof Cable || neighbor.getBlock() instanceof NetworkNode
-                || BuiltInRegistries.BLOCK.getKey(neighbor.getBlock()).getNamespace().equals("forge_logistics");
+                || switch (BuiltInRegistries.BLOCK.getKey(neighbor.getBlock()).toString()) {
+                    case "forge_logistics:me_drive", "forge_logistics:me_controller", "forge_logistics:crafting_terminal" -> true;
+                    default -> false;
+                };
             return state.setValue(LINKS, connected ? mask | bit : mask & ~bit);
         }
     }
@@ -272,18 +257,21 @@ final class RecoveredMaterials {
         String geometry = spec.get("shape").getAsString();
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
+            case "elevator" -> new RecoveredOpenBlocks.Elevator(settings, spec);
+            case "open_tank" -> new RecoveredOpenBlocks.Tank(settings);
             case "door", "hatch" -> RecoveredDoors.create(spec);
             case "glow_panel" -> new GlowPanel(settings);
             case "garden" -> new Garden(settings);
             case "crop" -> new Harvest(settings, spec);
             case "carpet" -> new Carpet(settings);
             case "cable" -> new Cable(settings);
+            case "ae2_cable" -> new Ae2Cable(settings);
             case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);
-            case "water", "liquid", "plant" -> new Passable(settings);
+            case "water", "liquid", "plant", "crystal", "fixture_light" -> new Passable(settings);
             case "glass", "canopy", "joinery" -> new Block(settings.noOcclusion());
             default -> new Block(settings);
         };
@@ -297,6 +285,7 @@ final class RecoveredMaterials {
             var traits = Files.exists(traitsFile)
                 ? JsonParser.parseString(Files.readString(traitsFile)).getAsJsonObject() : new JsonObject();
             var ids = new HashSet<ResourceLocation>();
+            boolean elevators = false;
             var aliases = new ArrayList<RecoveredDoors.Alias>();
             for (var value : JsonParser.parseReader(reader).getAsJsonArray()) {
                 String name = value.getAsString();
@@ -306,8 +295,11 @@ final class RecoveredMaterials {
                 Block block = surface(name, traits);
                 Registry.register(BuiltInRegistries.BLOCK, id, block);
                 Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
+                if (block instanceof RecoveredOpenBlocks.Tank tank) tank.register();
+                if (block instanceof RecoveredOpenBlocks.Elevator) elevators = true;
                 if (block instanceof RecoveredDoors.Alias alias) aliases.add(alias);
             }
+            if (elevators) RecoveredOpenBlocks.registerElevators();
             // Resolve after every recovered ID has been registered. Aliases may only
             // point directly to native blocks in the same door family and geometry.
             for (var alias : aliases) {

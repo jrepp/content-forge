@@ -126,12 +126,32 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world):
-    # Keep only visual state. Inventory, written text and ownership stay in the archive.
+def orientations(world, *, ae2=False, tanks=False):
+    # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
+    from pathlib import Path
+    import runpy
+    if ae2:
+        wire = runpy.run_path(str(Path(__file__).with_name('e2-ae2.py')))['wire']
+    if tanks:
+        saved_volume = runpy.run_path(str(Path(__file__).with_name('e2-openblocks.py')))['saved_volume']
     by_chunk=defaultdict(list)
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if ae2 and tag.get('id') == 'appliedenergistics2:blockcablebus':
+                x,y,z = (int(tag[k]) for k in 'xyz')
+                if not 0 <= y <= 255:
+                    raise ValueError('Invalid cable position')
+                folder = file.parent.parent/'furnishings'
+                by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,wire(tag),'ae2_cable'])
+                continue
+            if tanks and str(tag.get('id')) == 'openblocks:tank':
+                x,y,z=(int(tag[k]) for k in 'xyz')
+                volume=saved_volume(tag)
+                if volume is not None and 0 <= y <= 255:
+                    folder=file.parent.parent/'furnishings'
+                    by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,volume,'open_tank'])
+                continue
             if str(tag.get('id'))=='mekanism:glow_panel':
                 x,y,z=(int(tag[k]) for k in 'xyz')
                 side,color=int(tag['side']),int(tag['colour'])

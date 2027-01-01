@@ -271,7 +271,7 @@ function generateBlockModelsAndStates() {
         writeJson(`models/item/${name}.json`, {parent: `${NS}:block/${name}`});
     }
 
-    // 8. copper_flux_cable (3D 6..10 core, north/east/south/west arms, multipart blockstate, 3D item model)
+    // 8. copper_flux_cable (3D 6..10 core, six arms, multipart blockstate, 3D item model)
     const cableTex = `${NS}:block/copper_flux_cable`;
     writeJson('models/block/copper_flux_cable_core.json', {
         textures: {particle: cableTex, cable: cableTex},
@@ -333,15 +333,7 @@ function generateBlockModelsAndStates() {
             }
         ]
     });
-    writeJson('blockstates/copper_flux_cable.json', {
-        multipart: [
-            {apply: {model: `${NS}:block/copper_flux_cable_core`}},
-            {when: {north: 'true'}, apply: {model: `${NS}:block/copper_flux_cable_arm`}},
-            {when: {east: 'true'}, apply: {model: `${NS}:block/copper_flux_cable_arm`, y: 90}},
-            {when: {south: 'true'}, apply: {model: `${NS}:block/copper_flux_cable_arm`, y: 180}},
-            {when: {west: 'true'}, apply: {model: `${NS}:block/copper_flux_cable_arm`, y: 270}}
-        ]
-    });
+    conduitStates('copper_flux_cable');
     writeJson('models/item/copper_flux_cable.json', {parent: `${NS}:block/copper_flux_cable`});
 }
 
@@ -498,6 +490,40 @@ function generateItems() {
     }
 }
 
+// A north-facing arm is rotated to each of the six physical ports.
+function conduitStates(name) {
+    const root=NS+':block/'+name;
+    const rotations={north:{},east:{y:90},south:{y:180},west:{y:270},up:{x:270},down:{x:90}};
+    writeJson('blockstates/'+name+'.json',{multipart:[
+        {apply:{model:root+'_core'}},
+        ...Object.entries(rotations).map(([side,rotation])=>({
+            when:{[side]:'true'},apply:{model:root+'_arm',...rotation}
+        }))
+    ]});
+}
+
+function fluidLine(name) {
+    const root=NS+':block/'+name;
+    const textures={particle:root,line:root};
+    const face=uv=>({uv,texture:'#line'});
+    const hub=face([4,4,12,12]);
+    const core={from:[4,4,4],to:[12,12,12],faces:{
+        north:hub,south:hub,east:hub,west:hub,up:hub,down:hub
+    }};
+    const side=face([0,5,4,11]),top=face([5,0,11,4]);
+    const arm={from:[5,5,0],to:[11,11,4],faces:{east:side,west:side,up:top,down:top}};
+    writeJson('models/block/'+name+'_core.json',{textures,elements:[core]});
+    writeJson('models/block/'+name+'_arm.json',{textures,elements:[arm]});
+    // Show the complete segment in the hand and inventory. Keep the exposed ends capped.
+    const end=face([5,5,11,11]);
+    writeJson('models/block/'+name+'.json',{textures,display:DISPLAY,elements:[
+        core,{...arm,faces:{...arm.faces,north:end}},
+        {from:[5,5,12],to:[11,11,16],faces:{...arm.faces,south:end}}
+    ]});
+    writeJson('models/item/'+name+'.json',{parent:root});
+    conduitStates(name);
+}
+
 function generateFluidBlocks() {
     for (const [name,gas,tank] of [
         ['hydrogen_generator',true,false], ['liquid_tank',false,true], ['gas_tank',true,true],
@@ -562,6 +588,10 @@ function generateFluidBlocks() {
         }
         for(const x of [2,13])for(const y of [2,13])c.put(x,y,STEEL_LIGHT);
         writePng('textures/block/'+name+'.png',c);
+        if(!tank && name!=='hydrogen_generator'){
+            fluidLine(name);
+            continue;
+        }
         const model=NS+':block/'+name;
         writeJson('models/block/'+name+'.json',{
             textures:{particle:model,side:model,top:tank?NS+':block/steel_top':model},
