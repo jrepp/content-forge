@@ -48,14 +48,16 @@ repository of its own, keeps its files and behavior, and takes the look and the 
 | Better Questing | In use, from the MIT source |
 | JourneyMap | Map, minimap and waypoints work. Only from `TeamJM/journeymap-legacy`, which is LGPL 2.1. Its released JARs are all rights reserved. |
 
-Check the license of the source before the first line of a port. These were the license files of the repositories on 1 January 2027.
-Art often has its own terms, so check those as well:
+Check the license of the source before the first line of a port. The [source records](#authors-sources-and-licenses) have it for the
+commit that matches the pack and for today, as these differ. For example:
 
-- **Open:** JEI, Mekanism, Tinkers' Construct, Actually Additions, Industrial Foregoing, RFTools, NuclearCraft, Cyclic (MIT); Ender IO (Unlicense);
-  Applied Energistics 2, Forestry (LGPL 3); Blood Magic (CC BY 4.0).
-- **Own terms, read them first:** Botania, Immersive Engineering, Astral Sorcery.
-- **Not without permission:** Draconic Evolution and Cooking for Blockheads are all rights reserved. Thermal Foundation, Thermal Expansion and
-  Pam's HarvestCraft have no license that GitHub recognizes, so look further before using them.
+- **Open:** JEI, Mekanism, Tinkers' Construct, Industrial Foregoing, RFTools, NuclearCraft, Cyclic, Cooking for Blockheads (MIT); Ender IO
+  (Unlicense); Applied Energistics 2, Forestry (LGPL 3); Blood Magic (CC BY 4.0).
+- **Open only now:** Actually Additions is MIT today and was all rights reserved then. Cooking for Blockheads went the other way: the
+  1.12 commit is MIT, and today's license is its own.
+- **Own terms, read them first:** Botania, Immersive Engineering.
+- **Not without permission:** Draconic Evolution, Astral Sorcery, Thermal Foundation and Thermal Expansion are all rights reserved. Pam's
+  HarvestCraft has no license that we found.
 
 ## Before handing off a port
 
@@ -229,6 +231,25 @@ propose a destination. In-progress rows describe work assigned to a port.
 Integrated refers to a stack integration. None of these labels grants in-game
 acceptance or release approval. A new source without a route remains unmapped.
 Check `coverage.mapped` against `coverage.indexed` after each refresh.
+
+### Authors, sources and licenses
+
+`scripts/workspace/e2-upstreams.json` records where each mod comes from. A mod can have several authors, contacts and sources:
+
+- `contacts`: the project page, issue tracker, wiki and Discord.
+- `sources`: each has a `relation`: `original`, `other-version`, `api` (only the interface is public), `parent` (what it was forked
+  from), `copy` (somebody else's) or `ours`. `gone` marks a repository that is no longer online.
+- One source has a `branch` and `commit`. It is the last commit before the JAR of the pack was released. `evidence` says how it was
+  matched: by the mod's own files, by what its author declared, or only by who owns the repository.
+- `license` is the one at that commit and `licenseNow` the current one where it differs. `null` means that none was found, which
+  is no permission. `LicenseRef-` marks terms without an SPDX name, so read the file in `licenseFrom`.
+
+```sh
+./forge query references --license MIT
+./forge query references --license none
+```
+
+Read the license again at the commit you take code from. Art often has its own terms.
 
 Rebuild the local index from staged JARs with `node scripts/enigmatica.mjs index`.
 For a private converted world with a matching demand report, optionally run

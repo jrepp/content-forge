@@ -76,6 +76,7 @@ if(cmd==='mods'){
         system:flags.system||'',
         role:flags.role||'',
         status:flags.status||'',
+        license:flags.license||'',
         sort:flags.sort||'dependents',
         limit:Number(flags.limit)||idx.mods.length,
         offset:Number(flags.offset)||0
@@ -86,12 +87,13 @@ if(cmd==='mods'){
             const text=String(value??'');
             return '"'+(/^[=+@\-\t\r]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';
         };
-        console.log('id,name,version,role,slot,target,status,priority,blocks,block_entities,player_stacks,panel_variants,preview_variants,quest_item_gaps,reason,next_check,audited_at');
+        console.log('id,name,version,role,slot,target,status,priority,blocks,block_entities,player_stacks,panel_variants,preview_variants,quest_item_gaps,reason,next_check,audited_at,authors,license,source,source_commit');
         for(const m of res.mods){
             const a=m.port.audit;
             console.log([m.id,m.name,m.version,m.archRole,m.replacement.slot,m.port.target,m.replacement.status,
                 a?.priority,a?.cells,a?.tiles,a?.stacks,a?.panels,a?.previews,a?.questGaps,
-                m.port.reasons.join(' · '),m.port.next,a?.generatedAt].map(quote).join(','));
+                m.port.reasons.join(' · '),m.port.next,a?.generatedAt,
+                m.authors.join(' · '),m.license,m.source?.url,m.source?.commit].map(quote).join(','));
         }
         process.exit(0);
     }

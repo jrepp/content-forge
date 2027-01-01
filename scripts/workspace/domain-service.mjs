@@ -539,6 +539,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
             version: mod.version,
             jarFile: mod.jarFile || mod.jarName,
             archRole: mod.archRole,
+            upstream: mod.upstream,
             port: mod.port,
             parityStatus: mod.replacement?.status || 'unmapped',
             objects: mod.objects ? {

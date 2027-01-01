@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
@@ -155,6 +155,29 @@ test('extractZipEntry, queryEnigmaticaMods, getEnigmaticaModDetail, and /api/eni
     assert.deepEqual(Buffer.from(await apiAsset.arrayBuffer()),pngBytes);
 });
 
+const readJson=name=>JSON.parse(readFileSync(new URL('../scripts/workspace/'+name,import.meta.url),'utf8'));
+
+test('E2 upstream records are complete and hold no private contacts',()=>{
+    const upstreams=readJson('e2-upstreams.json');
+    const relations=['original','other-version','api','parent','copy','ours'];
+    assert.equal(Object.keys(upstreams).length,239);
+    for(const [id,mod] of Object.entries(upstreams)){
+        assert.ok(mod.name&&mod.authors.length&&mod.authors.every(a=>a.name),id);
+        for(const {url} of [...mod.contacts,...mod.sources,...mod.authors.filter(a=>a.url)])assert.match(url,/^https?:\/\/[^\s@]+$/,id);
+        for(const {kind} of mod.contacts)assert.ok(['project','issues','wiki','discord'].includes(kind),id);
+        assert.equal(new Set(mod.sources.map(s=>s.url.toLowerCase())).size,mod.sources.length,id);
+        const pinned=mod.sources.filter(s=>s.commit);
+        assert.ok(pinned.length<2,id);
+        for(const s of mod.sources)assert.ok(relations.includes(s.relation),id);
+        for(const s of pinned){
+            assert.match(s.commit,/^[0-9a-f]{40}$/,id);
+            assert.match(s.date,/^\d{4}-\d\d-\d\d$/,id);
+            assert.ok(s.branch&&s.evidence&&!s.gone,id);
+            assert.ok(s.license===null||/^[A-Za-z0-9.-]+$/.test(s.license)&&s.licenseFrom,id);
+        }
+    }
+});
+
 test('E2 routes cover all pages, resolve colliding source IDs and join audits by artifact digest',t=>{
     const root=mkdtempSync(join(tmpdir(),'e2-map-'));
     t.after(()=>rmSync(root,{recursive:true,force:true}));
@@ -179,6 +202,12 @@ test('E2 routes cover all pages, resolve colliding source IDs and join audits by
     assert.equal(getEnigmaticaModDetail(config,'journeymap').port.target,'Minosoft');
     assert.equal(queryEnigmaticaMods(config,{pack:'forge_logistics'}).mods.length,2);
     assert.equal(queryEnigmaticaMods(config,{slot:'logistics_storage_networks',limit:1}).query.total,2);
+    const ae2=getEnigmaticaModDetail(config,'appliedenergistics2');
+    assert.ok(ae2.upstream.authors.length>1);
+    assert.equal(all.mods.find(m=>m.id==='appliedenergistics2').license,'LGPL-3.0');
+    assert.equal(getEnigmaticaModDetail(config,'unknown0').upstream,null);
+    assert.equal(queryEnigmaticaMods(config,{license:'LGPL-3.0'}).mods.length,1);
+    assert.equal(queryEnigmaticaMods(config,{q:ae2.upstream.sources[0].url}).mods[0].id,'appliedenergistics2');
     const report={schema:1,generatedAt:'2027-01-01',evidence:{
         appliedenergistics2:{priority:'P0',questGaps:8,check:'Verify channels'},
         stale:{priority:'P0',panels:3}

@@ -23,6 +23,11 @@ export function enigmaticaWorkDir(config){
 }
 
 const routesFile=fileURLToPath(new URL('./e2-routes.json',import.meta.url));
+const upstreamsFile=fileURLToPath(new URL('./e2-upstreams.json',import.meta.url));
+
+// The source that matches the JAR of the pack, which is the only one with a commit.
+const pinnedSource=mod=>mod.upstream?.sources.find(s=>s.commit)??null;
+const licenseOf=mod=>pinnedSource(mod)?.license??'none';
 
 // A target is a work assignment. Neither the source inventory nor a staged
 // model is evidence that the runtime implements the original behavior.
@@ -82,13 +87,14 @@ export function loadEnigmaticaIndex(config){
     if(!existsSync(file))return null;
     const summary=join(config.repoRoot,'.forge-workspace','e2-port-summary.json');
     const results=join(config.repoRoot,'.forge-workspace','e2-p0-results.json');
-    const stamp=[file,summary,routesFile,results].map(path=>{
+    const stamp=[file,summary,routesFile,upstreamsFile,results].map(path=>{
         const st=statSync(path,{throwIfNoEntry:false});
         return [path,st?.mtimeMs,st?.size].join(':');
     }).join('|');
     if(cachedIndex&&cachedStamp===stamp)return cachedIndex;
     const index=JSON.parse(readFileSync(file,'utf8'));
     const routes=JSON.parse(readFileSync(routesFile,'utf8'));
+    const upstreams=JSON.parse(readFileSync(upstreamsFile,'utf8'));
     const report=existsSync(summary)?JSON.parse(readFileSync(summary,'utf8')):null;
     const lab=existsSync(results)?JSON.parse(readFileSync(results,'utf8')):null;
     const available=new Set(discoverContentPacks(config).map(p=>p.id));
@@ -96,6 +102,7 @@ export function loadEnigmaticaIndex(config){
     for(const mod of index.mods){
         if(mod.id==='examplemod'&&['career-bees','grass-burner'].includes(mod.slug))mod.id=mod.slug.replace('-','');
         mod.replacement=Object.hasOwn(routes,mod.id)?routes[mod.id]:mod.replacement??{slot:null,packages:[],status:'unmapped'};
+        mod.upstream=Object.hasOwn(upstreams,mod.id)?upstreams[mod.id]:null;
         const status=mod.replacement.status;
         index.parityCounts[status]=(index.parityCounts[status]||0)+1;
         mod.port=portRecord(mod,available,report?.schema===1?report:null);
@@ -130,7 +137,9 @@ function projectModRow(m){
         name:m.name,
         slug:m.slug,
         version:m.version,
-        authors:m.authors||[],
+        authors:m.upstream?.authors.map(a=>a.name)??m.authors??[],
+        license:licenseOf(m),
+        source:pinnedSource(m),
         categories:m.categories||[],
         origin:m.origin,
         jarFile:m.jarFile,
@@ -177,6 +186,7 @@ export function queryEnigmaticaMods(config,filters={}){
     const system=String(filters.system||'').trim();
     const role=String(filters.role||'').trim();
     const status=String(filters.status||'').trim();
+    const license=String(filters.license||'').trim();
     const sort=String(filters.sort||'dependents').trim();
     const limit=Math.min(300,Math.max(1,Number(filters.limit)||idx.mods.length));
     const offset=Math.max(0,Number(filters.offset)||0);
@@ -184,6 +194,7 @@ export function queryEnigmaticaMods(config,filters={}){
     let list=idx.mods.filter(m=>{
         if(pack&&!m.replacement.packages.includes(pack))return false;
         if(slot&&m.replacement.slot!==slot)return false;
+        if(license&&licenseOf(m)!==license)return false;
         if(priority&&m.port.audit?.priority!==priority)return false;
         if(m.error)return !system&&!role&&!status&&(!q||m.jarFile.toLowerCase().includes(q));
         if(system&&!(m.supportSystems||[]).includes(system))return false;
@@ -194,7 +205,8 @@ export function queryEnigmaticaMods(config,filters={}){
                 m.id,m.name,m.slug,m.jarFile,m.description||'',m.port.target,m.replacement.slot,...m.replacement.packages,
                 ...(m.modIds||[]),...(m.namespaces||[]),...(m.categories||[]),
                 ...(m.supportSystems||[]),
-                ...((m.packIntegration?.questChapters)||[])
+                ...((m.packIntegration?.questChapters)||[]),
+                ...(m.upstream?[...m.upstream.authors.map(a=>a.name),...m.upstream.sources.map(s=>s.url)]:m.authors||[])
             ].join(' ').toLowerCase();
             if(!hay.includes(q))return false;
         }
@@ -238,12 +250,13 @@ export function queryEnigmaticaMods(config,filters={}){
             cofhOres:idx.overrides.cofhOres,
             packResources:idx.overrides.packResources
         },
+        licenses:[...new Set(idx.mods.map(licenseOf))].sort(),
         targets:[...new Set(idx.mods.flatMap(m=>m.replacement.packages))].sort(),
         coverage:{indexed:idx.mods.length,mapped:idx.mods.filter(m=>m.replacement.slot).length,
-            audited:idx.mods.filter(m=>m.port.audit).length,matched:list.length,
+            audited:idx.mods.filter(m=>m.port.audit).length,sourced:idx.mods.filter(pinnedSource).length,matched:list.length,
             byStatus:Object.fromEntries([...new Set(list.map(m=>m.replacement.status))].map(key=>
                 [key,list.filter(m=>m.replacement.status===key).length]))},
-        query:{q,pack,slot,priority,system,role,status,sort,limit,offset,total:list.length},
+        query:{q,pack,slot,license,priority,system,role,status,sort,limit,offset,total:list.length},
         mods:list.slice(offset,offset+limit).map(projectModRow)
     };
 }
