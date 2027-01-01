@@ -1,0 +1,220 @@
+"""Import the MIT licensed Cyclic 1.12 art and stage the data of its ported machines.
+
+Usage: python3 packs/forge-utilities/tools/cyclic.py CYCLIC_CHECKOUT
+The checkout is branch trunk/1.12 of https://github.com/Lothrazar/Cyclic.
+"""
+
+import json
+import re
+import shutil
+import sys
+from pathlib import Path
+
+NS = "forge_utilities"
+RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
+ASSETS, DATA = RES / "assets" / NS, RES / "data" / NS
+
+NAMES = {
+    "fan": "Fan", "harvester": "Harvester", "auto_crafter": "Auto Crafter",
+    "fluid_storage_tank": "Fluid Storage Tank", "trash_void": "Trash Void",
+    "ender_bookshelf": "Ender Bookshelf", "ender_library": "Ender Library",
+    "powered_diamond_anvil": "Powered Diamond Anvil", "melter": "Melter",
+    "imbue_station": "Imbue Station", "hydrator": "Hydrator", "stone_workbench": "Stone Workbench",
+    "block_placer": "Block Placer", "dice": "Dice",
+}
+# Names of vanilla textures that changed when 1.13 flattened them.
+RENAMED = {
+    "sandstone_normal": "sandstone", "anvil_base": "anvil", "planks_oak": "oak_planks",
+    "stonebrick": "stone_bricks", "stone_slab_top": "smooth_stone",
+    "stone_slab_side": "smooth_stone_slab_side", "cauldron_inner": "cauldron_inner",
+}
+# What a tank holds, as a flat vanilla texture. "other" stands for every medium not listed in Vat.
+CONTENTS = {
+    "water": "blue_concrete", "lava": "magma", "milk": "white_concrete", "fuel": "orange_concrete",
+    "oil": "black_concrete", "biomass": "green_concrete", "meat": "pink_concrete", "other": "purple_concrete",
+}
+BLOCK_DISPLAY = "minecraft:block/block"
+
+
+def write(path: Path, value: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, indent=2) + "\n")
+
+
+class Art:
+    def __init__(self, checkout: Path):
+        self.root = checkout / "src/main/resources/assets/cyclicmagic"
+
+    def texture(self, ref: str) -> str:
+        if ref.startswith("#"):
+            return ref
+        domain, _, path = ref.rpartition(":")
+        if domain == "cyclicmagic":
+            name = "cyclic_" + path.removeprefix("blocks/").replace("/", "_")
+            source = self.root / "textures" / (path + ".png")
+            target = ASSETS / "textures/block" / (name + ".png")
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            meta = Path(str(source) + ".mcmeta")
+            if meta.exists():
+                shutil.copyfile(meta, str(target) + ".mcmeta")
+            return f"{NS}:block/{name}"
+        name = path.removeprefix("blocks/")
+        return "minecraft:block/" + RENAMED.get(name, name)
+
+    def load(self, ref: str) -> dict:
+        """Resolve parents inside the old mod, stopping at the vanilla ones."""
+        path = ref.split(":")[-1]
+        model = json.loads((self.root / "models" / (path + ".json")).read_text())
+        parent = model.get("parent", "")
+        if not parent.startswith("cyclicmagic:"):
+            return model
+        base = self.load(parent)
+        return {**base, **{k: v for k, v in model.items() if k != "parent"},
+                "textures": {**base.get("textures", {}), **model.get("textures", {})}}
+
+    def model(self, name: str, target: str) -> str:
+        raw = self.load("block/" + name)
+        elements = raw.get("elements")
+        body = {"parent": BLOCK_DISPLAY if elements else "minecraft:" + raw["parent"]}
+        body["textures"] = {k: self.texture(v) for k, v in raw["textures"].items()}
+        if elements:
+            for part in elements:
+                part.pop("name", None)
+                part.pop("__comment", None)
+                part["faces"] = {k: v for k, v in part["faces"].items() if v["texture"] != "#-1"}
+                for face in part["faces"].values():
+                    face.pop("tintindex", None)
+            body["elements"] = [p for p in elements if p["faces"]]
+        write(ASSETS / "models/block" / (target + ".json"), body)
+        return f"{NS}:block/{target}"
+
+
+def turned(model: str, turn: int = 0, **more) -> dict:
+    return {"model": model, **({"y": turn} if turn else {}), **more}
+
+
+def stage_assets(art: Art) -> None:
+    states = {}
+    # In these states "facing" is the direction a machine works in or is read from. Cyclic stored the opposite.
+    work = {"north": 0, "east": 90, "south": 180, "west": 270}
+
+    fans = {}
+    for lit, suffix in (("false", ""), ("true", "_on")):
+        level, up = art.model("fan" + suffix, "fan" + suffix), art.model("fan_up" + suffix, "fan_up" + suffix)
+        fans.update({f"facing={d},lit={lit}": turned(level, y) for d, y in work.items()})
+        fans[f"facing=up,lit={lit}"] = turned(up)
+        fans[f"facing=down,lit={lit}"] = turned(up, x=180)
+    states["fan"] = {"variants": fans}
+
+    harvester = art.model("harvester_block_south", "harvester")
+    states["harvester"] = {"variants": {f"facing={d}": turned(harvester, y) for d, y in work.items()}}
+
+    placer = art.model("placer_block_south", "block_placer")
+    placers = {f"facing={d}": turned(placer, y) for d, y in work.items()}
+    placers["facing=up"] = turned(art.model("placer_block_up", "block_placer_up"))
+    placers["facing=down"] = turned(art.model("placer_block_down", "block_placer_down"))
+    states["block_placer"] = {"variants": placers}
+
+    shelf = art.model("ender_library", "ender_bookshelf")
+    # The model shows its panel to the south.
+    front = {"south": 0, "west": 90, "north": 180, "east": 270}
+    states["ender_bookshelf"] = {"variants": {f"facing={d}": turned(shelf, y, uvlock=True) if y else turned(shelf)
+                                              for d, y in front.items()}}
+    anvil = art.model("block_anvil", "powered_diamond_anvil")
+    states["powered_diamond_anvil"] = {"variants": {f"facing={d}": turned(anvil, y) for d, y in work.items()}}
+
+    faces = {"north": "one", "south": "two", "up": "three", "down": "four", "west": "five", "east": "six"}
+    states["dice"] = {"variants": {f"facing={d}": turned(art.model("dice_" + n, "dice" if n == "one" else "dice_" + n))
+                                   for d, n in faces.items()}}
+
+    for source, target in (("auto_crafter", "auto_crafter"), ("trash", "trash_void"), ("melter", "melter"),
+                           ("block_library_ctrl", "ender_library"), ("imbuer", "imbue_station"),
+                           ("block_hydrator", "hydrator"), ("block_workbench", "stone_workbench")):
+        states[target] = {"variants": {"": turned(art.model(source, target))}}
+
+    # Fluids were drawn by a special renderer. Here each fill level is an ordinary model inside the glass.
+    shells = [(source, art.model(source, target), above, below) for source, target, above, below in (
+        ("fluid_tank", "fluid_storage_tank", "false", "false"),
+        ("fluid_tank_above", "fluid_storage_tank_above", "true", "false"),
+        ("fluid_tank_below", "fluid_storage_tank_below", "false", "true"),
+        ("fluid_tank_middle", "fluid_storage_tank_middle", "true", "true"))]
+    parts = [{"when": {"above": a, "below": b}, "apply": {"model": m}} for _, m, a, b in shells]
+    for medium, texture in CONTENTS.items():
+        for level in range(1, 5):
+            name = f"tank_{medium}_{level}"
+            top = 4 * level - (0.05 if level == 4 else 0)
+            write(ASSETS / "models/block" / (name + ".json"), {
+                "parent": BLOCK_DISPLAY,
+                "textures": {"all": "minecraft:block/" + texture, "particle": "minecraft:block/" + texture},
+                "elements": [{"from": [0.05, 0.05, 0.05], "to": [15.95, top, 15.95], "faces": {
+                    side: {"uv": [0, 0, 16, 16] if side in ("up", "down") else [0, 16 - 4 * level, 16, 16],
+                           "texture": "#all"} for side in ("north", "east", "south", "west", "up", "down")}}],
+            })
+            parts.append({"when": {"contents": medium, "level": str(level)}, "apply": {"model": f"{NS}:block/{name}"}})
+    states["fluid_storage_tank"] = {"multipart": parts}
+
+    if set(states) != set(NAMES):
+        raise ValueError("Every machine needs a block state")
+    for name, state in states.items():
+        write(ASSETS / "blockstates" / (name + ".json"), state)
+        write(ASSETS / "models/item" / (name + ".json"), {"parent": f"{NS}:block/{name}"})
+
+    lang = ASSETS / "lang/en_us.json"
+    text = json.loads(lang.read_text())
+    text.update({f"block.{NS}.{k}": v for k, v in NAMES.items()})
+    write(lang, text)
+
+    registry = RES / f"{NS}-registry.json"
+    spec = json.loads(registry.read_text())
+    kept = [b for b in spec["blocks"] if b["id"] not in NAMES]
+    spec["blocks"] = sorted(kept + [{"id": k, "kind": "facing" if "facing=" in json.dumps(states[k]) else "cube", "baseBlock": None, "luminous": False,
+                                     "material": "metal_stone"} for k in NAMES], key=lambda b: b["id"])
+    write(registry, spec)
+
+
+def stage_data() -> None:
+    recipes = {
+        "fan": ([" I ", "IRI", "SIS"], {"I": "iron_ingot", "R": "repeater", "S": "stone"}),
+        "harvester": (["RSR", "GBG", "OOO"], {"O": "obsidian", "G": "quartz", "S": "dispenser", "R": "emerald", "B": "diamond"}),
+        "auto_crafter": (["PCP", "Y X", "PKP"], {"K": "bone_block", "X": "observer", "Y": "piston", "C": "crafting_table", "P": "purple_dye"}),
+        "fluid_storage_tank": (["IGI", "GOG", "IGI"], {"O": "obsidian", "I": "iron_ingot", "G": "glass"}),
+        "trash_void": ([" S ", "NCN", "NNN"], {"S": "iron_ingot", "N": "iron_nugget", "C": "chest"}),
+        "ender_bookshelf": ([" R ", "SGS", " R "], {"G": "bookshelf", "S": "purpur_block", "R": "obsidian"}, 4),
+        "ender_library": ([" R ", "RGR", " R "], {"G": "ender_chest", "R": f"{NS}:ender_bookshelf"}),
+        "powered_diamond_anvil": (["DDD", "RER", "III"], {"R": "redstone", "I": "iron_block", "E": "anvil", "D": "diamond"}),
+        "melter": ([" S ", "LGL", "OOO"], {"L": "blaze_powder", "O": "obsidian", "G": "iron_block", "S": "dropper"}),
+        "imbue_station": (["SBS", "BDB", "SBS"], {"D": "blue_dye", "S": "emerald", "B": "glowstone"}),
+        "hydrator": (["RSR", "LGL", "OOO"], {"L": "clay", "O": "terracotta", "G": "iron_block", "S": "dropper", "R": "water_bucket"}),
+        "stone_workbench": (["TS", "S "], {"T": "crafting_table", "S": "cobblestone"}),
+        "block_placer": (["RSR", "GBG", "OOO"], {"O": "cobblestone", "G": "iron_ingot", "S": "dispenser", "R": "stone", "B": "redstone"}),
+        "dice": (["STS", "TIT", "STS"], {"T": "cobblestone", "I": "black_dye", "S": "bone"}),
+    }
+    for name in NAMES:
+        pattern, key, *count = recipes[name]
+        write(DATA / "recipes" / (name + ".json"), {
+            "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
+            "key": {k: {"item": v if ":" in v else "minecraft:" + v} for k, v in key.items()},
+            "result": {"item": f"{NS}:{name}", "count": count[0] if count else 1},
+        })
+        entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
+        # A tank or shelf keeps what it holds when it is mined, as it did in Cyclic.
+        stored = {"fluid_storage_tank": ["Medium", "Volume"], "ender_bookshelf": ["TL", "TR", "BL", "BR"]}.get(name)
+        if stored:
+            entry["functions"] = [{"function": "minecraft:copy_nbt", "source": "block_entity",
+                                   "ops": [{"source": k, "target": "BlockEntityTag." + k, "op": "replace"} for k in stored]}]
+        write(DATA / "loot_tables/blocks" / (name + ".json"), {"type": "minecraft:block", "pools": [
+            {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
+if __name__ == "__main__":
+    checkout = Path(sys.argv[1]).resolve(strict=True)
+    licence = (checkout / "LICENSE.txt").read_text()
+    if not re.match(r"\s*(The )?MIT License", licence):
+        sys.exit("Expected the MIT licensed Cyclic checkout")
+    stage_assets(Art(checkout))
+    stage_data()
+    notice = RES / "META-INF" / "LICENSE-cyclic.txt"
+    notice.parent.mkdir(parents=True, exist_ok=True)
+    notice.write_text("Block models, textures and machine rules in this module are adapted from Cyclic for Minecraft 1.12.\n"
+                      "https://github.com/Lothrazar/Cyclic (branch trunk/1.12)\n\n" + licence.strip() + "\n")

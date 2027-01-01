@@ -1,0 +1,48 @@
+{
+  "variants": {
+    "facing=north,lit=false": {
+      "model": "forge_utilities:block/fan"
+    },
+    "facing=east,lit=false": {
+      "model": "forge_utilities:block/fan",
+      "y": 90
+    },
+    "facing=south,lit=false": {
+      "model": "forge_utilities:block/fan",
+      "y": 180
+    },
+    "facing=west,lit=false": {
+      "model": "forge_utilities:block/fan",
+      "y": 270
+    },
+    "facing=up,lit=false": {
+      "model": "forge_utilities:block/fan_up"
+    },
+    "facing=down,lit=false": {
+      "model": "forge_utilities:block/fan_up",
+      "x": 180
+    },
+    "facing=north,lit=true": {
+      "model": "forge_utilities:block/fan_on"
+    },
+    "facing=east,lit=true": {
+      "model": "forge_utilities:block/fan_on",
+      "y": 90
+    },
+    "facing=south,lit=true": {
+      "model": "forge_utilities:block/fan_on",
+      "y": 180
+    },
+    "facing=west,lit=true": {
+      "model": "forge_utilities:block/fan_on",
+      "y": 270
+    },
+    "facing=up,lit=true": {
+      "model": "forge_utilities:block/fan_up_on"
+    },
+    "facing=down,lit=true": {
+      "model": "forge_utilities:block/fan_up_on",
+      "x": 180
+    }
+  }
+}

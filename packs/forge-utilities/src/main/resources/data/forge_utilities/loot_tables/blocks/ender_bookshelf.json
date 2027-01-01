@@ -1,0 +1,47 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forge_utilities:ender_bookshelf",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "TL",
+                  "target": "BlockEntityTag.TL",
+                  "op": "replace"
+                },
+                {
+                  "source": "TR",
+                  "target": "BlockEntityTag.TR",
+                  "op": "replace"
+                },
+                {
+                  "source": "BL",
+                  "target": "BlockEntityTag.BL",
+                  "op": "replace"
+                },
+                {
+                  "source": "BR",
+                  "target": "BlockEntityTag.BR",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

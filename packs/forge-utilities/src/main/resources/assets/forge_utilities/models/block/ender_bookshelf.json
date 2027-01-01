@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube_directional",
+  "textures": {
+    "particle": "forge_utilities:block/cyclic_library_top",
+    "down": "forge_utilities:block/cyclic_library_top",
+    "up": "forge_utilities:block/cyclic_library_top",
+    "north": "forge_utilities:block/cyclic_library_base",
+    "east": "forge_utilities:block/cyclic_library_side",
+    "south": "forge_utilities:block/cyclic_library_face",
+    "west": "forge_utilities:block/cyclic_library_side"
+  }
+}

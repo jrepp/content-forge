@@ -17,5 +17,19 @@
   "item.forge_utilities.draconium_ingot": "Draconium Ingot",
   "item.forge_utilities.awakened_draconium_ingot": "Awakened Draconium Ingot",
   "item.forge_utilities.wyvern_flux_capacitor": "Wyvern Flux Capacitor",
-  "itemGroup.forge_utilities.main": "Forge Utilities"
+  "itemGroup.forge_utilities.main": "Forge Utilities",
+  "block.forge_utilities.fan": "Fan",
+  "block.forge_utilities.harvester": "Harvester",
+  "block.forge_utilities.auto_crafter": "Auto Crafter",
+  "block.forge_utilities.fluid_storage_tank": "Fluid Storage Tank",
+  "block.forge_utilities.trash_void": "Trash Void",
+  "block.forge_utilities.ender_bookshelf": "Ender Bookshelf",
+  "block.forge_utilities.ender_library": "Ender Library",
+  "block.forge_utilities.powered_diamond_anvil": "Powered Diamond Anvil",
+  "block.forge_utilities.melter": "Melter",
+  "block.forge_utilities.imbue_station": "Imbue Station",
+  "block.forge_utilities.hydrator": "Hydrator",
+  "block.forge_utilities.stone_workbench": "Stone Workbench",
+  "block.forge_utilities.block_placer": "Block Placer",
+  "block.forge_utilities.dice": "Dice"
 }

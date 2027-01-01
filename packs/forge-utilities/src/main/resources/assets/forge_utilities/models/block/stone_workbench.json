@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "minecraft:block/stone",
+    "down": "minecraft:block/stone",
+    "up": "forge_utilities:block/cyclic_block_workbench_top",
+    "north": "forge_utilities:block/cyclic_block_workbench_front",
+    "east": "forge_utilities:block/cyclic_block_workbench_side",
+    "south": "forge_utilities:block/cyclic_block_workbench_front",
+    "west": "forge_utilities:block/cyclic_block_workbench_side"
+  }
+}

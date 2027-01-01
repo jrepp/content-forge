@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RSR",
+    "GBG",
+    "OOO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:cobblestone"
+    },
+    "G": {
+      "item": "minecraft:iron_ingot"
+    },
+    "S": {
+      "item": "minecraft:dispenser"
+    },
+    "R": {
+      "item": "minecraft:stone"
+    },
+    "B": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:block_placer",
+    "count": 1
+  }
+}

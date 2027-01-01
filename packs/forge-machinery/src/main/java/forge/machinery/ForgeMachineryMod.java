@@ -11,8 +11,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.function.BiPredicate;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -31,6 +33,8 @@ import net.minecraft.registry.Registry;
 import net.minecraft.state.StateManager;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
+import net.minecraft.world.World;
+import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Direction;
 
 public final class ForgeMachineryMod implements ModInitializer {
@@ -128,6 +132,9 @@ public final class ForgeMachineryMod implements ModInitializer {
         TankEntity.register(registeredBlocks);
         ProcessingEntity.register(registeredBlocks.get("crusher"), registeredBlocks.get("flux_cell"),
             registeredBlocks.get("copper_flux_cable"));
+        // Other modules may draw a charge from the grid without depending on this one.
+        BiPredicate<World, BlockPos> grid = ProcessingEntity::drawPower;
+        FabricLoader.getInstance().getObjectShare().put("forge_machinery:draw_power", grid);
 
         Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_machinery", "alloy_smelter")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)

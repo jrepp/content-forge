@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " S ",
+    "LGL",
+    "OOO"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:blaze_powder"
+    },
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "G": {
+      "item": "minecraft:iron_block"
+    },
+    "S": {
+      "item": "minecraft:dropper"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:melter",
+    "count": 1
+  }
+}

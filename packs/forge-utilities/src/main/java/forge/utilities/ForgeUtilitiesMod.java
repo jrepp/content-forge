@@ -4,6 +4,7 @@ package forge.utilities;
 import com.google.gson.Gson;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import forge.utilities.cyclic.CyclicMachines;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -83,8 +84,10 @@ public final class ForgeUtilitiesMod implements ModInitializer {
                     boolean wood = "wood".equals(b.material);
                     AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
                         .luminance(state -> b.luminous ? 12 : 0);
-                    Block block;
-                    if ("slab".equals(b.kind)) {
+                    Block block = CyclicMachines.create(b.id);
+                    if (block != null) {
+                        // A working machine, registered below like any other block.
+                    } else if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
                         Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
@@ -116,6 +119,7 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             throw new IllegalStateException("Failed to initialize forge_utilities registry", e);
         }
 
+        CyclicMachines.register();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
             dispatcher.register(net.minecraft.server.command.CommandManager.literal("hover")
                 .executes(context -> Jetpack.toggleHover(context.getSource().getPlayerOrThrow()))));

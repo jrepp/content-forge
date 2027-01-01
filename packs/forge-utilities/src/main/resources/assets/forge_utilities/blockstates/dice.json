@@ -1,0 +1,22 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_utilities:block/dice"
+    },
+    "facing=south": {
+      "model": "forge_utilities:block/dice_two"
+    },
+    "facing=up": {
+      "model": "forge_utilities:block/dice_three"
+    },
+    "facing=down": {
+      "model": "forge_utilities:block/dice_four"
+    },
+    "facing=west": {
+      "model": "forge_utilities:block/dice_five"
+    },
+    "facing=east": {
+      "model": "forge_utilities:block/dice_six"
+    }
+  }
+}

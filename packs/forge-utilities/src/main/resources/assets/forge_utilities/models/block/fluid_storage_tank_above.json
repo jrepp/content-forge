@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube_directional",
+  "textures": {
+    "particle": "minecraft:block/anvil",
+    "down": "forge_utilities:block/cyclic_tank_tank_top",
+    "up": "forge_utilities:block/cyclic_tank_tank_nothing",
+    "north": "forge_utilities:block/cyclic_tank_tank_base",
+    "east": "forge_utilities:block/cyclic_tank_tank_base_flip",
+    "south": "forge_utilities:block/cyclic_tank_tank_base",
+    "west": "forge_utilities:block/cyclic_tank_tank_base_flip_hack"
+  }
+}
