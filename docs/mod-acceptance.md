@@ -82,3 +82,23 @@ Run `node scripts/mod-lab.mjs behavior` for redstone cycles and `node scripts/mo
 Each probe starts from a closed north-facing door or hatch. Redstone tests add and remove a neighboring power source. The survival player opens the lower half and closes through the upper half, or clicks the same hatch twice. Each step checks the runtime ID, orientation, open and powered properties, and both halves where applicable. The harness deduplicates runtime IDs. It reports the source, failing step and expected states. Run the two commands sequentially on shared staging. They leave the placement ledger unchanged.
 
 To add a case family, generate named steps in `scripts/acceptance/behavior.mjs` with a trusted setup, stimulus or player click, and explicit expected states. Use the station probes for asynchronous machines and inventory assertions. Server checks do not establish client collision, animation, visuals or historical parity.
+
+## Agent CLI
+
+From the checkout, use `./forge` or `node scripts/forge.mjs`. The original standalone commands remain available. Help, check planning and command search work without private staging.
+
+```sh
+./forge check plan
+./forge find corner --compact
+./forge query packs --q forge_ --limit 3 --refs-only | ./forge commands --stdin --compact
+./forge lab --help
+./forge lab next --shard 1/3
+./forge lab textures forestry bibliocraft --limit 10
+./forge lab preview forestry --page 13
+./forge lab behavior forestry malisisdoors
+./forge lab test forge_utilities chisel --events
+```
+
+Lab commands use the local private staging directory. The default `./forge lab` action is a read-only suggestion. It makes no claim on the assignment. Pages start at zero, matching the CLI commands printed in results. The browser displays the same pages starting at one. Use `--events` for JSON lines during execution. Launch always streams. Otherwise lab runs produce one JSON result. Check exit status and unsupported namespaces before treating a run as complete.
+
+`textures` checks one representative model texture per source entry. The totals separate mod, vanilla, generated recovery and unresolved faces. Only affected namespaces appear in the breakdown. The sample list is sorted by saved placement count and includes a preview command. Use `--limit 0` for totals and the breakdown alone. A vanilla face may be intentional, and a model without a visible face may be a light effect. Confirm the result in the client before judging the block. The preview and audit leave staged resources and placement evidence unchanged.

@@ -137,7 +137,10 @@ ContentForge.register('mod-lab',async (api,{author})=>{
                     const img=document.createElement('img');
                     img.src=url+'?texture='+encodeURIComponent(r.id);img.alt='';fig.append(img);
                 }else fig.append('No swatch');
-                caption.textContent=r.source+' · '+r.art+' · '+r.result;fig.append(caption);
+                const label=r.swatch==='generated'?'Generated stand-in':r.swatch==='unresolved'?'Unresolved':r.swatch==='vanilla'?'Vanilla face':r.art;
+                caption.textContent=r.source+' · '+label+' · placement '+r.result;
+                if(r.texture)fig.title=r.texture;
+                fig.append(caption);
                 $('.lab-fixtures').append(fig);
             }
             ready=data.checks.every(c=>!c.missing);

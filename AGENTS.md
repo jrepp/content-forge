@@ -2,6 +2,9 @@
 
 Isomorphic domain kernel (`scripts/domain.js`) shared across CLI (`node scripts/forge.mjs`, use `node` directly for banner-free JSON; add `--remote URL --token cf_...` for live HTTP), `/api/*`, and UI (`⌘K`, `ContentForge`).
 
+## Agent CLI
+Start with `./forge check plan`, then `./forge find <term>` or `./forge lab --help`. Use `./forge lab next [mods] [--shard 1/3]` for a read-only assignment and `./forge lab textures [mods]` to locate generated or unresolved preview faces. Use `--compact` for single-line domain JSON and `--refs-only` for a URI stream from query, commands or parse. Keep one writer per private lab. See [agent commands](docs/mod-acceptance.md#agent-cli).
+
 ## Trajectory & evidence ceiling
 `01 Brief` (`T2 design-guidance`) → `02 Author` (`T3 directive-task`, drafts) → `03 Studio` (`T4 studio-preview`, `T5 catalog-grade`) → `04 In-Game & Release` (`T6 consumer-evidence` in Minosoft, `T7 human-approval` in `db/release-manifest.json`). Only `T7` grants release approval; `T1 fixture-synthetic` is diagnostic only.
 

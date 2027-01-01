@@ -879,9 +879,15 @@ export function queryDomainEntities(domainKind, filters = {}, ctx) {
         return {schema: 1, kind: 'family', total: list.length, selection: refs.map(r => r.uri), refs, items: list};
     }
     if (kind === 'packs') {
-        const list = discoverContentPacks(packConfig);
+        const term = String(filters.q ?? '').trim().toLowerCase();
+        const packs = discoverContentPacks(packConfig).filter(p =>
+            (!filters.pack || p.id === filters.pack) &&
+            (!term || [p.id, p.name, ...(p.namespaces ?? [])].some(value => String(value).toLowerCase().includes(term))));
+        const offset = Number(filters.offset ?? 0), limit = Number(filters.limit ?? packs.length);
+        if (![offset, limit].every(n => Number.isSafeInteger(n) && n >= 0)) throw Error('Use nonnegative integers for limit and offset.');
+        const list = packs.slice(offset, offset + limit);
         const refs = list.map(p => parseForgeRef(`forge:pack/${p.id}`));
-        return {schema: 1, kind: 'pack', total: list.length, selection: refs.map(r => r.uri), refs, items: list};
+        return {schema: 1, kind: 'pack', total: packs.length, selection: refs.map(r => r.uri), refs, items: list};
     }
     if (kind === 'enigmatica' || kind === 'references') {
         const res = queryEnigmaticaMods(packConfig, filters);
