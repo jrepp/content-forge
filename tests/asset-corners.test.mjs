@@ -238,3 +238,15 @@ test('corner domain queries, inspection, custom selection synthesis, and campfir
         rmSync(tempDir, {recursive: true, force: true});
     }
 });
+
+test('dense corner audits keep overlapping faces across cell boundaries and ignore touching edges', () => {
+    const cfg = loadConfig();
+    const placements = Array.from({length: 40}, (_, i) => ({id: 'test:b' + i, pos: [i - 20, 0, 0]}));
+    const cube = [{from: [0,0,0], to: [16,16,16], faces: {up: {}}}];
+    const models = placements.map(({pos}, i) => ({
+        offset: pos, elements: i === 19 ? [{...cube[0], to: [19,16,16]}] : cube
+    }));
+    const diag = evaluateCornerDiagnostics({id: 'dense-plane', placements}, {views: [{models}]}, cfg);
+    assert.deepEqual(diag.findings.filter(x => x.code === 'cross-block-z-fighting').map(x => x.target),
+        ['test:b19 ↔ test:b20']);
+});
