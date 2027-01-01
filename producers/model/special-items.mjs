@@ -370,16 +370,30 @@ function tridentElements(){
                 down:{uv:[7,13,9,15],texture:'#trident'}
             }
         },
+        // Split the crossguard around the shaft. A single full-width cuboid
+        // made its north/south faces coplanar with the shaft faces, producing
+        // Z-fighting along the shared center. Keep the two original UV spans
+        // on the outside arms and omit their buried inner end faces.
         {
             from:[5,11,7.25],
+            to:[7.25,12.5,8.75],
+            faces:{
+                north:{uv:[8.75,3,11,5],texture:'#trident'},
+                south:{uv:[5,3,7.25,5],texture:'#trident'},
+                west:{uv:[5,3,7,5],texture:'#trident'},
+                up:{uv:[5,3,7.25,5],texture:'#trident'},
+                down:{uv:[5,3,7.25,5],texture:'#trident'}
+            }
+        },
+        {
+            from:[8.75,11,7.25],
             to:[11,12.5,8.75],
             faces:{
-                north:{uv:[5,3,11,5],texture:'#trident'},
-                south:{uv:[5,3,11,5],texture:'#trident'},
-                west:{uv:[5,3,7,5],texture:'#trident'},
+                north:{uv:[5,3,7.25,5],texture:'#trident'},
+                south:{uv:[8.75,3,11,5],texture:'#trident'},
                 east:{uv:[9,3,11,5],texture:'#trident'},
-                up:{uv:[5,3,11,5],texture:'#trident'},
-                down:{uv:[5,3,11,5],texture:'#trident'}
+                up:{uv:[8.75,3,11,5],texture:'#trident'},
+                down:{uv:[8.75,3,11,5],texture:'#trident'}
             }
         },
         {
@@ -637,7 +651,7 @@ export function buildSpecialItems({
             ground:{rotation:[0,0,0],translation:[0,3,0],scale:[0.45,0.45,0.45]},
             fixed:{rotation:[0,0,0],translation:[0,0,0],scale:[0.8,0.8,0.8]}
         }
-    },'equipment-3d-trident-throwing-v1');
+    },'equipment-3d-trident-throwing-v2');
     addModel('trident',{
         textures:{trident:tridentTex,particle:tridentTex},
         elements:tridentElements(),
@@ -649,7 +663,7 @@ export function buildSpecialItems({
             fixed:{rotation:[0,0,0],translation:[0,0,0],scale:[0.8,0.8,0.8]}
         },
         overrides:[{predicate:{throwing:1},model:'minecraft:item/trident_throwing'}]
-    },'equipment-3d-trident-v1');
+    },'equipment-3d-trident-v2');
 
     // 21. 3D Spyglass
     addModel('spyglass',{
