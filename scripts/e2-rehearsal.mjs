@@ -78,7 +78,7 @@ export function checkMaterialPack(home,registry){
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.mekanismStates||entry.ductStates||(entry.shapeBases?.length>1?4:entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.partStates||entry.mekanismStates||entry.ductStates||(entry.shapeBases?.length>1?4:entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -115,9 +115,9 @@ export function checkMaterialPack(home,registry){
                 if(!['glass','covered','smart','dense_smart','dense_covered','blue_glass','blue_covered'].includes(wire)||
                     selector!=='wire='+wire+',links='+mask||!Number.isInteger(mask)||mask<0||mask>63||
                     result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
-            }else if(entry.mekanismStates||entry.ductStates){
-                const count=entry.mekanismStates||entry.ductStates;
-                const valid=entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
+            }else if(entry.partStates||entry.mekanismStates||entry.ductStates){
+                const count=entry.partStates||entry.mekanismStates||entry.ductStates;
+                const valid=entry.partStates?(entry.quark&&count===15||entry.surfacePort&&entry.legacy==='embers:item_pipe'&&count===64||entry.construction&&[8,12,21,64].includes(count)):entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
                 const part=Number(parts[0]?.[1]);
                 if(!valid||selector!=='part='+part||
                     !Number.isInteger(part)||part<0||part>=count||![0,90,180,270].includes(result.y??0)||
@@ -144,7 +144,17 @@ export function checkMaterialPack(home,registry){
             if(entry.original||entry.port?.kind==='saved_base'){
                 const legacySource=entry.legacy??Object.keys(entry.placements)[0];
                 const direct=/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(legacySource);
-                if((!entry.port&&!direct)||(!body.elements?.length&&!body.parent))
+                const quads=body['minosoft:quads'];
+                if((entry.partStates&&entry.construction)||(entry.settlement&&entry.legacy==='mekanismgenerators:generator'&&[0,1,3,4,5,6].includes(entry.variant))){
+                    if(!Array.isArray(quads)||!quads.length||quads.length>4096||quads.some(q=>
+                        !q.texture?.startsWith('#')||!Object.hasOwn(body.textures,q.texture.slice(1))||
+                        !['up','down','north','south','east','west'].includes(q.direction)||
+                        !Array.isArray(q.vertices)||q.vertices.length!==4||q.vertices.some(v=>
+                            !Array.isArray(v)||v.length!==8||v.some((x,i)=>!Number.isFinite(x)||Math.abs(x)>(i<5?16:1.0001))||
+                            Math.abs(Math.hypot(...v.slice(5))-1)>0.001)))
+                        throw Error('Invalid device geometry for '+id);
+                }else if(quads)throw Error('Unexpected device geometry for '+id);
+                if((!entry.port&&!direct)||(!body.elements?.length&&!body.parent&&!quads))
                     throw Error('Invalid original model for '+id);
                 for(const texture of Object.values(body.textures)){
                     if(/^minecraft:block\/[a-z0-9_]+$/.test(texture))continue;
@@ -187,6 +197,20 @@ const shapeNames={
     90:'Slab',91:'Stairs',92:'Outer Stairs',93:'Inner Stairs',
 };
 
+const deviceNames={
+    'embers:item_pipe@0':'Item Pipe',
+    'immersiveengineering:wooden_device1@0':'Water Wheel',
+    'immersiveengineering:wooden_device1@3':'Wooden Post',
+    'immersiveengineering:metal_device1@6':'Fluid Pipe',
+    'immersiveengineering:metal_device1@13':'Garden Cloche',
+    'mekanismgenerators:generator@0':'Heat Generator',
+    'mekanismgenerators:generator@1':'Solar Generator',
+    'mekanismgenerators:generator@3':'Gas-Burning Generator',
+    'mekanismgenerators:generator@4':'Bio-Generator',
+    'mekanismgenerators:generator@5':'Advanced Solar Generator',
+    'mekanismgenerators:generator@6':'Wind Generator',
+};
+
 export function displayIdentity(entry){
     const keys=Object.keys(entry.placements);
     const ids=new Set(keys.map(k=>k.split('@')[0]));
@@ -207,6 +231,8 @@ export function displayIdentity(entry){
         .replace(/^blocktimberframe_/,'timber_frame_').replace(/^block_/,'');
     const meta=keys.length===1?keys[0].split('@')[1]:undefined;
     if(meta!==undefined&&!/^(?:[0-9]|1[0-5])$/.test(meta))throw Error('Invalid metadata');
+    if(keys.length===1&&deviceNames[keys[0]])return {id,name:deviceNames[keys[0]]};
+    if(id==='quark:custom_chest')return {id,name:'Wooden Chest'};
     return {id,name:title(label)+(meta!==undefined&&!entry.door?' #'+meta:'')};
 }
 

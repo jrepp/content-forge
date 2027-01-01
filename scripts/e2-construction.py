@@ -241,6 +241,7 @@ def adapt(path, rows, traits, assets, write, spec):
         used = set()
         if ns=='extratrees':
             purpleheart(rows,traits,assets,write,spec,read)
+        devices = runpy.run_path(str(Path(__file__).with_name('e2-device-parts.py'))) if ns=='immersiveengineering' else None
         resolve = {'structurize':building,'extratrees':trees,'immersiveengineering':engineering}[ns]
         for key,entry in rows.items():
             legacy = entry.get('legacy','')
@@ -256,6 +257,14 @@ def adapt(path, rows, traits, assets, write, spec):
             if ns=='structurize' and re.fullmatch(r'blockshingle_(oak|spruce|acacia)',block):
                 roof()
                 entry.update(construction=True,original=dict(archiveSha256=spec['sha256'],resources=sorted(used)))
+                continue
+            if devices and (device := devices['DEVICES'].get((block,meta))):
+                if 'assets/'+ns+'/models/block/'+device[1]+'.obj.ie' not in archive.namelist():
+                    continue
+                devices['emit'](device,name,read,texture,assets,write)
+                traits[key]['surface'] = device[0]
+                entry.update(construction=True,partStates=device[2],family='joinery',
+                             original=dict(archiveSha256=spec['sha256'],resources=sorted(used)))
                 continue
             state = dict(model='forge_unification:block/'+name)
             body = resolve()

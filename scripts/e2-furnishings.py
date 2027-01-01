@@ -126,7 +126,7 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False, shape_links=None, ducts=False):
+def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False, shape_links=None, ducts=False, devices=False, chests=False):
     # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
     from pathlib import Path
@@ -143,9 +143,22 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
         pipes = runpy.run_path(str(Path(__file__).with_name('e2-ducts.py')))['SavedVisuals']()
     if botania:
         flower = runpy.run_path(str(Path(__file__).with_name('e2-botania.py')))['saved_flower']
+    if devices:
+        device_part = runpy.run_path(str(Path(__file__).with_name('e2-device-parts.py')))['saved']
+    if chests:
+        chest_parts = runpy.run_path(str(Path(__file__).with_name('e2-quark.py')))['SavedVisuals']()
     by_chunk=defaultdict(list, shape_links or {})
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if devices and (part := device_part(tag)) is not None:
+                x,y,z = (int(tag[k]) for k in 'xyz')
+                if not 0 <= y <= 255:
+                    raise ValueError('Invalid device position')
+                folder = file.parent.parent/'furnishings'
+                by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,*part])
+                continue
+            if chests:
+                chest_parts.add(file.parent.parent,tag)
             if ducts:
                 pipes.add(file.parent.parent, tag)
             if mekanism:
@@ -194,7 +207,7 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
                 continue
             folder=file.parent.parent/'furnishings'
             by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,turn,int(tag.get('filledSlots',0))>0])
-    for group in (visuals if mekanism else None, pipes if ducts else None):
+    for group in (visuals if mekanism else None, pipes if ducts else None, chest_parts if chests else None):
         if group is None:
             continue
         for folder,row in group.rows():

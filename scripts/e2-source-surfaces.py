@@ -299,6 +299,34 @@ def resolve(key, meta, texture, model, rotation):
                 top=end, bottom=end, side=side, front=texture(base+'_front')))
 
 
+def item_pipe(mask, hub, arm):
+    """Turn the source upward arm into the six axis-aligned pipe segments."""
+    if hub['textures'] != arm['textures'] or len(arm['elements'])!=1:
+        raise ValueError('Unexpected item pipe layout')
+    source = arm['elements'][0]
+    if source['from']!=[6,10,6] or source['to']!=[10,16,10]:
+        raise ValueError('Unexpected item pipe bounds')
+    center, = hub['elements']
+    faces = center['faces'].copy()
+    pieces = [dict(center,faces=faces)]
+    for i,side in enumerate(('down','up','north','south','west','east')):
+        if not mask & (1<<i):
+            continue
+        faces.pop(side)
+        axis = (1,1,2,2,0,0)[i]
+        low,high = [6]*3,[10]*3
+        low[axis],high[axis] = (10,16) if i%2 else (0,6)
+        sides = {side:source['faces']['up']}
+        for a,pair in enumerate((('west','east'),('down','up'),('north','south'))):
+            if a==axis:
+                continue
+            for name in pair:
+                rotation = 180 if i==0 else 0 if i==1 else (90 if i%2 else 270)
+                sides[name] = dict(source['faces']['north'],rotation=rotation)
+        pieces.append({'from':low,'to':high,'faces':sides})
+    return dict(elements=pieces,textures=hub['textures'])
+
+
 def adapt(path, rows, traits, assets, write, spec):
     ns = spec['namespace']
     with zipfile.ZipFile(path) as archive:
@@ -351,6 +379,19 @@ def adapt(path, rows, traits, assets, write, spec):
             used = set()
             state = dict(model='forge_unification:block/'+name)
             aspect = row['legacy'].removeprefix('thaumcraft:crystal_')
+            if row['legacy']=='embers:item_pipe' and row['variant']==0:
+                hub = local_model(ns,'item_pipe',texture,model)
+                arm = local_model(ns,'item_pipe_side',texture,model)
+                variants = {}
+                for mask in range(64):
+                    stem = name+(f'_part_{mask}' if mask else '')
+                    write(assets/'models/block'/(stem+'.json'),item_pipe(mask,hub,arm))
+                    variants['part='+str(mask)] = dict(model='forge_unification:block/'+stem)
+                write(assets/'blockstates'/(name+'.json'),dict(variants=variants))
+                row.update(surfacePort=True,partStates=64,family='joinery',
+                           original=dict(archiveSha256=spec['sha256'],textures=sorted(used)))
+                traits[full]['surface']='itempipe'
+                continue
             if row['legacy'] == 'pneumaticcraft:pressure_chamber_wall':
                 doc = json.loads(archive.read('assets/pneumaticcraft/blockstates/pressure_chamber_wall.json'))
                 body = chamber_wall(row['variant'], doc, texture)

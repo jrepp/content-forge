@@ -63,22 +63,51 @@ final class RecoveredMaterials {
         }
     }
 
-    static final class MachinePart extends Block {
-        static final IntegerProperty PART = IntegerProperty.create("part", 0, 63);
-        MachinePart(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
+    /** The state definition is constructed by Block's constructor. Only use static
+     * properties here, before any instance fields have been initialized. */
+    abstract static class SavedPart extends Block {
+        SavedPart(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
+        abstract IntegerProperty property();
 
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(PART);
+            builder.add(property());
         }
     }
 
-    static final class Conductor extends Block {
-        static final IntegerProperty PART = IntegerProperty.create("part", 0, 255);
-        Conductor(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
+    static final class MachinePart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 63);
+        MachinePart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
 
-        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-            builder.add(PART);
-        }
+    static final class Conductor extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 255);
+        Conductor(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class ChestPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 14);
+        ChestPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class WheelPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 20);
+        WheelPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class PostPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 7);
+        PostPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class ClochePart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 11);
+        ClochePart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
     }
 
     static final class Kitchen extends Block {
@@ -340,7 +369,11 @@ final class RecoveredMaterials {
             case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
-            case "mekanism", "duct" -> new MachinePart(settings);
+            case "quark_chest" -> new ChestPart(settings);
+            case "watermill" -> new WheelPart(settings);
+            case "woodenpost" -> new PostPart(settings);
+            case "belljar" -> new ClochePart(settings);
+            case "mekanism", "duct", "fluidpipe", "itempipe" -> new MachinePart(settings);
             case "mekanism_conductor" -> new Conductor(settings);
             case "botania_flower" -> new SpecialFlower(settings);
             case "kitchen" -> new Kitchen(settings);
