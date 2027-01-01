@@ -13,6 +13,8 @@ const help=`./forge lab <action> [mod ...] [options]
   list | coverage [mods]        Namespace sizes or placement results
   preview <mods> [--page 0]     Inspect a fixture without starting Fabric
   test | launch <mods>          Test or open a fixture in Minosoft (--page 0)
+  light <source@meta>...        Verify emitted light, falloff and removal
+  place <source@meta>...        Place and break exact block identities as a player
   behavior | interact [mods]    Redstone or player-use checks
   sweep | full | resume         First pages, every page or remaining placements
 
@@ -23,7 +25,7 @@ Launch streams events until stopped with Ctrl-C.`;
 
 const paged=['test','preview','launch'];
 const assigned=['brief','next'];
-const runs=['test','launch','behavior','interact','sweep','full','resume'];
+const runs=['light','place','test','launch','behavior','interact','sweep','full','resume'];
 export function labArgs(args){
     const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
         events:{type:'boolean'},limit:{type:'string'},page:{type:'string'},shard:{type:'string'}
@@ -31,7 +33,10 @@ export function labArgs(args){
     const [action='next',...names]=positionals;
     if(![...runs,...assigned,'list','preview','coverage','textures'].includes(action))throw Error('Unknown lab action. Run ./forge lab --help.');
     const mods=[...new Set(names.flatMap(s=>s.split(',')).map(s=>s.trim()))];
-    if(mods.some(m=>!/^[a-z0-9_-]+$/.test(m)))throw Error('Supply valid namespace IDs.');
+    if(action==='place'||action==='light'){
+        if(!mods.length||mods.some(m=>!/^[a-z0-9_-]+:[a-z0-9_./-]+(?:@[0-9]+)?$/.test(m)||m.includes('..')))
+            throw Error('Choose exact source IDs from the Mod Lab inventory, including saved metadata.');
+    }else if(mods.some(m=>!/^[a-z0-9_-]+$/.test(m)))throw Error('Supply valid namespace IDs.');
     if(['sweep','full','resume'].includes(action)&&mods.length)throw Error('Inventory sweeps cover every namespace. Use test for one fixture.');
     if(paged.includes(action)&&(!mods.length||mods.length>6))throw Error('Choose one to six mods from ./forge lab list.');
     if(values.events&&!runs.includes(action))throw Error('--events requires a test or launch action.');
@@ -60,6 +65,10 @@ export function labSummary(action){
             result.covered=message.covered;
             result.unsupported=message.unsupported;
         }
+        if(phase==='light-result')result.light=message;
+        if(phase==='light-case'&&message.state==='failed')(result.failures??=[]).push(message);
+        if(phase==='place-result')result.placement=message;
+        if(phase==='place-case'&&message.state==='failed')(result.failures??=[]).push(message);
         if(phase==='behavior-result')result.behavior=message;
         if(phase==='behavior-case'&&message.failedStep)(result.failures??=[]).push(message);
         if(phase==='complete')Object.assign(result,message);
