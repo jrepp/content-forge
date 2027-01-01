@@ -9,6 +9,33 @@ Our target is a playable migration on the Artemis backend with the 1.20.4 client
 3. Reuse a runtime state only within one visual and behavioral family. Keep every source key resolvable. Reject ambiguous ownership, mismatched source versions and invalid redirects. Preserve unknown data privately and report gaps. Do not drop unsupported inventories or replace unknown blocks with air.
 4. Track identity, art, behavior, persistent data and client interaction separately. Each dimension needs an expected outcome, observed result, evidence and remaining differences. Use **unknown**, **missing**, **approximate** or **verified for the tested cases**. An image cannot verify an interaction. A synthetic test is T1, a Minosoft capture is T6 and only human approval is T7.
 
+## Which version to port from
+
+Use the newest version that our server can take. The old version is only the reference for saved data.
+
+1. **Run it as it is** when a build exists for Fabric 1.20.4, Minosoft can show it, and every saved ID has a mapping.
+2. **Otherwise port from the newest source** whose license allows it. Take its new content, behavior and art.
+   Keep an ID and its saved fields readable when the new version renames or drops them, and record that.
+3. **Keep the 1.12 source** where the newer version removed something that the world or a quest uses.
+
+Most newer mods need NeoForge, so they are sources for us and not drop-in updates. This was the state on Modrinth
+on 1 January 2027, for 22 mods related to the pack:
+
+| Server | Mods with a build |
+| --- | --- |
+| Fabric 1.20.4, ours | 4: Biomes O' Plenty, Rechiseled, Chipped, Chisel Reborn |
+| NeoForge 1.20.4 | 10 |
+| Fabric 1.21.1 | 6 |
+| NeoForge 1.21.1 | 17 |
+
+**Decision:** we stay on Fabric 1.20.4 for now. NeoForge is a [planned later step](#planned-later).
+
+- **Cyclic:** branches `trunk/1.20.1` and `trunk/1.21.1` are MIT. Prefer the first, which is closest to our server.
+- **Natura:** the last release is for 1.12.2. Branch `1.18` is unreleased. Code is CC0 and art is CC BY 3.0.
+- **Mekanism:** MIT, with a NeoForge 1.20.4 branch. It is the best candidate for a closer port.
+
+See [the quest book](e2-quest-book.md) for quests.
+
 ## Before handing off a port
 
 Run `npm run e2:audit-items -- --pack forge_utilities` with the target pack ID.
@@ -34,12 +61,20 @@ Each row can be handed to one agent. Use separate branches or worktrees and a un
 | H · Player journeys | Minosoft recipe, map and quest screens | Verify search by source name, recipes and uses, waypoint persistence in scratch, quest progress and rewards without duplication. | G for progress, B–F for entries |
 | I · Rendering | Minosoft visibility, lighting and capture tests | Revisit missing geometry, glow panels and candles at chunk boundaries, near and far, by day and night. Compare matched viewpoints and check GL errors. | None for baseline |
 | J · Machines | Per-mod machine logic, menus, recipes and machine tests | Start with Cyclic. Verify tick behavior, energy use, sided transfers, redstone, settings and break/reload. Inventory remaining blocks by source ID before claiming coverage. | A for registrations, F for network interfaces, G for storage |
+| K · Quests | Quest engine, its file format, importer and tests | Load "Vanilla & Info" from our own file, complete it on the server and claim each reward once across a restart. See [the quest book](e2-quest-book.md). The owner of J builds it. | A for registration, G for saved progress, H for the Minosoft screen |
 
 ### Cyclic handoff
 
 J owns behavior tests for the two warp tools, two charms, sleeping mat, ender sack and auto torch. G restores their inventory slots, wear, switch settings and saved capability data through `player_stack`. E owns travel and equipment integration. Route converter, registry and shared runtime edits through A with proposed mappings and fixtures. Keep the machine logic independent of the save reader and client screens.
 
 For the initial fourteen machines, validate the combined registry and run the machine GameTests. Separately verify restored inventory, fluids and settings on a freshly converted disposable save. A passing test with new machines leaves saved-state fidelity open.
+
+## Planned later
+
+- [ ] **Port the server to NeoForge 1.21.1.** It has builds of 17 of the 22 mods we checked, against 4 on Fabric 1.20.4.
+  Nobody owns this yet. Minosoft cannot join a 1.21.1 server today, but it has joined NeoForge 1.20.4 with Mekanism.
+  [Mod loaders](mod-loaders.md) has the design, that earlier work and the stages. Work on disposable copies.
+  Until then, keep game rules apart from Fabric calls where that costs nothing.
 
 ## Merge sequence and handoff
 
