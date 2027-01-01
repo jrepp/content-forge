@@ -1,8 +1,12 @@
 # Quests
 
-Our own quest engine, slice K of the [port plan](e2-port-plan.md). It runs on the server and lives in
-`packs/forge-unification/src/main/java/forge/unification/quests/`. Players open the book with a Quest Tome, a Quest
-Lectern or `/quests`. It is a chest screen, so every client can show it.
+Our own quest engine, slice K of the [port plan](e2-port-plan.md). It is a mod of its own, `forge_quests` in
+`packs/forge-quests`, and needs only Fabric API. It replaces the two mods behind the original book, and has none of
+their code.
+
+It runs on the server. Players open the book with `/quests`, or with an item or a block in the tag
+`forge_quests:opens_quest_book`. That tag holds the Quest Tome and Quest Lectern of `forge_unification`, if that mod is
+there. The book is a chest screen, so every client can show it.
 
 | File | Contents |
 | --- | --- |
@@ -14,7 +18,7 @@ Lectern or `/quests`. It is a chest screen, so every client can show it.
 ## Chapters
 
 Each chapter is one file, `data/<namespace>/quests/<chapter>.json`, in the mod or in any data pack. `/reload` reads
-them again. [`getting_started.json`](../packs/forge-unification/src/main/resources/data/forge_unification/quests/getting_started.json)
+them again. [`getting_started.json`](../packs/forge-quests/src/main/resources/data/forge_quests/quests/getting_started.json)
 is the first one.
 
 The server checks each file. It leaves out a chapter with a mistake, such as an unknown item or quests that wait for
@@ -54,7 +58,7 @@ in the book.
 
 ## Tests
 
-In `packs/forge-unification`, `gradle test` checks the rules. `gradle runGametest` finishes the whole first
+In `packs/forge-quests`, `gradle test` checks the rules. `gradle runGametest` finishes the whole first
 chapter on a real server and claims each reward twice. It needs `eula=true` in `build/gametest/eula.txt`.
 
 ## Not done yet

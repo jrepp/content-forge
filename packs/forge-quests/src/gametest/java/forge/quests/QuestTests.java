@@ -1,7 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-package forge.unification.quests;
+package forge.quests;
 
-import forge.unification.quests.QuestBook.Quest;
+import forge.quests.QuestBook.Quest;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.core.BlockPos;
@@ -16,11 +16,12 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.Direction;
 
 public final class QuestTests implements FabricGameTest {
-    private static final String CHAPTER = "forge_unification:getting_started/";
+    private static final String CHAPTER = "forge_quests:getting_started/";
     private static final int CONFIRM = 49, CLAIM = 53, CHOICES = 36;
 
     private static void with(GameTestHelper test, Consumer<ServerPlayer> body) {
@@ -168,18 +169,18 @@ public final class QuestTests implements FabricGameTest {
     }
 
     @GameTest(template = EMPTY_STRUCTURE)
-    public void opensFromTheTomeAndTheLectern(GameTestHelper test) {
+    public void opensFromTaggedItemsAndBlocks(GameTestHelper test) {
         with(test, player -> {
             var at = new BlockPos(3, 2, 3);
-            test.setBlock(at, BuiltInRegistries.BLOCK.get(new ResourceLocation("forge_unification", "quest_lectern")));
+            test.setBlock(at, Blocks.LECTERN);
             var pos = test.absolutePos(at);
             player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() - 1.5);
             player.gameMode.useItemOn(player, player.level(), ItemStack.EMPTY, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.NORTH, pos, false));
-            test.assertTrue(player.containerMenu instanceof QuestMenu, "the lectern opens the book");
+            test.assertTrue(player.containerMenu instanceof QuestMenu, "a tagged block opens the book");
             player.closeContainer();
-            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("forge_unification", "quest_tome"))));
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.BOOK));
             player.gameMode.useItem(player, player.level(), player.getMainHandItem(), InteractionHand.MAIN_HAND);
-            test.assertTrue(player.containerMenu instanceof QuestMenu, "the tome opens the book");
+            test.assertTrue(player.containerMenu instanceof QuestMenu, "a tagged item opens the book");
         });
     }
 }

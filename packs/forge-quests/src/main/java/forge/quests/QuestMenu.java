@@ -1,9 +1,9 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-package forge.unification.quests;
+package forge.quests;
 
-import forge.unification.quests.QuestBook.Chapter;
-import forge.unification.quests.QuestBook.Quest;
-import forge.unification.quests.QuestBook.Stack;
+import forge.quests.QuestBook.Chapter;
+import forge.quests.QuestBook.Quest;
+import forge.quests.QuestBook.Stack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

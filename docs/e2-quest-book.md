@@ -61,8 +61,22 @@ Cyclic and Natura have no chapter. New quests could cover them.
 | [FTBTeam/FTB-Quests](https://github.com/FTBTeam/FTB-Quests) | None given | | Reference only. It has a Fabric 1.20.4 build, `2004.2.3`. |
 | [bgottfried91/enigmatica2-ported](https://github.com/bgottfried91/enigmatica2-ported) | None given | | Reference only. An unofficial Forge 1.20.1 port with converted chapters and an audit. |
 
+Checked on 2027-01-01: no Better Questing runs on Minecraft 1.20.4. The original stopped in 2020, and its 1.14 and 1.15
+branches never worked. CleanroomMC maintains it for 1.12.2 and GTNewHorizons for 1.7.10. A fork announces a 1.21.1
+NeoForge port, but its branch is still the 1.12 code.
+
 No maintained Better Questing was found for Minecraft 1.20.4. About half of its 1.12 classes are client screens,
 and Minosoft cannot run those. FTB Quests has the same problem, because its book is a client screen too.
+
+## Progress to keep
+
+The saved world has quest progress of 12 players: 1,081 completions of 465 quests in 25 chapters. 1,053 of them are
+claimed, so their rewards must never be paid again. The other 28 still have rewards to collect. 21 players also have
+partly finished tasks. Nobody shares a party.
+
+Progress is stored by the quest's number in the original book. Every quest of ours that replaces an original has to
+name that number, so that the import can find it. Completions without a quest of ours stay in the saved file until
+there is one.
 
 ## Plan
 
@@ -79,6 +93,6 @@ We build our own engine, as slice K of the [port plan](e2-port-plan.md). Fork th
 6. **Content.** Start with Vanilla & Info, then one mod chapter whose port works. Write our own text, and drop or
    replace quests for mods that we do not port.
 
-**Done:** steps 1 and 2, and our own version of Vanilla & Info, "Getting started". [Quests](quests.md) describes them.
+**Done:** steps 1 and 2 in the `forge_quests` mod, and our own version of Vanilla & Info, "Getting started". [Quests](quests.md) describes them.
 
 Slice K owns steps 1 to 3 and 6. G supplies the saved progress, H draws the Minosoft screen and A owns registrations.

@@ -26,6 +26,7 @@ export function discoverContentPacks({repoRoot,outDir=join(repoRoot,'out')},onIn
             check(Array.isArray(m.namespaces) && m.namespaces.length>=1 && m.namespaces.length<=16 && m.namespaces.every(n=>idPattern.test(n)) && new Set(m.namespaces).size===m.namespaces.length,'Invalid mod namespaces');
             check(!result.some(p=>p.id===m.id),'Duplicate content-pack identity');
             check(!m.overrides || Array.isArray(m.overrides) && m.overrides.length<=512 && m.overrides.every(t=>typeof t==='string' && /^(assets|data)\//.test(t) && containedPath(root,t)),'Invalid explicit overrides');
+            check(m.registers===undefined || typeof m.registers==='boolean','Invalid registration flag');
             const dependencies=m.assetDependencies || {};check(Object.keys(dependencies).length<=4096,'Too many pack dependency declarations');
             for(const [target,refs] of Object.entries(dependencies)) {containedPath(root,target);check(Array.isArray(refs)&&refs.length<=32,'Invalid asset dependencies');for(const ref of refs)containedPath(root,ref);}
             const reviewActors=m.reviewActors??{};
@@ -38,7 +39,7 @@ export function discoverContentPacks({repoRoot,outDir=join(repoRoot,'out')},onIn
                 return {prefix,file,path:rootPath(root,file)};
             }).sort((a,b)=>b.prefix.length-a.prefix.length);
             const javaSourceIndex=m.javaSourceIndex?rootPath(rootPath(root,m.sources),m.javaSourceIndex):null;
-            result.push({reviewActors,generators,javaSourceIndex,id:m.id,kind:m.kind,name:m.name,root,resources:rootPath(root,m.resources),sources:rootPath(root,m.sources),requests:rootPath(root,m.requests),namespaces:m.namespaces,overrides:m.overrides || [],dependencies,modelBudget:m.modelBudget || DEFAULT_MODEL_BUDGET,provenance:m.provenance?rootPath(rootPath(root,m.resources),m.provenance):null,sourceIndex:m.sourceIndex?rootPath(rootPath(root,m.sources),m.sourceIndex):null});
+            result.push({registers:m.registers!==false,reviewActors,generators,javaSourceIndex,id:m.id,kind:m.kind,name:m.name,root,resources:rootPath(root,m.resources),sources:rootPath(root,m.sources),requests:rootPath(root,m.requests),namespaces:m.namespaces,overrides:m.overrides || [],dependencies,modelBudget:m.modelBudget || DEFAULT_MODEL_BUDGET,provenance:m.provenance?rootPath(rootPath(root,m.resources),m.provenance):null,sourceIndex:m.sourceIndex?rootPath(rootPath(root,m.sources),m.sourceIndex):null});
         } catch(error) {
             if(!onInvalid)throw error;
             onInvalid(entry.name,error);

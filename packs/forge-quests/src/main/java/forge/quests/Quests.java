@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-package forge.unification.quests;
+package forge.quests;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import forge.unification.quests.QuestBook.Quest;
-import forge.unification.quests.QuestBook.Reward;
-import forge.unification.quests.QuestBook.Stack;
+import forge.quests.QuestBook.Quest;
+import forge.quests.QuestBook.Reward;
+import forge.quests.QuestBook.Stack;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -14,6 +14,7 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.function.BiPredicate;
 import java.util.function.Predicate;
+import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
@@ -43,7 +44,9 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.LootDataType;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -53,21 +56,24 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** Connects the quest rules to the server. The book is read from {@code data/<namespace>/quests/} of every data pack. */
-public final class Quests {
-    private static final Logger LOG = LoggerFactory.getLogger("forge_unification/quests");
-    private static final String NAMESPACE = "forge_unification", FOLDER = "quests";
+public final class Quests implements ModInitializer {
+    private static final Logger LOG = LoggerFactory.getLogger("forge_quests");
+    private static final String FOLDER = "quests";
+
+    /** The items and blocks that open the book. */
+    private static final ResourceLocation OPENS = new ResourceLocation("forge_quests", "opens_quest_book");
+    private static final TagKey<Item> OPENS_ITEM = TagKey.create(Registries.ITEM, OPENS);
+    private static final TagKey<Block> OPENS_BLOCK = TagKey.create(Registries.BLOCK, OPENS);
     private static final int CHECK_TICKS = 20;
 
     /** Saved with the player, next to the inventory. A reward and the note that it was taken are always written together. */
     private static final AttachmentType<QuestProgress> PROGRESS = AttachmentRegistry.<QuestProgress>builder()
         .persistent(QuestProgress.CODEC).initializer(QuestProgress::new).copyOnDeath()
-        .buildAndRegister(new ResourceLocation(NAMESPACE, "quests"));
+        .buildAndRegister(new ResourceLocation("forge_quests", "progress"));
 
     private static QuestBook book = new QuestBook(List.of(), Map.of());
 
-    private Quests() {}
-
-    public static void configure() {
+    @Override public void onInitialize() {
         ServerLifecycleEvents.SERVER_STARTED.register(Quests::load);
         ServerLifecycleEvents.END_DATA_PACK_RELOAD.register((server, resources, success) -> { if (success) load(server); });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
@@ -80,13 +86,13 @@ public final class Quests {
         });
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (hand != InteractionHand.MAIN_HAND || player.isSecondaryUseActive() || player.isSpectator()
-                || !is("quest_lectern", BuiltInRegistries.BLOCK.getKey(level.getBlockState(hit.getBlockPos()).getBlock()))) return InteractionResult.PASS;
+                || !level.getBlockState(hit.getBlockPos()).is(OPENS_BLOCK)) return InteractionResult.PASS;
             open(player);
             return InteractionResult.SUCCESS;
         });
         UseItemCallback.EVENT.register((player, level, hand) -> {
             var stack = player.getItemInHand(hand);
-            if (player.isSpectator() || !is("quest_tome", BuiltInRegistries.ITEM.getKey(stack.getItem()))) return InteractionResultHolder.pass(stack);
+            if (player.isSpectator() || !stack.is(OPENS_ITEM)) return InteractionResultHolder.pass(stack);
             open(player);
             return InteractionResultHolder.success(stack);
         });
@@ -97,9 +103,6 @@ public final class Quests {
             })));
     }
 
-    private static boolean is(String path, ResourceLocation id) {
-        return id.getNamespace().equals(NAMESPACE) && id.getPath().equals(path);
-    }
     private static void open(Player player) {
         if (player instanceof ServerPlayer server) QuestMenu.open(server);
     }

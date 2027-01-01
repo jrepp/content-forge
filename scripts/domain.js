@@ -279,7 +279,7 @@ const KNOWN_RUNTIMES = new Set(['minosoft', 'minecraft-java', 'minecraft-server'
 const KNOWN_PACKS = new Set([
     'core', 'seven_kettles', 'veilstone', 'ashen_winter', 'lantern_road',
     'forge_smeltery', 'forge_machinery', 'forge_storage', 'forge_conduits', 'forge_reactors', 'forge_arcane',
-    'forge_agrarian', 'forge_unification', 'forge_logistics', 'forge_utilities', 'forge_cybernetics'
+    'forge_agrarian', 'forge_unification', 'forge_logistics', 'forge_utilities', 'forge_cybernetics', 'forge_quests'
 ]);
 
 // Parse any canonical URI ("forge:...") OR human/CLI shorthand into a normalized ForgeRef.

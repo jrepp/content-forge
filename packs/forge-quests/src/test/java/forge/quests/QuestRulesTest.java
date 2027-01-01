@@ -1,12 +1,12 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-package forge.unification.quests;
+package forge.quests;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.mojang.serialization.JsonOps;
-import forge.unification.quests.QuestBook.Quest;
-import forge.unification.quests.QuestBook.Reward;
-import forge.unification.quests.QuestBook.Stack;
+import forge.quests.QuestBook.Quest;
+import forge.quests.QuestBook.Reward;
+import forge.quests.QuestBook.Stack;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;

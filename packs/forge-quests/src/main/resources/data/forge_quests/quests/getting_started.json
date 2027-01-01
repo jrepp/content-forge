@@ -5,10 +5,10 @@
     {
       "id": "welcome",
       "title": "Welcome",
-      "icon": "forge_unification:quest_tome",
+      "icon": "minecraft:book",
       "text": "This book follows your way through the pack. Each chapter covers one part of it, and you can start anywhere. Mark this page as read to take your first supplies.",
       "tasks": [{ "type": "check" }],
-      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+      "rewards": [{ "type": "loot", "table": "forge_quests:supplies" }]
     },
     {
       "id": "using_the_book",
@@ -17,7 +17,7 @@
       "text": "Most quests only look at what you carry, so you keep your items. A quest that keeps them says so and waits until you hand them over. Rewards stay here until you take them, and you need free slots to do that.",
       "after": ["welcome"],
       "tasks": [{ "type": "check" }],
-      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+      "rewards": [{ "type": "loot", "table": "forge_quests:supplies" }]
     },
     {
       "id": "finding_recipes",
@@ -26,7 +26,7 @@
       "text": "Many recipes differ from the ones you know. Look an item up before you gather for it. The recipe book of a crafting table lists what you can make with the things you have already found.",
       "after": ["using_the_book"],
       "tasks": [{ "type": "check" }],
-      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+      "rewards": [{ "type": "loot", "table": "forge_quests:supplies" }]
     },
     {
       "id": "brewing_stand",
@@ -95,7 +95,7 @@
         ]
       }],
       "rewards": [
-        { "type": "loot", "table": "forge_unification:quests/supplies" },
+        { "type": "loot", "table": "forge_quests:supplies" },
         { "type": "experience", "points": 160 }
       ]
     },

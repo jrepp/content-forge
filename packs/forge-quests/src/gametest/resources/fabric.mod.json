@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "forge_quests_gametest",
+  "version": "0.1.0",
+  "name": "Forge Quests tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": [
+      "forge.quests.QuestTests"
+    ]
+  },
+  "depends": {
+    "forge_quests": "*"
+  }
+}
