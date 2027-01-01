@@ -725,6 +725,59 @@ assert counts['indexedChiselStacks']==2 and counts['simplifiedChiselStacks']==2
         {id:'chisel:cobblestone1',name:'Cobblestone · Mosaic'});
 });
 
+test('player migration keeps Cyclic switches, wear, stored goods and exact plain block variants',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import nbtlib as n, runpy
+from collections import Counter
+from copy import deepcopy
+d=runpy.run_path('scripts/e2-convert.py')
+target=d['legacy_id']('rustic:planks',1)
+counts=Counter()
+def stack(key,meta=0,qty=1):
+    return n.Compound(Slot=n.Byte(3),id=n.String(key),Count=n.Byte(qty),Damage=n.Short(meta))
+def migrate(item,registered={target}):
+    return d['player_stack'](item,counts,registered)
+
+wear={'tool_warp_spawn':16,'tool_warp_home':12,'charm_speed':97,'charm_fire':16,
+      'tool_auto_torch':173,'sleeping_mat':7,'sack_ender':0}
+for name,damage in wear.items():
+    item=stack('cyclicmagic:'+name,damage)
+    item['tag']=n.Compound(onoff=n.Int(0))
+    item['ForgeCaps']=n.Compound(test=n.ByteArray([1,2]))
+    item['ForgeData']=n.Compound(mark=n.Long(42))
+    original=deepcopy(item)
+    assert migrate(item)
+    assert item['Slot']==3 and item['Count']==1 and item['id']=='forge_utilities:'+name and item['Damage']==0
+    assert item['tag']['onoff']==0 and item['tag'].get('Damage',0)==damage
+    for key in ('ForgeCaps','ForgeData'):
+        assert key not in item and item['tag'][key]==original[key]
+assert counts['cyclicItemStacks']==7 and not d['stored_items'](counts)
+
+chisel=stack('chisel:chisel_diamond',341)
+chisel['tag']=n.Compound(chiseldata=n.Compound(mode=n.Int(3)))
+assert migrate(chisel) and chisel['tag']['chiseldata']['mode']==3 and chisel['tag']['Damage']==341
+cherry=stack('harvestcraft:cherryitem',0,8)
+assert migrate(cherry) and cherry['Count']==8 and cherry['id']=='forge_unification:produce_cherry'
+machine=Counter()
+d['stored_good'](stack('natura:materials',2),machine)
+assert set(d['stored_items'](counts.keys()|machine.keys()))=={'stored_chisel_diamond','produce_cherry','stored_natura_wheat_flour'}
+wood=stack('rustic:planks',1,15)
+assert migrate(wood) and wood['id']==target and wood['Damage']==0 and wood['Count']==15
+tagged=stack('rustic:planks',1)
+tagged['tag']=n.Compound(custom=n.Int(1))
+for item in [tagged,stack('rustic:planks',2),stack('cyclicmagic:sack_ender',1),
+             stack('cyclicmagic:charm_fire',17),stack('cyclicmagic:tool_warp_home',0,2),
+             stack('harvestcraft:cherryitem',1),stack('chisel:chisel_diamond',5057)]:
+    original=deepcopy(item)
+    assert not migrate(item) and item==original
+assert not migrate(stack('harvestcraft:cherryitem'),set())
+machine_id=d['legacy_id']('mekanism:machineblock',13)
+assert not migrate(stack('mekanism:machineblock',13),{machine_id})
+assert counts['quarantinedStacks']==9
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
 test('Cyclic machines keep their direction, settings and goods',()=>{
     const result=spawnSync(uvCommand,[...uvPython,'-c',`
 import runpy
