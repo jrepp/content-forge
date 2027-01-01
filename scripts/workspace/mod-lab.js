@@ -12,6 +12,8 @@ ContentForge.register('mod-lab',async (api,{author})=>{
     let mods=status.busy&&status.action!=='sweep'?status.mods:known.has('chisel')?['chisel']:[...known].slice(0,1);
     if(status.busy)page=status.page;
     const presets=[
+        ['All stations','forge_utilities','chisel','forge_logistics','forge_machinery','forge_smeltery'],
+        ['Processing','forge_machinery','forge_logistics','forge_smeltery'],
         ['Machinery','ic2','mekanism','enderio'],
         ['Interiors','chisel','bibliocraft','quark'],
         ['Orchard','forestry','harvestcraft','biomesoplenty'],
@@ -31,9 +33,10 @@ ContentForge.register('mod-lab',async (api,{author})=>{
           <button id="labStop" hidden>Stop &amp; discard</button>
         </div>
         <p role="status" aria-live="polite"></p>
+        <div class="lab-stations"></div>
         <div class="between"><h3>Texture preview</h3><div class="stack-chips"><button id="labPrev" aria-label="Previous page">←</button><span id="labPage"></span><button id="labNext" aria-label="Next page">→</button></div></div>
         <div class="lab-fixtures"></div>
-        <p class="muted">Fabric 1.20.4 · Full stack loaded. Tests check registry bindings and place this page in a disposable world. Sweep checks page one of each mod. Forge Utilities also tests a Cyclic belt with cargo. Preview swatches show one material per block. Acceptance requires in-game review.</p>
+        <p class="muted">Fabric 1.20.4 · Full stack loaded. Tests check registry bindings and place this page in a disposable world. Sweep checks page one of each mod. Station checks run before Minosoft joins. Preview swatches show one material per block. Acceptance requires in-game review.</p>
         </section></div>`;
     const text=(sel,value)=>{$(sel).textContent=value;};
     const message=value=>text('[role=status]',value);
@@ -47,10 +50,45 @@ ContentForge.register('mod-lab',async (api,{author})=>{
         $('#labPrev').disabled=busy||!page;
         $('#labNext').disabled=busy||!ready||page+1>=pages;
     }
-    let pages=0;
+    let pages=0,planned=[],lastView='';
+    function showStations(rows,connected=false,active=''){
+        const key=JSON.stringify([rows,connected,active]);
+        if(key===lastView)return;
+        lastView=key;
+        const list=$('.lab-stations');
+        list.replaceChildren();
+        if(!rows.length)return;
+        const heading=document.createElement('h3');
+        heading.textContent='Functional stations';
+        list.append(heading);
+        function visit(container,id,label){
+            const b=document.createElement('button');
+            b.textContent=label;
+            b.dataset.domain='runtime';
+            b.disabled=id===active;
+            b.onclick=()=>update('visit',id);
+            container.append(b);
+        }
+        if(connected)visit(list,'samples','Return to samples');
+        for(const row of rows){
+            const line=document.createElement('div'),title=document.createElement('strong'),detail=document.createElement('span');
+            line.className='lab-station';
+            title.textContent=row.title;
+            detail.textContent=[row.goal,row.cargo,row.error].filter(Boolean).join(' · ');
+            line.append(title,detail);
+            if(connected)visit(line,row.id,row.id===active?'Here':'Visit '+row.title);
+            else{
+                const state=document.createElement('strong');
+                state.textContent=row.state||'Planned';
+                state.dataset.result=row.state||'planned';
+                line.append(state);
+            }
+            list.append(line);
+        }
+    }
     async function refresh(){
         const token=++revision;
-        ready=false;
+        ready=false;planned=[];showStations([]);
         text('#labTitle',mods.join(' + ')||'Select one to six mods');
         for(const b of root.querySelectorAll('[data-mod]'))b.setAttribute('aria-pressed',String(mods.includes(b.dataset.mod)));
         text('.lab-fixtures','');text('#labPage','');text('#labSummary','');message('');
@@ -59,7 +97,7 @@ ContentForge.register('mod-lab',async (api,{author})=>{
         try{
             const data=await api.request(url+'?'+new URLSearchParams({mods:mods.join(','),page}));
             if(token!==revision||signal.aborted)return;
-            pages=data.pages;
+            pages=data.pages;planned=data.stations;showStations(planned);
             text('#labPage',`${page+1} / ${pages}`);
             text('#labSummary',data.checks.map(c=>c.mod+' · '+c.blocks+' entries'+(c.missing?' · '+c.missing+' missing':'')).join('   /   '));
             for(const r of data.samples){
@@ -90,14 +128,15 @@ ContentForge.register('mod-lab',async (api,{author})=>{
     $('#labPrev').onclick=()=>{page--;void refresh();};
     $('#labNext').onclick=()=>{page++;void refresh();};
     let timer;
-    async function update(action){
+    async function update(action,station){
         clearTimeout(timer);
         if(signal.aborted||!root.isConnected)return;
-        if(action){status.busy=true;controls();message(action==='stop'?'Discarding world…':'Starting…');}
+        if(action){status.busy=true;controls();message(action==='visit'?'Moving to station…':action==='stop'?'Discarding world…':'Starting…');}
         try{
-            status=await api.request(action?url:url+'?status',action?{action,mods,page}:undefined);
+            status=await api.request(action?url:url+'?status',action?{action,mods,page,station}:undefined);
+            showStations(status.stations||(status.action==='sweep'?[]:planned),status.phase==='connected',status.station);
             message([status.mods?.join(' + '),status.phase,status.error,status.address,
-                status.placed!=null?status.placed+' blocks verified':'',status.failures?.join(', '),status.behavior].filter(Boolean).join(' · '));
+                status.placed!=null?status.placed+' blocks verified':'',status.failures?.join(', ')].filter(Boolean).join(' · '));
             controls();
             if(status.busy)timer=setTimeout(()=>update(),1200);
         }catch(e){message(e.message);timer=setTimeout(()=>update(),3000);}

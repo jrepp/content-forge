@@ -124,3 +124,10 @@
 .lab-fixtures img{display:block;width:5rem;height:5rem;object-fit:cover;object-position:top;image-rendering:pixelated;margin-bottom:.5rem}
 .lab-layout [role=status]{color:var(--mint);overflow-wrap:anywhere}
 @media(max-width:760px){.lab-layout{grid-template-columns:minmax(0,1fr)}.lab-mods{max-height:11rem}}
+.lab-stations:not(:empty){margin-block:1rem}
+.lab-station{display:grid;grid-template-columns:10rem minmax(0,1fr) 12rem;align-items:center;gap:.75rem;padding-block:.75rem;border-bottom:1px solid var(--edge);font-size:14px}
+.lab-station span{color:var(--muted);overflow-wrap:anywhere}
+.lab-station [data-result]{text-align:right;text-transform:capitalize}
+.lab-station [data-result=passed]{color:var(--mint)}
+.lab-station [data-result=failed]{color:var(--gold)}
+@media(max-width:900px){.lab-station{grid-template-columns:minmax(0,1fr)}.lab-station [data-result]{text-align:left}}

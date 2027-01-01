@@ -1,5 +1,10 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {conveyor} from './acceptance/conveyor.mjs';
+import {fluids} from './acceptance/fluids.mjs';
+import {routing} from './acceptance/routing.mjs';
+import {smeltery} from './acceptance/smeltery.mjs';
+import {crusher} from './acceptance/crusher.mjs';
+import {visitStation,runStations} from './acceptance/stations.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {createServer} from 'node:net';
@@ -115,12 +120,14 @@ rcon.password=${password}
         report('checked',{mods:suite.mods,bindings,placed,failures});
     }
     if(failed.length){report('failed',{failures:failed});throw Error('Block readback failed.');}
-    if(suites.some(s=>s.mods.includes('forge_utilities'))){
-        const cargo=suite.mods.length>1?suite.samples.find(r=>!r.id.startsWith('forge_utilities:')&&Object.hasOwn(registry.items,r.id)):null;
-        await conveyor(run,cargo?.id);
-        report('checked',{behavior:'Conveyor ramp passed · '+(cargo?.source||'stick')});
-    }
-    if(action!=='launch')return;
+    const cargo=suite.mods.length>1?suite.samples.find(r=>!r.id.startsWith('forge_utilities:')&&Object.hasOwn(registry.items,r.id)):null;
+    const results=await runStations({
+        mods:suites.flatMap(s=>s.mods),run,cargo,cancelled:()=>stopping,
+        probes:{conveyor,fluids,routing,smeltery,crusher},
+        progress:stations=>report('testing',{stations})
+    });
+    if(results.some(r=>r.state==='failed'))throw Error('Station checks failed.');
+    if(stopping||action!=='launch')return;
     const profile=join(work,'profiles'),clientFile=join(work,'client-registry.json');
     const view=clientRegistry(registry,read(join(home,'material-pack/materials.json')),read(join(home,'test-pairs.json')),storedItemSources(home));
     writeFileSync(clientFile,JSON.stringify(view));
@@ -140,9 +147,21 @@ rcon.password=${password}
     for(let i=0;!stopping;i++){
         if(!alive(client)||!alive(server)||i>120)throw Error('Minosoft did not join.');
         if((await run(['list']))[0].response.startsWith('There are 1 ')){
-            await run(['tp @p 6.5 94 15.5 180 27']);
-            report('connected',{address});
-            while(!stopping&&alive(client)&&alive(server))await sleep(500);
+            const ids=results.map(r=>r.id);
+            let visit='samples';
+            process.on('message',msg=>{
+                if(msg?.visit==='samples'||ids.includes(msg?.visit))visit=msg.visit;
+            });
+            while(!stopping&&alive(client)&&alive(server)){
+                if(visit){
+                    const station=visit;
+                    visit=null;
+                    report('moving');
+                    await visitStation(run,ids,station);
+                    report('connected',{address,station});
+                }
+                await sleep(250);
+            }
             if(!stopping&&(!alive(server)||client.exitCode!==0))throw Error('Unexpected session exit.');
             return;
         }

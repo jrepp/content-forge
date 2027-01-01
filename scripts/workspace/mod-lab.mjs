@@ -1,6 +1,7 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {existsSync,readFileSync,realpathSync,statSync} from 'node:fs';
 import {isAbsolute,join,relative,sep} from 'node:path';
+import {stations,destination} from '../acceptance/stations.mjs';
 import {fork} from 'node:child_process';
 
 export const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -48,7 +49,7 @@ export function plan(groups,mods,page=0){
             samples.push({...row,x:2+i%4*3,y:90,z:9-Math.floor(i/4)*3});
         }
     }
-    return {mods,page,pages,samples,checks};
+    return {mods,page,pages,samples,checks,stations:stations(mods)};
 }
 export function loadInventory(root){
     const home=join(root,'e2-1204-restored'),file=join(root,'server-art.json');
@@ -101,7 +102,13 @@ export class ModLab {
         this.child.kill('SIGTERM');
         await this.finished;
     }
-    async control({action,mods,page}){
+    async control({action,mods,page,station}){
+        if(action==='visit'){
+            if(!this.child?.connected||this.status.phase!=='connected')throw Error('Launch the lab before visiting a station.');
+            destination((this.status.stations||[]).map(s=>s.id),station);
+            this.child.send({visit:station});
+            return this.status;
+        }
         if(action==='stop'){await this.close();return this.status;}
         if(!['test','launch','sweep'].includes(action)||this.child)throw Error('Stop the current run before starting a new one.');
         this.catalog();
