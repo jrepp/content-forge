@@ -148,14 +148,27 @@ export class AssetCatalog {
         return readFileSync(path);
     }
     evidence(target,refresh=true) {
+        return this.#resolve(target,refresh);
+    }
+    // Thumbnails may inherit resources from a namespace owner. Keep catalog
+    // fingerprints, grades and evidence exports strictly pack-local.
+    thumbnail(target,owner) {
+        return this.#resolve(target,true,owner);
+    }
+    #resolve(target,refresh,owner) {
         const asset = this.asset(target,refresh), files = new Map(), issues = [];
         const visit = target => {
             if (files.has(target)) return;
             check(files.size < 256, 'Asset exceeds 256 dependencies');
-            const bytes = this.bytes(target); files.set(target, bytes);
+            let source=this;
+            if(owner && files.size && this.contentPack?.kind==='mod' && !existsSync(containedPath(this.outDir,target))) {
+                const match=/^assets\/([a-z0-9_.-]+)\/(?:models\/[a-z0-9_./-]+\.json|textures\/[a-z0-9_./-]+\.png(?:\.mcmeta)?)$/.exec(target);
+                if(match)source=owner(match[1])??this;
+            }
+            const bytes = source.bytes(target); files.set(target, bytes);
             if (target.endsWith('.png')) {
                 check(bytes.subarray(0, 8).toString('hex') === '89504e470d0a1a0a', `Invalid PNG: ${target}`);
-                if (existsSync(containedPath(this.outDir, target + '.mcmeta'))) visit(target + '.mcmeta');
+                if (existsSync(containedPath(source.outDir, target + '.mcmeta'))) visit(target + '.mcmeta');
             }
             if (this.contentPack?.kind==='mod' && target.startsWith('data/')) {
                 for(const ref of dataRefs(target,bytes,this.contentPack.namespaces)) {

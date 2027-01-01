@@ -52,3 +52,25 @@ test('catalog automatically remeasures changed geometry and re-evaluates edited 
  writeFileSync(file,JSON.stringify({elements:[cube,cube]}));row=catalog.query({kind:'models'}).assets[0];assert.equal(row.metrics.triangles,24);assert.equal(row.budget.status,'over-budget');
  f.manifest.modelBudget.model.max_triangles=36;f.save();row=catalog.query({kind:'models'}).assets[0];assert.equal(row.budget.status,'within');assert.equal(row.budget.checks[0].remaining,12);
 });
+
+test('thumbnail reads inherited core models and textures without changing catalog evidence',t=>{
+ const f=fixture(t),base='assets/minecraft/models/block',block='assets/grove/models/block',child=block+'/crate.json';
+ mkdirSync(join(f.root,'out',base),{recursive:true});
+ mkdirSync(join(f.mod,'res',block),{recursive:true});
+ const coreTexture='assets/minecraft/textures/block/back.png';
+ writeFileSync(join(f.root,'out',coreTexture),f.coreBytes);
+ writeFileSync(join(f.root,'out',base,'shell.json'),JSON.stringify({textures:{back:'minecraft:block/back'}}));
+ writeFileSync(join(f.mod,'res',child),JSON.stringify({parent:'minecraft:block/shell',textures:{front:'minecraft:block/shared'}}));
+ const core=new AssetCatalog(catalogOptions(f.config)),mod=new AssetCatalog(catalogOptions(f.config,'grove'));
+ t.after(()=>{core.close();mod.close();});
+ const owner=ns=>ns==='minecraft'?core:null;
+ const local=mod.evidence(child),preview=mod.thumbnail(child,owner);
+ assert.ok(local.issues.length);
+ assert.equal(preview.issues.length,0);
+ assert.deepEqual(preview.files.get(coreTexture),f.coreBytes);
+ assert.deepEqual(preview.files.get(target),f.modBytes);
+ writeFileSync(join(f.root,'out',coreTexture),f.modBytes);
+ assert.notEqual(mod.thumbnail(child,owner).fingerprint,preview.fingerprint);
+ assert.equal(mod.evidence(child).fingerprint,local.fingerprint);
+ assert.throws(()=>mod.thumbnail(coreTexture,owner));
+});

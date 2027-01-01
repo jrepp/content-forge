@@ -1150,10 +1150,20 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
             }
             if (req.method === 'GET' && path === '/api/asset-thumbnail') {
                 const params=new URL(req.url,`http://${host}`).searchParams, target=params.get('target'), assets=scopedAssets(params.get('pack') || 'core');
-                const immutable=Boolean(params.get('fingerprint'));
                 const tileMode=params.get('tile')==='1';
-                const evidence = assets.evidence(target);
-                if(evidence.asset.views?.length) {
+                let providers;
+                const evidence = assets.thumbnail(target,namespace=>{
+                    if(namespace==='minecraft')return scopedAssets('core');
+                    providers??=discoverContentPacks(packConfig);
+                    const owners=providers.filter(p=>p.namespaces.includes(namespace));
+                    if(owners.length===1)return scopedAssets(owners[0].id);
+                });
+                const immutable=params.get('fingerprint')===evidence.fingerprint;
+                // The tile renderer samples one frame. The studio renderer maps the
+                // entire animation strip onto a single face.
+                const animatedTile=tileMode&&['models','blockstates'].includes(evidence.asset.kind)
+                    && evidence.dependencies.some(d=>d.target.endsWith('.png.mcmeta'));
+                if(evidence.asset.views?.length&&!animatedTile) {
                     const view=params.get('view')||evidence.asset.views[0];
                     if(!evidence.asset.views.includes(view))return send(400,{error:'Invalid preview view'});
                     try {sendBinary(assets.studio(evidence,view).bytes,'image/png',{immutable});return;}

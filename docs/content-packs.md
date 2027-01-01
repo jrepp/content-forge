@@ -30,7 +30,12 @@ and history. Core retains `.forge-workspace/catalog.sqlite` and its existing
 fingerprints. Identical resource paths in a mod override and core do not share
 grades or batch identity. The selected mod is scanned from its own resource
 root, rather than appended to the core output index. Dependency evidence stays
-inside the selected resource root; missing inherited resources remain explicit.
+inside the selected resource root. Missing inherited resources remain explicit.
+
+Workspace thumbnails can resolve referenced models and textures from core or
+a unique namespace owner. Local overrides win. The thumbnail cache includes
+the borrowed resource hashes. These previews do not change catalog grades,
+exports or evidence fingerprints. Animated block tiles show a single frame.
 
 ## Measured metrics and budgets
 
