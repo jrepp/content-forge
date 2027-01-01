@@ -5,264 +5,264 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.ButtonBlock;
-import net.minecraft.block.CropBlock;
-import net.minecraft.block.enums.BlockFace;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.test.GameTest;
-import net.minecraft.test.TestContext;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.GameMode;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.gametest.framework.GameTest;
+import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.ButtonBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.AttachFace;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class SimpleBlockTests implements FabricGameTest {
     private static final BlockPos AT = new BlockPos(3, 2, 3);
 
     private static Block block(String id) { return CyclicMachines.block(id); }
-    private static void touch(TestContext test, BlockPos at, Entity entity) {
-        BlockPos pos = test.getAbsolutePos(at);
-        BlockState state = test.getWorld().getBlockState(pos);
-        state.getBlock().onEntityCollision(state, test.getWorld(), pos, entity);
+    private static void touch(GameTestHelper test, BlockPos at, Entity entity) {
+        BlockPos pos = test.absolutePos(at);
+        BlockState state = test.getLevel().getBlockState(pos);
+        state.getBlock().entityInside(state, test.getLevel(), pos, entity);
     }
-    private static void near(TestContext test, double actual, double expected, String message) {
+    private static void near(GameTestHelper test, double actual, double expected, String message) {
         test.assertTrue(Math.abs(actual - expected) < 1e-3, message + ": " + actual);
     }
-    private static List<ItemStack> drops(TestContext test, BlockState state) {
-        return Block.getDroppedStacks(state, test.getWorld(), test.getAbsolutePos(AT), null).stream().filter(s -> !s.isEmpty()).toList();
+    private static List<ItemStack> drops(GameTestHelper test, BlockState state) {
+        return Block.getDrops(state, test.getLevel(), test.absolutePos(AT), null).stream().filter(s -> !s.isEmpty()).toList();
     }
 
-    private static void with(TestContext test, Consumer<ServerPlayerEntity> body) {
-        ServerPlayerEntity player = test.createMockCreativeServerPlayerInWorld();
+    private static void with(GameTestHelper test, Consumer<ServerPlayer> body) {
+        ServerPlayer player = test.makeMockServerPlayerInLevel();
         try {
-            player.changeGameMode(GameMode.SURVIVAL);
-            player.refreshPositionAndAngles(test.getAbsolutePos(AT), 0, 0);
-            player.resetPosition();
+            player.setGameMode(GameType.SURVIVAL);
+            player.moveTo(test.absolutePos(AT), 0, 0);
+            player.setOldPosAndRot();
             body.accept(player);
         } finally {
-            test.getWorld().getServer().getPlayerManager().remove(player);
+            test.getLevel().getServer().getPlayerList().remove(player);
         }
-        test.complete();
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void onlyResponsiveScaffoldingFallsTogether(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void onlyResponsiveScaffoldingFallsTogether(GameTestHelper test) {
         for (int y = 2; y < 7; y++) {
-            test.setBlockState(new BlockPos(1, y, 1), block("block_fragile_auto"));
-            test.setBlockState(new BlockPos(5, y, 5), block("block_fragile"));
+            test.setBlock(new BlockPos(1, y, 1), block("block_fragile_auto"));
+            test.setBlock(new BlockPos(5, y, 5), block("block_fragile"));
         }
-        test.getWorld().breakBlock(test.getAbsolutePos(new BlockPos(1, 2, 1)), false);
-        test.getWorld().breakBlock(test.getAbsolutePos(new BlockPos(5, 2, 5)), false);
+        test.getLevel().destroyBlock(test.absolutePos(new BlockPos(1, 2, 1)), false);
+        test.getLevel().destroyBlock(test.absolutePos(new BlockPos(5, 2, 5)), false);
         for (int y = 3; y < 7; y++) {
-            test.expectBlock(Blocks.AIR, new BlockPos(1, y, 1));
-            test.expectBlock(block("block_fragile"), new BlockPos(5, y, 5));
+            test.assertBlockPresent(Blocks.AIR, new BlockPos(1, y, 1));
+            test.assertBlockPresent(block("block_fragile"), new BlockPos(5, y, 5));
         }
-        test.complete();
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void fragileScaffoldingCrumbles(TestContext test) {
-        test.setBlockState(AT, block("block_fragile"));
-        test.assertTrue(test.getBlockState(AT).hasRandomTicks(), "Fragile scaffolding must take random ticks");
-        test.assertFalse(block("block_fragile_auto").getDefaultState().hasRandomTicks(), "Responsive scaffolding must last");
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void fragileScaffoldingCrumbles(GameTestHelper test) {
+        test.setBlock(AT, block("block_fragile"));
+        test.assertTrue(test.getBlockState(AT).isRandomlyTicking(), "Fragile scaffolding must take random ticks");
+        test.assertFalse(block("block_fragile_auto").defaultBlockState().isRandomlyTicking(), "Responsive scaffolding must last");
         for (int i = 0; i < 60 && !test.getBlockState(AT).isAir(); i++)
-            test.getBlockState(AT).randomTick(test.getWorld(), test.getAbsolutePos(AT), test.getWorld().random);
-        test.expectBlock(Blocks.AIR, AT);
-        test.complete();
+            test.getBlockState(AT).randomTick(test.getLevel(), test.absolutePos(AT), test.getLevel().random);
+        test.assertBlockPresent(Blocks.AIR, AT);
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void replaceableScaffoldingGivesWay(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void replaceableScaffoldingGivesWay(GameTestHelper test) {
         with(test, player -> {
-            test.setBlockState(AT.down(), Blocks.STONE);
-            test.setBlockState(AT, block("block_fragile_weak"));
-            player.refreshPositionAndAngles(test.getAbsolutePos(AT.add(2, 0, 2)), 0, 0);
-            BlockPos pos = test.getAbsolutePos(AT);
-            var hit = new BlockHitResult(pos.toCenterPos(), Direction.UP, pos, false);
-            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.STICK));
-            test.getBlockState(AT).onUse(test.getWorld(), player, Hand.MAIN_HAND, hit);
-            test.expectBlock(block("block_fragile_weak"), AT);
-            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
-            test.getBlockState(AT).onUse(test.getWorld(), player, Hand.MAIN_HAND, hit);
-            test.expectBlock(Blocks.DIRT, AT);
-            test.assertTrue(player.getMainHandStack().getCount() == 1, "One block must be used");
+            test.setBlock(AT.below(), Blocks.STONE);
+            test.setBlock(AT, block("block_fragile_weak"));
+            player.moveTo(test.absolutePos(AT.offset(2, 0, 2)), 0, 0);
+            BlockPos pos = test.absolutePos(AT);
+            var hit = new BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.STICK));
+            test.getBlockState(AT).use(test.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            test.assertBlockPresent(block("block_fragile_weak"), AT);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIRT, 2));
+            test.getBlockState(AT).use(test.getLevel(), player, InteractionHand.MAIN_HAND, hit);
+            test.assertBlockPresent(Blocks.DIRT, AT);
+            test.assertTrue(player.getMainHandItem().getCount() == 1, "One block must be used");
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void scaffoldingGoesInMidAirAndThroughWalls(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void scaffoldingGoesInMidAirAndThroughWalls(GameTestHelper test) {
         with(test, player -> {
             Block scaffold = block("block_fragile");
-            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(scaffold, 3));
-            player.getMainHandStack().use(test.getWorld(), player, Hand.MAIN_HAND);
-            test.expectBlock(scaffold, AT.up().south());
-            test.setBlockState(new BlockPos(5, 2, 4), Blocks.STONE);
-            test.setBlockState(new BlockPos(5, 2, 5), Blocks.STONE);
-            player.setSneaking(true);
-            BlockPos wall = test.getAbsolutePos(new BlockPos(5, 2, 4));
-            player.getMainHandStack().useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND,
-                new BlockHitResult(wall.toCenterPos(), Direction.NORTH, wall, false)));
-            test.expectBlock(scaffold, new BlockPos(5, 2, 6));
-            test.assertTrue(player.getMainHandStack().getCount() == 1, "Two blocks must be used");
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(scaffold, 3));
+            player.getMainHandItem().use(test.getLevel(), player, InteractionHand.MAIN_HAND);
+            test.assertBlockPresent(scaffold, AT.above().south());
+            test.setBlock(new BlockPos(5, 2, 4), Blocks.STONE);
+            test.setBlock(new BlockPos(5, 2, 5), Blocks.STONE);
+            player.setShiftKeyDown(true);
+            BlockPos wall = test.absolutePos(new BlockPos(5, 2, 4));
+            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(wall.getCenter(), Direction.NORTH, wall, false)));
+            test.assertBlockPresent(scaffold, new BlockPos(5, 2, 6));
+            test.assertTrue(player.getMainHandItem().getCount() == 1, "Two blocks must be used");
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void playersClimbScaffoldingByJumping(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void playersClimbScaffoldingByJumping(GameTestHelper test) {
         with(test, player -> {
-            test.setBlockState(AT.south(), block("block_fragile"));
-            Vec3d at = test.getAbsolute(new Vec3d(3.5, 2.2, 3.69));
-            player.refreshPositionAndAngles(at.x, at.y, at.z, 0, 0);
+            test.setBlock(AT.south(), block("block_fragile"));
+            Vec3 at = test.absoluteVec(new Vec3(3.5, 2.2, 3.69));
+            player.moveTo(at.x, at.y, at.z, 0, 0);
             player.setOnGround(false);
-            player.prevY = at.y - 0.2;
-            player.setVelocity(Vec3d.ZERO);
+            player.yo = at.y - 0.2;
+            player.setDeltaMovement(Vec3.ZERO);
             Scaffold.climb(player);
-            near(test, player.getVelocity().y, 0.31, "Rising players must climb");
-            player.setSneaking(true);
+            near(test, player.getDeltaMovement().y, 0.31, "Rising players must climb");
+            player.setShiftKeyDown(true);
             Scaffold.climb(player);
-            near(test, player.getVelocity().y, 0, "Sneaking must hold the player");
-            player.setSneaking(false);
-            player.prevY = at.y + 0.2;
-            player.setVelocity(0, -0.5, 0);
+            near(test, player.getDeltaMovement().y, 0, "Sneaking must hold the player");
+            player.setShiftKeyDown(false);
+            player.yo = at.y + 0.2;
+            player.setDeltaMovement(0, -0.5, 0);
             Scaffold.climb(player);
-            near(test, player.getVelocity().y, -0.5, "Falling players must fall");
-            test.setBlockState(AT.south(), Blocks.STONE);
-            player.prevY = at.y - 0.2;
+            near(test, player.getDeltaMovement().y, -0.5, "Falling players must fall");
+            test.setBlock(AT.south(), Blocks.STONE);
+            player.yo = at.y - 0.2;
             Scaffold.climb(player);
-            near(test, player.getVelocity().y, -0.5, "Other blocks must not lift anyone");
+            near(test, player.getDeltaMovement().y, -0.5, "Other blocks must not lift anyone");
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void redstonePushesSpikesOut(TestContext test) {
-        test.setBlockState(AT.down(), Blocks.STONE);
-        test.setBlockState(AT, block("spikes_iron"));
-        var pig = test.spawnEntity(EntityType.PIG, new BlockPos(6, 2, 6));
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void redstonePushesSpikesOut(GameTestHelper test) {
+        test.setBlock(AT.below(), Blocks.STONE);
+        test.setBlock(AT, block("spikes_iron"));
+        var pig = test.spawn(EntityType.PIG, new BlockPos(6, 2, 6));
         float health = pig.getHealth();
         touch(test, AT, pig);
         near(test, pig.getHealth(), health, "Flat spikes must not hurt");
-        test.setBlockState(AT.east(), Blocks.REDSTONE_BLOCK);
-        test.expectBlockProperty(AT, Spikes.ACTIVATED, true);
+        test.setBlock(AT.east(), Blocks.REDSTONE_BLOCK);
+        test.assertBlockProperty(AT, Spikes.ACTIVATED, true);
         touch(test, AT, pig);
         near(test, pig.getHealth(), health - 1, "Iron spikes must do one damage");
-        test.setBlockState(AT.east(), Blocks.AIR);
-        test.expectBlockProperty(AT, Spikes.ACTIVATED, false);
-        test.setBlockState(AT.down(), Blocks.AIR);
-        test.expectBlock(Blocks.AIR, AT);
-        test.complete();
+        test.setBlock(AT.east(), Blocks.AIR);
+        test.assertBlockProperty(AT, Spikes.ACTIVATED, false);
+        test.setBlock(AT.below(), Blocks.AIR);
+        test.assertBlockPresent(Blocks.AIR, AT);
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void diamondSpikesHurtAsAPlayer(TestContext test) {
-        test.setBlockState(AT.down(), Blocks.STONE);
-        test.setBlockState(AT, block("spikes_diamond").getDefaultState().with(Spikes.ACTIVATED, true));
-        var pig = test.spawnEntity(EntityType.PIG, new BlockPos(6, 2, 6));
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void diamondSpikesHurtAsAPlayer(GameTestHelper test) {
+        test.setBlock(AT.below(), Blocks.STONE);
+        test.setBlock(AT, block("spikes_diamond").defaultBlockState().setValue(Spikes.ACTIVATED, true));
+        var pig = test.spawn(EntityType.PIG, new BlockPos(6, 2, 6));
         float health = pig.getHealth();
         touch(test, AT, pig);
         near(test, pig.getHealth(), health - 5, "Diamond spikes must do five damage");
-        test.assertTrue(pig.getRecentDamageSource().isOf(net.minecraft.entity.damage.DamageTypes.PLAYER_ATTACK), "The damage must come from a player");
-        test.complete();
+        test.assertTrue(pig.getLastDamageSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK), "The damage must come from a player");
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void shearingBlockShearsOnce(TestContext test) {
-        test.setBlockState(AT, block("block_shears"));
-        var sheep = test.spawnEntity(EntityType.SHEEP, new BlockPos(6, 2, 6));
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void shearingBlockShearsOnce(GameTestHelper test) {
+        test.setBlock(AT, block("block_shears"));
+        var sheep = test.spawn(EntityType.SHEEP, new BlockPos(6, 2, 6));
         touch(test, AT, sheep);
         test.assertTrue(sheep.isSheared(), "The sheep must lose its wool");
-        int wool = test.getWorld().getEntitiesByType(EntityType.ITEM, sheep.getBoundingBox().expand(3), e -> true).size();
+        int wool = test.getLevel().getEntities(EntityType.ITEM, sheep.getBoundingBox().inflate(3), e -> true).size();
         test.assertTrue(wool > 0, "The wool must drop");
         touch(test, AT, sheep);
-        test.assertTrue(wool == test.getWorld().getEntitiesByType(EntityType.ITEM, sheep.getBoundingBox().expand(3), e -> true).size(), "A shorn sheep has no wool");
-        test.complete();
+        test.assertTrue(wool == test.getLevel().getEntities(EntityType.ITEM, sheep.getBoundingBox().inflate(3), e -> true).size(), "A shorn sheep has no wool");
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void strangeFiresAffectTheirTargets(TestContext test) {
-        test.setBlockState(AT.down(), Blocks.STONE);
-        test.setBlockState(AT, block("fire_dark"));
-        var pig = test.spawnEntity(EntityType.PIG, new BlockPos(6, 2, 6));
-        var husk = test.spawnEntity(EntityType.HUSK, new BlockPos(1, 2, 1));
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void strangeFiresAffectTheirTargets(GameTestHelper test) {
+        test.setBlock(AT.below(), Blocks.STONE);
+        test.setBlock(AT, block("fire_dark"));
+        var pig = test.spawn(EntityType.PIG, new BlockPos(6, 2, 6));
+        var husk = test.spawn(EntityType.HUSK, new BlockPos(1, 2, 1));
         touch(test, AT, pig);
         touch(test, AT, husk);
-        test.assertTrue(husk.getFireTicks() == 200 && pig.getFireTicks() <= 0, "Dark fire must burn monsters only");
-        test.setBlockState(AT, block("fire_frost"));
+        test.assertTrue(husk.getRemainingFireTicks() == 200 && pig.getRemainingFireTicks() <= 0, "Dark fire must burn monsters only");
+        test.setBlock(AT, block("fire_frost"));
         touch(test, AT, pig);
-        test.assertTrue(pig.hasStatusEffect(StatusEffects.SLOWNESS) && pig.hasStatusEffect(StatusEffects.WEAKNESS), "Frost fire must slow and weaken");
+        test.assertTrue(pig.hasEffect(MobEffects.MOVEMENT_SLOWDOWN) && pig.hasEffect(MobEffects.WEAKNESS), "Frost fire must slow and weaken");
         test.assertTrue(drops(test, test.getBlockState(AT)).isEmpty(), "Fire must drop nothing");
-        test.complete();
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void strangeFireSpreadsWithoutBurningFuel(TestContext test) {
-        for (int x = 1; x < 6; x++) test.setBlockState(new BlockPos(x, 2, 3), Blocks.OAK_PLANKS);
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void strangeFireSpreadsWithoutBurningFuel(GameTestHelper test) {
+        for (int x = 1; x < 6; x++) test.setBlock(new BlockPos(x, 2, 3), Blocks.OAK_PLANKS);
         BlockPos lit = new BlockPos(3, 3, 3);
-        test.setBlockState(lit, block("fire_dark"));
+        test.setBlock(lit, block("fire_dark"));
         boolean spread = false;
         for (int i = 0; i < 400; i++) {
-            if (!test.getBlockState(lit).isOf(block("fire_dark"))) test.setBlockState(lit, block("fire_dark"));
-            test.getBlockState(lit).scheduledTick(test.getWorld(), test.getAbsolutePos(lit), test.getWorld().random);
-            for (int x = 1; x < 6; x++) spread |= x != 3 && test.getBlockState(new BlockPos(x, 3, 3)).isOf(block("fire_dark"));
+            if (!test.getBlockState(lit).is(block("fire_dark"))) test.setBlock(lit, block("fire_dark"));
+            test.getBlockState(lit).tick(test.getLevel(), test.absolutePos(lit), test.getLevel().random);
+            for (int x = 1; x < 6; x++) spread |= x != 3 && test.getBlockState(new BlockPos(x, 3, 3)).is(block("fire_dark"));
         }
         test.assertTrue(spread, "The fire must spread along the planks");
-        for (int x = 1; x < 6; x++) test.expectBlock(Blocks.OAK_PLANKS, new BlockPos(x, 2, 3));
-        for (BlockPos pos : BlockPos.iterate(0, 2, 0, 7, 7, 7)) test.setBlockState(pos, Blocks.AIR);
-        test.complete();
+        for (int x = 1; x < 6; x++) test.assertBlockPresent(Blocks.OAK_PLANKS, new BlockPos(x, 2, 3));
+        for (BlockPos pos : BlockPos.betweenClosed(0, 2, 0, 7, 7, 7)) test.setBlock(pos, Blocks.AIR);
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void applesRipenUnderLeaves(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void applesRipenUnderLeaves(GameTestHelper test) {
         Block apple = block("apple");
-        test.assertFalse(apple.getDefaultState().canPlaceAt(test.getWorld(), test.getAbsolutePos(AT)), "Apples need leaves");
-        test.setBlockState(AT.up(), Blocks.OAK_LEAVES.getDefaultState().with(net.minecraft.block.LeavesBlock.PERSISTENT, true));
-        test.assertTrue(apple.getDefaultState().canPlaceAt(test.getWorld(), test.getAbsolutePos(AT)), "Apples must hang under leaves");
-        test.setBlockState(AT, apple);
-        for (int i = 0; i < 9; i++) test.getBlockState(AT).scheduledTick(test.getWorld(), test.getAbsolutePos(AT), test.getWorld().random);
-        test.expectBlockProperty(AT, CropBlock.AGE, 7);
+        test.assertFalse(apple.defaultBlockState().canSurvive(test.getLevel(), test.absolutePos(AT)), "Apples need leaves");
+        test.setBlock(AT.above(), Blocks.OAK_LEAVES.defaultBlockState().setValue(net.minecraft.world.level.block.LeavesBlock.PERSISTENT, true));
+        test.assertTrue(apple.defaultBlockState().canSurvive(test.getLevel(), test.absolutePos(AT)), "Apples must hang under leaves");
+        test.setBlock(AT, apple);
+        for (int i = 0; i < 9; i++) test.getBlockState(AT).tick(test.getLevel(), test.absolutePos(AT), test.getLevel().random);
+        test.assertBlockProperty(AT, CropBlock.AGE, 7);
         int sprouts = 0;
         for (int i = 0; i < 300; i++) {
             var got = drops(test, test.getBlockState(AT));
-            test.assertTrue(got.stream().filter(s -> s.isOf(Items.APPLE)).mapToInt(ItemStack::getCount).sum() == 1, "A ripe sprout must give one apple");
-            int more = got.stream().filter(s -> s.isOf(apple.asItem())).mapToInt(ItemStack::getCount).sum();
+            test.assertTrue(got.stream().filter(s -> s.is(Items.APPLE)).mapToInt(ItemStack::getCount).sum() == 1, "A ripe sprout must give one apple");
+            int more = got.stream().filter(s -> s.is(apple.asItem())).mapToInt(ItemStack::getCount).sum();
             test.assertTrue(more <= 3, "Too many sprouts: " + more);
             sprouts += more;
         }
         test.assertTrue(sprouts > 400 && sprouts < 630, "300 ripe sprouts must give about 514 more: " + sprouts);
-        var young = drops(test, apple.getDefaultState());
-        test.assertTrue(young.size() == 1 && young.get(0).isOf(apple.asItem()), "A young sprout must drop itself");
-        test.setBlockState(AT.up(), Blocks.AIR);
-        test.expectBlock(Blocks.AIR, AT);
-        test.complete();
+        var young = drops(test, apple.defaultBlockState());
+        test.assertTrue(young.size() == 1 && young.get(0).is(apple.asItem()), "A young sprout must drop itself");
+        test.setBlock(AT.above(), Blocks.AIR);
+        test.assertBlockPresent(Blocks.AIR, AT);
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void magicBeansGrowSurprises(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void magicBeansGrowSurprises(GameTestHelper test) {
         with(test, player -> {
-            var seed = Registries.ITEM.get(new Identifier("forge_utilities", "sprout_seed"));
-            test.setBlockState(AT.down(), Blocks.FARMLAND);
-            player.refreshPositionAndAngles(test.getAbsolutePos(AT.add(2, 0, 2)), 0, 0);
-            player.setStackInHand(Hand.MAIN_HAND, new ItemStack(seed));
-            BlockPos soil = test.getAbsolutePos(AT.down());
-            player.getMainHandStack().useOnBlock(new ItemUsageContext(player, Hand.MAIN_HAND,
-                new BlockHitResult(soil.toCenterPos().add(0, 0.45, 0), Direction.UP, soil, false)));
-            test.expectBlock(block("sprout"), AT);
+            var seed = BuiltInRegistries.ITEM.get(new ResourceLocation("forge_utilities", "sprout_seed"));
+            test.setBlock(AT.below(), Blocks.FARMLAND);
+            player.moveTo(test.absolutePos(AT.offset(2, 0, 2)), 0, 0);
+            player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(seed));
+            BlockPos soil = test.absolutePos(AT.below());
+            player.getMainHandItem().useOn(new UseOnContext(player, InteractionHand.MAIN_HAND,
+                new BlockHitResult(soil.getCenter().add(0, 0.45, 0), Direction.UP, soil, false)));
+            test.assertBlockPresent(block("sprout"), AT);
             var young = drops(test, test.getBlockState(AT));
-            test.assertTrue(young.size() == 1 && young.get(0).isOf(seed), "A young sprout must return its bean");
-            var ripe = block("sprout").getDefaultState().with(CropBlock.AGE, 7);
-            var kinds = new java.util.HashSet<net.minecraft.item.Item>();
+            test.assertTrue(young.size() == 1 && young.get(0).is(seed), "A young sprout must return its bean");
+            var ripe = block("sprout").defaultBlockState().setValue(CropBlock.AGE, 7);
+            var kinds = new java.util.HashSet<net.minecraft.world.item.Item>();
             for (int i = 0; i < 300; i++) {
                 var got = drops(test, ripe);
                 test.assertTrue(got.stream().mapToInt(ItemStack::getCount).sum() == 2, "A ripe sprout must give two things");
@@ -272,60 +272,60 @@ public final class SimpleBlockTests implements FabricGameTest {
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void buttonsPressAndOnlyTheLargeOnePowers(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void buttonsPressAndOnlyTheLargeOnePowers(GameTestHelper test) {
         with(test, player -> {
             Map.of("button_large", 15, "doorbell_simple", 0).forEach((id, power) -> {
-                test.setBlockState(AT.down(), Blocks.STONE);
-                test.setBlockState(AT, block(id).getDefaultState().with(ButtonBlock.FACE, BlockFace.FLOOR));
-                BlockPos pos = test.getAbsolutePos(AT);
-                test.getBlockState(AT).onUse(test.getWorld(), player, Hand.MAIN_HAND, new BlockHitResult(pos.toCenterPos(), Direction.UP, pos, false));
-                test.expectBlockProperty(AT, ButtonBlock.POWERED, true);
-                test.assertTrue(test.getWorld().getReceivedRedstonePower(pos.down()) == power, id + " must give power " + power);
-                test.getBlockState(AT).scheduledTick(test.getWorld(), pos, test.getWorld().random);
-                test.expectBlockProperty(AT, ButtonBlock.POWERED, false);
-                test.setBlockState(AT, Blocks.AIR);
+                test.setBlock(AT.below(), Blocks.STONE);
+                test.setBlock(AT, block(id).defaultBlockState().setValue(ButtonBlock.FACE, AttachFace.FLOOR));
+                BlockPos pos = test.absolutePos(AT);
+                test.getBlockState(AT).use(test.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(pos.getCenter(), Direction.UP, pos, false));
+                test.assertBlockProperty(AT, ButtonBlock.POWERED, true);
+                test.assertTrue(test.getLevel().getBestNeighborSignal(pos.below()) == power, id + " must give power " + power);
+                test.getBlockState(AT).tick(test.getLevel(), pos, test.getLevel().random);
+                test.assertBlockProperty(AT, ButtonBlock.POWERED, false);
+                test.setBlock(AT, Blocks.AIR);
             });
         });
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void soundproofingMufflesNearbySounds(TestContext test) {
-        BlockPos pos = test.getAbsolutePos(AT);
-        Consumer<Float> expect = volume -> near(test, SimpleBlocks.muffle(test.getWorld(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1), volume, "Wrong volume");
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void soundproofingMufflesNearbySounds(GameTestHelper test) {
+        BlockPos pos = test.absolutePos(AT);
+        Consumer<Float> expect = volume -> near(test, SimpleBlocks.muffle(test.getLevel(), pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 1), volume, "Wrong volume");
         expect.accept(1f);
-        test.setBlockState(AT.east(), block("block_soundproofing"));
+        test.setBlock(AT.east(), block("block_soundproofing"));
         expect.accept(0.04f);
-        test.setBlockState(AT.west(), block("block_soundproofing"));
+        test.setBlock(AT.west(), block("block_soundproofing"));
         expect.accept(0.02f);
-        test.setBlockState(AT.east(), Blocks.AIR);
-        test.setBlockState(AT.west(), Blocks.AIR);
-        test.complete();
+        test.setBlock(AT.east(), Blocks.AIR);
+        test.setBlock(AT.west(), Blocks.AIR);
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void temperedGlassStopsLightAndExplosions(TestContext test) {
-        BlockState glass = block("glass_strong").getDefaultState();
-        BlockPos pos = test.getAbsolutePos(AT);
-        test.assertTrue(glass.getOpacity(test.getWorld(), pos) == test.getWorld().getMaxLightLevel(), "No light may pass");
-        test.assertFalse(glass.isOpaque(), "The glass must be clear");
-        test.assertTrue(glass.getBlock().getBlastResistance() >= 3600000, "No explosion may break it");
-        test.complete();
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void temperedGlassStopsLightAndExplosions(GameTestHelper test) {
+        BlockState glass = block("glass_strong").defaultBlockState();
+        BlockPos pos = test.absolutePos(AT);
+        test.assertTrue(glass.getLightBlock(test.getLevel(), pos) == test.getLevel().getMaxLightLevel(), "No light may pass");
+        test.assertFalse(glass.canOcclude(), "The glass must be clear");
+        test.assertTrue(glass.getBlock().getExplosionResistance() >= 3600000, "No explosion may break it");
+        test.succeed();
     }
 
-    @GameTest(templateName = EMPTY_STRUCTURE)
-    public void simpleBlocksDropThemselvesAndHaveRecipes(TestContext test) {
+    @GameTest(template = EMPTY_STRUCTURE)
+    public void simpleBlocksDropThemselvesAndHaveRecipes(GameTestHelper test) {
         int states = 0;
         for (String id : SimpleFixture.IDS) {
             Block block = block(id);
-            states += block.getStateManager().getStates().size();
+            states += block.getStateDefinition().getPossibleStates().size();
             if (id.startsWith("fire_") || id.equals("sprout")) continue;
-            test.assertTrue(test.getWorld().getRecipeManager().get(new Identifier("forge_utilities", id)).isPresent(), id + " needs a recipe");
-            var got = drops(test, block.getDefaultState());
-            test.assertTrue(got.size() == 1 && got.get(0).isOf(block.asItem()), id + " must drop itself");
+            test.assertTrue(test.getLevel().getRecipeManager().byKey(new ResourceLocation("forge_utilities", id)).isPresent(), id + " needs a recipe");
+            var got = drops(test, block.defaultBlockState());
+            test.assertTrue(got.size() == 1 && got.get(0).is(block.asItem()), id + " must drop itself");
         }
-        test.assertTrue(test.getWorld().getRecipeManager().get(new Identifier("forge_utilities", "sprout_seed")).isPresent(), "The bean needs a recipe");
+        test.assertTrue(test.getLevel().getRecipeManager().byKey(new ResourceLocation("forge_utilities", "sprout_seed")).isPresent(), "The bean needs a recipe");
         test.assertTrue(states == 350, "The handoff names 350 block states, but there are " + states);
-        test.complete();
+        test.succeed();
     }
 }

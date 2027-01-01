@@ -6,58 +6,68 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.block.*;
-import net.minecraft.item.*;
-import net.minecraft.registry.*;
-import net.minecraft.state.StateManager;
-import net.minecraft.util.*;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DirectionalBlock;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 
 public final class Veilstone implements ModInitializer {
-    private static final class Relief extends FacingBlock {
+    private static final class Relief extends DirectionalBlock {
         Relief(boolean luminous) {
-            super(AbstractBlock.Settings.copy(Blocks.STONE_BRICKS)
-                .nonOpaque().luminance(state -> luminous ? 11 : 0));
-            setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
+            super(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE_BRICKS)
+                .noOcclusion().lightLevel(state -> luminous ? 11 : 0));
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
         }
 
         @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(FACING);
         }
 
         @Override
-        public BlockState getPlacementState(ItemPlacementContext context) {
-            return getDefaultState().with(FACING, context.getPlayerLookDirection().getOpposite());
+        public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
         }
 
         @Override
-        public BlockState rotate(BlockState state, BlockRotation rotation) {
-            return state.with(FACING, rotation.rotate(state.get(FACING)));
+        public BlockState rotate(BlockState state, Rotation rotation) {
+            return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
         }
 
         @Override
-        public BlockState mirror(BlockState state, BlockMirror mirror) {
-            return rotate(state, mirror.getRotation(state.get(FACING)));
+        public BlockState mirror(BlockState state, Mirror mirror) {
+            return rotate(state, mirror.getRotation(state.getValue(FACING)));
         }
 
         @Override
-        protected com.mojang.serialization.MapCodec<Relief> getCodec() {
+        protected com.mojang.serialization.MapCodec<Relief> codec() {
             return CODEC;
         }
         static final com.mojang.serialization.MapCodec<Relief> CODEC =
             com.mojang.serialization.Codec.BOOL.fieldOf("luminous")
-                .xmap(Relief::new, block -> block.getDefaultState().getLuminance() > 0);
+                .xmap(Relief::new, block -> block.defaultBlockState().getLightEmission() > 0);
     }
 
     @Override
     public void onInitialize() {
         try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/veilstone.json"))) {
             for (String name : new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), String[].class)) {
-                var id = new Identifier("veilstone", name);
-                var block = Registry.register(Registries.BLOCK, id, new Relief(name.equals("beacon")));
-                var item = Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
-                ItemGroupEvents.modifyEntriesEvent(ItemGroups.BUILDING_BLOCKS).register(entries -> entries.add(item));
+                var id = new ResourceLocation("veilstone", name);
+                var block = Registry.register(BuiltInRegistries.BLOCK, id, new Relief(name.equals("beacon")));
+                var item = Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
+                ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entries -> entries.accept(item));
             }
         } catch (java.io.IOException e) {
             throw new IllegalStateException(e);

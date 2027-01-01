@@ -7,14 +7,14 @@ import java.util.Map;
 import java.util.function.BiFunction;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidStorage;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** The working blocks ported from Cyclic. Its machines share one block entity type, chosen by block. */
 public final class CyclicMachines {
@@ -47,7 +47,7 @@ public final class CyclicMachines {
     }
 
     public static void register() {
-        Machine.TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("forge_utilities:cyclic_machine"),
+        Machine.TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("forge_utilities:cyclic_machine"),
             FabricBlockEntityTypeBuilder.<Machine>create(
                 (pos, state) -> ((MachineBlock) state.getBlock()).factory.apply(pos, state),
                 BLOCKS.values().stream().filter(MachineBlock.class::isInstance).toArray(Block[]::new)).build());
@@ -58,7 +58,7 @@ public final class CyclicMachines {
     }
 
     /** The item of a block that {@link #create} made. */
-    public static BlockItem item(Block block, Item.Settings settings) {
+    public static BlockItem item(Block block, Item.Properties settings) {
         return block instanceof Scaffold ? new Scaffold.Placer(block, settings) : new BlockItem(block, settings);
     }
 

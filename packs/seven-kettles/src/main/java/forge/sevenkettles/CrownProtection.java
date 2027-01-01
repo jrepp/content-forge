@@ -1,26 +1,26 @@
 package forge.sevenkettles;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.effect.StatusEffectCategory;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.projectile.thrown.PotionEntity;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.projectile.ThrownPotion;
 
 public final class CrownProtection {
     private CrownProtection() { }
 
-    public static boolean absorb(ServerPlayerEntity player, StatusEffectInstance effect, Entity source) {
-        if (!(source instanceof PotionEntity || source instanceof CourtWitch)
-                || effect.getEffectType().getCategory() != StatusEffectCategory.HARMFUL
-                || !player.getEquippedStack(EquipmentSlot.HEAD).isOf(SevenKettles.ITEMS.get("midnight_crown"))) return false;
-        long tick = player.getWorld().getTime();
+    public static boolean absorb(ServerPlayer player, MobEffectInstance effect, Entity source) {
+        if (!(source instanceof ThrownPotion || source instanceof CourtWitch)
+                || effect.getEffect().getCategory() != MobEffectCategory.HARMFUL
+                || !player.getItemBySlot(EquipmentSlot.HEAD).is(SevenKettles.ITEMS.get("midnight_crown"))) return false;
+        long tick = player.level().getGameTime();
         Progress ledger = Progress.get(player.getServer());
-        if (!ledger.ready(player.getUuid(), "crown_ready_tick", tick)) return false;
-        ledger.cooldown(player.getUuid(), "crown_ready_tick", tick + 1200);
+        if (!ledger.ready(player.getUUID(), "crown_ready_tick", tick)) return false;
+        ledger.cooldown(player.getUUID(), "crown_ready_tick", tick + 1200);
         player.heal(4);
-        player.sendMessage(Text.literal("The Midnight Crown absorbed a harmful brew."), true);
+        player.displayClientMessage(Component.literal("The Midnight Crown absorbed a harmful brew."), true);
         return true;
     }
 }

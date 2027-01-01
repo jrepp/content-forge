@@ -2,56 +2,56 @@
 package forge.machinery;
 
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.Inventories;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SidedInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.NonNullList;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.Container;
+import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.WorldlyContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
 
-final class ProcessingEntity extends BlockEntity implements SidedInventory {
+final class ProcessingEntity extends BlockEntity implements WorldlyContainer {
     static BlockEntityType<ProcessingEntity> TYPE;
     private static Block cable;
     private static Item ironDust, copperDust;
     private static final int CYCLE = 80, CAPACITY = 4 * CYCLE, MAX_CABLES = 8;
     private static final int[] IN = {0}, OUT = {1};
     private final boolean cell;
-    private final DefaultedList<ItemStack> stacks;
+    private final NonNullList<ItemStack> stacks;
     private int charge, progress;
 
     static void register(Block crusher, Block fluxCell, Block wire) {
         cable = wire;
-        ironDust = Registries.ITEM.getOrEmpty(new Identifier("forge_machinery:crushed_iron_dust")).orElseThrow();
-        copperDust = Registries.ITEM.getOrEmpty(new Identifier("forge_machinery:crushed_copper_dust")).orElseThrow();
-        TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("forge_machinery:processor"),
+        ironDust = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("forge_machinery:crushed_iron_dust")).orElseThrow();
+        copperDust = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("forge_machinery:crushed_copper_dust")).orElseThrow();
+        TYPE = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("forge_machinery:processor"),
             FabricBlockEntityTypeBuilder.create(ProcessingEntity::new, crusher, fluxCell).build());
     }
 
     ProcessingEntity(BlockPos pos, BlockState state) {
         super(TYPE, pos, state);
         cell = ((ProcessingBlock) state.getBlock()).cell;
-        stacks = DefaultedList.ofSize(cell ? 1 : 2, ItemStack.EMPTY);
+        stacks = NonNullList.withSize(cell ? 1 : 2, ItemStack.EMPTY);
     }
 
     private static Item dust(ItemStack stack) {
-        if (stack.isOf(Items.RAW_IRON)) return ironDust;
-        if (stack.isOf(Items.RAW_COPPER)) return copperDust;
+        if (stack.is(Items.RAW_IRON)) return ironDust;
+        if (stack.is(Items.RAW_COPPER)) return copperDust;
         return null;
     }
 
@@ -59,7 +59,7 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
     boolean receiveCharge() {
         if (!cell || charge >= CAPACITY) return false;
         charge++;
-        markDirty();
+        setChanged();
         return true;
     }
 
@@ -67,22 +67,22 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
         if (!cell) return false;
         if (charge == 0) {
             ItemStack fuel = stacks.get(0);
-            if (!isValid(0, fuel)) return false;
-            fuel.decrement(1);
+            if (!canPlaceItem(0, fuel)) return false;
+            fuel.shrink(1);
             charge = CAPACITY;
         }
         charge--;
-        markDirty();
+        setChanged();
         return true;
     }
 
-    static boolean drawPower(World world, BlockPos pos) {
+    static boolean drawPower(Level world, BlockPos pos) {
         for (Direction direction : Direction.values()) {
             for (int distance = 1; distance <= MAX_CABLES + 1; distance++) {
-                BlockPos target = pos.offset(direction, distance);
-                if (!world.isChunkLoaded(target)) break;
+                BlockPos target = pos.relative(direction, distance);
+                if (!world.hasChunkAt(target)) break;
                 BlockState state = world.getBlockState(target);
-                if (state.isOf(cable)) continue;
+                if (state.is(cable)) continue;
                 if (state.getBlock() instanceof ProcessingBlock block && block.cell
                     && world.getBlockEntity(target) instanceof ProcessingEntity source && source.supply()) return true;
                 break;
@@ -91,76 +91,76 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
         return false;
     }
 
-    void process(World world) {
+    void process(Level world) {
         ItemStack input = stacks.get(0), output = stacks.get(1);
         Item item = dust(input);
         if (item == null) return;
-        if (!output.isEmpty() && (!output.isOf(item) || output.hasNbt() || output.getCount() > output.getMaxCount() - 2)) return;
-        if (!drawPower(world, pos)) return;
+        if (!output.isEmpty() && (!output.is(item) || output.hasTag() || output.getCount() > output.getMaxStackSize() - 2)) return;
+        if (!drawPower(world, worldPosition)) return;
         if (++progress == CYCLE) {
-            input.decrement(1);
+            input.shrink(1);
             if (output.isEmpty()) stacks.set(1, new ItemStack(item, 2));
-            else output.increment(2);
+            else output.grow(2);
             progress = 0;
         }
-        markDirty();
+        setChanged();
     }
 
-    void interact(PlayerEntity player, Hand hand) {
-        ItemStack held = player.getStackInHand(hand);
+    void interact(Player player, InteractionHand hand) {
+        ItemStack held = player.getItemInHand(hand);
         ItemStack input = stacks.get(0);
         if (held.isEmpty()) {
-            int slot = cell || player.isSneaking() ? 0 : 1;
-            if (!stacks.get(slot).isEmpty()) player.getInventory().offerOrDrop(removeStack(slot));
-        } else if (isValid(0, held) && (input.isEmpty() ||
-            (ItemStack.canCombine(held, input) && input.getCount() < input.getMaxCount()))) {
-            if (input.isEmpty()) setStack(0, held.copyWithCount(1));
-            else input.increment(1);
-            if (!player.isCreative()) held.decrement(1);
-            markDirty();
+            int slot = cell || player.isShiftKeyDown() ? 0 : 1;
+            if (!stacks.get(slot).isEmpty()) player.getInventory().placeItemBackInInventory(removeItemNoUpdate(slot));
+        } else if (canPlaceItem(0, held) && (input.isEmpty() ||
+            (ItemStack.isSameItemSameTags(held, input) && input.getCount() < input.getMaxStackSize()))) {
+            if (input.isEmpty()) setItem(0, held.copyWithCount(1));
+            else input.grow(1);
+            if (!player.isCreative()) held.shrink(1);
+            setChanged();
         }
-        player.sendMessage(Text.literal(cell
+        player.displayClientMessage(Component.literal(cell
             ? "Flux cell  " + charge + "/" + CAPACITY + " energy · " + stacks.get(0).getCount() + " fuel"
             : "Crusher  " + progress + "/" + CYCLE + " · " + stacks.get(0).getCount() + " ore · " + stacks.get(1).getCount() + " dust"), true);
     }
 
-    @Override public void writeNbt(NbtCompound nbt) {
-        super.writeNbt(nbt);
-        Inventories.writeNbt(nbt, stacks);
+    @Override public void saveAdditional(CompoundTag nbt) {
+        super.saveAdditional(nbt);
+        ContainerHelper.saveAllItems(nbt, stacks);
         if (cell) nbt.putInt("Charge", charge);
         else nbt.putInt("Progress", progress);
     }
-    @Override public void readNbt(NbtCompound nbt) {
-        super.readNbt(nbt);
+    @Override public void load(CompoundTag nbt) {
+        super.load(nbt);
         stacks.clear();
-        Inventories.readNbt(nbt, stacks);
-        charge = MathHelper.clamp(nbt.getInt("Charge"), 0, CAPACITY);
-        progress = dust(stacks.get(0)) == null ? 0 : MathHelper.clamp(nbt.getInt("Progress"), 0, CYCLE - 1);
+        ContainerHelper.loadAllItems(nbt, stacks);
+        charge = Mth.clamp(nbt.getInt("Charge"), 0, CAPACITY);
+        progress = dust(stacks.get(0)) == null ? 0 : Mth.clamp(nbt.getInt("Progress"), 0, CYCLE - 1);
     }
 
-    @Override public int size() { return stacks.size(); }
+    @Override public int getContainerSize() { return stacks.size(); }
     @Override public boolean isEmpty() { return stacks.stream().allMatch(ItemStack::isEmpty); }
-    @Override public ItemStack getStack(int slot) { return stacks.get(slot); }
-    @Override public void setStack(int slot, ItemStack stack) {
-        if (slot == 0 && !stack.isOf(stacks.get(0).getItem())) progress = 0;
+    @Override public ItemStack getItem(int slot) { return stacks.get(slot); }
+    @Override public void setItem(int slot, ItemStack stack) {
+        if (slot == 0 && !stack.is(stacks.get(0).getItem())) progress = 0;
         stacks.set(slot, stack);
-        markDirty();
+        setChanged();
     }
-    @Override public ItemStack removeStack(int slot, int count) {
-        ItemStack result = Inventories.splitStack(stacks, slot, count);
+    @Override public ItemStack removeItem(int slot, int count) {
+        ItemStack result = ContainerHelper.removeItem(stacks, slot, count);
         if (slot == 0 && stacks.get(0).isEmpty()) progress = 0;
-        if (!result.isEmpty()) markDirty();
+        if (!result.isEmpty()) setChanged();
         return result;
     }
-    @Override public ItemStack removeStack(int slot) { return removeStack(slot, getStack(slot).getCount()); }
-    @Override public void clear() { stacks.clear(); progress = 0; markDirty(); }
-    @Override public boolean canPlayerUse(PlayerEntity player) { return Inventory.canPlayerUse(this, player); }
-    @Override public boolean isValid(int slot, ItemStack stack) {
-        return slot == 0 && (cell ? stack.isOf(Items.COAL) || stack.isOf(Items.CHARCOAL) : dust(stack) != null);
+    @Override public ItemStack removeItemNoUpdate(int slot) { return removeItem(slot, getItem(slot).getCount()); }
+    @Override public void clearContent() { stacks.clear(); progress = 0; setChanged(); }
+    @Override public boolean stillValid(Player player) { return Container.stillValidBlockEntity(this, player); }
+    @Override public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot == 0 && (cell ? stack.is(Items.COAL) || stack.is(Items.CHARCOAL) : dust(stack) != null);
     }
-    @Override public int[] getAvailableSlots(Direction side) { return !cell && side == Direction.DOWN ? OUT : IN; }
-    @Override public boolean canInsert(int slot, ItemStack stack, Direction side) { return isValid(slot, stack); }
-    @Override public boolean canExtract(int slot, ItemStack stack, Direction side) {
+    @Override public int[] getSlotsForFace(Direction side) { return !cell && side == Direction.DOWN ? OUT : IN; }
+    @Override public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) { return canPlaceItem(slot, stack); }
+    @Override public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
         return !cell && slot == 1 && side == Direction.DOWN;
     }
 }

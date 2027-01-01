@@ -72,50 +72,50 @@ import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.state.StateManager;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 
 public final class ${className} implements ModInitializer {
-    private static final class MachineFacingBlock extends HorizontalFacingBlock {
+    private static final class MachineFacingBlock extends HorizontalDirectionalBlock {
         static final MapCodec<MachineFacingBlock> CODEC = Codec.BOOL.fieldOf("luminous")
-            .xmap(l -> new MachineFacingBlock(l, false), b -> b.getDefaultState().getLuminance() > 0);
+            .xmap(l -> new MachineFacingBlock(l, false), b -> b.defaultBlockState().getLightEmission() > 0);
 
         MachineFacingBlock(boolean luminous, boolean wood) {
-            super(AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.IRON_BLOCK)
-                .luminance(state -> luminous ? 12 : 0));
-            setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
+            super(BlockBehaviour.Properties.ofFullCopy(wood ? Blocks.OAK_PLANKS : Blocks.IRON_BLOCK)
+                .lightLevel(state -> luminous ? 12 : 0));
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
         }
 
         @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
             return CODEC;
         }
 
         @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(FACING);
         }
 
         @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
         }
     }
 
@@ -140,30 +140,30 @@ public final class ${className} implements ModInitializer {
             if (spec.blocks != null) {
                 for (RegistrySpec.BlockSpec b : spec.blocks) {
                     boolean wood = "wood".equals(b.material);
-                    AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
-                        .luminance(state -> b.luminous ? 12 : 0);
+                    BlockBehaviour.Properties settings = BlockBehaviour.Properties.ofFullCopy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
+                        .lightLevel(state -> b.luminous ? 12 : 0);
                     Block block;
                     if ("slab".equals(b.kind)) {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
                         Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
-                        block = new StairsBlock(base.getDefaultState(), settings);
+                        block = new StairBlock(base.defaultBlockState(), settings);
                     } else if ("facing".equals(b.kind)) {
                         block = new MachineFacingBlock(b.luminous, wood);
                     } else {
                         block = new Block(settings);
                     }
-                    Identifier id = new Identifier("${ns}", b.id);
-                    Registry.register(Registries.BLOCK, id, block);
+                    ResourceLocation id = new ResourceLocation("${ns}", b.id);
+                    Registry.register(BuiltInRegistries.BLOCK, id, block);
                     registeredBlocks.put(b.id, block);
-                    Item blockItem = Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+                    Item blockItem = Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
                     creativeEntries.add(blockItem);
                 }
             }
             if (spec.items != null) {
                 for (String itemName : spec.items) {
-                    Identifier id = new Identifier("${ns}", itemName);
-                    Item item = Registry.register(Registries.ITEM, id, new Item(new Item.Settings()));
+                    ResourceLocation id = new ResourceLocation("${ns}", itemName);
+                    Item item = Registry.register(BuiltInRegistries.ITEM, id, new Item(new Item.Properties()));
                     creativeEntries.add(item);
                 }
             }
@@ -171,15 +171,15 @@ public final class ${className} implements ModInitializer {
             throw new IllegalStateException("Failed to initialize ${ns} registry", e);
         }
 
-        Item icon = Registries.ITEM.getOrEmpty(new Identifier("${ns}", "${iconId}")).orElse(
+        Item icon = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("${ns}", "${iconId}")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)
         );
-        ItemGroup group = FabricItemGroup.builder()
+        CreativeModeTab group = FabricItemGroup.builder()
             .icon(() -> new ItemStack(icon))
-            .displayName(Text.translatable("itemGroup.${ns}.main"))
-            .entries((ctx, entries) -> creativeEntries.forEach(entries::add))
+            .title(Component.translatable("itemGroup.${ns}.main"))
+            .displayItems((ctx, entries) -> creativeEntries.forEach(entries::accept))
             .build();
-        Registry.register(Registries.ITEM_GROUP, new Identifier("${ns}", "main"), group);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, new ResourceLocation("${ns}", "main"), group);
     }
 }
 `;
@@ -260,7 +260,7 @@ export function scaffoldForgeModPacks(config = loadConfig(), {dryRun = false} = 
             // 5. Write Gradle Loom 1.20.4 build files matching veilstone
             seedSource(join(pack.root, 'gradle.properties'), 'org.gradle.jvmargs=-Xmx2G -XX:+UseParallelGC\n');
             seedSource(join(pack.root, 'settings.gradle.kts'), `pluginManagement {\n    repositories { maven("https://maven.fabricmc.net/"); gradlePluginPortal(); mavenCentral() }\n}\nrootProject.name = "${pack.root.split('/').pop()}"\n`);
-            seedSource(join(pack.root, 'build.gradle.kts'), `plugins { id("fabric-loom") version "1.17.17" }\n\ngroup = "${javaPkg}"\nversion = "0.1.0"\nrepositories { mavenCentral(); maven("https://maven.fabricmc.net/") }\n\ndependencies {\n    minecraft("com.mojang:minecraft:1.20.4")\n    mappings("net.fabricmc:yarn:1.20.4+build.3:v2")\n    modImplementation("net.fabricmc:fabric-loader:0.15.11")\n    modImplementation("net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4")\n}\ntasks.withType<JavaCompile>().configureEach { options.release.set(17) }\n`);
+            seedSource(join(pack.root, 'build.gradle.kts'), `plugins { id("fabric-loom") version "1.17.17" }\n\ngroup = "${javaPkg}"\nversion = "0.1.0"\nrepositories { mavenCentral(); maven("https://maven.fabricmc.net/") }\n\ndependencies {\n    minecraft("com.mojang:minecraft:1.20.4")\n    mappings(loom.officialMojangMappings())\n    modImplementation("net.fabricmc:fabric-loader:0.15.11")\n    modImplementation("net.fabricmc.fabric-api:fabric-api:0.97.3+1.20.4")\n}\ntasks.withType<JavaCompile>().configureEach { options.release.set(17) }\n`);
             if (!existsSync(join(pack.root, '.gitignore'))) {
                 writeFileSync(join(pack.root, '.gitignore'), '.gradle/\nbuild/\n');
             }

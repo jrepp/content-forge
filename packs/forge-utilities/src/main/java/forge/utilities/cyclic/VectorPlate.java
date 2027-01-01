@@ -2,27 +2,26 @@
 // Plate rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** The Aerial Faith Plate. Throws living things in a set direction. Its settings have the names Cyclic saved, in blocks and items. */
 final class VectorPlate extends Machine {
@@ -33,17 +32,17 @@ final class VectorPlate extends Machine {
 
     void launch(LivingEntity entity) {
         entity.fallDistance = 0;
-        if (!running() || entity.getY() - pos.getY() > 0.0626 || entity.isSpectator() || entity.hasVehicle()) return;
-        if (sound) world.playSound(null, pos, SoundEvents.ENTITY_FIREWORK_ROCKET_LAUNCH, SoundCategory.BLOCKS, 0.5f, 1);
-        if (pitch > 0) entity.requestTeleport(pos.getX() + 0.5, entity.getY(), pos.getZ() + 0.5);
+        if (!running() || entity.getY() - worldPosition.getY() > 0.0626 || entity.isSpectator() || entity.isPassenger()) return;
+        if (sound) level.playSound(null, worldPosition, SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.BLOCKS, 0.5f, 1);
+        if (pitch > 0) entity.teleportTo(worldPosition.getX() + 0.5, entity.getY(), worldPosition.getZ() + 0.5);
         double up = Math.toRadians(pitch), turn = Math.toRadians(yaw), strength = power / 100.0;
-        Plates.fling(entity, new Vec3d(-Math.sin(turn) * Math.cos(up), Math.sin(up), Math.cos(turn) * Math.cos(up)).multiply(strength));
+        Plates.fling(entity, new Vec3(-Math.sin(turn) * Math.cos(up), Math.sin(up), Math.cos(turn) * Math.cos(up)).scale(strength));
     }
 
-    private void load(NbtCompound tag) {
-        if (tag.contains("vectorAngle")) pitch = MathHelper.clamp(tag.getInt("vectorAngle"), 0, 90);
+    private void aim(CompoundTag tag) {
+        if (tag.contains("vectorAngle")) pitch = Mth.clamp(tag.getInt("vectorAngle"), 0, 90);
         if (tag.contains("vectorYaw")) yaw = Math.floorMod(tag.getInt("vectorYaw"), 360);
-        if (tag.contains("vectorPower")) power = MathHelper.clamp(tag.getInt("vectorPower"), 1, 300);
+        if (tag.contains("vectorPower")) power = Mth.clamp(tag.getInt("vectorPower"), 1, 300);
         if (tag.contains("sound")) sound = tag.getInt("sound") == 1;
         if (tag.contains("redst")) needsRedstone = tag.getInt("redst") == 1;
     }
@@ -60,43 +59,43 @@ final class VectorPlate extends Machine {
         panel.button(8, 0, () -> Panel.label(Items.LIME_DYE, "Strength " + power + ", more"), () -> power = Math.min(300, power + 10));
     }
 
-    @Override public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    @Override public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("vectorAngle", pitch);
         tag.putInt("vectorYaw", yaw);
         tag.putInt("vectorPower", power);
         tag.putInt("sound", sound ? 1 : 0);
         tag.putInt("redst", needsRedstone ? 1 : 0);
     }
-    @Override public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
-        load(tag);
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
+        aim(tag);
     }
 
     static final class Plate extends MachineBlock {
         Plate() { super(VectorPlate::new); }
 
-        @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) { return null; }
-        @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) { return Plates.THIN; }
+        @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(net.minecraft.world.level.Level world, BlockState state, BlockEntityType<T> type) { return null; }
+        @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) { return Plates.THIN; }
 
-        @Override public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-            if (!world.isClient && entity instanceof LivingEntity living && world.getBlockEntity(pos) instanceof VectorPlate plate) plate.launch(living);
+        @Override public void entityInside(BlockState state, net.minecraft.world.level.Level world, BlockPos pos, Entity entity) {
+            if (!world.isClientSide && entity instanceof LivingEntity living && world.getBlockEntity(pos) instanceof VectorPlate plate) plate.launch(living);
         }
 
-        private static boolean copy(World world, BlockPos pos, ItemStack stack) {
-            if (world.isClient || !stack.hasNbt() || !(world.getBlockEntity(pos) instanceof VectorPlate plate)) return false;
-            plate.load(stack.getNbt());
-            plate.markDirty();
+        private static boolean copy(net.minecraft.world.level.Level world, BlockPos pos, ItemStack stack) {
+            if (world.isClientSide || !stack.hasTag() || !(world.getBlockEntity(pos) instanceof VectorPlate plate)) return false;
+            plate.aim(stack.getTag());
+            plate.setChanged();
             return true;
         }
 
-        @Override public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) { copy(world, pos, stack); }
+        @Override public void setPlacedBy(net.minecraft.world.level.Level world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) { copy(world, pos, stack); }
 
         /** Hitting a plate with another one copies the settings of the one in hand. */
-        @Override public void onBlockBreakStart(BlockState state, World world, BlockPos pos, PlayerEntity player) {
-            ItemStack held = player.getMainHandStack();
-            if (!player.isSneaking() && Block.getBlockFromItem(held.getItem()) == this && copy(world, pos, held))
-                player.sendMessage(Text.literal("Plate data copied into block"), true);
+        @Override public void attack(BlockState state, net.minecraft.world.level.Level world, BlockPos pos, Player player) {
+            ItemStack held = player.getMainHandItem();
+            if (!player.isShiftKeyDown() && Block.byItem(held.getItem()) == this && copy(world, pos, held))
+                player.displayClientMessage(Component.literal("Plate data copied into block"), true);
         }
     }
 }

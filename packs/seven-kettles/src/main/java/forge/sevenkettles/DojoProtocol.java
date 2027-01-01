@@ -7,10 +7,10 @@ import java.security.NoSuchAlgorithmException;
 import net.fabricmc.fabric.api.networking.v1.PacketByteBufs;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 final class DojoProtocol {
-    static final Identifier HELLO = SevenKettles.id("dojo_hello");
+    static final ResourceLocation HELLO = SevenKettles.id("dojo_hello");
     static final int VERSION = 1;
 
     static void register() {

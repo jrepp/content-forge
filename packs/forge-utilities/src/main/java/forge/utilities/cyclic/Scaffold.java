@@ -3,38 +3,38 @@
 package forge.utilities.cyclic;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsageContext;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.BlockSoundGroup;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Scaffolding to climb. One kind decays, one falls all at once and one gives way to other blocks. */
 final class Scaffold extends Block {
     enum Kind { FRAGILE, RESPONSIVE, REPLACEABLE }
     private static final double CLIMB = 0.31;
     // A little narrower than a block, so that whoever leans on it touches it.
-    private static final VoxelShape SHAPE = createCuboidShape(0.2, 0, 0.2, 15.8, 16, 15.8);
+    private static final VoxelShape SHAPE = box(0.2, 0, 0.2, 15.8, 16, 15.8);
     private final Kind kind;
 
     Scaffold(Kind kind) {
@@ -42,39 +42,39 @@ final class Scaffold extends Block {
         this.kind = kind;
     }
 
-    private static AbstractBlock.Settings settings(Kind kind) {
-        var settings = AbstractBlock.Settings.create().breakInstantly().nonOpaque().sounds(BlockSoundGroup.SCAFFOLDING);
-        return kind == Kind.FRAGILE ? settings.ticksRandomly() : settings;
+    private static BlockBehaviour.Properties settings(Kind kind) {
+        var settings = BlockBehaviour.Properties.of().instabreak().noOcclusion().sound(SoundType.SCAFFOLDING);
+        return kind == Kind.FRAGILE ? settings.randomTicks() : settings;
     }
 
     static void register() {
-        ServerTickEvents.END_WORLD_TICK.register(world -> world.getPlayers().forEach(Scaffold::climb));
+        ServerTickEvents.END_WORLD_TICK.register(world -> world.players().forEach(Scaffold::climb));
     }
 
-    @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) { return SHAPE; }
+    @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) { return SHAPE; }
 
-    @Override public void randomTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        if (random.nextBoolean()) world.breakBlock(pos, true);
+    @Override public void randomTick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        if (random.nextBoolean()) world.destroyBlock(pos, true);
     }
 
-    @Override public void neighborUpdate(BlockState state, World world, BlockPos pos, Block source, BlockPos from, boolean notify) {
+    @Override public void neighborChanged(BlockState state, Level world, BlockPos pos, Block source, BlockPos from, boolean notify) {
         // The source is the block that was there before, so this happens when a neighbor goes, not when one comes.
-        if (kind == Kind.RESPONSIVE && source == this && !world.isClient) world.breakBlock(pos, true);
+        if (kind == Kind.RESPONSIVE && source == this && !world.isClientSide) world.destroyBlock(pos, true);
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack held = player.getStackInHand(hand);
-        if (kind != Kind.REPLACEABLE || !(held.getItem() instanceof BlockItem item) || item.getBlock() instanceof Scaffold) return ActionResult.PASS;
-        if (!world.isClient) {
-            world.breakBlock(pos, true);
-            held.useOnBlock(new ItemUsageContext(player, hand, hit));
+    @Override public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (kind != Kind.REPLACEABLE || !(held.getItem() instanceof BlockItem item) || item.getBlock() instanceof Scaffold) return InteractionResult.PASS;
+        if (!world.isClientSide) {
+            world.destroyBlock(pos, true);
+            held.useOn(new UseOnContext(player, hand, hit));
         }
-        return ActionResult.success(world.isClient);
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 
-    @Override public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        if (world.isClient || !(entity instanceof LivingEntity mob) || entity instanceof PlayerEntity || !mob.horizontalCollision) return;
-        if (mob.forwardSpeed > 0 && mob.getVelocity().y < CLIMB) mob.setVelocity(mob.getVelocity().withAxis(Direction.Axis.Y, CLIMB));
+    @Override public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
+        if (world.isClientSide || !(entity instanceof LivingEntity mob) || entity instanceof Player || !mob.horizontalCollision) return;
+        if (mob.zza > 0 && mob.getDeltaMovement().y < CLIMB) mob.setDeltaMovement(mob.getDeltaMovement().with(Direction.Axis.Y, CLIMB));
         mob.fallDistance = 0;
     }
 
@@ -82,52 +82,52 @@ final class Scaffold extends Block {
      * Cyclic let players climb by walking into the scaffold. The server cannot see which keys are held, so here they
      * face it and jump, and then keep rising. Sneaking holds them in place.
      */
-    static void climb(ServerPlayerEntity player) {
-        if (player.isSpectator() || player.getAbilities().flying || player.hasVehicle() || player.isOnGround()) return;
-        Vec3d ahead = Vec3d.of(player.getHorizontalFacing().getVector()).multiply(0.05);
-        if (player.getWorld().getStatesInBoxIfLoaded(player.getBoundingBox().offset(ahead)).noneMatch(s -> s.getBlock() instanceof Scaffold)) return;
+    static void climb(ServerPlayer player) {
+        if (player.isSpectator() || player.getAbilities().flying || player.isPassenger() || player.onGround()) return;
+        Vec3 ahead = Vec3.atLowerCornerOf(player.getDirection().getNormal()).scale(0.05);
+        if (player.level().getBlockStatesIfLoaded(player.getBoundingBox().move(ahead)).noneMatch(s -> s.getBlock() instanceof Scaffold)) return;
         player.fallDistance = 0;
-        boolean rising = player.getY() - player.prevY > 0.01;
-        if (!rising && !player.isSneaking()) return;
-        player.setVelocity(player.getX() - player.prevX, player.isSneaking() ? 0 : CLIMB, player.getZ() - player.prevZ);
-        player.velocityModified = true;
+        boolean rising = player.getY() - player.yo > 0.01;
+        if (!rising && !player.isShiftKeyDown()) return;
+        player.setDeltaMovement(player.getX() - player.xo, player.isShiftKeyDown() ? 0 : CLIMB, player.getZ() - player.zo);
+        player.hurtMarked = true;
     }
 
     /** Places scaffolding in mid-air, and through a wall when its holder sneaks. */
     static final class Placer extends BlockItem {
-        Placer(Block block, Settings settings) { super(block, settings); }
+        Placer(Block block, net.minecraft.world.item.Item.Properties settings) { super(block, settings); }
 
-        private ActionResult put(PlayerEntity player, Hand hand, BlockPos pos, Direction side) {
-            return place(new ItemPlacementContext(player, hand, player.getStackInHand(hand), new BlockHitResult(pos.toCenterPos(), side, pos, false)));
+        private InteractionResult put(Player player, InteractionHand hand, BlockPos pos, Direction side) {
+            return place(new BlockPlaceContext(player, hand, player.getItemInHand(hand), new BlockHitResult(pos.getCenter(), side, pos, false)));
         }
 
-        @Override public ActionResult useOnBlock(ItemUsageContext context) {
-            PlayerEntity player = context.getPlayer();
-            if (player == null || !player.isSneaking()) return super.useOnBlock(context);
-            Direction through = context.getSide().getOpposite();
-            BlockPos pos = context.getBlockPos();
-            for (int i = 0; i < 16; i++, pos = pos.offset(through))
-                if (context.getWorld().getBlockState(pos).isReplaceable()) return put(player, context.getHand(), pos, through);
-            return ActionResult.FAIL;
+        @Override public InteractionResult useOn(UseOnContext context) {
+            Player player = context.getPlayer();
+            if (player == null || !player.isShiftKeyDown()) return super.useOn(context);
+            Direction through = context.getClickedFace().getOpposite();
+            BlockPos pos = context.getClickedPos();
+            for (int i = 0; i < 16; i++, pos = pos.relative(through))
+                if (context.getLevel().getBlockState(pos).canBeReplaced()) return put(player, context.getHand(), pos, through);
+            return InteractionResult.FAIL;
         }
 
-        @Override public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-            ItemStack stack = player.getStackInHand(hand);
-            if (player.isSneaking()) return TypedActionResult.pass(stack);
-            float pitch = player.getPitch();
-            BlockPos pos = BlockPos.ofFloored(player.getX(), player.getY() + 0.5, player.getZ()).up();
-            Direction side = player.getHorizontalFacing();
+        @Override public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+            ItemStack stack = player.getItemInHand(hand);
+            if (player.isShiftKeyDown()) return InteractionResultHolder.pass(stack);
+            float pitch = player.getXRot();
+            BlockPos pos = BlockPos.containing(player.getX(), player.getY() + 0.5, player.getZ()).above();
+            Direction side = player.getDirection();
             if (pitch < -82) {
-                pos = pos.up(2);
+                pos = pos.above(2);
                 side = Direction.UP;
             } else if (pitch > 82) {
-                pos = pos.down();
+                pos = pos.below();
                 side = Direction.DOWN;
             } else {
-                pos = (pitch < -45 ? pos.up() : pitch > 45 ? pos.down() : pos).offset(side);
+                pos = (pitch < -45 ? pos.above() : pitch > 45 ? pos.below() : pos).relative(side);
             }
-            if (world.isClient || !world.isAir(pos)) return TypedActionResult.pass(stack);
-            return new TypedActionResult<>(put(player, hand, pos, side), stack);
+            if (world.isClientSide || !world.isEmptyBlock(pos)) return InteractionResultHolder.pass(stack);
+            return new InteractionResultHolder<>(put(player, hand, pos, side), stack);
         }
     }
 }

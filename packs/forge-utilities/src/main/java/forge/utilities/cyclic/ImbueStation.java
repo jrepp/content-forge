@@ -4,25 +4,25 @@ package forge.utilities.cyclic;
 
 import java.util.Map;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffect;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.item.BowItem;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.item.BowItem;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** With a redstone signal, gives a bow twenty arrows with an effect. The ingredient picks the effect. */
 public final class ImbueStation extends Machine {
@@ -34,37 +34,37 @@ public final class ImbueStation extends Machine {
 
     ImbueStation(BlockPos pos, BlockState state) { super(pos, state, 2); }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         ItemStack bow = stacks.get(BOW);
         String effect = EFFECTS.get(stacks.get(INGREDIENT).getItem());
-        if (effect == null || !(bow.getItem() instanceof BowItem) || !world.isReceivingRedstonePower(pos)) return;
-        var tag = bow.getOrCreateNbt();
+        if (effect == null || !(bow.getItem() instanceof BowItem) || !world.hasNeighborSignal(worldPosition)) return;
+        var tag = bow.getOrCreateTag();
         if (tag.getInt(CHARGE) > 0 && effect.equals(tag.getString(KIND))) return;
         tag.putString(KIND, effect);
         tag.putInt(CHARGE, ARROWS);
-        stacks.get(INGREDIENT).decrement(1);
-        net.minecraft.block.Block.dropStack(world, pos.up(), removeStack(BOW));
+        stacks.get(INGREDIENT).shrink(1);
+        net.minecraft.world.level.block.Block.popResource(world, worldPosition.above(), removeItemNoUpdate(BOW));
     }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
-        if (player.getWorld().isClient) return ActionResult.SUCCESS;
-        ItemStack held = player.getStackInHand(hand);
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (player.level().isClientSide) return InteractionResult.SUCCESS;
+        ItemStack held = player.getItemInHand(hand);
         if (held.isEmpty()) {
             for (int slot : new int[] {BOW, INGREDIENT}) {
                 if (stacks.get(slot).isEmpty()) continue;
-                player.setStackInHand(hand, removeStack(slot));
-                return ActionResult.CONSUME;
+                player.setItemInHand(hand, removeItemNoUpdate(slot));
+                return InteractionResult.CONSUME;
             }
-            player.sendMessage(Text.literal("Add a bow and blaze powder, a spider eye, feather, TNT, glass, soul sand or a torch"), true);
-            return ActionResult.CONSUME;
+            player.displayClientMessage(Component.literal("Add a bow and blaze powder, a spider eye, feather, TNT, glass, soul sand or a torch"), true);
+            return InteractionResult.CONSUME;
         }
         int slot = held.getItem() instanceof BowItem ? BOW : INGREDIENT;
         if (accepts(slot, held) && stacks.get(slot).isEmpty()) {
-            setStack(slot, held);
-            player.setStackInHand(hand, ItemStack.EMPTY);
+            setItem(slot, held);
+            player.setItemInHand(hand, ItemStack.EMPTY);
         }
-        return ActionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
     @Override boolean accepts(int slot, ItemStack stack) {
@@ -74,12 +74,12 @@ public final class ImbueStation extends Machine {
     // The effect travels as a command tag, which an arrow keeps when its chunk is saved.
     static void watchArrows() {
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> {
-            if (!(entity instanceof PersistentProjectileEntity arrow) || arrow.age > 0
-                || !(arrow.getOwner() instanceof PlayerEntity player)) return;
-            ItemStack bow = player.getMainHandStack();
-            var tag = bow.getNbt();
+            if (!(entity instanceof AbstractArrow arrow) || arrow.tickCount > 0
+                || !(arrow.getOwner() instanceof Player player)) return;
+            ItemStack bow = player.getMainHandItem();
+            var tag = bow.getTag();
             if (!(bow.getItem() instanceof BowItem) || tag == null || tag.getInt(CHARGE) <= 0) return;
-            arrow.addCommandTag(TAG + tag.getString(KIND));
+            arrow.addTag(TAG + tag.getString(KIND));
             int left = tag.getInt(CHARGE) - 1;
             tag.putInt(CHARGE, left);
             if (left == 0) {
@@ -90,28 +90,28 @@ public final class ImbueStation extends Machine {
     }
 
     /** Called by the arrow mixin when an arrow hits an entity on the server. */
-    public static void strike(PersistentProjectileEntity arrow, Entity victim) {
-        if (!(victim instanceof LivingEntity target) || !(target.getWorld() instanceof ServerWorld world)) return;
-        for (String tag : arrow.getCommandTags()) {
+    public static void strike(AbstractArrow arrow, Entity victim) {
+        if (!(victim instanceof LivingEntity target) || !(target.level() instanceof ServerLevel world)) return;
+        for (String tag : arrow.getTags()) {
             if (!tag.startsWith(TAG)) continue;
             switch (tag.substring(TAG.length())) {
-                case "fire" -> target.setOnFireFor(world.random.nextBetween(2, 6));
+                case "fire" -> target.setSecondsOnFire(world.random.nextIntBetweenInclusive(2, 6));
                 // Hurts, but leaves blocks alone.
-                case "explosion" -> world.createExplosion(arrow.getOwner(), target.getX(), target.getY(), target.getZ(),
-                    world.random.nextBetween(1, 4), World.ExplosionSourceType.NONE);
-                case "poison" -> effect(target, StatusEffects.POISON, 1);
-                case "levitation" -> effect(target, StatusEffects.LEVITATION, 1);
-                case "invisibility" -> effect(target, StatusEffects.INVISIBILITY, 1);
-                case "slowness" -> effect(target, StatusEffects.SLOWNESS, 2);
+                case "explosion" -> world.explode(arrow.getOwner(), target.getX(), target.getY(), target.getZ(),
+                    world.random.nextIntBetweenInclusive(1, 4), Level.ExplosionInteraction.NONE);
+                case "poison" -> effect(target, MobEffects.POISON, 1);
+                case "levitation" -> effect(target, MobEffects.LEVITATION, 1);
+                case "invisibility" -> effect(target, MobEffects.INVISIBILITY, 1);
+                case "slowness" -> effect(target, MobEffects.MOVEMENT_SLOWDOWN, 2);
                 // Cyclic offered this one but its arrow did nothing.
-                case "glowing" -> effect(target, StatusEffects.GLOWING, 0);
+                case "glowing" -> effect(target, MobEffects.GLOWING, 0);
                 default -> { }
             }
             return;
         }
     }
 
-    private static void effect(LivingEntity target, StatusEffect effect, int strength) {
-        target.addStatusEffect(new StatusEffectInstance(effect, TICKS, strength));
+    private static void effect(LivingEntity target, MobEffect effect, int strength) {
+        target.addEffect(new MobEffectInstance(effect, TICKS, strength));
     }
 }

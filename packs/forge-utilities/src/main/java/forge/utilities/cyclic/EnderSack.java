@@ -2,28 +2,28 @@
 // Item rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.screen.GenericContainerScreenHandler;
-import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 /** Opens its user's own ender chest anywhere. The sack itself holds nothing. */
 final class EnderSack extends Item {
-    EnderSack() { super(new Settings().maxCount(1)); }
+    EnderSack() { super(new Properties().stacksTo(1)); }
 
-    @Override public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
-        ItemStack stack = player.getStackInHand(hand);
-        if (!world.isClient) {
-            player.openHandledScreen(new SimpleNamedScreenHandlerFactory((id, inventory, user) ->
-                GenericContainerScreenHandler.createGeneric9x3(id, inventory, user.getEnderChestInventory()), stack.getName()));
-            world.playSound(null, player.getBlockPos(), SoundEvents.BLOCK_ENDER_CHEST_OPEN, SoundCategory.PLAYERS, 0.5f, 1);
+    @Override public InteractionResultHolder<ItemStack> use(Level world, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!world.isClientSide) {
+            player.openMenu(new SimpleMenuProvider((id, inventory, user) ->
+                ChestMenu.threeRows(id, inventory, user.getEnderChestInventory()), stack.getHoverName()));
+            world.playSound(null, player.blockPosition(), SoundEvents.ENDER_CHEST_OPEN, SoundSource.PLAYERS, 0.5f, 1);
         }
-        return TypedActionResult.success(stack, world.isClient);
+        return InteractionResultHolder.sidedSuccess(stack, world.isClientSide);
     }
 }

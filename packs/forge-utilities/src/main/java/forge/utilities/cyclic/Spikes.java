@@ -3,85 +3,85 @@
 package forge.utilities.cyclic;
 
 import net.fabricmc.fabric.api.entity.FakePlayer;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.util.shape.VoxelShapes;
-import net.minecraft.world.BlockView;
-import net.minecraft.world.World;
-import net.minecraft.world.WorldAccess;
-import net.minecraft.world.WorldView;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Spikes that redstone pushes out. Diamond ones hurt as a player does, so kills give experience and rare drops. */
 final class Spikes extends Block {
-    static final DirectionProperty FACING = Properties.FACING;
-    static final BooleanProperty ACTIVATED = BooleanProperty.of("activated");
+    static final DirectionProperty FACING = BlockStateProperties.FACING;
+    static final BooleanProperty ACTIVATED = BooleanProperty.create("activated");
     private static final VoxelShape[] FLAT = new VoxelShape[6];
     static {
         for (Direction d : Direction.values()) {
-            int x = d.getOffsetX(), y = d.getOffsetY(), z = d.getOffsetZ();
-            FLAT[d.getId()] = createCuboidShape(x < 0 ? 15 : 0, y < 0 ? 15 : 0, z < 0 ? 15 : 0, x > 0 ? 1 : 16, y > 0 ? 1 : 16, z > 0 ? 1 : 16);
+            int x = d.getStepX(), y = d.getStepY(), z = d.getStepZ();
+            FLAT[d.get3DDataValue()] = box(x < 0 ? 15 : 0, y < 0 ? 15 : 0, z < 0 ? 15 : 0, x > 0 ? 1 : 16, y > 0 ? 1 : 16, z > 0 ? 1 : 16);
         }
     }
     private final boolean diamond;
 
     Spikes(boolean diamond) {
-        super(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(1.5f, 6).nonOpaque().noCollision());
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(1.5f, 6).noOcclusion().noCollission());
         this.diamond = diamond;
-        setDefaultState(getDefaultState().with(FACING, Direction.UP).with(ACTIVATED, false));
+        registerDefaultState(defaultBlockState().setValue(FACING, Direction.UP).setValue(ACTIVATED, false));
     }
 
-    @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(FACING, ACTIVATED); }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING, ACTIVATED); }
 
-    @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-        return state.get(ACTIVATED) ? VoxelShapes.fullCube() : FLAT[state.get(FACING).getId()];
+    @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+        return state.getValue(ACTIVATED) ? Shapes.block() : FLAT[state.getValue(FACING).get3DDataValue()];
     }
 
-    @Override public BlockState getPlacementState(ItemPlacementContext context) {
-        BlockState state = getDefaultState().with(FACING, context.getSide())
-            .with(ACTIVATED, context.getWorld().isReceivingRedstonePower(context.getBlockPos()));
-        return state.canPlaceAt(context.getWorld(), context.getBlockPos()) ? state : null;
+    @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+        BlockState state = defaultBlockState().setValue(FACING, context.getClickedFace())
+            .setValue(ACTIVATED, context.getLevel().hasNeighborSignal(context.getClickedPos()));
+        return state.canSurvive(context.getLevel(), context.getClickedPos()) ? state : null;
     }
 
-    @Override public boolean canPlaceAt(BlockState state, WorldView world, BlockPos pos) {
-        BlockPos base = pos.offset(state.get(FACING).getOpposite());
-        return world.getBlockState(base).isSideSolidFullSquare(world, base, state.get(FACING));
+    @Override public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+        BlockPos base = pos.relative(state.getValue(FACING).getOpposite());
+        return world.getBlockState(base).isFaceSturdy(world, base, state.getValue(FACING));
     }
 
-    @Override public BlockState getStateForNeighborUpdate(BlockState state, Direction side, BlockState other, WorldAccess world, BlockPos pos, BlockPos from) {
-        return state.canPlaceAt(world, pos) ? state : Blocks.AIR.getDefaultState();
+    @Override public BlockState updateShape(BlockState state, Direction side, BlockState other, LevelAccessor world, BlockPos pos, BlockPos from) {
+        return state.canSurvive(world, pos) ? state : Blocks.AIR.defaultBlockState();
     }
 
-    @Override public void neighborUpdate(BlockState state, World world, BlockPos pos, Block source, BlockPos from, boolean notify) {
-        boolean powered = world.isReceivingRedstonePower(pos);
-        if (world.isClient || powered == state.get(ACTIVATED)) return;
-        world.setBlockState(pos, state.with(ACTIVATED, powered));
-        world.playSound(null, pos, powered ? SoundEvents.BLOCK_PISTON_EXTEND : SoundEvents.BLOCK_PISTON_CONTRACT, SoundCategory.BLOCKS, 0.3f, 1.6f);
+    @Override public void neighborChanged(BlockState state, Level world, BlockPos pos, Block source, BlockPos from, boolean notify) {
+        boolean powered = world.hasNeighborSignal(pos);
+        if (world.isClientSide || powered == state.getValue(ACTIVATED)) return;
+        world.setBlockAndUpdate(pos, state.setValue(ACTIVATED, powered));
+        world.playSound(null, pos, powered ? SoundEvents.PISTON_EXTEND : SoundEvents.PISTON_CONTRACT, SoundSource.BLOCKS, 0.3f, 1.6f);
     }
 
-    @Override public void onEntityCollision(BlockState state, World world, BlockPos pos, Entity entity) {
-        if (!(world instanceof ServerWorld server) || !state.get(ACTIVATED) || !(entity instanceof LivingEntity)) return;
+    @Override public void entityInside(BlockState state, Level world, BlockPos pos, Entity entity) {
+        if (!(world instanceof ServerLevel server) || !state.getValue(ACTIVATED) || !(entity instanceof LivingEntity)) return;
         if (!diamond) {
-            entity.damage(world.getDamageSources().cactus(), 1);
+            entity.hurt(world.damageSources().cactus(), 1);
             return;
         }
         FakePlayer owner = FakePlayer.get(server);
-        owner.setPosition(pos.toCenterPos());
-        entity.damage(world.getDamageSources().playerAttack(owner), 5);
+        owner.setPos(pos.getCenter());
+        entity.hurt(world.damageSources().playerAttack(owner), 5);
     }
 }

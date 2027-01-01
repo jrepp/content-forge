@@ -5,13 +5,13 @@ import java.util.ArrayDeque;
 import java.util.HashSet;
 import net.fabricmc.fabric.api.transfer.v1.item.ItemStorage;
 import net.fabricmc.fabric.api.transfer.v1.storage.StorageUtil;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.random.Random;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** A controller pulls from above and feeds the nearest accepting inventory below a cable. */
 final class ItemRouter extends Block {
@@ -19,20 +19,20 @@ final class ItemRouter extends Block {
     private static final int MAX_CABLES = 64;
     private final Block cable;
 
-    ItemRouter(Settings settings, Block cable) {
+    ItemRouter(Properties settings, Block cable) {
         super(settings);
         this.cable = cable;
     }
 
-    @Override public void onBlockAdded(BlockState state, World world, BlockPos pos, BlockState old, boolean notify) {
-        super.onBlockAdded(state, world, pos, old, notify);
-        if (!world.isClient && !old.isOf(this)) world.scheduleBlockTick(pos, this, PERIOD);
+    @Override public void onPlace(BlockState state, Level world, BlockPos pos, BlockState old, boolean notify) {
+        super.onPlace(state, world, pos, old, notify);
+        if (!world.isClientSide && !old.is(this)) world.scheduleTick(pos, this, PERIOD);
     }
 
-    @Override public void scheduledTick(BlockState state, ServerWorld world, BlockPos pos, Random random) {
-        world.scheduleBlockTick(pos, this, PERIOD);
-        if (world.isReceivingRedstonePower(pos)) return;
-        var source = ItemStorage.SIDED.find(world, pos.up(), Direction.DOWN);
+    @Override public void tick(BlockState state, ServerLevel world, BlockPos pos, RandomSource random) {
+        world.scheduleTick(pos, this, PERIOD);
+        if (world.hasNeighborSignal(pos)) return;
+        var source = ItemStorage.SIDED.find(world, pos.above(), Direction.DOWN);
         if (source == null) return;
 
         // Horizontal only. Source and destination can never be the same inventory.
@@ -43,10 +43,10 @@ final class ItemRouter extends Block {
         int remaining = MAX_CABLES;
         while (!queue.isEmpty() && remaining > 0) {
             var here = queue.remove();
-            for (var direction : Direction.Type.HORIZONTAL) {
-                var next = here.offset(direction);
-                if (!visited.add(next) || !world.isChunkLoaded(next) || !world.getBlockState(next).isOf(cable)) continue;
-                var target = ItemStorage.SIDED.find(world, next.down(), Direction.UP);
+            for (var direction : Direction.Plane.HORIZONTAL) {
+                var next = here.relative(direction);
+                if (!visited.add(next) || !world.hasChunkAt(next) || !world.getBlockState(next).is(cable)) continue;
+                var target = ItemStorage.SIDED.find(world, next.below(), Direction.UP);
                 // Fabric commits extraction and insertion together, including sided inventory rules.
                 if (target != null && StorageUtil.move(source, target, item -> true, 1, null) == 1) return;
                 if (--remaining == 0) return;

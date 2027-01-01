@@ -11,20 +11,20 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.List;
 import java.util.ArrayList;
-import net.minecraft.util.math.Direction;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.block.Block;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.ChunkPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.StairBlock;
 
 /** Private rehearsal only. Vanilla first upgrades numeric sections, then we fill reserved cells. */
 final class RecoveryBlocks {
@@ -45,13 +45,13 @@ final class RecoveryBlocks {
         RecoveredClaims.configure(Path.of(root));
         RecoveredDrives.configure();
         var plans = new HashMap<Path, Set<String>>();
-        var screens = new HashMap<ServerWorld, Map<ChunkPos, List<BlockPos>>>();
-        var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
+        var screens = new HashMap<ServerLevel, Map<ChunkPos, List<BlockPos>>>();
+        var pending = new HashMap<ServerLevel, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             RecoveredDoors.restore(chunk);
             var positions = new ArrayList<BlockPos>();
-            chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable,
-                (pos, state) -> positions.add(pos.toImmutable()));
+            chunk.findBlocks(state -> state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable,
+                (pos, state) -> positions.add(pos.immutable()));
             if (!positions.isEmpty())
                 screens.computeIfAbsent(world, ignored -> new HashMap<>()).put(chunk.getPos(), positions);
             pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos());
@@ -66,12 +66,12 @@ final class RecoveryBlocks {
             var chunks = pending.remove(world);
             if (chunks == null) return;
             String dimension;
-            if (world.getRegistryKey().equals(World.OVERWORLD)) dimension = "";
-            else if (world.getRegistryKey().equals(World.NETHER)) dimension = "DIM-1";
-            else if (world.getRegistryKey().equals(World.END)) dimension = "DIM1";
-            else if (world.getRegistryKey().getValue().getNamespace().equals("artemis")
-                    && world.getRegistryKey().getValue().getPath().matches("[a-z0-9_]+"))
-                dimension = "dimensions/artemis/" + world.getRegistryKey().getValue().getPath();
+            if (world.dimension().equals(Level.OVERWORLD)) dimension = "";
+            else if (world.dimension().equals(Level.NETHER)) dimension = "DIM-1";
+            else if (world.dimension().equals(Level.END)) dimension = "DIM1";
+            else if (world.dimension().location().getNamespace().equals("artemis")
+                    && world.dimension().location().getPath().matches("[a-z0-9_]+"))
+                dimension = "dimensions/artemis/" + world.dimension().location().getPath();
             else return;
             Path folder = Path.of(root, dimension, "replacements");
             var replacements = plans.computeIfAbsent(folder, RecoveryBlocks::plans);
@@ -82,7 +82,7 @@ final class RecoveryBlocks {
 
                 // A chunk can be announced before it is available through the world.
                 // Retain its plan until ready, without forcing a load during teardown.
-                if (!world.isChunkLoaded(chunk.x, chunk.z)) {
+                if (!world.hasChunk(chunk.x, chunk.z)) {
                     pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk);
                     continue;
                 }
@@ -91,17 +91,17 @@ final class RecoveryBlocks {
                 if (furnishings.contains(name)) orient(world, chunk, folder.resolveSibling("furnishings").resolve(name));
                 if (index.isEmpty()) continue;
                 refresh.addAll(index.getOrDefault(chunk, List.of()));
-                for (var side : Direction.Type.HORIZONTAL) {
-                    var neighbor = new ChunkPos(chunk.x + side.getOffsetX(), chunk.z + side.getOffsetZ());
+                for (var side : Direction.Plane.HORIZONTAL) {
+                    var neighbor = new ChunkPos(chunk.x + side.getStepX(), chunk.z + side.getStepZ());
                     for (var pos : index.getOrDefault(neighbor, List.of()))
-                        if (chunk.equals(new ChunkPos(pos.offset(side.getOpposite())))) refresh.add(pos);
+                        if (chunk.equals(new ChunkPos(pos.relative(side.getOpposite())))) refresh.add(pos);
                 }
             }
             for (var pos : refresh) RecoveredMaterials.Screen.reconnect(world, pos);
         });
     }
 
-    private static void orient(ServerWorld world, ChunkPos chunk, Path file) {
+    private static void orient(ServerLevel world, ChunkPos chunk, Path file) {
         try (var reader = Files.newBufferedReader(file)) {
             for (var element : JsonParser.parseReader(reader).getAsJsonArray()) {
                 var row = element.getAsJsonArray();
@@ -111,45 +111,45 @@ final class RecoveryBlocks {
                 var state = world.getBlockState(pos);
                 if (row.get(4).getAsJsonPrimitive().isString() && row.get(4).getAsString().equals("panel")) {
                     if (state.getBlock() instanceof RecoveredMaterials.GlowPanel) {
-                        var panel = state.with(RecoveredMaterials.GlowPanel.PANEL, row.get(3).getAsInt());
-                        if (panel != state) world.setBlockState(pos, panel, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                        var panel = state.setValue(RecoveredMaterials.GlowPanel.PANEL, row.get(3).getAsInt());
+                        if (panel != state) world.setBlock(pos, panel, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
                     continue;
                 }
                 if (!(state.getBlock() instanceof RecoveredMaterials.Furniture)) continue;
-                var result = state.with(RecoveredMaterials.Furniture.TURN, row.get(3).getAsInt());
+                var result = state.setValue(RecoveredMaterials.Furniture.TURN, row.get(3).getAsInt());
                 if (state.getBlock() instanceof RecoveredMaterials.Bookcase)
-                    result = result.with(RecoveredMaterials.Bookcase.FILLED, row.get(4).getAsBoolean());
+                    result = result.setValue(RecoveredMaterials.Bookcase.FILLED, row.get(4).getAsBoolean());
                 if (state != result)
-                    world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    world.setBlock(pos, result, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         } catch (IOException ex) {
             throw new UncheckedIOException(ex);
         }
     }
 
-    private static void restore(ServerWorld world, ChunkPos chunk, Path file, Set<Identifier> materials) {
+    private static void restore(ServerLevel world, ChunkPos chunk, Path file, Set<ResourceLocation> materials) {
         try (var reader = Files.newBufferedReader(file)) {
             for (var element : JsonParser.parseReader(reader).getAsJsonArray()) {
                 var row = element.getAsJsonArray();
                 var pos = new BlockPos(row.get(0).getAsInt(), row.get(1).getAsInt(), row.get(2).getAsInt());
-                var id = new Identifier(row.get(3).getAsString());
+                var id = new ResourceLocation(row.get(3).getAsString());
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255
                         || !(materials.contains(id) || Set.of("minecraft:light", "minecraft:bee_nest").contains(id.toString()) || Set.of("forge_smeltery",
                             "forge_agrarian", "forge_machinery", "forge_logistics", "forge_utilities").contains(id.getNamespace())))
                     throw new IllegalArgumentException("Invalid recovery entry");
                 // Keep the plan through restarts. Never overwrite a revised or mined block.
-                if (!world.getBlockState(pos).isOf(Blocks.STRUCTURE_VOID)) continue;
-                var block = Registries.BLOCK.getOrEmpty(id).orElseThrow();
-                boolean slope = materials.contains(id) && block instanceof StairsBlock;
+                if (!world.getBlockState(pos).is(Blocks.STRUCTURE_VOID)) continue;
+                var block = BuiltInRegistries.BLOCK.getOptional(id).orElseThrow();
+                boolean slope = materials.contains(id) && block instanceof StairBlock;
                 boolean machine = id.getNamespace().equals("forge_utilities");
                 var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject())
-                    : machine ? RecoveredMachines.state(block, row) : block.getDefaultState();
+                    : machine ? RecoveredMachines.state(block, row) : block.defaultBlockState();
                 // Recompute corners from adjacent stairs and allow existing slopes to update.
                 boolean connected = slope || id.toString().equals("forge_logistics:fluix_glass_cable");
-                if (connected) state = Block.postProcessState(state, world, pos);
-                int flags = connected ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
-                if (!world.setBlockState(pos, state, flags))
+                if (connected) state = Block.updateFromNeighbourShapes(state, world, pos);
+                int flags = connected ? Block.UPDATE_CLIENTS : Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
+                if (!world.setBlock(pos, state, flags))
                     throw new IllegalStateException("Could not restore " + id);
                 if (machine) RecoveredMachines.fill(world, pos, row);
                 else if (!slope && row.size() == 5) {
@@ -158,13 +158,13 @@ final class RecoveryBlocks {
                     var tank = world.getBlockEntity(pos);
                     if (tank == null) throw new IllegalStateException("Missing restored tank");
                     var contents = row.get(4).getAsJsonObject();
-                    var tag = new NbtCompound();
+                    var tag = new CompoundTag();
                     tag.putString("Medium", contents.get("Medium").getAsString());
                     tag.putInt("Volume", contents.get("Volume").getAsInt());
                     tag.putInt("Capacity", contents.get("Capacity").getAsInt());
-                    tank.readNbt(tag);
-                    tank.markDirty();
-                    var actual = tank.createNbt();
+                    tank.load(tag);
+                    tank.setChanged();
+                    var actual = tank.saveWithoutMetadata();
                     if (!actual.equals(tag)) throw new IllegalStateException("Restored tank did not round trip");
                 }
             }

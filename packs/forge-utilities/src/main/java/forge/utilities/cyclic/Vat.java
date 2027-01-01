@@ -8,16 +8,16 @@ import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.SingleSlotStorage;
 import net.fabricmc.fabric.api.transfer.v1.transaction.TransactionContext;
 import net.fabricmc.fabric.api.transfer.v1.transaction.base.SnapshotParticipant;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.fluid.Fluid;
-import net.minecraft.fluid.Fluids;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.ItemUsage;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.util.Hand;
-import net.minecraft.util.StringIdentifiable;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.util.Mth;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /**
  * A tank measured in millibuckets. It holds fluids by name, because a recovered world contains many that no
@@ -28,9 +28,9 @@ final class Vat extends SnapshotParticipant<Vat.Contents> implements SingleSlotS
     private static final long DROPLETS = FluidConstants.BUCKET / 1000;
     static final int BUCKET = 1000;
 
-    enum Look implements StringIdentifiable {
+    enum Look implements StringRepresentable {
         EMPTY, WATER, LAVA, MILK, FUEL, OIL, BIOMASS, MEAT, OTHER;
-        @Override public String asString() { return name().toLowerCase(java.util.Locale.ROOT); }
+        @Override public String getSerializedName() { return name().toLowerCase(java.util.Locale.ROOT); }
     }
 
     private final Machine owner;
@@ -55,14 +55,14 @@ final class Vat extends SnapshotParticipant<Vat.Contents> implements SingleSlotS
         if (!accepts(kind, amount)) throw new IllegalArgumentException("Tank cannot take " + kind);
         medium = kind;
         volume += amount;
-        owner.markDirty();
+        owner.setChanged();
     }
 
     void remove(int amount) {
         if (amount < 0 || amount > volume) throw new IllegalArgumentException("Tank holds less");
         volume -= amount;
         if (volume == 0) medium = "";
-        owner.markDirty();
+        owner.setChanged();
     }
 
     /** Moves what fits, up to the limit. */
@@ -73,17 +73,17 @@ final class Vat extends SnapshotParticipant<Vat.Contents> implements SingleSlotS
         remove(amount);
     }
 
-    boolean bucket(PlayerEntity player, Hand hand) {
+    boolean bucket(Player player, InteractionHand hand) {
         if (FluidStorageUtil.interactWithFluidStorage(this, player, hand)) return true;
-        ItemStack held = player.getStackInHand(hand);
-        if (held.isOf(Items.MILK_BUCKET) && accepts("milk", BUCKET)) {
+        ItemStack held = player.getItemInHand(hand);
+        if (held.is(Items.MILK_BUCKET) && accepts("milk", BUCKET)) {
             add("milk", BUCKET);
-            player.setStackInHand(hand, ItemUsage.exchangeStack(held, player, new ItemStack(Items.BUCKET)));
+            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.BUCKET)));
             return true;
         }
-        if (held.isOf(Items.BUCKET) && volume >= BUCKET && look() == Look.MILK) {
+        if (held.is(Items.BUCKET) && volume >= BUCKET && look() == Look.MILK) {
             remove(BUCKET);
-            player.setStackInHand(hand, ItemUsage.exchangeStack(held, player, new ItemStack(Items.MILK_BUCKET)));
+            player.setItemInHand(hand, ItemUtils.createFilledResult(held, player, new ItemStack(Items.MILK_BUCKET)));
             return true;
         }
         return false;
@@ -103,21 +103,21 @@ final class Vat extends SnapshotParticipant<Vat.Contents> implements SingleSlotS
         };
     }
 
-    int quarter() { return MathHelper.clamp(MathHelper.ceilDiv(volume * 4, capacity), 1, 4); }
+    int quarter() { return Mth.clamp(Mth.positiveCeilDiv(volume * 4, capacity), 1, 4); }
 
     String describe() {
         return volume == 0 ? "Empty" : volume + " / " + capacity + " mB " + medium.replace('_', ' ');
     }
 
-    void write(NbtCompound tag) {
+    void write(CompoundTag tag) {
         // An empty tank writes nothing, so its item stacks with a new one.
         if (volume == 0) return;
         tag.putString("Medium", medium);
         tag.putInt("Volume", volume);
     }
 
-    void read(NbtCompound tag) {
-        volume = MathHelper.clamp(tag.getInt("Volume"), 0, capacity);
+    void read(CompoundTag tag) {
+        volume = Mth.clamp(tag.getInt("Volume"), 0, capacity);
         medium = volume == 0 ? "" : tag.getString("Medium");
         if (medium.isEmpty()) volume = 0;
     }
@@ -155,5 +155,5 @@ final class Vat extends SnapshotParticipant<Vat.Contents> implements SingleSlotS
     @Override public long getCapacity() { return capacity * DROPLETS; }
     @Override protected Contents createSnapshot() { return new Contents(medium, volume); }
     @Override protected void readSnapshot(Contents before) { medium = before.medium; volume = before.volume; }
-    @Override protected void onFinalCommit() { owner.markDirty(); }
+    @Override protected void onFinalCommit() { owner.setChanged(); }
 }

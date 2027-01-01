@@ -4,20 +4,20 @@ package forge.utilities.cyclic;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.block.BlockState;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.DyeColor;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Soaks up to four items, each in its own slot, with water. */
 final class Hydrator extends Machine {
@@ -28,7 +28,7 @@ final class Hydrator extends Machine {
 
     private static void add(Item out, int count, Item... in) { RECIPES.add(new Soak(List.of(in), out, count)); }
     private static Item dyed(DyeColor color, String kind) {
-        return Registries.ITEM.getOrEmpty(new Identifier(color.getName() + "_" + kind)).orElseThrow();
+        return BuiltInRegistries.ITEM.getOptional(new ResourceLocation(color.getName() + "_" + kind)).orElseThrow();
     }
 
     static {
@@ -68,32 +68,32 @@ final class Hydrator extends Machine {
     static boolean matches(Machine machine, List<Item> in, int least) {
         for (int i = 0; i < INPUTS; i++) {
             ItemStack stack = machine.stacks.get(i);
-            if (i >= in.size() ? !stack.isEmpty() : !stack.isOf(in.get(i)) || stack.getCount() < least) return false;
+            if (i >= in.size() ? !stack.isEmpty() : !stack.is(in.get(i)) || stack.getCount() < least) return false;
         }
         return true;
     }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (!running() || vat.volume < WATER) return;
         for (Soak recipe : RECIPES) {
             if (!matches(this, recipe.in, locked ? 2 : 1)) continue;
             if (!pay(COST) || --timer > 0) return;
             timer = PERIOD;
             if (!store(List.of(new ItemStack(recipe.out, recipe.count)), INPUTS, 2 * INPUTS)) return;
-            for (int i = 0; i < recipe.in.size(); i++) stacks.get(i).decrement(1);
+            for (int i = 0; i < recipe.in.size(); i++) stacks.get(i).shrink(1);
             vat.remove(WATER);
             return;
         }
     }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!player.getWorld().isClient && vat.bucket(player, hand)) return ActionResult.CONSUME;
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.level().isClientSide && vat.bucket(player, hand)) return InteractionResult.CONSUME;
         return super.use(player, hand, hit);
     }
 
     // A locked machine keeps one of each item, so only the same items may follow.
     @Override boolean accepts(int slot, ItemStack stack) {
-        return slot < INPUTS && (!locked || ItemStack.canCombine(stacks.get(slot), stack));
+        return slot < INPUTS && (!locked || ItemStack.isSameItemSameTags(stacks.get(slot), stack));
     }
     @Override boolean gives(int slot) { return slot >= INPUTS; }
     @Override boolean edits(int slot) { return slot < INPUTS; }
@@ -114,12 +114,12 @@ final class Hydrator extends Machine {
             locked.getAsBoolean() ? "Recipe locked" : "Accepts any recipe"), press);
     }
 
-    @Override public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    @Override public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("Locked", locked);
     }
-    @Override public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
         locked = tag.getBoolean("Locked");
     }
 }

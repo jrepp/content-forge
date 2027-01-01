@@ -88,7 +88,7 @@ public void items(RegistryEvent.Register<Item> event) {
 }
 ```
 
-Use the 1.20.4 Yarn types and modern Fabric dependencies in the port. The adapter dispatches block registration before item registration, server tick start/end, login/logout and cancellable player block breaks. Handlers run synchronously in priority order. An observer can opt into canceled events with `receiveCanceled = true`. Registration changes apply to subsequent posts. Raw typed registry handlers are rejected to prevent cross-registration.
+Use the 1.20.4 types, under their Mojang names, and modern Fabric dependencies in the port. The adapter dispatches block registration before item registration, server tick start/end, login/logout and cancellable player block breaks. Handlers run synchronously in priority order. An observer can opt into canceled events with `receiveCanceled = true`. Registration changes apply to subsequent posts. Raw typed registry handlers are rejected to prevent cross-registration.
 
 The lab registry export uses the first end-of-tick event. Switching the unification module to typed registration preserved the previous server export on both the eight-module and twelve-module labs. Direct dispatch tests cover cancellation, ordering, typed listeners, unregistering during delivery and exception handling. The full lab also passed live join, disconnect and break checks with a Minosoft client. Legacy binary loading, client rendering hooks, automatic subscriber discovery, capabilities, network payloads and save conversion remain outside this API.
 
@@ -98,7 +98,7 @@ The Fabric runtime embeds the NeoForged bus 7.2.0 and TypeTools 0.6.3 as nested 
 
 A recompiled port declares a Fabric entrypoint named `content-forge:neoports` implementing `forge.unification.NeoPortInitializer`. The port receives its own lifecycle bus in `subscribe`. Register a listener for `net.neoforged.neoforge.registries.RegisterEvent` on that bus. Use the global `net.neoforged.neoforge.common.NeoForge.EVENT_BUS` for gameplay callbacks. The adapter provides server tick phases, player joins and departures, and cancellable player block breaks. A cancellation by either route prevents the break. For observers of canceled events, use the tested explicit overload `addListener(priority, true, eventClass, observer)`. An annotation-only observer missed canceled events in the 7.2.0 test.
 
-The unification module registers blocks using the Forge-style typed handler and items through the NeoForge helper. Both use 1.20.4 Yarn types. The supported surface is intentionally small. Deferred registers, automatic discovery, loaders, client hooks, capabilities and networking need separate porting. A successful registration does not establish machine or storage compatibility.
+The unification module registers blocks using the Forge-style typed handler and items through the NeoForge helper. Both use 1.20.4 types, under their Mojang names. The supported surface is intentionally small. Deferred registers, automatic discovery, loaders, client hooks, capabilities and networking need separate porting. A successful registration does not establish machine or storage compatibility.
 
 After building, run `npm run e2 -- verify-ports` against an existing lab baseline. It boots current artifacts in a temporary, loopback-only world, waits for the registry export, compares it with the paired baseline and stops the disposable server. It leaves the current lab profile and world alone. Use `--tech` for the tech baseline.
 

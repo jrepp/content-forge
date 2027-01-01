@@ -6,21 +6,21 @@ import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
 import net.minecraft.SharedConstants;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.datafixer.Schemas;
-import net.minecraft.datafixer.TypeReferences;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
-import net.minecraft.nbt.NbtHelper;
-import net.minecraft.nbt.NbtList;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.StringNbtReader;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.property.Property;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.Property;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -36,43 +36,43 @@ final class RecoveredMachines {
 
     static BlockState state(Block block, JsonArray row) {
         var facing = plan(row).get("facing");
-        var property = block.getStateManager().getProperty("facing");
+        var property = block.getStateDefinition().getProperty("facing");
         if ((facing == null) != (property == null)) throw new IllegalArgumentException("Unexpected machine direction");
-        return facing == null ? block.getDefaultState() : with(block.getDefaultState(), property, facing.getAsString());
+        return facing == null ? block.defaultBlockState() : with(block.defaultBlockState(), property, facing.getAsString());
     }
 
     private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
-        return state.with(property, property.parse(value).orElseThrow());
+        return state.setValue(property, property.getValue(value).orElseThrow());
     }
 
-    static void fill(ServerWorld world, BlockPos pos, JsonArray row) {
+    static void fill(ServerLevel world, BlockPos pos, JsonArray row) {
         var data = plan(row).get("data");
         if (data == null) return;
         var machine = world.getBlockEntity(pos);
         if (machine == null) throw new IllegalStateException("Missing restored machine");
-        NbtCompound tag;
+        CompoundTag tag;
         try {
-            tag = StringNbtReader.parse(data.getAsString());
+            tag = TagParser.parseTag(data.getAsString());
         } catch (CommandSyntaxException ex) {
             throw new IllegalArgumentException("Invalid machine data", ex);
         }
-        var goods = tag.getList("Items", NbtElement.COMPOUND_TYPE);
+        var goods = tag.getList("Items", Tag.TAG_COMPOUND);
         if (!goods.isEmpty()) tag.put("Items", upgrade(goods));
-        machine.readNbt(tag);
-        machine.markDirty();
-        if (!NbtHelper.matches(tag, machine.createNbt(), true))
+        machine.load(tag);
+        machine.setChanged();
+        if (!NbtUtils.compareNbt(tag, machine.saveWithoutMetadata(), true))
             throw new IllegalStateException("Restored machine did not round trip");
     }
 
     // The game upgrades stacks in its own containers. These were saved by a mod it does not know.
-    private static NbtList upgrade(NbtList goods) {
-        var result = new NbtList();
-        int now = SharedConstants.getGameVersion().getSaveVersion().getId(), skipped = 0;
+    private static ListTag upgrade(ListTag goods) {
+        var result = new ListTag();
+        int now = SharedConstants.getCurrentVersion().getDataVersion().getVersion(), skipped = 0;
         for (int i = 0; i < goods.size(); i++) {
             var old = goods.getCompound(i);
-            var stack = (NbtCompound) Schemas.getFixer().update(TypeReferences.ITEM_STACK,
-                new Dynamic<NbtElement>(NbtOps.INSTANCE, old.copy()), LEGACY, now).getValue();
-            if (!Registries.ITEM.containsId(new Identifier(stack.getString("id")))) {
+            var stack = (CompoundTag) DataFixers.getDataFixer().update(References.ITEM_STACK,
+                new Dynamic<Tag>(NbtOps.INSTANCE, old.copy()), LEGACY, now).getValue();
+            if (!BuiltInRegistries.ITEM.containsKey(new ResourceLocation(stack.getString("id")))) {
                 skipped++;
                 continue;
             }

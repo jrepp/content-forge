@@ -7,8 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 
 /** Insert names only after the vanilla numeric data fixer has finished.
  * Version 1493 uses continuous packing, including entries spanning two longs. */
@@ -28,10 +28,10 @@ final class RecoveryPalette {
         return Map.copyOf(names);
     }
 
-    static Map<Integer, int[]> extract(NbtCompound level) throws IOException {
+    static Map<Integer, int[]> extract(CompoundTag level) throws IOException {
         var sections = new HashMap<Integer, int[]>();
-        for (var entry : level.getList("Sections", NbtElement.COMPOUND_TYPE)) {
-            var section = (NbtCompound) entry;
+        for (var entry : level.getList("Sections", Tag.TAG_COMPOUND)) {
+            var section = (CompoundTag) entry;
             if (!section.contains("ForgePalette")) continue;
             int[] cells = section.getIntArray("ForgePalette");
             section.remove("ForgePalette");
@@ -41,13 +41,13 @@ final class RecoveryPalette {
         return sections;
     }
 
-    static void apply(NbtCompound level, Map<Integer, int[]> sections, Map<Integer, String> names) throws IOException {
+    static void apply(CompoundTag level, Map<Integer, int[]> sections, Map<Integer, String> names) throws IOException {
         if (sections.isEmpty()) return;
-        for (var entry : level.getList("Sections", NbtElement.COMPOUND_TYPE)) {
-            var section = (NbtCompound) entry;
+        for (var entry : level.getList("Sections", Tag.TAG_COMPOUND)) {
+            var section = (CompoundTag) entry;
             var cells = sections.remove(section.getInt("Y"));
             if (cells == null) continue;
-            var palette = section.getList("Palette", NbtElement.COMPOUND_TYPE);
+            var palette = section.getList("Palette", Tag.TAG_COMPOUND);
             var packed = section.getLongArray("BlockStates");
             int bits = packed.length / 64;
             if (palette.isEmpty() || bits < 4 || bits > 12 || packed.length != bits * 64)
@@ -66,7 +66,7 @@ final class RecoveryPalette {
                         var name = names.get(raw);
                         if (name == null) throw new IOException("Unregistered recovered state");
                         index = palette.size();
-                        var block = new NbtCompound();
+                        var block = new CompoundTag();
                         block.putString("Name", name);
                         palette.add(block);
                         indices.put(raw, index);
