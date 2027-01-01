@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " ft",
+    "ggf",
+    "dg "
+  ],
+  "key": {
+    "t": {
+      "item": "minecraft:quartz_block"
+    },
+    "f": {
+      "item": "minecraft:feather"
+    },
+    "g": {
+      "item": "minecraft:gold_ingot"
+    },
+    "d": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:tool_warp_home",
+    "count": 1
+  }
+}

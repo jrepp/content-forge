@@ -4,6 +4,7 @@ package forge.utilities;
 import com.google.gson.Gson;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import forge.utilities.cyclic.CyclicItems;
 import forge.utilities.cyclic.CyclicMachines;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -107,7 +108,8 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             if (spec.items != null) {
                 for (String itemName : spec.items) {
                     Identifier id = new Identifier("forge_utilities", itemName);
-                    Item item = Registry.register(Registries.ITEM, id, switch (itemName) {
+                    Item cyclic = CyclicItems.create(itemName);
+                    Item item = Registry.register(Registries.ITEM, id, cyclic != null ? cyclic : switch (itemName) {
                         case "jetpack" -> new Jetpack();
                         case "teleportation_wand" -> new TeleportationWand();
                         default -> new Item(new Item.Settings());
@@ -120,6 +122,7 @@ public final class ForgeUtilitiesMod implements ModInitializer {
         }
 
         CyclicMachines.register();
+        CyclicItems.register();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
             dispatcher.register(net.minecraft.server.command.CommandManager.literal("hover")
                 .executes(context -> Jetpack.toggleHover(context.getSource().getPlayerOrThrow()))));

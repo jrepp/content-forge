@@ -6,6 +6,7 @@
   "description": "Content-production seam between Blockbench+automation (producer) and Minosoft (consumer).",
   "scripts": {
     "e2": "node scripts/e2-runtime.mjs",
+    "e2:audit-items": "node scripts/e2-item-audit.mjs",
     "config": "node scripts/config.mjs",
     "pull-queue": "node scripts/pull-queue.mjs",
     "triage": "node scripts/triage.mjs",

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "r x",
+    "id ",
+    "iir"
+  ],
+  "key": {
+    "x": {
+      "item": "minecraft:emerald"
+    },
+    "d": {
+      "item": "minecraft:diamond"
+    },
+    "r": {
+      "item": "minecraft:nether_wart"
+    },
+    "i": {
+      "item": "minecraft:iron_ingot"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:charm_speed",
+    "count": 1
+  }
+}

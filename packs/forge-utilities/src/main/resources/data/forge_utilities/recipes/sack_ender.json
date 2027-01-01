@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " l ",
+    "lsl",
+    " l "
+  ],
+  "key": {
+    "l": {
+      "item": "minecraft:leather"
+    },
+    "s": {
+      "item": "minecraft:ender_chest"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:sack_ender",
+    "count": 1
+  }
+}

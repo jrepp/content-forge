@@ -9,6 +9,15 @@ Our target is a playable migration on the Artemis backend with the 1.20.4 client
 3. Reuse a runtime state only within one visual and behavioral family. Keep every source key resolvable. Reject ambiguous ownership, mismatched source versions and invalid redirects. Preserve unknown data privately and report gaps. Do not drop unsupported inventories or replace unknown blocks with air.
 4. Track identity, art, behavior, persistent data and client interaction separately. Each dimension needs an expected outcome, observed result, evidence and remaining differences. Use **unknown**, **missing**, **approximate** or **verified for the tested cases**. An image cannot verify an interaction. A synthetic test is T1, a Minosoft capture is T6 and only human approval is T7.
 
+## Before handing off a port
+
+Run `npm run e2:audit-items -- --pack forge_utilities` with the target pack ID.
+After a disposable server exports its registry, add `--runtime-registry "$E2_PRIVATE/e2-1204-restored/registry.json"`.
+Use the [item audit guide](e2-item-audit.md) to interpret results. A reachable recipe graph cannot
+prove the server accepted a recipe. Check the actual output in GameTests and record a separate
+Minosoft inspection for names, icons, animation and item use. Keep substitutions for legacy ore
+dictionary inputs visible in review.
+
 ## Parallel work queue
 
 Each row can be handed to one agent. Use separate branches or worktrees and a unique private scratch directory per agent. The integration owner alone edits the shared dispatcher, registry exporter and launch scripts. Other owners submit proposed registrations with their isolated fixtures. Run independent discovery now, then integrate in dependency order.
