@@ -46,3 +46,28 @@ test('conveyor carries the selected module item and rejects command fragments',a
     assert.ok(commands.some(c=>c.includes('id:"lab:marble"')));
     await assert.rejects(conveyor(run,'lab:marble\nstop'),/Invalid conveyor cargo/);
 });
+
+test('launch detects stale pair hashes on either side before connecting',async t=>{
+    const {verifiedLabPairs}=await import('../scripts/workspace/mod-lab.mjs');
+    const {mkdtempSync,mkdirSync,writeFileSync,rmSync}=await import('node:fs');
+    const {tmpdir}=await import('node:os');
+    const {join}=await import('node:path');
+    const {createHash}=await import('node:crypto');
+    const root=mkdtempSync(join(tmpdir(),'forge-pairs-'));
+    t.after(()=>rmSync(root,{recursive:true,force:true}));
+    const home=join(root,'restored');
+    const files=[join(root,'pack/mods'),join(home,'server/mods')].map(dir=>{
+        mkdirSync(dir,{recursive:true});
+        const file=join(dir,'demo.jar');
+        writeFileSync(file,'current');
+        return file;
+    });
+    const pairs=[{id:'demo',version:'1',hash:createHash('sha256').update('current').digest('hex')}];
+    writeFileSync(join(home,'test-pairs.json'),JSON.stringify(pairs));
+    assert.deepEqual(verifiedLabPairs(root,home),pairs);
+    for(const file of files){
+        writeFileSync(file,'old');
+        assert.throws(()=>verifiedLabPairs(root,home),/Mismatched modules: demo/);
+        writeFileSync(file,'current');
+    }
+});

@@ -74,17 +74,17 @@ def _biblio_models(path, candidates, assets, write, spec):
     default_groups = {
         'desk': {'candle','pen','deskTopRight','deskTopLeft','legLeft','legRight','shelfSingle'},
         'furniturepaneler': {'wood','paneler'},
+        # The item meshes have the transforms baked in for the idle position.
+        'clock': {'smallClock','face','itemhardware'},
+        'fancysign': {'front','sign'},
+        'printingpress': {'press','bed_item','arm_item'},
+        'paintingpress': {'base','lid_item'},
     }
-    # These renderers depend on unsaved tile state (clock vertical placement/time,
-    # sign text/position, typewriter dynamics handled below, and active press angles).
-    unsupported_dynamic = {'clock','fancysign','paintingpress','printingpress'}
     with zipfile.ZipFile(path) as jar:
         for key, entry in candidates.items():
             kind = entry.get('legacy','').removeprefix('bibliocraft:')
             stem = stems.get(kind)
             if not stem or entry.get('original'):
-                continue
-            if kind in unsupported_dynamic:
                 continue
             if kind.startswith('paintingframe') and entry.get('variant') not in range(len(woods)):
                 continue
@@ -107,7 +107,11 @@ def _biblio_models(path, candidates, assets, write, spec):
                 if op=='o': group=values[0]
                 elif op=='usemtl': slot=values[0]
                 elif op=='v':
-                    x,y,z=map(float,values); points.append((1+z,y,-x))
+                    x,y,z=map(float,values)
+                    if kind in ('clock','printingpress','paintingpress'):
+                        points.append((1-z,y,x+(0.5 if kind=='clock' else 0)))
+                    else:
+                        points.append((1+z,y,-x))
                 elif op=='vt':
                     u,v=map(float,values); coords.append((u,1-v))
                 elif op=='f':
@@ -179,7 +183,11 @@ def _biblio_models(path, candidates, assets, write, spec):
             if any(face['texture'][1:] not in tex for face in faces): continue
             target_name=key.split(':',1)[1]
             write(assets/'models/block'/(target_name+'.json'),{'textures':{**tex,'particle':next(iter(tex.values()))},'minosoft:quads':faces})
-            write(assets/'blockstates'/(target_name+'.json'),{'variants':{f'turn={turn}':{'model':'forge_unification:block/'+target_name,'y':turn*90} for turn in range(4)}})
+            # Saved angles start facing west. These idle groups face south.
+            initial = {'clock':1, 'printingpress':1, 'paintingpress':1, 'fancysign':1}.get(kind,0)
+            variants = {f'turn={turn}':{'model':'forge_unification:block/'+target_name,
+                                       'y':(turn+initial)%4*90} for turn in range(4)}
+            write(assets/'blockstates'/(target_name+'.json'),{'variants':variants})
             used_materials=sorted({materials[face['texture'][1:]] for face in faces if face['texture'][1:] in materials})
             original={'archiveSha256':spec['sha256'],'model':obj,'materials':used_materials,
                       'groups':selected_groups}
@@ -189,6 +197,8 @@ def _biblio_models(path, candidates, assets, write, spec):
                 original.update(textures=[f'bibliocraft:models/typewriter{wood}',
                                           'bibliocraft:models/typewriter_paper_blank'],
                                 paperWriteCount=0,colorVariant=wood)
+            if kind in ('clock','fancysign','printingpress','paintingpress'):
+                original['pose']='idle'
             entry['original']=original
             entry['bibliocraft_source_mesh']=True
 

@@ -25,7 +25,7 @@ function blockModel(name) {
     if(name==='cube') return {parent:'minecraft:block/block',textures:{particle:'#down'},elements:[box(Object.fromEntries(directions.map(d=>[d,d])))]};
     if(name==='cube_all') return {parent:'minecraft:block/cube',textures:Object.fromEntries([...directions,'particle'].map(d=>[d,'#all']))};
     if(name==='cube_column') return {parent:'minecraft:block/cube',textures:{down:'#end',up:'#end',north:'#side',south:'#side',east:'#side',west:'#side',particle:'#side'}};
-    if(name==='orientable') return {parent:'minecraft:block/cube',textures:{down:'#bottom',up:'#top',north:'#front',south:'#side',east:'#side',west:'#side',particle:'#side'}};
+    if(name==='orientable') return {parent:'minecraft:block/cube',textures:{bottom:'#top',down:'#bottom',up:'#top',north:'#front',south:'#side',east:'#side',west:'#side',particle:'#side'}};
     if(name==='cross') {const m=cross('unused');m.textures={particle:'#cross'};for(const e of m.elements)for(const f of Object.values(e.faces))f.texture='#cross';return m;}
     if(['bedrock','netherrack'].includes(name)) return {...cube(name),display:blockDisplay};
     if(['crimson_nylium','warped_nylium'].includes(name)) return {...cube(name+'_side',name,'netherrack'),display:blockDisplay};

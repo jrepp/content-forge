@@ -33,6 +33,7 @@ Usage:
   ./forge check [plan|lab|e2|full]
   ./forge lab next [mods] [--shard 1/3]
   ./forge lab textures [mods] [--limit 12]
+  ./forge distribution --help
   ./forge lab --help
   ./forge find <term>
 
@@ -165,6 +166,10 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
         if(mode==='--help'||mode==='help')return console.log('./forge check [plan|lab|e2|full]\nInspect prerequisites, run lab tests, run E2 and lab tests, or require the full suite. Skips fail the check.');
         printResult(runCheck(mode, extra), true);
         return;
+    }
+    if (argv[0] === "distribution") {
+        const {distribution} = await import("./distribution.mjs");
+        return distribution(loadConfig(),argv.slice(1));
     }
     if (argv[0] === 'lab') {
         const {runLabCli} = await import('./lab-cli.mjs');

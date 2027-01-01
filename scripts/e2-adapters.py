@@ -10,6 +10,7 @@ import runpy
 # Only these local modules may handle pinned archives. Each marker identifies
 # a successfully ported row, independently of other model families.
 HANDLERS = {
+    'tile_mesh': ('e2-tile-mesh.py', 'tile_mesh'),
     'machine_art': ('e2-machine-art.py', 'machine_art'),
     'furniture_art': ('e2-furniture-art.py', 'furniture_art'),
     'powered_art': ('e2-powered-art.py', 'powered_art'),

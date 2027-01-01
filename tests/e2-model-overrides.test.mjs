@@ -34,3 +34,20 @@ test('E2 overlays apply only to broken references with available core replacemen
     put('pack','models/block/observerextra.json',model);
     assert.deepEqual(check(),[]);
 });
+
+test('orientable has a default bottom even on older staged packs',t=>{
+    const dir=mkdtempSync(join(tmpdir(),'e2-orientable-'));
+    t.after(()=>rmSync(dir,{recursive:true,force:true}));
+    const model='assets/minecraft/models/block/orientable.json';
+    const original=join(dir,model);
+    mkdirSync(dirname(original),{recursive:true});
+    const template={parent:'minecraft:block/cube',textures:{down:'#bottom',up:'#top'}};
+    writeFileSync(original,JSON.stringify(template));
+    const overlay=join(dir,'overlay');
+    assert.deepEqual(modelOverrides(dir,dir,overlay),['models/block/orientable']);
+    assert.equal(JSON.parse(readFileSync(join(overlay,model))).textures.bottom,'#top');
+    assert.deepEqual(JSON.parse(readFileSync(original)),template);
+    template.textures.bottom='minecraft:block/stone';
+    writeFileSync(original,JSON.stringify(template));
+    assert.deepEqual(modelOverrides(dir,dir,overlay),[]);
+});

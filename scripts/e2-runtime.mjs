@@ -642,6 +642,15 @@ switch(action){
         const sources=['--content-source','directory='+content];
         if(restored&&existsSync(join(server,'e2-lab/recovered-materials.json')))
             sources.push('--content-source','directory='+join(home,'material-pack'));
+        delete env.BQ_ICON_ROOT;
+        if(restored){
+            const icons=join(privateRoot(),'quest-icons');
+            if(existsSync(join(icons,'icons.txt'))){
+                if(realpathSync(icons)!==icons||statSync(icons).mode&0o077)throw Error('Expected private quest icons');
+                env.BQ_ICON_ROOT=icons;
+                sources.push('--content-source','directory='+icons);
+            }
+        }
         const overlay=mkdtempSync(join(home,'model-overrides-'));
         try{
             const repairs=modelOverrides(content,join(config.repoRoot,'out'),overlay);

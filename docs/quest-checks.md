@@ -72,3 +72,28 @@ block a task or reward. The audit uses the same item resolver as the task
 checks and assumes vanilla conversions succeed. It skips absent icon fields.
 It cannot establish that a registered item has a working model or texture.
 Check the graph and detail view in Minosoft after a mapping change.
+
+### Original display icons in Minosoft
+
+In an owner-only rehearsal with the E2 client JARs indexed, save a private
+report and build the optional display pack before starting the restored client.
+
+```sh
+node scripts/quest-check.mjs "$BOOK" --registry "$REGISTRY" --mappings "$MAPPINGS" --json > "$E2_PRIVATE/quest-report.json"
+uv run --locked python scripts/e2-quest-icons.py "$E2_PRIVATE/quest-report.json"
+```
+
+The launcher supplies the pack and its index to an icon-aware Better Questing
+client. Older clients ignore the index. The adapter verifies archive hashes,
+accepts only static single-layer item sprites and skips ambiguous variants.
+The client uses these only for unresolved, untagged, damage-zero stacks.
+A border marks a missing runtime item. No reward, recipe, task or player
+inventory mapping changes. Keep the generated directory private and rebuild
+in a fresh rehearsal when the client changes.
+
+For a disposable Mod Lab launch, set `E2_QUEST_CLIENT_JAR` to the absolute
+path of your trusted `betterquesting-minosoft.jar` build. Use a rehearsal
+with the matching Fabric companion, recovered book and quest mappings.
+Run `./forge lab launch betterquesting`. The lab copies only the definition
+file and item mappings for the book. Play starts without saved progress.
+Client and server mod hashes must both match the staged pairing report.
