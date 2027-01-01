@@ -29,7 +29,9 @@ export async function measureLight(entries,registry,run,report,cancelled=()=>fal
         }
         return false;
     };
-    await run(['fill 2 90 2 12 99 12 minecraft:stone hollow',dark]);
+    // Floor-mounted panels detach in midair. Support the origin without
+    // obstructing the three horizontal samples or introducing skylight.
+    await run(['fill 2 90 2 12 99 12 minecraft:stone hollow','setblock 7 93 7 minecraft:stone',dark]);
     if(!await expect(0))throw Error('Lab chamber is not dark or the light predicates failed to load.');
     let passed=0;
     for(const {source,id} of entries){

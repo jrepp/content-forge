@@ -579,6 +579,7 @@ def inspect_one_jar(jar_path: Path, cf_meta: dict | None) -> dict:
         "langFiles": 0,
         "otherAssets": 0,
     }
+    ctm_types: dict[str, int] = {}
     texture_categories = {
         "blocks": 0,
         "items": 0,
@@ -673,6 +674,15 @@ def inspect_one_jar(jar_path: Path, cf_meta: dict | None) -> dict:
                             raw_mc = zf.read(info)
                             if b'"ctm"' in raw_mc:
                                 systems.add("ctm-connected-textures")
+                                try:
+                                    meta = json.loads(raw_mc.decode("utf-8-sig")).get("ctm")
+                                except (ValueError, AttributeError):
+                                    meta = None
+                                if isinstance(meta, dict):
+                                    kind = str(meta.get("type", "unspecified")).lower()
+                                    if not re.fullmatch(r"[a-z0-9_:-]{1,48}", kind):
+                                        kind = "other"
+                                    ctm_types[kind] = ctm_types.get(kind, 0) + 1
                     elif sub == "blockstates" and lower.endswith(".json"):
                         asset_counts["blockstates"] += 1
                         bs_id = f"{ns}:{Path(name).stem}"
@@ -877,6 +887,7 @@ def inspect_one_jar(jar_path: Path, cf_meta: dict | None) -> dict:
         "cfDependencies": (cf_meta or {}).get("cfDependencies") or [],
         "assets": asset_counts,
         "textureCategories": texture_categories,
+        "ctmTypes": ctm_types,
         "sampleTextures": sample_textures,
         "meshFiles": mesh_files[:40],
         "shaderFiles": shader_files[:30],
@@ -946,6 +957,10 @@ def inspect_overrides(work_dir: Path) -> dict:
         for zs in sorted(scripts_dir.rglob("*.zs")):
             text = zs.read_text(encoding="utf-8", errors="replace")
             rel = zs.relative_to(scripts_dir).as_posix()
+            # Direct call sites only. Do not execute scripts or infer effects
+            # from helper functions, conditionals or machine integrations.
+            calls = re.findall(r"(?m)^[ \t]*recipes\.(addShapedMirrored|addShaped|addShapeless|remove)\s*\(",
+                               re.sub(r"/\*.*?\*/", "", text, flags=re.S))
             touched_mods = set()
             item_refs = 0
             for prefix, body in ZS_BRACKET_RE.findall(text):
@@ -970,6 +985,7 @@ def inspect_overrides(work_dir: Path) -> dict:
                 "itemRefs": item_refs,
                 "modsTouched": sorted(touched_mods),
                 "machineHandlers": handlers,
+                "directRecipeCalls": {key: calls.count(key) for key in sorted(set(calls))},
             })
 
     # 2. BetterQuesting chapters & gated mod objects
@@ -1119,6 +1135,18 @@ def build_index(work_dir: Path, out_file: Path) -> dict:
                 alias_to_mod[ns] = m["id"]
 
     overrides_info = inspect_overrides(work_dir)
+    by_source = {m["id"]: m["ctmTypes"] for m in mods if m.get("ctmTypes")}
+    for m in mods:
+        if m.get("id") == "ctm":
+            m["sourceScope"] = {"ctmTextures": sum(sum(counts.values()) for counts in by_source.values()),
+                                "bySource": by_source}
+        elif m.get("id") == "crafttweaker":
+            scripts = overrides_info["scripts"]
+            m["sourceScope"] = {
+                "scripts": len(scripts), "oreTags": overrides_info.get("oreDictTagCount", 0),
+                "directRecipeCalls": sum(sum(row["directRecipeCalls"].values()) for row in scripts),
+                "directRemovals": sum(row["directRecipeCalls"].get("remove", 0) for row in scripts),
+            }
     mod_script_refs = overrides_info.pop("_modScriptRefs", {})
     mod_quest_counts = overrides_info.pop("_modQuestCounts", {})
     mod_quest_chapters = overrides_info.pop("_modQuestChapters", {})

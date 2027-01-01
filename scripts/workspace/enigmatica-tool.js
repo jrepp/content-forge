@@ -1,10 +1,11 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 
-ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialMod='',initialPack='',initialSlot='',onQueueDirective=null}={})=>{
+ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialMod='',initialPack='',initialPriority='',initialSlot='',onQueueDirective=null}={})=>{
     const {root,ui,request}=tool;
     root.replaceChildren();
 
     const activeTab=ui.signal('mods');
+    const priorityFilter=ui.signal(initialPriority);
     const packFilter=ui.signal(initialPack);
     const slotFilter=ui.signal(initialSlot);
     const queryText=ui.signal('');
@@ -31,7 +32,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
         errorMsg.set('');
         try{
             const params=new URLSearchParams({
-                pack:packFilter.peek(),slot:slotFilter.peek(),
+                priority:priorityFilter.peek(),pack:packFilter.peek(),slot:slotFilter.peek(),
                 q:queryText.peek(),
                 system:systemFilter.peek(),
                 role:roleFilter.peek(),
@@ -93,6 +94,8 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
     const bodyHost=ui.el('div',{class:'grid gap-4'});
 
     function renderModsTab(data){
+        const prioritySelect=ui.select({domain:'reference',value:priorityFilter,'aria-label':'Filter by save audit priority',
+            options:[['','All priorities'],['P0','P0'],['P1','P1'],['P2','P2']],onChange:()=>fetchList()});
         const packSelect=ui.select({domain:'pack',value:packFilter,'aria-label':'Filter by E2 target pack',
             options:[['','All target packs'],...(data.targets||[]).map(id=>[id,id])],onChange:()=>fetchList()});
         const sysSelect=ui.select({domain:'reference',
@@ -154,7 +157,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             value:queryText,
             placeholder:`Search ${data.totals.modsIndexed} mods, namespaces or quest chapters…`,
             'aria-label':'Search Enigmatica 2 1.79 mods',
-            className:'py-1.5 px-2.5 text-xs flex-1 min-w-48',
+            className:'py-1.5 px-2.5 text-xs w-full',
             onInput:()=>{
                 clearTimeout(searchTimer);
                 searchTimer=setTimeout(fetchList,160);
@@ -165,6 +168,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             label:'Reset',
             onClick:()=>{
                 queryText.set('');
+                priorityFilter.set('');
                 packFilter.set('');
                 slotFilter.set('');
                 systemFilter.set('');
@@ -208,7 +212,9 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                 ),
                 ui.el('td',{class:'p-2 align-top'},
                     ui.badge({label:m.replacement.status,tone:parityTone(m.replacement.status)}),
-                    ui.el('div',{class:'text-xs text-muted'},m.port?.target||'Unassigned')
+                    ui.el('div',{class:'text-xs text-muted'},[m.port?.audit?.priority,m.port?.target||'Unassigned'].filter(Boolean).join(' · ')),
+                    m.port?.lab?ui.el('div',{class:'text-xs text-muted'},m.port.lab.placement?
+                        'Placed '+m.port.lab.placement.passed+'/'+m.port.lab.placement.total:'No block fixture'):null
                 )
             );
         });
@@ -252,7 +258,8 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
 
         return ui.el('div',{class:'grid gap-3'},
             ui.el('div',{class:'flex flex-wrap items-center gap-2'},
-                searchField,packSelect,sysSelect,roleSelect,paritySelect,sortSelect,resetBtn
+                ui.el('div',{class:'flex-1 min-w-48'},searchField),prioritySelect,packSelect,sysSelect,
+                roleSelect,paritySelect,sortSelect,resetBtn
             ),
             slotFilter.get()?ui.el('div',{class:'flex flex-wrap items-center gap-2'},
                 ui.badge({label:slotFilter.get(),tone:'mint'}),
@@ -359,6 +366,12 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                         ui.el('span',{},mod.port.reasons.join(' · ')),
                         mod.port.audit?ui.el('span',{class:'text-muted'},
                             `${mod.port.audit.priority} · ${mod.port.audit.cells.toLocaleString()} saved blocks · ${mod.port.audit.tiles.toLocaleString()} block entities · ${mod.port.audit.stacks} player stacks · audited ${mod.port.audit.generatedAt.slice(0,10)}`):null,
+                        mod.port.lab?ui.el('div',{class:'grid gap-1'},
+                            ui.el('strong',{},'Fabric lab · '+mod.port.lab.generatedAt.slice(0,10)),
+                            ui.el('span',{},mod.port.lab.placement?
+                                [`Placement ${mod.port.lab.placement.passed}/${mod.port.lab.placement.total}`,
+                                    ...mod.port.lab.probes.map(p=>p.probe+' '+p.passed+'/'+p.total+(p.failed?' ('+p.failed+' failed)':''))].join(' · ')
+                                :'No block fixture. Verify the client or service separately.')):null,
                         ui.el('strong',{},'Acceptance check'),
                         ui.el('span',{},mod.port.next),
                         ...(mod.port.exercises||[]).map(c=>ui.el('a',{href:c.url,class:'text-mint'},'Test corner · '+c.label+' →'))):null,

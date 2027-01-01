@@ -177,6 +177,9 @@ ContentForge.register('library',async tool=>{
                     ui.el('td',{},link(name,url+'&e2mod='+encodeURIComponent(id))),
                     ui.el('td',{},ui.badge({label:replacement.status.replaceAll('-',' '),tone:replacement.status==='in-progress'?'gold':'neutral'})),
                     ui.el('td',{},a?`${a.priority} · ${a.cells.toLocaleString()} blocks · ${a.tiles.toLocaleString()} block entities`:'Awaiting audit'),
+                    ui.el('td',{},port.lab?.placement?
+                        [`Placement ${port.lab.placement.passed}/${port.lab.placement.total}`,...port.lab.probes.map(p=>p.probe+' '+p.passed+'/'+p.total)].join(' · '):
+                        port.lab?'No block fixture':'No run published'),
                     ui.el('td',{},port.reasons.slice(1).join(' · ')||port.reasons[0]),
                     ui.el('td',{},port.next,...(port.exercises||[]).map(c=>ui.el('div',{},link('Test corner · '+c.label,c.url)))));
             });
@@ -190,7 +193,7 @@ ContentForge.register('library',async tool=>{
                     ui.el('summary',{},'Review by mod · '+first.name+' — '+(first.port.reasons[1]||first.port.next)),
                     ui.el('div',{class:'overflow-auto max-h-96',tabindex:'0'},
                         ui.el('table',{class:'w-full text-left text-xs'},
-                            ui.el('thead',{},ui.el('tr',{},...['Source mod','Port status','Save audit','Open work','Acceptance check'].map(h=>ui.el('th',{},h)))),
+                            ui.el('thead',{},ui.el('tr',{},...['Source mod','Port status','Save audit','Lab checks','Open work','Acceptance check'].map(h=>ui.el('th',{},h)))),
                             ui.el('tbody',{},...rows)))));
             ports.hidden=false;
         }catch(error){

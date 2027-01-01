@@ -965,6 +965,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             void api.mount('enigmatica-explorer',$('#e2IndexMount'),{
                 embedded:true,
                 initialMod:params.get('e2mod')||'',
+                initialPriority:params.get('e2priority')||'',
                 initialPack:params.get('e2pack')||'',
                 initialSlot:params.get('e2slot')||'',
                 onQueueDirective:preset=>openComposer(preset)

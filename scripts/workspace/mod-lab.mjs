@@ -73,7 +73,8 @@ export function loadLab(root){
     const jars=readdirSync(mods).filter(f=>f.endsWith('.jar')).map(f=>
         createHash('sha256').update(readFileSync(join(mods,f))).digest('hex')).sort();
     const digest=fingerprint(groups,{registry,jars,placementVersion:1},materials);
-    return {groups,registry,coverage:new Coverage(root,digest,groups)};
+    const crops=new Map(Object.entries(materials.blocks).filter(([,b])=>b.crop).map(([id,b])=>[id,b.crop]));
+    return {groups,registry,crops,coverage:new Coverage(root,digest,groups)};
 }
 export function texture(root,id){
     return swatch(root,id).file;
