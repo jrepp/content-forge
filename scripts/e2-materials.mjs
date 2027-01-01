@@ -8,9 +8,31 @@ import {loadConfig} from './config.mjs';
 import {applyPaintOps, joinStripFrames, splitStripFrames} from './paint-agent.js';
 
 import {discoverContentPacks} from './content-packs.mjs';
-import {pruneInterior} from './e2-solid-models.mjs';
+import {pruneInterior, trimContacts} from './e2-solid-models.mjs';
 
 const models = JSON.parse(readFileSync(new URL('./e2-solid-models.json', import.meta.url)));
+// Give individual models a small value offset without shifting every consumer
+// of the shared atlas. The material maps follow each derived texture.
+const accents = {
+    'forge_smeltery:casting_basin': ['inner', -0.04],
+    'forge_unification:trophy_plinth_gold': ['obsidian', -0.02],
+    'seven_kettles:spirit_lantern': ['0', 0.024],
+    'seven_kettles:woven_rush': ['0', 0.023],
+    'seven_kettles:reed_plaster': ['0', 0.016],
+    'seven_kettles:court_inlay': ['0', 0.175]
+};
+
+const tridentSwatches = [[3,11,5,13], [9,5,12,7]];
+function solidSwatches({width, height, data}) {
+    if (width !== 16 || height !== 16) return false;
+    for (const [u,v,U,V] of tridentSwatches) {
+        for (let y = v; y < V; y++) {
+            for (let x = u; x < U; x++) if (data[(y*width+x)*4+3] !== 255) return false;
+        }
+    }
+    return true;
+}
+
 function sources(repoRoot, outDir) {
     const roots = discoverContentPacks({repoRoot, outDir}).filter(p => p.kind === 'mod').map(p => p.resources).reverse();
     return key => join(roots.find(root => existsSync(join(root, key))) || outDir, key);
@@ -55,13 +77,24 @@ export function buildMaterials({repoRoot, outDir}, {enable = false} = {}) {
     let removed = 0;
     for (const id of models) {
         const [ns, name] = id.split(':');
-        const key = 'assets/' + ns + '/models/block/' + name + '.json';
+        const key = 'assets/' + ns + '/models/' + (name.startsWith('item/') ? name : 'block/' + name) + '.json';
         const path = source(key);
         if (!existsSync(path)) continue;
         const bytes = readFileSync(path);
         const model = JSON.parse(bytes);
         const textures = new Map();
-        const count = pruneInterior(model, ref => {
+        const trident = ns === 'minecraft' && name.startsWith('item/trident');
+        if (trident) {
+            if (model.elements?.length !== 6 || model.textures?.trident !== 'minecraft:item/trident_artwork_v1') continue;
+            // The diagonal sprite leaves the shaft and tines mostly transparent
+            // under the default UVs. Use its solid grip and metal swatches.
+            for (const [i, el] of model.elements.entries()) {
+                for (const face of Object.values(el.faces)) {
+                    if (face.texture === '#trident') face.uv = tridentSwatches[Number(i > 0)];
+                }
+            }
+        }
+        const opaque = ref => {
             const value = ref.startsWith('#') ? model.textures?.[ref.slice(1)] : ref;
             if (!/^[a-z0-9_]+:[a-z0-9_/.-]+$/.test(value) || value.includes('..')) return false;
             const file = 'assets/' + value.replace(':', '/textures/') + '.png';
@@ -69,13 +102,39 @@ export function buildMaterials({repoRoot, outDir}, {enable = false} = {}) {
                 const src = source(file);
                 if (!existsSync(src)) return false;
                 const data = readFileSync(src);
-                const opaque = decodePNG(data).data.every((v,i) => i % 4 !== 3 || v === 255);
+                const png = decodePNG(data);
+                const opaque = trident && ref === '#trident' ? solidSwatches(png)
+                    : png.data.every((v,i) => i % 4 !== 3 || v === 255);
                 textures.set(file, {opaque, digest: hash(data)});
             }
             return textures.get(file).opaque;
-        });
+        };
+        const faceCount = () => (model.elements || []).reduce((n,e) => n + Object.keys(e.faces).length, 0);
+        const originalFaces = faceCount();
+        const count = pruneInterior(model, opaque) + trimContacts(model, opaque);
         if (!count) continue;
-        removed += count;
+        if (accents[id]) {
+            const [slot, deltaL] = accents[id];
+            const ref = model.textures?.[slot];
+            if (!/^[a-z0-9_]+:block\/[a-z0-9_]+$/.test(ref)) throw Error('Invalid accent texture for ' + id);
+            const base = 'assets/' + ref.replace(':', '/textures/');
+            const variant = 'block/e2_' + name;
+            model.textures[slot] = ns + ':' + variant;
+            for (const suffix of ['.png','_n.png','_s.png']) {
+                const original = base + suffix;
+                if (suffix !== '.png' && !existsSync(source(original))) continue;
+                const data = readFileSync(source(original));
+                inputs[original] = hash(data);
+                const dest = 'assets/' + ns + '/textures/' + variant + suffix;
+                if (suffix === '.png') {
+                    const project = splitStripFrames(decodePNG(data));
+                    if (project.frames.length !== 1) throw Error('Expected static accent atlas for ' + id);
+                    const graded = joinStripFrames(applyPaintOps(project, [{op: 'grade', frame: 0, deltaL}]).project);
+                    files.set(dest, encodePNG(graded.width, graded.height, graded.data));
+                } else files.set(dest, data);
+            }
+        }
+        removed += originalFaces - faceCount();
         inputs[key] = hash(bytes);
         for (const [file, texture] of textures) inputs[file] = texture.digest;
         files.set(key, Buffer.from(JSON.stringify(model) + '\n'));

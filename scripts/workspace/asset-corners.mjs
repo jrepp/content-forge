@@ -195,6 +195,16 @@ export function assembleCornerPlacements(rawOpts = {}) {
         placements.push({pos, id, kind: extra.kind || 'block', ...extra});
     };
 
+    const placeFocal = ({pos, facing}, id) => {
+        const [x,y,z] = pos;
+        if (id === 'minecraft:amethyst_cluster') facing = 'up';
+        put(pos, id, {role: 'focal', properties: {facing}});
+        if (id !== 'lantern_road:wheel_lower_rim') return;
+        // Hang the sample from an axle backed by the bay wall or a timber post.
+        put([x,y+1,z], 'lantern_road:wheel_hub', {role: 'focal', properties: {facing}});
+        const backX = x + Number(facing === 'west'), backZ = z + Number(facing === 'north');
+        for (let h = 1; h <= y+1; h++) put([backX,h,backZ], col, {role: 'pillar'});
+    };
     const wB = wallB || wallA;
     const col = pillar || wallA;
     const fAlt = floorAlt || floor;
@@ -247,7 +257,7 @@ export function assembleCornerPlacements(rawOpts = {}) {
         ];
         for (let i = 0; i < Math.min(focals.length, focalSlots.length); i++) {
             const slot = focalSlots[i];
-            put(slot.pos, focals[i], {role: 'focal', properties: {facing: slot.facing}});
+            placeFocal(slot, focals[i]);
         }
         if (trim) put([0, 1, 0], trim, {role: 'trim'});
         if (lights[0]) {
@@ -332,7 +342,7 @@ export function assembleCornerPlacements(rawOpts = {}) {
         const count = Math.min(focalSlots.length, Math.max(focals.length, preset.scale * 2));
         for (let i = 0; i < count; i++) {
             const slot = focalSlots[i];
-            put(slot.pos, focals[i % focals.length], {role: 'focal', properties: {facing: slot.facing}});
+            placeFocal(slot, focals[i % focals.length]);
         }
     }
 
@@ -669,7 +679,7 @@ export function assembleBiomeVistaPlacements(rawOpts = {}) {
                 ['minecraft:amethyst_cluster', 'minecraft:decorated_pot', 'minecraft:campfire', 'minecraft:soul_campfire'].includes(id);
             put(sancFocalSlots[i].pos, id, {
                 role: 'focal',
-                ...(directional ? {properties: {facing: sancFocalSlots[i].facing}} : {})
+                ...(directional ? {properties: {facing: id === 'minecraft:amethyst_cluster' ? 'up' : sancFocalSlots[i].facing}} : {})
             });
         }
         // Frame the two larger timber clearings with open rafters, leaving the front clear.
@@ -1697,6 +1707,29 @@ function rectOverlapArea(a, b) {
     return du > 0.05 && dv > 0.05 ? du * dv : 0;
 }
 
+// A lower wheel segment must have an unbroken mechanical connection to an
+// axle. Check transformed faces so a reversed corner or a missing spoke fails.
+export function wheelSupported(start, faces) {
+    const wheel = new Map();
+    for (const f of faces) {
+        if (!f.id.startsWith('lantern_road:wheel_')) continue;
+        if (!wheel.has(f.posKey)) wheel.set(f.posKey, []);
+        wheel.get(f.posKey).push(f);
+    }
+    if (!wheel.has(start)) return false;
+    const seen = new Set([start]);
+    for (const key of seen) {
+        const here = wheel.get(key);
+        if (here[0].id === 'lantern_road:wheel_hub') return true;
+        for (const [neighbor, other] of wheel) {
+            if (seen.has(neighbor)) continue;
+            if (here.some(a => other.some(b => OPPOSITE_DIR[a.dir] === b.dir &&
+                a.rect.plane === b.rect.plane && rectOverlapArea(a.rect, b.rect) > 0))) seen.add(neighbor);
+        }
+    }
+    return false;
+}
+
 // Run 6-vector automated bug, visual-bug, and polish evaluation on a resolved Asset Corner
 export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, outDir, roots = cornerPackRoots(repoRoot, outDir)}) {
     const findings = [];
@@ -1986,6 +2019,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
     }
 
     const worldSameDirFaces = [];
+    const gaps = [];
     for (const [posKey, node] of blockAtPos.entries()) {
         const [bx, by, bz] = node.placement.pos;
         let minLocalY = Infinity;
@@ -2011,7 +2045,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
         if (by >= 1 && Number.isFinite(minLocalY) && minLocalY > 1 && node.placement.role === 'focal' && !/(cable|conduit|duct|pipe|tube|orrery|sconce|hanging|chimes|herbs|vials|mirror|head)/.test(node.placement.id)) {
             const below = blockAtPos.get(`${bx},${by - 1},${bz}`);
             if (below) {
-                pushFinding({
+                gaps.push({
                     severity: 'polish',
                     code: 'floating-prop-gap',
                     pack: node.pack,
@@ -2023,6 +2057,10 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 });
             }
         }
+    }
+
+    for (const gap of gaps) {
+        if (!wheelSupported(gap.pos.join(','), worldSameDirFaces)) pushFinding(gap);
     }
 
     // Compare coplanar faces only in overlapping 16-pixel cells. Preserve input order.
