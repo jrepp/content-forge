@@ -104,9 +104,21 @@ final class RecoveredMaterials {
         @Override IntegerProperty property() { return PART; }
     }
 
-    static final class ClochePart extends SavedPart {
+    static final class OrientedPart extends SavedPart {
         static final IntegerProperty PART = IntegerProperty.create("part", 0, 11);
-        ClochePart(BlockBehaviour.Properties settings) { super(settings); }
+        OrientedPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class SeatPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 23);
+        SeatPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class TablePart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 16);
+        TablePart(BlockBehaviour.Properties settings) { super(settings); }
         @Override IntegerProperty property() { return PART; }
     }
 
@@ -372,7 +384,9 @@ final class RecoveredMaterials {
             case "quark_chest" -> new ChestPart(settings);
             case "watermill" -> new WheelPart(settings);
             case "woodenpost" -> new PostPart(settings);
-            case "belljar" -> new ClochePart(settings);
+            case "biblio_seat" -> new SeatPart(settings);
+            case "biblio_table" -> new TablePart(settings);
+            case "biblio_light", "biblio_case", "belljar" -> new OrientedPart(settings);
             case "mekanism", "duct", "fluidpipe", "itempipe" -> new MachinePart(settings);
             case "mekanism_conductor" -> new Conductor(settings);
             case "botania_flower" -> new SpecialFlower(settings);

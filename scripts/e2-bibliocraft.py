@@ -3,6 +3,8 @@
 from collections import defaultdict
 import hashlib
 import io
+import runpy
+from pathlib import Path
 import zipfile
 
 from PIL import Image
@@ -83,6 +85,91 @@ def decode(data, kind):
     return wood, books
 
 
+# Non-cuboid furniture is kept as native triangles in the Minosoft model.
+# ModelSeatBack1..5 choose overlapping subsets of the same OBJ.
+BACKS = ('','backSupport backCloth','backWood2 backCloth2','backWood2 backCloth2 backWood2Top',
+         'backsupport2 backCloth003','backWood2 backCloth2 fancyBackWood')
+DYNAMIC = {'seat':24,'table':17,'case':12,'lanterniron':12,'lampiron':12,'lampgold':12}
+STATIC = {'label','dinnerplate','toolrack','discrack'}
+
+
+def saved(tag):
+    # BiblioCraft saved its tile IDs in the default namespace, including angle.
+    kind = {'minecraft:seat':'seat','minecraft:table':'table','minecraft:case':'case',
+            'minecraft:bibliolight':'light'}.get(str(tag.get('id','')))
+    if not kind or 'angle' not in tag:
+        return
+    turn = int(tag['angle'])
+    if turn not in range(4):
+        raise ValueError('Invalid furniture turn')
+    if kind=='table':
+        part = 0 if int(tag['monoleg']) else 1+sum(1<<i for i in range(4) if int(tag['leg'+str(i+1)]))
+    else:
+        style = int(tag['hasBack' if kind=='seat' else 'position'])
+        if style not in range(6 if kind=='seat' else 3):
+            raise ValueError('Invalid furniture style')
+        part = style*4+turn
+    return part,'biblio_'+kind
+
+
+def selected(kind,style):
+    if kind=='seat':
+        return set(('stool seat leg1 leg2 leg3 leg4 brace1 brace2 brace3 brace4 '+BACKS[style]).split())
+    if kind=='table':
+        mask = 15 if style==0 else style-1
+        groups = {'monoleg'} if not style else {f'leg0{i+1}' for i in range(4) if mask&(1<<i)}
+        return groups|{('tableBevel' if mask&(1<<i) else 'tableSquare')+f'0{i+1}' for i in range(4)}
+    if kind=='case':
+        return {'case_bottom','case_inside','case_lid_glass','case_lid_latch','case_lid_wood'}
+    if kind=='lanterniron':
+        return {'glass','candle','lamp'}|[{'wallPlate'},set(),{'topPlate','lampHanger'}][style]
+    if kind in ('lampiron','lampgold'):
+        return [{'wallPlate','lampTopWall'},{'baseFloor','lampTopFloor'},{'ceilingPlate','lampTopCeiling'}][style]
+
+
+def furniture_mesh(data,kind,emit):
+    points,coords,groups = [],[],defaultdict(list)
+    for line in data.decode().splitlines():
+        if not line.strip():
+            continue
+        op,*fields = line.split()
+        if op=='o':
+            group, = fields
+        elif op=='usemtl':
+            slot, = fields
+        elif op=='v':
+            x,y,z = map(float,fields)
+            # Two export origins. Rotate the furniture front to +Z before applying turn.
+            points.append((1-z,y,x) if kind in ('case','toolrack') else (1+z,y,-x))
+        elif op=='vt':
+            u,v = map(float,fields)
+            coords.append((u,1-v))
+        elif op=='f':
+            vertices = []
+            for ref in fields:
+                i,j = map(int,ref.split('/')[:2])
+                if i<=0 or j<=0:
+                    raise ValueError('Invalid furniture vertex')
+                vertices.append(points[i-1]+coords[j-1])
+            if len(vertices) not in (3,4):
+                raise ValueError('Unknown furniture polygon')
+            groups[group].append((slot,vertices))
+    layouts = {}
+    for style in range(17 if kind=='table' else DYNAMIC.get(kind,4)//4):
+        result = []
+        for key in sorted(selected(kind,style) or groups):
+            if key not in groups:
+                raise ValueError('Missing BiblioCraft component '+key)
+            for slot,poly in groups[key]:
+                if kind=='case' and style:
+                    poly = [(x,z,1-y,u,v) if style==1 else (x,1-z,y,u,v) for x,y,z,u,v in poly]
+                result.extend(emit(slot,poly))
+        if not result:
+            raise ValueError('Empty furniture mesh')
+        layouts[style] = result
+    return layouts
+
+
 def adapt(path, rows, traits, assets, write, spec):
     models = {}
     with zipfile.ZipFile(path) as jar:
@@ -94,6 +181,46 @@ def adapt(path, rows, traits, assets, write, spec):
         for key, entry in rows.items():
             kind = entry.get('legacy', '').removeprefix('bibliocraft:')
             meta = entry['variant']
+            if kind in STATIC or kind in DYNAMIC:
+                if meta not in range(len(WOODS)) or entry.get('original'):
+                    continue
+                source = 'models/block/'+kind.removesuffix('iron').removesuffix('gold')+'.obj'
+                if 'assets/bibliocraft/'+source not in jar.namelist():
+                    continue
+                if kind not in models:
+                    emit = runpy.run_path(str(Path(__file__).with_name('e2-device-parts.py')))['quads']
+                    models[kind] = furniture_mesh(read(source),kind,emit)
+                target = key.split(':')[1]
+                wood = 'minecraft:block/'+WOODS[meta]+'_planks'
+                slots = dict(wood=wood,backwood=wood,Default=wood,seatcolor='minecraft:block/white_wool',
+                             glass='minecraft:block/glass',inside='minecraft:block/white_wool',
+                             nubs='minecraft:block/iron_block',latch='minecraft:block/iron_block')
+                sources = {'lanterniron':{'lantern':'lantern_iron','candle':'lanterncandle0'},
+                           'lampiron':{'lamp':'lamp_iron','lamplight':'lamplight0'},
+                           'lampgold':{'lamp':'lamp','lamplight':'lamplight0'},
+                           'dinnerplate':{'plate':'dinnerplate'},'discrack':{'Default':'discrack'}}
+                for slot,stem in sources.get(kind,{}).items():
+                    raw = read('textures/models/'+stem+'.png')
+                    with Image.open(io.BytesIO(raw)) as img:
+                        img.verify()
+                    token = 'source_'+hashlib.sha256(raw).hexdigest()
+                    (assets/'textures/block'/(token+'.png')).write_bytes(raw)
+                    slots[slot] = 'forge_unification:block/'+token
+                variants = {}
+                for part in range(DYNAMIC.get(kind,1)):
+                    name = target+(f'_part_{part}' if part else '')
+                    faces = models[kind][part if kind=='table' else part//4]
+                    textures = {ref:slots[ref] for ref in sorted({q['texture'][1:] for q in faces})}
+                    textures['particle'] = next(iter(textures.values()))
+                    write(assets/'models/block'/(name+'.json'),{'textures':textures,'minosoft:quads':faces})
+                    variants['part='+str(part)] = dict(model='forge_unification:block/'+name,y=0 if kind=='table' else (part%4+1)*90%360)
+                if kind in DYNAMIC:
+                    traits[key]['surface'] = 'biblio_'+('light' if kind in ('lampiron','lanterniron','lampgold') else kind)
+                    entry.pop('rotates',None)
+                    entry['partStates'] = DYNAMIC[kind]
+                    write(assets/'blockstates'/(target+'.json'),dict(variants=variants))
+                entry.update(bibliocraft=True,furnitureMesh=True,original=dict(archiveSha256=spec['sha256'], model=source))
+                continue
             if kind not in ('bookcase', 'shelf') or meta not in range(len(WOODS)):
                 continue
             source = 'models/block/'+kind+'.obj'

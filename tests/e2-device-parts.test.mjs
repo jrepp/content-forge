@@ -47,6 +47,9 @@ assert not split(poly,2,-1,2) and split(poly,2,0,2)==poly
 q=list(api['quads']('wheel',a))
 assert len(q)==1 and q[0]['direction']=='south'
 assert all(v[5:]==[0,0,1] for v in q[0]['vertices'])
+# Native terrain faces use clockwise corners as viewed from outside.
+x,y,z,_=q[0]['vertices']
+assert (y[0]-x[0])*(z[1]-x[1])-(y[1]-x[1])*(z[0]-x[0]) < 0
 `);
 });
 

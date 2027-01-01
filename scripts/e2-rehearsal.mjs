@@ -117,7 +117,7 @@ export function checkMaterialPack(home,registry){
                     result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
             }else if(entry.partStates||entry.mekanismStates||entry.ductStates){
                 const count=entry.partStates||entry.mekanismStates||entry.ductStates;
-                const valid=entry.partStates?(entry.quark&&count===15||entry.surfacePort&&entry.legacy==='embers:item_pipe'&&count===64||entry.construction&&[8,12,21,64].includes(count)):entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
+                const valid=entry.partStates?(entry.quark&&count===15||entry.bibliocraft&&entry.furnitureMesh&&[12,17,24].includes(count)||entry.surfacePort&&entry.legacy==='embers:item_pipe'&&count===64||entry.construction&&[8,12,21,64].includes(count)):entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
                 const part=Number(parts[0]?.[1]);
                 if(!valid||selector!=='part='+part||
                     !Number.isInteger(part)||part<0||part>=count||![0,90,180,270].includes(result.y??0)||
@@ -145,7 +145,7 @@ export function checkMaterialPack(home,registry){
                 const legacySource=entry.legacy??Object.keys(entry.placements)[0];
                 const direct=/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(legacySource);
                 const quads=body['minosoft:quads'];
-                if((entry.partStates&&entry.construction)||(entry.settlement&&entry.legacy==='mekanismgenerators:generator'&&[0,1,3,4,5,6].includes(entry.variant))){
+                if((entry.bibliocraft&&entry.furnitureMesh)||(entry.partStates&&entry.construction)||(entry.settlement&&entry.legacy==='mekanismgenerators:generator'&&[0,1,3,4,5,6].includes(entry.variant))){
                     if(!Array.isArray(quads)||!quads.length||quads.length>4096||quads.some(q=>
                         !q.texture?.startsWith('#')||!Object.hasOwn(body.textures,q.texture.slice(1))||
                         !['up','down','north','south','east','west'].includes(q.direction)||
@@ -232,6 +232,12 @@ export function displayIdentity(entry){
     const meta=keys.length===1?keys[0].split('@')[1]:undefined;
     if(meta!==undefined&&!/^(?:[0-9]|1[0-5])$/.test(meta))throw Error('Invalid metadata');
     if(keys.length===1&&deviceNames[keys[0]])return {id,name:deviceNames[keys[0]]};
+    if(entry.bibliocraft&&entry.furnitureMesh){
+        const object={lanterniron:'Iron Lantern',lampiron:'Iron Lamp',lampgold:'Gold Lamp',toolrack:'Tool Rack',discrack:'Disc Rack',
+            case:'Display Case',dinnerplate:'Dinner Plate'}[path]??title(path);
+        const wood=['seat','table','case','toolrack','label'].includes(path)?['Oak','Spruce','Birch','Jungle','Acacia','Dark Oak'][meta]:null;
+        return {id,name:wood?wood+' '+object:object};
+    }
     if(id==='quark:custom_chest')return {id,name:'Wooden Chest'};
     return {id,name:title(label)+(meta!==undefined&&!entry.door?' #'+meta:'')};
 }

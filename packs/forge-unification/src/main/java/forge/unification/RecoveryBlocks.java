@@ -160,13 +160,16 @@ final class RecoveryBlocks {
                         case "quark_chest" -> part instanceof RecoveredMaterials.ChestPart;
                         case "watermill" -> part instanceof RecoveredMaterials.WheelPart;
                         case "woodenpost" -> part instanceof RecoveredMaterials.PostPart;
-                        case "belljar" -> part instanceof RecoveredMaterials.ClochePart;
+                        case "biblio_seat" -> part instanceof RecoveredMaterials.SeatPart;
+                        case "biblio_table" -> part instanceof RecoveredMaterials.TablePart;
+                        case "biblio_light", "biblio_case", "belljar" -> part instanceof RecoveredMaterials.OrientedPart;
                         case "fluidpipe", "itempipe", "duct" -> part instanceof RecoveredMaterials.MachinePart;
                         case "mekanism" -> part instanceof RecoveredMaterials.MachinePart || part instanceof RecoveredMaterials.Conductor;
                         default -> false;
                     };
+                    if (!matches) continue;
                     int value = row.get(3).getAsInt();
-                    if (matches && part.property().getPossibleValues().contains(value)) {
+                    if (part.property().getPossibleValues().contains(value)) {
                         var model = state.setValue(part.property(), value);
                         if (model != state) world.setBlock(pos, model, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
@@ -201,7 +204,11 @@ final class RecoveryBlocks {
                     continue;
                 }
                 if (!(state.getBlock() instanceof RecoveredMaterials.Furniture)) continue;
-                var result = state.setValue(RecoveredMaterials.Furniture.TURN, row.get(3).getAsInt());
+                // Custom wood cases may retain their original four-turn fallback.
+                // The lowest two bits of a BiblioCraft mount encode the same turn.
+                int turn = row.get(3).getAsInt();
+                if (row.get(4).getAsString().startsWith("biblio_")) turn &= 3;
+                var result = state.setValue(RecoveredMaterials.Furniture.TURN, turn);
                 if (state.getBlock() instanceof RecoveredMaterials.Bookcase)
                     result = result.setValue(RecoveredMaterials.Bookcase.FILLED, row.get(4).getAsBoolean());
                 if (state != result)
