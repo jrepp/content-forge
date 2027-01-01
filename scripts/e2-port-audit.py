@@ -1,7 +1,10 @@
 # Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 """Join a local pack index, private save demand and a staged rehearsal without loading mod code."""
 from collections import Counter, defaultdict
+import argparse
 import csv
+from datetime import datetime, timezone
+import tempfile
 import hashlib
 import json
 import os
@@ -134,6 +137,30 @@ def plan(mod, refs, cells, tiles):
     return '. '.join(steps or ['Establish feature ownership and exercise dependencies in an isolated client and server'])+'.'
 
 
+def publish_summary(rows, quests=None):
+    """Publish only aggregate measurements and the audit's own test instructions."""
+    by_mod = {}
+    if quests:
+        report = read(quests)
+        if report['errors']:
+            raise ValueError('Resolve quest audit errors before publishing')
+        by_mod = {row['mod']: row for row in report['mods']}
+    evidence = {}
+    for row in rows:
+        gaps = [by_mod[k] for k in row['namespaces'] if k in by_mod]
+        evidence[row['sha256']] = dict(
+            priority=row['priority'], check=row['check'], cells=row['cells'], tiles=row['tiles'],
+            panels=row['art'].get('panel', 0), previews=row['art'].get('preview', 0),
+            archived=row['art'].get('archive', 0), stacks=row['inventory'].get('saved', 0),
+            absent=row['inventory'].get('absent', 0),
+            questGaps=sum(g['missing'] + g['unobtainable'] for g in gaps) if quests else None,
+        )
+    target = REPO/'.forge-workspace/e2-port-summary.json'
+    with tempfile.NamedTemporaryFile('w', dir=target.parent, delete=False) as out:
+        json.dump(dict(schema=1, generatedAt=datetime.now(timezone.utc).isoformat(), evidence=evidence), out)
+    Path(out.name).replace(target)
+
+
 def audit(root):
     source = root/'source/world'
     lab = root/'e2-1204-restored'
@@ -218,6 +245,7 @@ def audit(root):
         for row in rows:
             writer.writerow({k:json.dumps(v) if isinstance(v,(dict,list)) else "'"+v if isinstance(v,str) and v.startswith(('=','+','-','@')) else v for k,v in row.items() if k!='samples'})
     print(len(rows),Counter(r['priority'] for r in rows),gaps)
+    return rows
 
 
 if __name__=='__main__':
@@ -225,4 +253,10 @@ if __name__=='__main__':
     if root.is_relative_to(REPO) or root.stat().st_mode & 0o077:
         sys.exit('Expected private external workspace')
     os.umask(0o077)
-    audit(root)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--publish-summary', action='store_true', help='Expose aggregate results to the local E2 explorer')
+    parser.add_argument('--quests', type=Path, help='Optional quest-check JSON report')
+    args = parser.parse_args()
+    rows = audit(root)
+    if args.publish_summary:
+        publish_summary(rows, args.quests)

@@ -201,3 +201,48 @@ state, and eight visible fill steps for milk and cow jars. The biome pass uses s
 Mekanism pass leaves tier-dependent machines and transmitters unresolved. Keep those
 cases in the visual audit. For entity review, compare court actions and glow, traveller
 facing, and winter combat poses in addition to idle and walking.
+
+## Full source index and port checks
+
+Open **Multi-mod → E2 reference** for all source JARs. **Assets → Review by mod**
+shows sources assigned to the selected pack. A stack slot can have several target
+packs. An individual source can also target a runtime service with no asset pack.
+The pack filter uses explicit membership. The slot filter includes all routes in
+that part of the stack.
+
+```sh
+./forge query references --refs-only
+./forge query references --pack forge_logistics
+./forge query references --slot logistics_storage_networks --priority P0
+./forge inspect e2:appliedenergistics2
+node scripts/enigmatica.mjs mods --sort priority --csv
+```
+
+The same filters work on `GET /api/enigmatica`. Use
+`GET /api/enigmatica/mod?id=appliedenergistics2` for one record.
+The index uses one row per distribution JAR. Bundled mod IDs remain aliases.
+Career Bees and Grass Burner both declare `examplemod`, so their lookup keys
+are `careerbees` and `grassburner`.
+
+Update `scripts/workspace/e2-routes.json` when ownership changes. Planned rows
+propose a destination. In-progress rows describe work assigned to a port.
+Integrated refers to a stack integration. None of these labels grants in-game
+acceptance or release approval. A new source without a route remains unmapped.
+Check `coverage.mapped` against `coverage.indexed` after each refresh.
+
+Rebuild the local index from staged JARs with `node scripts/enigmatica.mjs index`.
+For a private converted world with a matching demand report, optionally run
+
+```sh
+uv run --locked python scripts/e2-port-audit.py --publish-summary --quests "$QUEST_REPORT"
+```
+
+Set `E2_PRIVATE` to the private rehearsal root and `QUEST_REPORT` to the JSON
+output of `quest-check.mjs`. Omit `--quests` if unavailable. The full audit
+remains private. Only aggregate measurements and test instructions enter the
+ignored workspace cache. Refresh after changing the world, staged packs or
+quest mappings. A changed JAR digest invalidates its saved measurements.
+Missing measurements are unknown. Priority estimates testing demand, including
+high-risk integrations and saved block entities. Quest gaps count distinct
+missing or unobtainable items by namespace. A recommended check is a test
+plan, separate from its result.

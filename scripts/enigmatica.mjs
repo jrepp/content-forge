@@ -72,19 +72,33 @@ if(cmd==='systems'){
 
 if(cmd==='mods'){
     const res=queryEnigmaticaMods(config,{
-        q:flags.q||'',
+        q:flags.q||'',pack:flags.pack,slot:flags.slot,priority:flags.priority,
         system:flags.system||'',
         role:flags.role||'',
         status:flags.status||'',
         sort:flags.sort||'dependents',
-        limit:Number(flags.limit)||60,
+        limit:Number(flags.limit)||idx.mods.length,
         offset:Number(flags.offset)||0
     });
     if(flags.json){console.log(JSON.stringify(res,null,2));process.exit(0);}
+    if(flags.csv){
+        const quote=value=>{
+            const text=String(value??'');
+            return '"'+(/^[=+@\-\t\r]/.test(text)?"'":"")+text.replaceAll('"','""')+'"';
+        };
+        console.log('id,name,version,role,slot,target,status,priority,blocks,block_entities,player_stacks,panel_variants,preview_variants,quest_item_gaps,reason,next_check,audited_at');
+        for(const m of res.mods){
+            const a=m.port.audit;
+            console.log([m.id,m.name,m.version,m.archRole,m.replacement.slot,m.port.target,m.replacement.status,
+                a?.priority,a?.cells,a?.tiles,a?.stacks,a?.panels,a?.previews,a?.questGaps,
+                m.port.reasons.join(' · '),m.port.next,a?.generatedAt].map(quote).join(','));
+        }
+        process.exit(0);
+    }
     console.log(`Showing ${res.mods.length} of ${res.query.total} Enigmatica 2 1.79 mods (sort=${res.query.sort}):`);
     for(const m of res.mods){
         const c=m.counts;
-        console.log(`  ${m.id.padEnd(24)} ${m.name.slice(0,28).padEnd(29)} reqBy=${String(m.requiredByCount).padStart(2)} deps=${String(m.dependencyCount).padStart(2)} blk=${String(c.blocks).padStart(4)} itm=${String(c.items).padStart(4)} tex=${String(c.textures).padStart(4)} [${m.replacement.status}]`);
+        console.log(`  ${m.id.padEnd(24)} ${m.name.slice(0,28).padEnd(29)} reqBy=${String(m.requiredByCount).padStart(2)} deps=${String(m.dependencyCount).padStart(2)} blk=${String(c.blocks).padStart(4)} itm=${String(c.items).padStart(4)} tex=${String(c.textures).padStart(4)} [${m.replacement.status}] → ${m.port.target}`);
     }
     process.exit(0);
 }
@@ -95,6 +109,9 @@ if(cmd==='inspect'){
     if(flags.json){console.log(JSON.stringify(detail,null,2));process.exit(0);}
     console.log(`${detail.name} (${detail.id}) · v${detail.version}`);
     console.log(`JAR: ${detail.jarFile} (${(detail.sizeBytes/1024).toFixed(1)} KiB · ${detail.classCount} classes) · Role: ${detail.archRole}`);
+    console.log(`Target · ${detail.port.target} · ${detail.replacement.status}`);
+    for(const reason of detail.port.reasons)console.log('  - '+reason);
+    console.log('Next check · '+detail.port.next);
     console.log(`Namespaces: ${detail.namespaces.join(', ')||'(none)'}${detail.overridesMinecraft?' [OVERRIDES MINECRAFT]':''}`);
     if(detail.coremodPlugin)console.log(`FMLCorePlugin: ${detail.coremodPlugin}`);
     if(detail.accessTransformer)console.log(`AccessTransformer: ${detail.accessTransformer}`);

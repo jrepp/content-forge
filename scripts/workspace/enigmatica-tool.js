@@ -1,10 +1,12 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 
-ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialMod='',onQueueDirective=null}={})=>{
+ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialMod='',initialPack='',initialSlot='',onQueueDirective=null}={})=>{
     const {root,ui,request}=tool;
     root.replaceChildren();
 
     const activeTab=ui.signal('mods');
+    const packFilter=ui.signal(initialPack);
+    const slotFilter=ui.signal(initialSlot);
     const queryText=ui.signal('');
     const systemFilter=ui.signal('');
     const roleFilter=ui.signal('');
@@ -29,6 +31,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
         errorMsg.set('');
         try{
             const params=new URLSearchParams({
+                pack:packFilter.peek(),slot:slotFilter.peek(),
                 q:queryText.peek(),
                 system:systemFilter.peek(),
                 role:roleFilter.peek(),
@@ -39,7 +42,11 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             const data=await request('/api/enigmatica?'+params.toString());
             if(ticket!==listTicket||tool.signal.aborted)return;
             overview.set(data);
-            if(data.available&&data.mods.length&&!selectedMod.peek()&&!loadingMod.peek()){
+            if(data.available&&!data.mods.length){
+                ++modTicket;
+                selectedMod.set(null);
+                loadingMod.set(false);
+            }else if(data.available&&(!selectedMod.peek()||!data.mods.some(m=>m.id===selectedId.peek()))){
                 const initialTarget=selectedId.peek()&&data.mods.some(m=>m.id===selectedId.peek())?selectedId.peek():data.mods[0].id;
                 void inspectMod(initialTarget);
             }
@@ -86,6 +93,8 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
     const bodyHost=ui.el('div',{class:'grid gap-4'});
 
     function renderModsTab(data){
+        const packSelect=ui.select({domain:'pack',value:packFilter,'aria-label':'Filter by E2 target pack',
+            options:[['','All target packs'],...(data.targets||[]).map(id=>[id,id])],onChange:()=>fetchList()});
         const sysSelect=ui.select({domain:'reference',
             value:systemFilter,
             'aria-label':'Filter by underlying mod support system',
@@ -115,10 +124,10 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             className:'py-1.5 px-2.5 text-xs',
             options:[
                 ['','All parity states'],
-                ['in-progress','In progress (authored packs)'],
+                ['in-progress','In progress'],
                 ['integrated','Integrated (Fabric / runtime)'],
                 ['cached-1.20.4','Cached 1.20.4 JAR available'],
-                ['planned','Planned in stack-targets.json'],
+                ['planned','Planned destination'],
                 ['unmapped','Unmapped']
             ],
             onChange:()=>fetchList()
@@ -129,6 +138,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             className:'py-1.5 px-2.5 text-xs',
             options:[
                 ['dependents','Most downstream dependents'],
+                ['priority','Save audit priority'],
                 ['blocks','Most blocks'],
                 ['items','Most items'],
                 ['assets','Most textures & models'],
@@ -142,7 +152,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
         const searchField=ui.input({
             type:'search',
             value:queryText,
-            placeholder:'Search 239 mods, namespaces, categories, quest chapters…',
+            placeholder:`Search ${data.totals.modsIndexed} mods, namespaces or quest chapters…`,
             'aria-label':'Search Enigmatica 2 1.79 mods',
             className:'py-1.5 px-2.5 text-xs flex-1 min-w-48',
             onInput:()=>{
@@ -155,6 +165,8 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             label:'Reset',
             onClick:()=>{
                 queryText.set('');
+                packFilter.set('');
+                slotFilter.set('');
                 systemFilter.set('');
                 roleFilter.set('');
                 statusFilter.set('');
@@ -195,7 +207,8 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                     (c.meshes||c.forgeBlockstates)?ui.el('div',{class:'text-gold'},`${c.meshes} 3D · ${c.forgeBlockstates} fbs`):null
                 ),
                 ui.el('td',{class:'p-2 align-top'},
-                    ui.badge({label:m.replacement.status,tone:parityTone(m.replacement.status)})
+                    ui.badge({label:m.replacement.status,tone:parityTone(m.replacement.status)}),
+                    ui.el('div',{class:'text-xs text-muted'},m.port?.target||'Unassigned')
                 )
             );
         });
@@ -203,7 +216,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
         const listPane=ui.el('div',{class:'grid gap-2 min-w-0'},
             ui.el('div',{class:'flex items-center justify-between gap-2'},
                 ui.el('span',{role:'status',class:'font-mono text-xs text-muted'},
-                    loadingList.get()?'Filtering Enigmatica 2 index…':`Showing ${data.mods.length} of ${data.query.total} mods (${data.totals.modsIndexed} indexed)`
+                    loadingList.get()?'Filtering Enigmatica 2 index…':`Showing ${data.mods.length} of ${data.query.total} mods · ${data.coverage?.mapped} mapped · ${data.coverage?.audited} audited across E2`
                 )
             ),
             ui.el('div',{
@@ -239,8 +252,11 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
 
         return ui.el('div',{class:'grid gap-3'},
             ui.el('div',{class:'flex flex-wrap items-center gap-2'},
-                searchField,sysSelect,roleSelect,paritySelect,sortSelect,resetBtn
+                searchField,packSelect,sysSelect,roleSelect,paritySelect,sortSelect,resetBtn
             ),
+            slotFilter.get()?ui.el('div',{class:'flex flex-wrap items-center gap-2'},
+                ui.badge({label:slotFilter.get(),tone:'mint'}),
+                ui.button({size:'sm',label:'Clear stack slot',onClick:()=>{slotFilter.set('');void fetchList();}})):null,
             listPane,
             detailHost
         );
@@ -338,16 +354,24 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                         ui.badge({label:mod.archRole,tone:'neutral'}),
                         ui.badge({label:`Parity: ${mod.replacement?.status||'unmapped'}`,tone:parityTone(mod.replacement?.status)})
                     ),
+                    mod.port?ui.el('div',{class:'grid gap-1 text-xs'},
+                        ui.el('strong',{},mod.port.target||'Unassigned'),
+                        ui.el('span',{},mod.port.reasons.join(' · ')),
+                        mod.port.audit?ui.el('span',{class:'text-muted'},
+                            `${mod.port.audit.priority} · ${mod.port.audit.cells.toLocaleString()} saved blocks · ${mod.port.audit.tiles.toLocaleString()} block entities · ${mod.port.audit.stacks} player stacks · audited ${mod.port.audit.generatedAt.slice(0,10)}`):null,
+                        ui.el('strong',{},'Acceptance check'),
+                        ui.el('span',{},mod.port.next),
+                        ...(mod.port.exercises||[]).map(c=>ui.el('a',{href:c.url,class:'text-mint'},'Test corner · '+c.label+' →'))):null,
                     mod.description?ui.el('p',{class:'m-0 text-xs text-muted'},mod.description):null,
                     ui.el('div',{class:'font-mono text-2xs text-muted'},
                         `JAR: ${mod.jarFile} (${(mod.sizeBytes/1024).toFixed(1)} KiB · ${mod.classCount.toLocaleString()} classes) · Namespaces: ${(mod.namespaces||[]).join(', ')||'none'}${mod.overridesMinecraft?' · OVERRIDES MINECRAFT':''}`
                     )
                 ),
                 ui.el('div',{class:'flex flex-wrap items-center gap-2'},
-                    mod.replacement?.packages?.[0]?ui.el('a',{
-                        href:`/assets#pack=${encodeURIComponent(mod.replacement.packages[0])}`,
+                    mod.port?.assetPacks?.[0]?ui.el('a',{
+                        href:`/assets#pack=${encodeURIComponent(mod.port.assetPacks[0])}`,
                         class:'inline-flex items-center rounded-sm border border-edge bg-bg px-2.5 py-1 text-xs font-semibold text-mint hover:border-mint'
-                    },`Open ${mod.replacement.packages[0]} →`):null,
+                    },`Open ${mod.port.assetPacks[0]} →`):null,
                     queueBtn,
                     ui.button({
                         size:'sm',

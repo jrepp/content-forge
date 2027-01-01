@@ -5,6 +5,7 @@ import {inflateRawSync} from 'node:zlib';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {fileURLToPath} from 'node:url';
+import {discoverContentPacks} from '../content-packs.mjs';
 import {uvCommand,uvPython} from '../python.mjs';
 
 const execFileAsync=promisify(execFile);
@@ -21,13 +22,59 @@ export function enigmaticaWorkDir(config){
     return join(config.repoRoot,'work','enigmatica2-1.79');
 }
 
+const routesFile=fileURLToPath(new URL('./e2-routes.json',import.meta.url));
+
+// A target is a work assignment. Neither the source inventory nor a staged
+// model is evidence that the runtime implements the original behavior.
+function portRecord(mod,available,report){
+    const {status,packages,slot,surface}=mod.replacement;
+    const evidence=report?.evidence?.[mod.sha256]??null;
+    const assetPacks=(packages||[]).filter(id=>available.has(id));
+    const reasons=[];
+    const variants=(n,label)=>n+' '+label+' variant'+(n===1?'':'s')+' to review';
+    if(!slot)reasons.push('No replacement route assigned');
+    else if(status==='planned')reasons.push('Proposed destination only. Implementation has not been confirmed');
+    else if(status==='in-progress')reasons.push('The port still needs a per-mod acceptance result');
+    else if(status==='integrated')reasons.push('Stack integration recorded. Full source parity has not been assessed');
+    else if(status==='cached-1.20.4')reasons.push('Cached artifact still needs a runtime check');
+    if(!evidence)reasons.push('No matching save audit for this JAR');
+    if(evidence?.absent)reasons.push(evidence.absent+' missing inventory stacks');
+    if(evidence?.panels)reasons.push(variants(evidence.panels,'panel'));
+    if(evidence?.previews)reasons.push(variants(evidence.previews,'preview'));
+    if(evidence?.questGaps)reasons.push(evidence.questGaps+' missing or unobtainable quest item'+(evidence.questGaps===1?'':'s'));
+    const next=evidence?.check || (mod.requiredBy?.length
+        ? 'Verify required APIs with dependent mods loaded.'
+        : mod.objects?.blockCount ? 'Compare placed blocks, drops and saved state after restart.'
+        : 'Exercise the source features on the target client and server.');
+    const exercises=(mod.replacement.exercises||[]).map(({id,label})=>({
+        label,ref:'corner:'+id,url:'/#area=stack&sub=corners&suite=asset-corners-functional&corner='+encodeURIComponent(id)
+    }));
+    return {target:surface||packages.join(', ')||slot,assetPacks,reasons,next,exercises,
+        audit:evidence?{...evidence,generatedAt:report.generatedAt}:null};
+}
+
 export function loadEnigmaticaIndex(config){
     const file=enigmaticaIndexPath(config);
     if(!existsSync(file))return null;
-    const st=statSync(file);
-    const stamp=`${st.mtimeMs}:${st.size}`;
+    const summary=join(config.repoRoot,'.forge-workspace','e2-port-summary.json');
+    const stamp=[file,summary,routesFile].map(path=>{
+        const st=statSync(path,{throwIfNoEntry:false});
+        return [path,st?.mtimeMs,st?.size].join(':');
+    }).join('|');
     if(cachedIndex&&cachedStamp===stamp)return cachedIndex;
-    cachedIndex=JSON.parse(readFileSync(file,'utf8'));
+    const index=JSON.parse(readFileSync(file,'utf8'));
+    const routes=JSON.parse(readFileSync(routesFile,'utf8'));
+    const report=existsSync(summary)?JSON.parse(readFileSync(summary,'utf8')):null;
+    const available=new Set(discoverContentPacks(config).map(p=>p.id));
+    index.parityCounts={};
+    for(const mod of index.mods){
+        if(mod.id==='examplemod'&&['career-bees','grass-burner'].includes(mod.slug))mod.id=mod.slug.replace('-','');
+        mod.replacement=Object.hasOwn(routes,mod.id)?routes[mod.id]:mod.replacement??{slot:null,packages:[],status:'unmapped'};
+        const status=mod.replacement.status;
+        index.parityCounts[status]=(index.parityCounts[status]||0)+1;
+        mod.port=portRecord(mod,available,report?.schema===1?report:null);
+    }
+    cachedIndex=index;
     cachedStamp=stamp;
     return cachedIndex;
 }
@@ -86,6 +133,7 @@ function projectModRow(m){
             scripts:(integ.craftTweakerScripts||[]).length
         },
         sampleTexture:(m.sampleTextures||[])[0]||null,
+        port:m.port,
         replacement:m.replacement||{slot:null,packages:[],status:'unmapped'}
     };
 }
@@ -94,22 +142,28 @@ export function queryEnigmaticaMods(config,filters={}){
     const idx=loadEnigmaticaIndex(config);
     if(!idx)return {available:false};
 
+    const pack=String(filters.pack||'').trim();
+    const slot=String(filters.slot||'').trim();
+    const priority=String(filters.priority||'').trim();
     const q=String(filters.q||'').trim().toLowerCase();
     const system=String(filters.system||'').trim();
     const role=String(filters.role||'').trim();
     const status=String(filters.status||'').trim();
     const sort=String(filters.sort||'dependents').trim();
-    const limit=Math.min(300,Math.max(1,Number(filters.limit)||80));
+    const limit=Math.min(300,Math.max(1,Number(filters.limit)||idx.mods.length));
     const offset=Math.max(0,Number(filters.offset)||0);
 
     let list=idx.mods.filter(m=>{
+        if(pack&&!m.replacement.packages.includes(pack))return false;
+        if(slot&&m.replacement.slot!==slot)return false;
+        if(priority&&m.port.audit?.priority!==priority)return false;
         if(m.error)return !system&&!role&&!status&&(!q||m.jarFile.toLowerCase().includes(q));
         if(system&&!(m.supportSystems||[]).includes(system))return false;
         if(role&&m.archRole!==role)return false;
         if(status&&(m.replacement?.status||'unmapped')!==status)return false;
         if(q){
             const hay=[
-                m.id,m.name,m.slug,m.jarFile,m.description||'',
+                m.id,m.name,m.slug,m.jarFile,m.description||'',m.port.target,m.replacement.slot,...m.replacement.packages,
                 ...(m.modIds||[]),...(m.namespaces||[]),...(m.categories||[]),
                 ...(m.supportSystems||[]),
                 ...((m.packIntegration?.questChapters)||[])
@@ -120,6 +174,8 @@ export function queryEnigmaticaMods(config,filters={}){
     });
 
     const sorters={
+        priority:(a,b)=>(a.port.audit?.priority||'Z').localeCompare(b.port.audit?.priority||'Z')||
+            (b.port.audit?.tiles||0)-(a.port.audit?.tiles||0)||a.id.localeCompare(b.id),
         dependents:(a,b)=>(b.requiredBy?.length||0)-(a.requiredBy?.length||0)||(b.objects?.blockCount||0)-(a.objects?.blockCount||0)||a.name.localeCompare(b.name),
         blocks:(a,b)=>(b.objects?.blockCount||0)-(a.objects?.blockCount||0)||(b.objects?.itemCount||0)-(a.objects?.itemCount||0)||a.name.localeCompare(b.name),
         items:(a,b)=>(b.objects?.itemCount||0)-(a.objects?.itemCount||0)||a.name.localeCompare(b.name),
@@ -154,7 +210,12 @@ export function queryEnigmaticaMods(config,filters={}){
             cofhOres:idx.overrides.cofhOres,
             packResources:idx.overrides.packResources
         },
-        query:{q,system,role,status,sort,limit,offset,total:list.length},
+        targets:[...new Set(idx.mods.flatMap(m=>m.replacement.packages))].sort(),
+        coverage:{indexed:idx.mods.length,mapped:idx.mods.filter(m=>m.replacement.slot).length,
+            audited:idx.mods.filter(m=>m.port.audit).length,matched:list.length,
+            byStatus:Object.fromEntries([...new Set(list.map(m=>m.replacement.status))].map(key=>
+                [key,list.filter(m=>m.replacement.status===key).length]))},
+        query:{q,pack,slot,priority,system,role,status,sort,limit,offset,total:list.length},
         mods:list.slice(offset,offset+limit).map(projectModRow)
     };
 }
@@ -164,8 +225,8 @@ export function getEnigmaticaModDetail(config,id){
     check(idx,'Enigmatica 2 1.79 index is not built yet');
     const needle=String(id||'').trim().toLowerCase();
     check(needle,'Missing mod id');
-    const mod=idx.mods.find(m=>
-        m.id===needle||
+    check(needle!=='examplemod','Ambiguous examplemod. Use careerbees or grassburner');
+    const mod=idx.mods.find(m=>m.id===needle)||idx.mods.find(m=>
         m.jarFile?.toLowerCase()===needle||
         (m.modIds||[]).includes(needle)||
         m.slug===needle
