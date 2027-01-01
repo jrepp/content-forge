@@ -226,13 +226,28 @@ def stage_data() -> None:
         "block_placer": (["RSR", "GBG", "OOO"], {"O": "cobblestone", "G": "iron_ingot", "S": "dispenser", "R": "stone", "B": "redstone"}),
         "dice": (["STS", "TIT", "STS"], {"T": "cobblestone", "I": "black_dye", "S": "bone"}),
     }
-    for name in NAMES:
-        pattern, key, *count = recipes[name]
+    # Cyclic's ore dictionary ingredients use their vanilla 1.20.4 equivalents.
+    recipes.update({
+        "tool_warp_home": ([" ft", "ggf", "dg "], {"t": "quartz_block", "f": "feather", "g": "gold_ingot", "d": "ender_eye"}),
+        "tool_warp_spawn": ([" ff", "ggf", "dg "], {"f": "feather", "g": "gold_nugget", "d": "diamond"}),
+        "sack_ender": ([" l ", "lsl", " l "], {"l": "leather", "s": "ender_chest"}),
+        "tool_auto_torch": (["cic", " i ", "cic"], {"c": "coal_block", "i": "iron_bars"}),
+    })
+    for name, core in (("charm_speed", "emerald"), ("charm_fire", "blaze_rod")):
+        recipes[name] = (["r x", "id ", "iir"], {"x": core, "d": "diamond", "r": "nether_wart", "i": "iron_ingot"})
+    write(DATA / "recipes/sleeping_mat.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [{"item": "minecraft:red_wool"}, {"item": "minecraft:leather"}],
+        "result": {"item": f"{NS}:sleeping_mat", "count": 1},
+    })
+    for name, (pattern, key, *count) in recipes.items():
         write(DATA / "recipes" / (name + ".json"), {
             "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
             "key": {k: {"item": v if ":" in v else "minecraft:" + v} for k, v in key.items()},
             "result": {"item": f"{NS}:{name}", "count": count[0] if count else 1},
         })
+        if name not in NAMES:
+            continue
         entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
         # A tank or shelf keeps what it holds when it is mined, as it did in Cyclic.
         stored = {"fluid_storage_tank": ["Medium", "Volume"], "ender_bookshelf": ["TL", "TR", "BL", "BR"]}.get(name)
