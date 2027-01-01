@@ -12,6 +12,8 @@ describe=runpy.run_path('scripts/e2-surfaces.py')['describe']
 def source(name,**options):
     return name
 def model(name):
+    if name in ('inputhatch','outputhatch','fluidinputhatch','fluidoutputhatch','powerbattery','structuremachine'):
+        return dict(parent='block/cube_all', textures=dict(all='libvulpes:blocks/'+name.upper()))
     if name=='base_block':
         return dict(textures=dict(north='industrialforegoing:blocks/base/side', up='industrialforegoing:blocks/base/top'))
     if name=='tree_fluid_extractor':
@@ -43,6 +45,14 @@ assert material('forestry:resources',0)[0]['textures']['all']=='blocks/ores/apat
 assert material('nuclearcraft:ore',7)[0]['textures']['all']=='blocks/ore_magnesium'
 assert material('immersiveengineering:ore',5)[0]['textures']['all']=='blocks/ore_uranium'
 assert material('tconstruct:ore',1)[0]['textures']['all']=='blocks/ore_ardite'
+for i,name in enumerate(('inputhatch','outputhatch','fluidinputhatch','fluidoutputhatch')):
+    for bit in (0,8):
+        assert material('libvulpes:hatch',i+bit)[0]['textures']['all']=='blocks/'+name
+for meta in (-1,4,7,12,15,16):
+    assert material('libvulpes:hatch',meta)[0] is None
+assert material('libvulpes:placeholder',0)[0] is None
+assert material('libvulpes:structuremachine',0)[0]['textures']['all']=='blocks/structuremachine'
+assert material('libvulpes:forgepowerinput',8)[0]['textures']['all']=='blocks/powerbattery'
 assert material('libvulpes:ore0',1)[0] is None
 assert material('libvulpes:ore0',8)[0]['textures']['all']=='blocks/orerutile'
 assert material('advancedrocketry:moonturf',-1)[0] is None
@@ -121,6 +131,30 @@ def resolve(meta):
     return api['resolve']('nuclearcraft:ingot_block',meta,str,lambda name:dict(parent='block/cube_all',textures=dict(all='nuclearcraft:blocks/'+name)),{})
 assert resolve(8)['textures']['all']=='blocks/ingot_block_graphite'
 assert resolve(7) is None
+`],{encoding:'utf8'});
+    assert.equal(check.status,0,check.stderr);
+});
+
+test('source selectors preserve saved crop age, egg count, grinder facing and core slots',()=>{
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+resolve=runpy.run_path('scripts/e2-source-surfaces.py')['saved_visual']
+def model(name):
+    return dict(textures=dict(wood='blocks/log_big_oak', fruit='mysticalworld:blocks/gall_apple'),elements=[name])
+doc=dict(variants={'age=2,facing=west':dict(model='mysticalworld:gall_apple_stage_3',y=90),
+                   'count=1':[dict(model='mysticalworld:slime_egg_two')]})
+state={}
+crop=resolve('mysticalworld:gall_apple_crop',9,str,model,state,doc)
+assert state==dict(y=90) and crop['elements']==['gall_apple_stage_3']
+assert crop['textures']==dict(wood='minecraft:block/dark_oak_log',fruit='blocks/gall_apple')
+assert resolve('mysticalworld:slime_eggs',1,str,model,{},doc)['elements']==['slime_egg_two']
+assert resolve('mysticalworld:slime_eggs',4,str,model,{},doc) is None
+machine=dict(defaults=dict(textures=dict(up='draconicevolution:blocks/top')),variants=dict(facing=dict(east=dict(y=90))))
+assert resolve('draconicevolution:grinder',5,str,None,state,machine)['textures']['up']=='blocks/top'
+assert state['y']==90 and resolve('draconicevolution:grinder',1,str,None,state,machine) is None
+machine['defaults']['model']='draconicevolution:fusion_crafting_core'
+core=resolve(machine['defaults']['model'],0,str,lambda _:dict(elements=[dict(faces=dict(up=dict(texture='up')))]),{},machine)
+assert core['elements'][0]['faces']['up']['texture']=='#up'
 `],{encoding:'utf8'});
     assert.equal(check.status,0,check.stderr);
 });

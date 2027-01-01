@@ -60,7 +60,7 @@ export function checkMaterialPack(home,registry){
         }else if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',wild:'wild',utility:'utility',workshop:'workshop',ducts:'ducts',settlement:'settlement',construction:'construction',chisel_extras:'chisel_extras',hives:'hives',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
+            const marker={machine_art:'machine_art',furniture_art:'furniture_art',powered_art:'powered_art',indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',wild:'wild',utility:'utility',workshop:'workshop',ducts:'ducts',settlement:'settlement',construction:'construction',chisel_extras:'chisel_extras',hives:'hives',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 ![spec.kind,...(spec.additional||[])].includes(entry.port.kind)||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
@@ -145,7 +145,10 @@ export function checkMaterialPack(home,registry){
                 const legacySource=entry.legacy??Object.keys(entry.placements)[0];
                 const direct=/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(legacySource);
                 const quads=body['minosoft:quads'];
-                if((entry.bibliocraft&&entry.furnitureMesh)||(entry.partStates&&entry.construction)||(entry.settlement&&entry.legacy==='mekanismgenerators:generator'&&[0,1,3,4,5,6].includes(entry.variant))){
+                const sourceMesh=(entry.furniture_art&&entry.bibliocraft_source_mesh&&legacySource.startsWith('bibliocraft:'))||
+                    (entry.powered_art&&legacySource==='mekanism:glowpanel'&&entry.powered_art_states===96)||
+                    (entry.machine_art&&legacySource==='extrautils2:drum'&&[2,3].includes(entry.variant));
+                if(sourceMesh||(entry.bibliocraft&&entry.furnitureMesh)||(entry.partStates&&entry.construction)||(entry.settlement&&entry.legacy==='mekanismgenerators:generator'&&[0,1,3,4,5,6].includes(entry.variant))){
                     if(!Array.isArray(quads)||!quads.length||quads.length>4096||quads.some(q=>
                         !q.texture?.startsWith('#')||!Object.hasOwn(body.textures,q.texture.slice(1))||
                         !['up','down','north','south','east','west'].includes(q.direction)||

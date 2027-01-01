@@ -197,7 +197,80 @@ def chamber_wall(meta, doc, texture):
     return local_model('pneumaticcraft', 'pressure_chamber_wall', texture, lambda _: body)
 
 
+def saved_visual(key, meta, texture, model, state, definition):
+    """Resolve saved model selectors, without assuming unsaved active machine state."""
+    ns, block = key.split(':', 1)
+    if ns == 'mysticalworld':
+        if block == 'gall_apple_crop' and 0 <= meta < 16:
+            # BlockOakApple stores AGE in bits 2..3 and horizontal EnumFacing in 0..1.
+            facing = ('south', 'west', 'north', 'east')[meta & 3]
+            variant = definition['variants'][f'age={meta >> 2},facing={facing}']
+        elif block == 'slime_eggs' and 0 <= meta <= 3:
+            # The variants differ by random rotation only. Use the unrotated option.
+            variant = definition['variants'][f'count={meta}'][0]
+        else:
+            return None
+        name = variant['model']
+        if not re.fullmatch(r'mysticalworld:(?:gall_apple_stage_[1-4]|slime_egg(?:_two|_three|_four)?)', name):
+            raise ValueError('Unexpected crop or egg model')
+        if 'y' in variant:
+            state['y'] = variant['y']
+        body = model(name.split(':')[1])
+        slots = {}
+        for slot, ref in body['textures'].items():
+            if ref == 'blocks/log_big_oak':
+                slots[slot] = 'minecraft:block/dark_oak_log'
+            elif ref == 'blocks/slime':
+                slots[slot] = 'minecraft:block/slime_block'
+            elif ref == 'mysticalworld:blocks/gall_apple':
+                slots[slot] = texture('blocks/gall_apple')
+            else:
+                raise ValueError('Unexpected crop or egg material')
+        return dict(textures=slots, elements=body['elements'])
+    if ns == 'draconicevolution':
+        defaults = definition['defaults']
+        if block == 'grinder' and 2 <= meta <= 5:
+            facing = ('north', 'south', 'west', 'east')[meta - 2]
+            state['y'] = definition['variants']['facing'][facing].get('y', 0)
+            body = dict(parent='minecraft:block/cube')
+        elif block in ('diss_enchanter', 'energy_infuser', 'fusion_crafting_core') and meta == 0:
+            if defaults['model'] != key:
+                raise ValueError('Unexpected machine model')
+            body = model(block)
+        else:
+            return None
+        slots = {**body.get('textures', {}), **defaults.get('textures', {})}
+        if not all(re.fullmatch(r'draconicevolution:blocks/[a-z0-9_/]+', ref) for ref in slots.values()):
+            raise ValueError('Unexpected machine material')
+        body['textures'] = {slot:texture(ref.split(':')[1]) for slot,ref in slots.items()}
+        # The old fusion core uses bare slot names in its element faces.
+        for part in body.get('elements', []):
+            for face in part['faces'].values():
+                if face['texture'] in slots:
+                    face['texture'] = '#' + face['texture']
+        return body
+
+
 def resolve(key, meta, texture, model, rotation):
+    # LibVulpes uses the high metadata bit for the assembled machine. Its
+    # pinned 'varient' selectors reuse the same cube on both sides of that bit.
+    if key in ('libvulpes:structuremachine', 'libvulpes:forgepowerinput', 'libvulpes:hatch'):
+        if not 0 <= meta <= 15:
+            return None
+        if key == 'libvulpes:structuremachine':
+            stem = 'structuremachine' if meta == 0 else None
+        elif key == 'libvulpes:forgepowerinput':
+            stem = 'powerbattery' if meta in (0, 8) else None
+        else:
+            stem = ('inputhatch', 'outputhatch', 'fluidinputhatch', 'fluidoutputhatch')[meta & 3] if (meta & 7) < 4 else None
+        raw = model(stem) if stem else None
+        if not raw or raw.get('parent') != 'block/cube_all':
+            return None
+        ref = raw.get('textures', {}).get('all', '').lower()
+        if not re.fullmatch(r'libvulpes:blocks/[a-z0-9_]+', ref):
+            raise ValueError('Unexpected LibVulpes cube texture')
+        return cube(texture(ref.split(':')[1]))
+
     if key == 'nuclearcraft:ingot_block' and meta == 8:
         return local_model('nuclearcraft', 'ingot_block_graphite', texture, model)
     if key == 'pneumaticcraft:pressure_chamber_glass' and meta == 0:
@@ -392,7 +465,12 @@ def adapt(path, rows, traits, assets, write, spec):
                            original=dict(archiveSha256=spec['sha256'],textures=sorted(used)))
                 traits[full]['surface']='itempipe'
                 continue
-            if row['legacy'] == 'pneumaticcraft:pressure_chamber_wall':
+            if row['legacy'] in ('mysticalworld:gall_apple_crop', 'mysticalworld:slime_eggs',
+                                  'draconicevolution:grinder', 'draconicevolution:diss_enchanter',
+                                  'draconicevolution:energy_infuser', 'draconicevolution:fusion_crafting_core'):
+                location = 'assets/'+ns+'/blockstates/'+row['legacy'].split(':')[1]+'.json'
+                body = saved_visual(row['legacy'], row['variant'], texture, model, state, json.loads(archive.read(location)))
+            elif row['legacy'] == 'pneumaticcraft:pressure_chamber_wall':
                 doc = json.loads(archive.read('assets/pneumaticcraft/blockstates/pressure_chamber_wall.json'))
                 body = chamber_wall(row['variant'], doc, texture)
             elif aspect in ASPECTS:
