@@ -10,6 +10,7 @@ import {resolveCohort} from '../scripts/review/resolve.mjs';
 import {auditPack} from '../scripts/audit.mjs';
 import {resolveStackReadiness} from '../scripts/packs.mjs';
 import {needsPack} from './generated.mjs';
+import {expectedE2Packs} from './e2-packs.mjs';
 
 test('wave-8 core-client-stabilization repairs invisible blocks, stateful blockstates, and 3D/handheld item bindings', needsPack, () => {
     const config = loadConfig();
@@ -97,10 +98,9 @@ test('expanded en_us.json covers client UI, equipment attributes, enchantments, 
         assert.ok(typeof lang[key] === 'string' && lang[key].length > 0, `missing lang key ${key}`);
     }
 
-    // Enigmatica 2 1.79 stack topological readiness across core + 12 mod packs
+    // Enigmatica 2 1.79 stack topological readiness across core and the configured mod packs
     const stack = resolveStackReadiness(config, 'enigmatica_2_179');
     assert.equal(stack.readyForClientCompose, true);
-    assert.equal(stack.packCount, 13);
     assert.deepEqual(stack.missingCoreRefs, []);
 
     // All existing graded PNG fingerprints in .forge-workspace/catalog.sqlite remain valid (0 stale)
@@ -114,4 +114,14 @@ test('expanded en_us.json covers client UI, equipment attributes, enchantments, 
             db.close();
         }
     }
+});
+
+test('E2 resolves every configured content pack exactly once even before core generation', () => {
+    const config = loadConfig();
+    const stack = resolveStackReadiness(config, 'enigmatica_2_179');
+    const expected = expectedE2Packs(config);
+    assert.ok(expected.has('core') && expected.has('forge_unification'));
+    assert.deepEqual(new Set(stack.packs.map(pack => pack.id)), expected);
+    assert.equal(stack.packCount, expected.size);
+    assert.equal(stack.packs.length, expected.size);
 });
