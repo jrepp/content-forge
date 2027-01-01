@@ -72,12 +72,9 @@ For the initial fourteen machines, validate the combined registry and run the ma
 ## Planned later
 
 - [ ] **Port the server to NeoForge 1.21.1.** It has builds of 17 of the 22 mods we checked, against 4 on Fabric 1.20.4.
-  Nobody owns this yet. Do these in order, on disposable copies, and stop if one fails:
-  1. Start a bare NeoForge 1.21.1 server and connect Minosoft. This shows what the protocol change costs.
-  2. Add Mekanism and Applied Energistics 2. Check which blocks, screens and machines work without their client code.
-  3. Move one small Fabric pack across and compare its game tests on both servers.
-  4. Convert a copy of the world. Compare block, machine and inventory totals with the Fabric conversion.
-  5. Decide with those results. Until then, keep game rules apart from Fabric calls where that costs nothing.
+  Nobody owns this yet. Minosoft cannot join a 1.21.1 server today, so the first test uses NeoForge 1.20.4.
+  [Mod loaders](mod-loaders.md) proposes the design, that test and the stages. Work on disposable copies.
+  Until then, keep game rules apart from Fabric calls where that costs nothing.
 
 ## Merge sequence and handoff
 
