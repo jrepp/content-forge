@@ -1950,7 +1950,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                             });
                         } else if (fA.dir === fB.dir) {
                             pushFinding({
-                                severity: 'bug',
+                                severity: 'visual-bug',
                                 code: 'coplanar-z-fighting',
                                 pack: ownerPack,
                                 target: p.id,
@@ -2055,7 +2055,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 const area = rectOverlapArea(a.rect, b.rect);
                 if (area > 1) {
                     pushFinding({
-                        severity: 'bug',
+                        severity: 'visual-bug',
                         code: 'cross-block-z-fighting',
                         pack: a.pack,
                         target: `${a.id} ↔ ${b.id}`,
