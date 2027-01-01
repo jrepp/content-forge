@@ -157,7 +157,51 @@ ContentForge.register('library',async tool=>{
         tool.emit('pack:changed',{pack:packSelect.value,open:true});
         if(!batchDrawer.hidden)renderBatchSourceDrawer();
     });
-    root.append(controls, more, batchDrawer, world.host, detail, status, grid, paging, el('p', 'Export these filters for batch grading:'), cli);
+    const ports=ui.el('section',{'aria-label':'E2 source mods',class:'grid gap-2 min-w-0'});
+    let portPack='';
+    async function loadPorts(pack){
+        if(pack===portPack)return;
+        portPack=pack;
+        ports.replaceChildren();
+        ports.hidden=true;
+        if(pack==='core')return;
+        try{
+            const data=await tool.request('/api/enigmatica?'+new URLSearchParams({pack,sort:'priority',limit:'300'}));
+            if(tool.signal.aborted||portPack!==pack||!data.available||!data.mods.length)return;
+            const url='/#area=stack&sub=e2index&e2pack='+encodeURIComponent(pack);
+            const counts=Object.entries(data.coverage.byStatus).map(([key,n])=>n+' '+key.replaceAll('-',' ')).join(' · ');
+            const link=(label,href)=>ui.el('a',{href,class:'font-semibold text-mint'},label);
+            const rows=data.mods.map(({id,name,replacement,port})=>{
+                const a=port.audit;
+                return ui.el('tr',{},
+                    ui.el('td',{},link(name,url+'&e2mod='+encodeURIComponent(id))),
+                    ui.el('td',{},ui.badge({label:replacement.status.replaceAll('-',' '),tone:replacement.status==='in-progress'?'gold':'neutral'})),
+                    ui.el('td',{},a?`${a.priority} · ${a.cells.toLocaleString()} blocks · ${a.tiles.toLocaleString()} block entities`:'Awaiting audit'),
+                    ui.el('td',{},port.reasons.slice(1).join(' · ')||port.reasons[0]),
+                    ui.el('td',{},port.next,...(port.exercises||[]).map(c=>ui.el('div',{},link('Test corner · '+c.label,c.url)))));
+            });
+            const first=data.mods[0];
+            ports.replaceChildren(
+                ui.el('div',{class:'flex flex-wrap items-center gap-2'},
+                    ui.el('strong',{},`E2 · ${data.query.total} source mods`),
+                    ui.el('span',{class:'text-muted'},counts),
+                    link('Explore this pack →',url)),
+                ui.el('details',{},
+                    ui.el('summary',{},'Review by mod · '+first.name+' — '+(first.port.reasons[1]||first.port.next)),
+                    ui.el('div',{class:'overflow-auto max-h-96',tabindex:'0'},
+                        ui.el('table',{class:'w-full text-left text-xs'},
+                            ui.el('thead',{},ui.el('tr',{},...['Source mod','Port status','Save audit','Open work','Acceptance check'].map(h=>ui.el('th',{},h)))),
+                            ui.el('tbody',{},...rows)))));
+            ports.hidden=false;
+        }catch(error){
+            if(portPack===pack&&!tool.signal.aborted){
+                portPack='';
+                ports.hidden=false;
+                ports.replaceChildren(ui.loadState({state:'error',title:'Could not load E2 mappings',detail:error.message,onRetry:()=>loadPorts(pack)}));
+            }
+        }
+    }
+    root.append(controls, more, ports, batchDrawer, world.host, detail, status, grid, paging, el('p', 'Export these filters for batch grading:'), cli);
     let offset = 0, timer, controller, loadedPack = null;
     tool.cleanup(()=>{clearTimeout(timer);controller?.abort();});
     const currentFilters = () => {
@@ -553,6 +597,7 @@ ContentForge.register('library',async tool=>{
         controller?.abort(); controller = new AbortController();
         const signal = controller.signal, params = currentFilters();
         const targetPack = packSelect.value || 'core';
+        void loadPorts(targetPack);
         const switchingPack = loadedPack !== targetPack || !grid.querySelector('.asset-tile');
         status.textContent = switchingPack ? 'Loading asset index…' : 'Filtering index…';
         status.dataset.busy = 'true';

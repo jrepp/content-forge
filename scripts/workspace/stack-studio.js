@@ -229,6 +229,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 <h3>${esc(e.legacyMod)}</h3>
                 <small class="mono">${esc(e.id)}</small>
                 <p>${esc(e.notes)}</p>
+                <a href="/#area=stack&amp;sub=e2index&amp;e2slot=${encodeURIComponent(e.id)}">Review source mods →</a>
                 <div class="stack-chips"><small>Packages:</small>${e.packages.length?e.packages.map(id=>{
                     const known=pkgById.get(id);
                     return `<button type="button" data-domain="pack" data-trace-pkg="${esc(id)}">${esc(id)}${known&&known.status==='attention'?' !':''}</button>`;
@@ -964,6 +965,8 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             void api.mount('enigmatica-explorer',$('#e2IndexMount'),{
                 embedded:true,
                 initialMod:params.get('e2mod')||'',
+                initialPack:params.get('e2pack')||'',
+                initialSlot:params.get('e2slot')||'',
                 onQueueDirective:preset=>openComposer(preset)
             });
         }

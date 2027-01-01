@@ -129,106 +129,7 @@ DEP_SPEC_RE = re.compile(
 ZS_BRACKET_RE = re.compile(r"<([a-zA-Z0-9_.-]+):([^>]+)>")
 ZS_MODS_RE = re.compile(r"\bmods\.([a-zA-Z0-9_]+)\.")
 
-REPLACEMENT_MAP = {
-    "minecraft": {"slot": "core_vanilla_replacement", "packages": ["core"], "status": "in-progress"},
-    "chisel": {"slot": "architecture_masonry", "packages": ["veilstone", "core"], "status": "in-progress"},
-    "architecturecraft": {"slot": "architecture_masonry", "packages": ["veilstone"], "status": "in-progress"},
-    "quark": {"slot": "architecture_masonry", "packages": ["veilstone", "core"], "status": "in-progress"},
-    "blockcraftery": {"slot": "architecture_masonry", "packages": ["veilstone"], "status": "in-progress"},
-    "chiselsandbits": {"slot": "architecture_masonry", "packages": ["veilstone"], "status": "planned"},
-    "ctm": {"slot": "rendering_shader_pipeline", "packages": ["sodium", "iris"], "status": "integrated"},
-    "llibrary": {"slot": "animation_entity_runtime", "packages": ["fabric", "geckolib"], "status": "integrated"},
-    "thaumcraft": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "in-progress"},
-    "astralsorcery": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "in-progress"},
-    "botania": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "in-progress"},
-    "bloodmagic": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "in-progress"},
-    "roots": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "in-progress"},
-    "psi": {"slot": "coven_magic_progression", "packages": ["seven_kettles"], "status": "planned"},
-    "reccomplex": {"slot": "worldgen_surface_encounters", "packages": ["lantern_road", "seven_kettles"], "status": "in-progress"},
-    "biomesoplenty": {"slot": "worldgen_surface_encounters", "packages": ["lantern_road", "terralith"], "status": "in-progress"},
-    "waystones": {"slot": "worldgen_surface_encounters", "packages": ["lantern_road"], "status": "in-progress"},
-    "twilightforest": {"slot": "endgame_frozen_encounters", "packages": ["ashen_winter"], "status": "in-progress"},
-    "iceandfire": {"slot": "endgame_frozen_encounters", "packages": ["ashen_winter"], "status": "in-progress"},
-    "mowziesmobs": {"slot": "endgame_frozen_encounters", "packages": ["ashen_winter"], "status": "in-progress"},
-    "animania": {"slot": "worldgen_surface_encounters", "packages": ["naturalist"], "status": "in-progress"},
-    "mekanism": {"slot": "tech_processing_tiers", "packages": ["forge_machinery", "mekanism_1_20_4"], "status": "in-progress"},
-    "mekanismgenerators": {"slot": "power_generation_dimensions", "packages": ["forge_reactors", "mekanismgenerators_1_20_4"], "status": "in-progress"},
-    "mekanismtools": {"slot": "tech_processing_tiers", "packages": ["forge_machinery", "mekanism_1_20_4"], "status": "in-progress"},
-    "immersiveengineering": {"slot": "tech_processing_tiers", "packages": ["forge_machinery", "immersiveengineering_1_20_4"], "status": "in-progress"},
-    "immersivepetroleum": {"slot": "tech_processing_tiers", "packages": ["forge_machinery", "immersiveengineering_1_20_4"], "status": "in-progress"},
-    "thermalfoundation": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "thermalexpansion": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "thermaldynamics": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "cofhcore": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "redstoneflux": {"slot": "tech_processing_tiers", "packages": ["forge_machinery", "forge_reactors"], "status": "in-progress"},
-    "enderio": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "actuallyadditions": {"slot": "tech_processing_tiers", "packages": ["forge_machinery"], "status": "in-progress"},
-    "tconstruct": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "mantle": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "conarm": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "ceramics": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "tinkertoolleveling": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "tinkersjei": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "plustic": {"slot": "modular_smeltery_foundry", "packages": ["forge_smeltery"], "status": "in-progress"},
-    "nuclearcraft": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "bigreactors": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "zerocore": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "ic2": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "rftools": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "rftoolspower": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "rftoolsdim": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "mcjtylib_ng": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "environmentaltech": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "valkyrielib": {"slot": "power_generation_dimensions", "packages": ["forge_reactors"], "status": "in-progress"},
-    "forestry": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "gendustry": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "harvestcraft": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "cookingforblockheads": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "farmingforblockheads": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "industrialforegoing": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "mysticalagriculture": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "mysticalagradditions": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "agricraft": {"slot": "agrarian_forestry_cuisine", "packages": ["forge_agrarian"], "status": "in-progress"},
-    "appliedenergistics2": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "storagedrawers": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "chameleon": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "xnet": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "integrateddynamics": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "integratedtunnels": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "cyclopscore": {"slot": "logistics_storage_networks", "packages": ["forge_logistics"], "status": "in-progress"},
-    "jei": {"slot": "questing_recipe_unification", "packages": ["forge_unification", "jei_1_20_4"], "status": "cached-1.20.4"},
-    "crafttweaker": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "modtweaker": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "mtlib": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "betterquesting": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "bq_standard": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "ftbquests": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "ftblib": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "patchouli": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "jaopca": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "unidict": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-    "extrautils2": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "ironchest": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "openblocks": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "openmods": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "cyclicmagic": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "darkutils": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "bookshelf": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "draconicevolution": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "brandonscore": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "randomthings": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "torchmaster": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "enderstorage": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "baubles": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress"},
-    "opencomputers": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "computercraft": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "pneumaticcraft": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "advancedrocketry": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "libvulpes": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "compactmachines3": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "advgenerators": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-    "bdlib": {"slot": "computers_pneumatics_orbital", "packages": ["forge_cybernetics"], "status": "in-progress"},
-}
+REPLACEMENT_MAP = json.loads(Path(__file__).with_name("e2-routes.json").read_text())
 
 
 def find_default_source() -> Path:
@@ -862,6 +763,10 @@ def inspect_one_jar(jar_path: Path, cf_meta: dict | None) -> dict:
         else:
             mod_ids = [fallback_slug.replace("-", "_")]
     primary_id = mod_ids[0]
+    # Two 1.79 JARs advertise Forge's example ID. Keep modIds verbatim,
+    # but use the unique asset namespace for references and graph edges.
+    if primary_id == "examplemod" and (cf_meta or {}).get("slug") in ("career-bees", "grass-burner"):
+        primary_id = cf_meta["slug"].replace("-", "")
 
     raw_ver = str(primary_meta.get("version") or "").strip()
     if not raw_ver or raw_ver.startswith("${"):
@@ -1207,7 +1112,8 @@ def build_index(work_dir: Path, out_file: Path) -> dict:
         if "id" not in m:
             continue
         for mid in m.get("modIds", [m["id"]]):
-            alias_to_mod[mid] = m["id"]
+            if mid != "examplemod":
+                alias_to_mod[mid] = m["id"]
         for ns in m.get("namespaces", []):
             if ns != "minecraft" and ns not in alias_to_mod:
                 alias_to_mod[ns] = m["id"]

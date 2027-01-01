@@ -43,6 +43,8 @@ Composable UNIX pipe examples:
   node scripts/forge.mjs act corner.compose
   node scripts/forge.mjs query corners --issues true
   node scripts/forge.mjs query corners --size-override 4x
+  ./forge query references --pack forge_logistics --priority P0
+  ./forge inspect e2:appliedenergistics2
   node scripts/forge.mjs query trajectory --pack forge_machinery
   node scripts/forge.mjs act pack.reconcile --ref forge_machinery
   node scripts/forge.mjs act world.grade-harmony --ref world:enigmatica_2_179 --param dryRun=true
@@ -95,6 +97,7 @@ const OPTIONS = {
         producer: {type: 'string'},
         grade: {type: 'string'},
         group: {type: 'string'},
+        slot: {type: 'string'},
         priority: {type: 'string'},
         suite: {type: 'string'},
         size: {type: 'string'},
@@ -258,7 +261,7 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
         if (subcommand === 'query') {
             const domain = rest[0] || 'assets';
             const params = new URLSearchParams({domain});
-            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
+            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'slot', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
                 if (values[key] !== undefined) params.set(key, values[key]);
             }
             const out = await remoteFetch(remote, `/api/domain/query?${params}`, {token});
@@ -321,7 +324,7 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
         if (subcommand === 'query') {
             const domain = rest[0] || 'assets';
             const filters = {};
-            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
+            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'slot', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
                 if (values[key] !== undefined) filters[key] = values[key];
             }
             printResult(queryDomainEntities(domain, filters, ctx), values.compact, values['refs-only']);

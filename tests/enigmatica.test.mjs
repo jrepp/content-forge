@@ -153,3 +153,42 @@ test('extractZipEntry, queryEnigmaticaMods, getEnigmaticaModDetail, and /api/eni
     assert.equal(apiAsset.headers.get('content-type'),'image/png');
     assert.deepEqual(Buffer.from(await apiAsset.arrayBuffer()),pngBytes);
 });
+
+test('E2 routes cover all pages, resolve colliding source IDs and join audits by artifact digest',t=>{
+    const root=mkdtempSync(join(tmpdir(),'e2-map-'));
+    t.after(()=>rmSync(root,{recursive:true,force:true}));
+    const dir=join(root,'.forge-workspace');
+    mkdirSync(dir);
+    const config={repoRoot:root};
+    const row=(id,slug=id)=>({id,name:slug,slug,modIds:[id],sha256:slug,jarFile:slug+'.jar'});
+    const mods=[row('examplemod','career-bees'),row('examplemod','grass-burner'),
+        row('appliedenergistics2'),row('storagedrawers'),row('journeymap'),
+        ...Array.from({length:90},(_,i)=>row('unknown'+i))];
+    writeFileSync(join(dir,'enigmatica2-1.79-index.json'),JSON.stringify({
+        mods,overrides:{schematics:[]},totals:{modsIndexed:mods.length}
+    }));
+    const all=queryEnigmaticaMods(config);
+    assert.equal(all.mods.length,95);
+    assert.equal(all.coverage.mapped,5);
+    assert.equal(all.coverage.audited,0);
+    assert.equal(new Set(all.mods.map(m=>m.id)).size,95);
+    assert.equal(getEnigmaticaModDetail(config,'careerbees').slug,'career-bees');
+    assert.equal(getEnigmaticaModDetail(config,'grassburner').slug,'grass-burner');
+    assert.throws(()=>getEnigmaticaModDetail(config,'examplemod'),/Ambiguous/);
+    assert.equal(getEnigmaticaModDetail(config,'journeymap').port.target,'Minosoft');
+    assert.equal(queryEnigmaticaMods(config,{pack:'forge_logistics'}).mods.length,2);
+    assert.equal(queryEnigmaticaMods(config,{slot:'logistics_storage_networks',limit:1}).query.total,2);
+    const report={schema:1,generatedAt:'2027-01-01',evidence:{
+        appliedenergistics2:{priority:'P0',questGaps:8,check:'Verify channels'},
+        stale:{priority:'P0',panels:3}
+    }};
+    writeFileSync(join(dir,'e2-port-summary.json'),JSON.stringify(report));
+    const scoped=queryEnigmaticaMods(config,{pack:'forge_logistics',priority:'P0'});
+    assert.equal(scoped.coverage.audited,1);
+    assert.equal(scoped.mods.length,1);
+    assert.equal(scoped.mods[0].port.next,'Verify channels');
+    assert.equal(scoped.mods[0].port.exercises[0].ref,'corner:corner-logistics-item-routing');
+    assert.ok(scoped.mods[0].port.reasons.some(reason=>reason.includes('8 missing')));
+    assert.equal(getEnigmaticaModDetail(config,'storagedrawers').port.audit,null);
+    assert.equal(queryEnigmaticaMods(config,{status:'unmapped'}).query.total,90);
+});

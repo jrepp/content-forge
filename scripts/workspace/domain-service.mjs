@@ -252,7 +252,10 @@ export async function inspectDomainEntity(rawRef, ctx) {
         for (const slot of pkgInfo?.stackSlots || []) {
             addRel('stack-slot', `forge:stack-slot/${mm.stacks[0]?.id || 'enigmatica2-minosoft'}/${slot.entry}`);
         }
+        const e2=queryEnigmaticaMods(packConfig,{pack:ref.pack});
+        for(const mod of e2.mods||[])addRel('e2-reference',`forge:reference/enigmatica2/${mod.id}`);
         summary = {
+            e2:e2.coverage,
             id: ref.pack,
             name: pack?.name || pkgInfo?.name || ref.pack,
             packKind: pack?.kind || pkgInfo?.kind || 'external',
@@ -284,8 +287,8 @@ export async function inspectDomainEntity(rawRef, ctx) {
         for (const dep of slot.dependsOn || []) addRel('depends-on', `forge:stack-slot/${stack.id}/${dep}`);
         for (const unl of slot.dependents || []) addRel('unlocks', `forge:stack-slot/${stack.id}/${unl}`);
         try {
-            const e2Matches = queryEnigmaticaMods(packConfig, {q: slot.legacyMod.split(/[ (/]/)[0], limit: 4});
-            for (const m of (e2Matches.mods || []).slice(0, 2)) {
+            const e2Matches = queryEnigmaticaMods(packConfig, {slot:slot.id});
+            for (const m of (e2Matches.mods || [])) {
                 addRel('e2-reference', `forge:reference/enigmatica2/${m.id}`);
             }
         } catch {}
@@ -513,9 +516,9 @@ export async function inspectDomainEntity(rawRef, ctx) {
         const rawDetail = getEnigmaticaModDetail(packConfig, ref.modId);
         const mod = rawDetail.mod || rawDetail;
         if (mod.replacement?.slot) {
-            addRel('stack-slot', `forge:stack-slot/enigmatica2-minosoft/${mod.replacement.slot}`);
+            addRel('stack-slot', `forge:stack-slot/enigmatica_2_179/${mod.replacement.slot}`);
         }
-        for (const pkg of mod.replacement?.packages || []) {
+        for (const pkg of mod.port.assetPacks) {
             addRel('package', `forge:pack/${pkg}`);
         }
         for (const dep of (mod.dependencies || []).slice(0, 8)) {
@@ -536,6 +539,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
             version: mod.version,
             jarFile: mod.jarFile || mod.jarName,
             archRole: mod.archRole,
+            port: mod.port,
             parityStatus: mod.replacement?.status || 'unmapped',
             objects: mod.objects ? {
                 blocks: mod.objects.blockCount,
@@ -551,9 +555,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
         ladderStates = {
             'directive-task': dirs.length ? {status: 'active', detail: `${dirs.length} replacement directive(s)`} : {status: 'absent', detail: 'No replacement directive queued'},
             'studio-preview': {status: 'present', detail: `${mod.assets?.textures || 0} indexed JAR textures & models`},
-            'consumer-evidence': ['integrated', 'verified'].includes(mod.replacement?.status)
-                ? {status: mod.replacement.status, detail: `Parity: ${mod.replacement.status}`}
-                : {status: 'pending', detail: `Parity: ${mod.replacement?.status || 'unmapped'}`}
+            'consumer-evidence': {status:'pending',detail:mod.port.next}
         };
     } else if (ref.kind === 'runtime') {
         const rt = getRuntimes ? getRuntimes() : new RuntimeController(runtimeConfig || {...packConfig});
@@ -893,7 +895,7 @@ export function queryDomainEntities(domainKind, filters = {}, ctx) {
     if (kind === 'enigmatica' || kind === 'references') {
         const res = queryEnigmaticaMods(packConfig, filters);
         const refs = (res.mods || []).map(m => parseForgeRef(`forge:reference/enigmatica2/${m.id || m.modId}`));
-        return {schema: 1, kind: 'reference', total: res.query?.total || res.total || refs.length, selection: refs.map(r => r.uri), refs, items: res.mods || []};
+        return {schema: 1, kind: 'reference', coverage:res.coverage, total: res.query?.total || res.total || refs.length, selection: refs.map(r => r.uri), refs, items: res.mods || []};
     }
     if (kind === 'stack-slots') {
         const mm = multiModOverview(packConfig, {store});
