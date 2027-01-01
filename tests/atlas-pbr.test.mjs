@@ -31,3 +31,21 @@ test('normal gradients do not cross material boundaries',()=>{
     assert.equal(atlasCompanions('other:croft',base),null);
     assert.throws(()=>atlasCompanions('veilstone:strata',base),/dimensions/);
 });
+
+test('a controller repaint retains every molten pixel and leaves masonry dark', async () => {
+    const {updateSourceImage} = await import('../producers/raster/source-images.mjs');
+    const {createHash} = await import('node:crypto');
+    const {loadConfig} = await import('../scripts/config.mjs');
+    const root = join(repoRoot, 'packs/forge-smeltery/src/main/resources');
+    const target = 'assets/forge_smeltery/textures/block/smeltery_controller_front.png';
+    const original = readFileSync(join(root, target));
+    const expected = readFileSync(join(root, target.replace('.png', '_s.png')));
+    const {data} = decodePNG(expected);
+    assert.equal(data.filter((v, i) => i % 4 === 3 && v !== 255).length, 24);
+    const result = updateSourceImage({
+        pack: 'forge_smeltery', target, inputBytes: original,
+        config: loadConfig(), dryRun: true, mode: 'exact', pbr: 'labpbr'
+    });
+    const specular = result.companions.find(c => c.channel === 'specular');
+    assert.equal(specular.sha256, createHash('sha256').update(expected).digest('hex'));
+});

@@ -267,3 +267,24 @@ test('model Z-fighting counts as visual, while unresolved assets remain bugs', (
     assert.deepEqual(broken.counts,{bug:1,'visual-bug':1,polish:0});
     assert.equal(broken.status,'bug-found');
 });
+
+test('brick stair continuity requires matching untinted material and preserves scale checks', async () => {
+    const {encodePNG} = await import('../producers/raster/png.mjs');
+    const cfg = loadConfig();
+    const data = 'data:image/png;base64,' + encodePNG(16, 16, new Uint8Array(16 * 16 * 4).fill(255)).toString('base64');
+    const textures = ['bricks', 'stone'].map(key => ({target: 'assets/test/textures/block/' + key + '.png', data}));
+    const placements = [{pos: [0,0,0], id: 'test:dark_bricks'}, {pos: [1,0,0], id: 'test:dark_brick_stairs'}];
+    function inspect(override) {
+        const models = placements.map(({pos}, i) => ({
+            offset: pos, elements: [{from: [0,0,0], to: [16,16,16], faces: {
+                up: {texture: textures[0].target, ...(i ? override : {})}
+            }}]
+        }));
+        return evaluateCornerDiagnostics({id: 'brick-stairs', placements}, {textures, views: [{models}]}, cfg)
+            .findings.map(f => f.code);
+    }
+    assert.ok(!inspect({}).includes('corner-value-collapse'));
+    assert.ok(inspect({texture: textures[1].target}).includes('corner-value-collapse'));
+    assert.ok(inspect({tintindex: 0}).includes('corner-value-collapse'));
+    assert.ok(inspect({uv: [0,0,8,8]}).includes('texel-density-mismatch'));
+});

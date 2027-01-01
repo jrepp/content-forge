@@ -303,7 +303,7 @@ function generateBlockModelsAndStates() {
         textures: {
             particle: `${NS}:block/smeltery_controller_front`,
             top: capTex,
-            side: bricksTex,
+            side: capTex,
             front: `${NS}:block/smeltery_controller_front`
         },
         display: DISPLAY,

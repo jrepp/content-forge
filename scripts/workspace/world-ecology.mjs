@@ -15,8 +15,7 @@ import {discoverContentPacks, selectContentPack} from '../content-packs.mjs';
 import {loadStackTargets} from '../stack-targets.mjs';
 import {registryPlan} from '../registry-plan.mjs';
 import {decodePNG} from '../../producers/raster/png.mjs';
-import {atlasCompanions} from './atlas-pbr.mjs';
-import {buildPbrCompanions} from '../../producers/raster/core-pbr-and-lang.mjs';
+import {buildModBlockPbr} from '../../producers/raster/mod-block-pbr.mjs';
 import {loadEnigmaticaIndex} from './enigmatica.mjs';
 
 const intToHex = n => Number.isInteger(n) ? '#' + (n & 0xffffff).toString(16).padStart(6, '0') : null;
@@ -905,29 +904,6 @@ export function analyzeModpackWorldEcology(config, {stack = 'enigmatica_2_179', 
     };
 }
 
-// Material-classify modpack block textures and emit missing LabPBR 1.3 _n.png / _s.png shader maps.
-function classifyModBlockForPbr(name) {
-    if (/(smelter|infuser|flux|reactor|core_cell|controller|terminal|fluix|hologram|computer|obelisk|energy_core|beacon|lantern|crystal|essence_farmland)/.test(name)) {
-        return {proxyName: 'copper_bulb_lit', forceEmissive: true};
-    }
-    if (/(steel|iron|machine|compressor|turtle|launchpad|launch_pad|turbine|cable|tube|casing|chest|can|grate|drain|faucet|port|tap)/.test(name)) {
-        return {proxyName: 'iron_block', forceEmissive: false};
-    }
-    if (/(copper|bronze|gold|plinth_gold|plinth_bronze)/.test(name)) {
-        return {proxyName: 'copper_block', forceEmissive: false};
-    }
-    if (/(glass|tank|window)/.test(name)) {
-        return {proxyName: 'glass', forceEmissive: false};
-    }
-    if (/(wood|plank|drawer|carpenter|hive|crate|lectern|oak)/.test(name)) {
-        return {proxyName: 'oak_planks', forceEmissive: false};
-    }
-    if (/(farmland|soil|dirt)/.test(name)) {
-        return {proxyName: 'farmland', forceEmissive: false};
-    }
-    return {proxyName: 'polished_deepslate', forceEmissive: false};
-}
-
 export function syncModpackPbrShaders(config, {packs = null, overwrite = false, dryRun = false, includeJarPacks = false} = {}) {
     const discovered = discoverContentPacks(config).filter(p => p.kind === 'mod');
     const targetFilter = Array.isArray(packs) && packs.length ? new Set(packs) : null;
@@ -957,8 +933,7 @@ export function syncModpackPbrShaders(config, {packs = null, overwrite = false, 
                 if (!needN && !needS) continue;
 
                 const decoded = decodePNG(readFileSync(join(texDir, f)));
-                const {proxyName} = classifyModBlockForPbr(stem);
-                const pbr = atlasCompanions(ns+':'+stem, decoded) ?? buildPbrCompanions(proxyName, decoded);
+                const pbr = buildModBlockPbr(ns, stem, decoded);
 
                 if (needN) {
                     if (!dryRun) writeFileSync(nFile, pbr.normalBytes);
