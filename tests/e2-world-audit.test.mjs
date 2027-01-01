@@ -818,20 +818,20 @@ with tempfile.TemporaryDirectory() as tmp:
     png=io.BytesIO()
     Image.new('RGBA',(16,16),'#456789').save(png,'PNG')
     for name,ns,image,lang in (('Harvest-zg.jar','harvestcraft','potitem','item.potitem.name=Cooking Pot'),
-                               ('natura-1.12.2-9.jar','natura','materials/wheat_flour','item.natura.materials.wheat_flour.name=Fine Flour'),
                                ('Chisel-MC1.12.2-1.0.2.45.jar','chisel','chisel_diamond','item.chisel.chisel_diamond.name=Fine Chisel')):
         with zipfile.ZipFile(jars/name,'w') as jar:
             jar.writestr(f'assets/{ns}/textures/items/{image}.png',png.getvalue())
-            jar.writestr(f'assets/{ns}/lang/'+('en_US' if ns=='natura' else 'en_us')+'.lang',lang)
+            jar.writestr(f'assets/{ns}/lang/en_us.lang',lang)
     labels={}
     gaps=draw(root/'home',jars,assets,write,labels)
     assert [gap.split(':')[0] for gap in gaps]==['produce_juicer'],gaps
     model=lambda name: json.loads((assets/f'models/item/{name}.json').read_text())
     texture=model('produce_pot')['textures']['layer0']
     assert (assets/'textures/block'/(texture.split('/')[1]+'.png')).read_bytes()==png.getvalue()
+    assert model('stored_natura_wheat_flour')['textures']['layer0'].startswith('forge_unification:block/source_')
     assert model('stored_chisel_diamond')['parent'].endswith('handheld') and model('produce_mango')=={'drawn':'by its field'}
     assert labels['item.forge_unification.produce_pot']=='Cooking Pot' and labels['item.forge_unification.stored_chisel_diamond']=='Fine Chisel'
-    assert labels['item.forge_unification.stored_natura_wheat_flour']=='Fine Flour' and labels['item.forge_unification.produce_juicer']=='Juicer'
+    assert labels['item.forge_unification.stored_natura_wheat_flour']=='Wheat Flour' and labels['item.forge_unification.produce_juicer']=='Juicer'
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });

@@ -71,7 +71,7 @@ A stored stack keeps its count, its `tag` and any Forge capability data, which m
 
 Each item has a durability or stack limit only where the table in the converter sets one. The chisel uses
 Chisel's default of 5056 because the pack's configuration is unavailable. Original art comes from the
-private archives. Without a `natura-1.12.2-*.jar` there, wheat flour uses the vanilla sugar icon.
+private archives, except wheat flour. Natura's license allows its texture in this repository.
 
 ### Machine inventory evidence
 
