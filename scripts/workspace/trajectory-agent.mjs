@@ -454,9 +454,14 @@ export function solveAndGradeWorldHarmony(ctx, {
         }
     }
 
-    const ordered = [...candidateBlocks.values()]
-        .sort((a, b) => b.collapseFaces - a.collapseFaces || a.blockId.localeCompare(b.blockId))
-        .slice(0, maxTargets);
+    // One texture can serve several blocks; painting it once must serve all
+    // of them. Keep the strongest collapse per resolved paint target so a
+    // shared texture is never shifted more than once per run.
+    const seenTargets=new Set();
+    const ordered=[...candidateBlocks.values()]
+        .sort((a,b)=>b.collapseFaces-a.collapseFaces||a.blockId.localeCompare(b.blockId))
+        .filter(c=>{const target=resolveBlockTextureTarget(c.blockId,c.pack);if(target&&seenTargets.has(target))return false;if(target)seenTargets.add(target);return true;})
+        .slice(0,maxTargets);
 
     const candidateOffsets = [
         0.09, -0.09, 0.11, -0.11, 0.13, -0.13, 0.15, -0.15,
@@ -465,9 +470,17 @@ export function solveAndGradeWorldHarmony(ctx, {
 
     const solutions = [];
     const gradedRefs = [];
+    const skippedSharedTexture = [];
 
     for (const cand of ordered) {
-        const neighbors = [...(blockNeighbors.get(cand.blockId)?.values() || [])].filter(n => n.hex && n.blockId !== cand.blockId);
+        const allNeighbors=[...(blockNeighbors.get(cand.blockId)?.values() || [])].filter(n=>n.hex&&n.blockId!==cand.blockId);
+        // Shifting a texture that a collapse neighbor also uses moves both sides
+        // together, so those pairs can never separate. Score only against
+        // independently-textured neighbors and skip all-shared candidates.
+        const candTarget=resolveBlockTextureTarget(cand.blockId,cand.pack);
+        const shared=allNeighbors.filter(n=>candTarget&&resolveBlockTextureTarget(n.blockId,n.pack)===candTarget);
+        const neighbors=allNeighbors.filter(n=>!shared.includes(n));
+        if (shared.length) skippedSharedTexture.push({blockId:cand.blockId,pack:cand.pack,target:candTarget,sharedFaces:shared.reduce((sum,n)=>sum+(n.faces||0),0),unsharedNeighbors:neighbors.length});
         if (!neighbors.length) continue;
 
         const baseOklch = hexToOklch(cand.hex);
@@ -563,6 +576,7 @@ export function solveAndGradeWorldHarmony(ctx, {
         evaluatedCollapseGaps: collapseGaps.length,
         solvedCount: solutions.length,
         skippedJarPinned,
+        skippedSharedTexture,
         gradedRefs,
         solutions,
         followUpReconcileCli: solutions.length
