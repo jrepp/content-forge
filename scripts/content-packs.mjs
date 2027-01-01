@@ -53,6 +53,16 @@ export function selectContentPack(config,id='core') {
 export function catalogOptions(config,id='core') {
     return packCatalogOptions(config,selectContentPack(config,id));
 }
+/** Reference loader for mod packs. References into namespaces the pack does not own are
+ *  resolved by the runtime host (vanilla assets or sibling packs in the composed stack),
+ *  so they fail locally with a distinct marker instead of a misleading ENOENT. */
+export function modLocalLoader(pack) {
+    return ref=>{
+        const ns=/^assets\/([^/]+)\//.exec(ref)?.[1];
+        if(ns && !pack.namespaces.includes(ns))throw Object.assign(new Error('runtime-host namespace '+ns),{hostNamespace:ns});
+        return readFileSync(containedPath(pack.resources,ref));
+    };
+}
 export function packCatalogOptions(config,contentPack) {
     if(contentPack.kind==='core')return {...config,contentPack};
     const dir=join(config.packCatalogRoot??join(config.repoRoot,'.forge-workspace/packs'),contentPack.id);
@@ -116,15 +126,16 @@ export function scanModAssets(pack,{measure=true}={}) {
                 }
                 rows.push(row);continue;
             }
-            const kind=parts[2]==='textures' && target.endsWith('.png')?'textures':({models:'models',blockstates:'blockstates',geo:'geometries',animations:'animations',sounds:'sounds',lang:'localization'})[parts[2]];
-            if(!kind || !/\.(png|json|ogg)$/.test(target))continue;
-            const metrics=measure?measureAsset(target,readFileSync(path),{load:ref=>readFileSync(containedPath(pack.resources,ref))}):null;
+            const isMeta=target.endsWith('.png.mcmeta');
+            const kind=parts[2]==='textures' && (target.endsWith('.png')||isMeta)?isMeta?'texture-metadata':'textures':({models:'models',blockstates:'blockstates',geo:'geometries',animations:'animations',sounds:'sounds',lang:'localization'})[parts[2]];
+            if(!kind || !/\.(png|png\.mcmeta|json|ogg)$/.test(target))continue;
+            const metrics=measure?measureAsset(target,readFileSync(path),{load:modLocalLoader(pack)}):null;
             const id=parts.at(-1).replace(/\.geo\.json$/,''),source=kind==='geometries'?sourceModels[id]:null;
             const character=['geometries','animations'].includes(kind)&&sourceModels[parts.at(-1).replace(/\.(?:geo|animation)\.json$/,'')]?.character;
             const authoring=source?{studio:source.studio,path:source.relative,publishedSha256:source.publishedSha256,...measure?measureAuthoringSource(pack,{path:source.relative,publishedSha256:source.publishedSha256}):{}}:null;
             const project=kind==='models' && java.get(id.replace(/\.json$/,''));
             const linked=project && (parts[3]==='block'||!existsSync(join(pack.resources,'assets',parts[1],'models/block',parts.at(-1))));
-            rows.push({...character?{character:true}:{},...linked?{authoring:{...project,...measure?measureAuthoringSource(pack,project):{}}}:{},...metrics?{metrics,budget:assessModelBudget(metrics,pack.modelBudget)}:{},...authoring?{authoring}:{},target,kind,status:'development',category:parts[3] || parts[2],name:parts.slice(3).join('/'),family:parts.at(-1).replace(/\.(geo|animation)?\.?json$|\.png$|\.ogg$/,''),producer:'mod-pack',pack:pack.id});
+            rows.push({...character?{character:true}:{},...linked?{authoring:{...project,...measure?measureAuthoringSource(pack,project):{}}}:{},...metrics?{metrics,budget:assessModelBudget(metrics,pack.modelBudget)}:{},...authoring?{authoring}:{},target,kind,status:'development',category:parts[3] || parts[2],name:parts.slice(3).join('/'),family:parts.at(-1).replace(/\.(geo|animation)?\.?json$|\.png(\.mcmeta)?$|\.ogg$/,''),producer:'mod-pack',pack:pack.id});
         }
     };walk(join(pack.resources,'assets'));walk(join(pack.resources,'data'));return {rows,signature:JSON.stringify(stamps)};
 }

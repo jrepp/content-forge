@@ -60,7 +60,8 @@ export function measureAsset(target,bytes,{load=null,seen=new Set()}={}) {
   if(!load)return {...result,kind:'model',format:'java',geometryStatus:'unresolved-parent',parent,triangles:null,quads:null,bones:0};
   check(seen.size<32&&!seen.has(dependency),'Cyclic or excessive model parent chain');const next=new Set(seen);next.add(dependency);
   try {const inherited=measureAsset(dependency,load(dependency),{load,seen:next});return {...inherited,...result,kind:'model',parent,geometryStatus:inherited.geometryStatus || 'resolved-parent'};}
-  catch(error){return {...result,kind:'model',format:'java',geometryStatus:'unresolved-parent',parent,triangles:null,quads:null,bones:0,issue:error.message};}
+  catch(error){if(error.hostNamespace)return {...result,kind:'model',format:'java',geometryStatus:'vanilla-runtime',parent,triangles:null,quads:null,bones:0};
+   return {...result,kind:'model',format:'java',geometryStatus:'unresolved-parent',parent,triangles:null,quads:null,bones:0,issue:error.message};}
  }
  return {...result,kind:'data'};
 }
