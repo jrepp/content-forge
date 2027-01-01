@@ -5,6 +5,21 @@ import json,sys,shutil,hashlib,base64,io
 from PIL import Image
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "producers" / "raster"))
+from material_swatches import apply_swatches
+
+# Basalt paving, slate pillars, limestone bases and bone insets.
+# Row-major swatch numbers from the authoring palette, applied after export.
+MATERIALS = {
+    'chain': {3: 5},
+    'herringbone': {3: 1, 4: 2, 2: 0, 1: 0},
+    'lotus_base': {3: 4},
+    'ossuary': {3: 2, 4: 3, 2: 1, 1: 0},
+    'reed_shaft': {3: 2, 4: 3, 2: 1, 1: 0},
+    'sunken_coffer': {3: 5},
+    'watcher': {3: 5},
+}
+
 seed,raw,out=map(Path,sys.argv[1:])
 out.mkdir()
 res=out/'resources'
@@ -37,6 +52,7 @@ for name in names:
     m=json.loads(path.read_text())
     assert m['textures']['0']=='veilstone:block/strata'
     m.pop('format_version',None)
+    apply_swatches(m, "veilstone:block/strata", 4, MATERIALS.get(name))
     m['textures']['particle']='#0'
     grid=np.full((32,32),-1)
     assert len(m['elements'])==len(doc['elements'])

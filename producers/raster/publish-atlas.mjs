@@ -10,7 +10,11 @@ import {atlasCompanions} from './mod-block-pbr.mjs';
 export function sampleMaterialAtlas({width, height, data}, id) {
     // At game scale, distinguish the oak posts from cedar decking and
     // temper the copper highlights on the still. Preserve the source grain.
-    const offsets = id === 'seven_kettles:hearth' ? {1: -6, 2: 5, 8: -3} : {};
+    // Darken the court's basalt paving against adjoining blackstone stairs.
+    const offsets = {
+        'seven_kettles:hearth': {1: -6, 2: 5, 8: -3},
+        'seven_kettles:garnet': {0: -9}
+    }[id] ?? {};
     if (width !== 128 || height !== width || data.length !== width * height * 4)
         throw Error('Expected a 4×4 atlas of 32px material swatches');
     const size = width / 2;

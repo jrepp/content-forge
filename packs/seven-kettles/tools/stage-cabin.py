@@ -7,6 +7,25 @@ from PIL import Image
 
 from witch_biomes import BIOME_NAMES
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "producers" / "raster"))
+from material_swatches import apply_swatches
+
+# Weathered stilts, pale reed panels and contrasting basalt and oxblood.
+# Row-major swatch numbers from the authoring palette, applied after export.
+MATERIALS = {
+    'apothecary_shelf': {1: 3, 2: 6, 3: 6},
+    'blood_ashlar': {1: 2, 2: 3},
+    'blood_column': {1: 6, 2: 7},
+    'blood_flagstone': {1: 0, 2: 1},
+    'blood_font': {1: 4},
+    'blood_reliquary': {1: 2},
+    'herbalists_table': {3: 6},
+    'lashed_stilt': {1: 0, 2: 5, 3: 10},
+    'reed_plaster': {4: 6, 2: 6, 1: 4},
+    'rib_fence': {4: 2},
+    'woven_rush': {1: 4, 2: 4, 3: 6},
+}
+
 seed,raw,out=map(Path,sys.argv[1:])
 out.mkdir()
 src=out/'source/cabin'
@@ -44,6 +63,7 @@ for proof in receipt['projects']:
     model=json.loads((raw/file).read_text())
     model.pop('format_version',None)
     model['textures']['particle']='#0'
+    apply_swatches(model, "seven_kettles:block/" + ("garnet" if n.startswith("blood_") else "hearth"), 4, MATERIALS.get(n))
     model['display']=display
     for e in model['elements']:
         e.pop('name',None)
