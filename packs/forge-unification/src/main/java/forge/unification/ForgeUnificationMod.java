@@ -4,6 +4,7 @@ package forge.unification;
 import com.google.gson.Gson;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
+import forge.unification.quests.Quests;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -131,6 +132,7 @@ public final class ForgeUnificationMod implements ModInitializer {
         FabricPortEvents.configure();
         PortLabProbe.configure();
         RuntimeRegistryExport.configure();
+        Quests.configure();
         try (var stream = Objects.requireNonNull(getClass().getResourceAsStream("/forge_unification-registry.json"))) {
             spec = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), RegistrySpec.class);
         } catch (Exception e) {

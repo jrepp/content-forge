@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "forge_unification_gametest",
+  "version": "0.1.0",
+  "name": "Forge Unification quest tests",
+  "environment": "*",
+  "entrypoints": {
+    "fabric-gametest": ["forge.unification.quests.QuestTests"]
+  },
+  "depends": { "forge_unification": "*" }
+}

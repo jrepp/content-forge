@@ -79,4 +79,6 @@ We build our own engine, as slice K of the [port plan](e2-port-plan.md). Fork th
 6. **Content.** Start with Vanilla & Info, then one mod chapter whose port works. Write our own text, and drop or
    replace quests for mods that we do not port.
 
+**Done:** steps 1 and 2, and our own version of Vanilla & Info, "Getting started". [Quests](quests.md) describes them.
+
 Slice K owns steps 1 to 3 and 6. G supplies the saved progress, H draws the Minosoft screen and A owns registrations.

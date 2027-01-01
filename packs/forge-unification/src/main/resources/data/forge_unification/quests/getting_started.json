@@ -1,0 +1,215 @@
+{
+  "title": "Getting started",
+  "icon": "minecraft:grass_block",
+  "quests": [
+    {
+      "id": "welcome",
+      "title": "Welcome",
+      "icon": "forge_unification:quest_tome",
+      "text": "This book follows your way through the pack. Each chapter covers one part of it, and you can start anywhere. Mark this page as read to take your first supplies.",
+      "tasks": [{ "type": "check" }],
+      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+    },
+    {
+      "id": "using_the_book",
+      "title": "Using the book",
+      "icon": "minecraft:writable_book",
+      "text": "Most quests only look at what you carry, so you keep your items. A quest that keeps them says so and waits until you hand them over. Rewards stay here until you take them, and you need free slots to do that.",
+      "after": ["welcome"],
+      "tasks": [{ "type": "check" }],
+      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+    },
+    {
+      "id": "finding_recipes",
+      "title": "Finding recipes",
+      "icon": "minecraft:crafting_table",
+      "text": "Many recipes differ from the ones you know. Look an item up before you gather for it. The recipe book of a crafting table lists what you can make with the things you have already found.",
+      "after": ["using_the_book"],
+      "tasks": [{ "type": "check" }],
+      "rewards": [{ "type": "loot", "table": "forge_unification:quests/supplies" }]
+    },
+    {
+      "id": "brewing_stand",
+      "title": "A place to brew",
+      "icon": "minecraft:brewing_stand",
+      "text": "Blazes in the Nether drop the rod you need for a brewing stand.",
+      "tasks": [{ "type": "collect", "items": [{ "item": "minecraft:brewing_stand" }] }],
+      "rewards": [{ "type": "items", "items": [{ "item": "minecraft:blaze_powder", "count": 5 }] }]
+    },
+    {
+      "id": "first_brew",
+      "title": "First brew",
+      "icon": "minecraft:potion",
+      "text": "Nearly every potion begins as an awkward one. Brew nether wart into water.",
+      "after": ["brewing_stand"],
+      "tasks": [{ "type": "collect", "items": [{ "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:awkward\"}" }] }],
+      "rewards": [{
+        "type": "choice",
+        "items": [
+          { "item": "minecraft:melon", "count": 5 },
+          { "item": "minecraft:golden_carrot", "count": 5 },
+          { "item": "minecraft:pufferfish", "count": 5 }
+        ]
+      }]
+    },
+    {
+      "id": "full_cabinet",
+      "title": "A full cabinet",
+      "icon": "minecraft:splash_potion",
+      "text": "Brew one of each. You do not have to carry all eight at once.",
+      "after": ["first_brew"],
+      "tasks": [{
+        "type": "collect",
+        "items": [
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:swiftness\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:strength\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:healing\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:regeneration\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:fire_resistance\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:night_vision\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:water_breathing\"}" },
+          { "item": "minecraft:potion", "nbt": "{Potion:\"minecraft:leaping\"}" }
+        ]
+      }],
+      "rewards": [{
+        "type": "choice",
+        "items": [
+          { "item": "minecraft:ghast_tear", "count": 16 },
+          { "item": "minecraft:blaze_rod", "count": 30 },
+          { "item": "minecraft:nether_wart", "count": 64 }
+        ]
+      }]
+    },
+    {
+      "id": "solid_savings",
+      "title": "Solid savings",
+      "icon": "minecraft:diamond_block",
+      "text": "Show that your mine pays off. This quest keeps the blocks.",
+      "tasks": [{
+        "type": "collect",
+        "consume": true,
+        "items": [
+          { "item": "minecraft:iron_block", "count": 2 },
+          { "item": "minecraft:gold_block", "count": 2 },
+          { "item": "minecraft:diamond_block", "count": 2 }
+        ]
+      }],
+      "rewards": [
+        { "type": "loot", "table": "forge_unification:quests/supplies" },
+        { "type": "experience", "points": 160 }
+      ]
+    },
+    {
+      "id": "bright_dust",
+      "title": "Bright dust",
+      "icon": "minecraft:glowstone_dust",
+      "text": "Redstone and glowstone go into most machines. Keep some of both at hand.",
+      "after": ["solid_savings"],
+      "tasks": [{
+        "type": "collect",
+        "items": [
+          { "item": "minecraft:redstone", "count": 10 },
+          { "item": "minecraft:glowstone_dust", "count": 10 }
+        ]
+      }],
+      "rewards": [{
+        "type": "choice",
+        "items": [
+          { "item": "minecraft:glowstone", "count": 4 },
+          { "item": "minecraft:redstone_block", "count": 2 }
+        ]
+      }]
+    },
+    {
+      "id": "house_music",
+      "title": "House music",
+      "icon": "minecraft:jukebox",
+      "text": "Any disc will do. Old chests hold some, and a creeper drops one when a skeleton shoots it.",
+      "after": ["bright_dust"],
+      "tasks": [{ "type": "collect", "items": [{ "item": "#minecraft:music_discs" }, { "item": "minecraft:jukebox" }] }],
+      "rewards": [{
+        "type": "choice",
+        "items": [
+          { "item": "minecraft:music_disc_ward" },
+          { "item": "minecraft:music_disc_wait" },
+          { "item": "minecraft:music_disc_mall" }
+        ]
+      }]
+    },
+    {
+      "id": "tree_nursery",
+      "title": "Tree nursery",
+      "icon": "minecraft:oak_sapling",
+      "text": "Gather a sapling from six kinds of tree.",
+      "tasks": [{
+        "type": "collect",
+        "items": [
+          { "item": "minecraft:oak_sapling" },
+          { "item": "minecraft:spruce_sapling" },
+          { "item": "minecraft:birch_sapling" },
+          { "item": "minecraft:jungle_sapling" },
+          { "item": "minecraft:acacia_sapling" },
+          { "item": "minecraft:dark_oak_sapling" }
+        ]
+      }],
+      "rewards": [{
+        "type": "choice",
+        "items": [
+          { "item": "minecraft:cherry_sapling" },
+          { "item": "minecraft:mangrove_propagule" },
+          { "item": "minecraft:flowering_azalea" }
+        ]
+      }]
+    },
+    {
+      "id": "flower_bed",
+      "title": "Flower bed",
+      "icon": "minecraft:poppy",
+      "text": "Pick ten small flowers. Flower forests grow most of them, and blue orchids need a swamp.",
+      "after": ["tree_nursery"],
+      "tasks": [{
+        "type": "collect",
+        "items": [
+          { "item": "minecraft:dandelion" },
+          { "item": "minecraft:poppy" },
+          { "item": "minecraft:blue_orchid" },
+          { "item": "minecraft:allium" },
+          { "item": "minecraft:azure_bluet" },
+          { "item": "minecraft:red_tulip" },
+          { "item": "minecraft:orange_tulip" },
+          { "item": "minecraft:white_tulip" },
+          { "item": "minecraft:pink_tulip" },
+          { "item": "minecraft:oxeye_daisy" }
+        ]
+      }],
+      "rewards": [{
+        "type": "items",
+        "items": [
+          { "item": "minecraft:jungle_sapling" },
+          { "item": "minecraft:acacia_sapling" },
+          { "item": "minecraft:bone_meal", "count": 16 }
+        ]
+      }]
+    },
+    {
+      "id": "tall_flowers",
+      "title": "Tall flowers",
+      "icon": "minecraft:sunflower",
+      "text": "Four flowers grow two blocks high. Bone meal on a planted one gives you another.",
+      "after": ["flower_bed"],
+      "tasks": [{
+        "type": "collect",
+        "items": [
+          { "item": "minecraft:sunflower" },
+          { "item": "minecraft:lilac" },
+          { "item": "minecraft:rose_bush" },
+          { "item": "minecraft:peony" }
+        ]
+      }],
+      "rewards": [
+        { "type": "items", "items": [{ "item": "minecraft:bone_meal", "count": 32 }] },
+        { "type": "choice", "items": [{ "item": "minecraft:dark_oak_sapling", "count": 4 }, { "item": "minecraft:birch_sapling", "count": 4 }] }
+      ]
+    }
+  ]
+}
