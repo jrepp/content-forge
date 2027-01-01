@@ -54,7 +54,7 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort'}[spec?.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',mekanism:'mekanism'}[spec?.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 entry.port.kind!==spec.kind||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
@@ -72,7 +72,7 @@ export function checkMaterialPack(home,registry){
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -86,7 +86,11 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(entry.openblocks==='tank'){
+            if(entry.dyed){
+                const dye=Number(parts[0]?.[1]);
+                if(!entry.kitchen||parts.length!==1||selector!=='dye='+dye||!Number.isInteger(dye)||dye<0||dye>15||
+                    result.model!==(dye?model+'_dye_'+dye:model))throw Error('Invalid kitchen dye state for '+id);
+            }else if(entry.openblocks==='tank'){
                 const level=Number(parts[0]?.[1]);
                 if(parts.length!==1||selector!=='level='+level||!Number.isInteger(level)||level<0||level>16||
                     result.model!==(level===0?model:model+'_xp_'+level))throw Error('Invalid OpenBlocks XP model for '+id);
@@ -189,13 +193,23 @@ export function displayIdentity(entry){
     return {id,name:title(label)+(meta!==undefined&&!entry.door?' #'+meta:'')};
 }
 
-export function clientRegistry(registry,materials){
+export function clientRegistry(registry,materials,modules=[]){
     const blocks={...registry.blocks};
     for(const [id,entry] of Object.entries(materials.blocks)){
         if(!id.startsWith('forge_unification:recovered_')||!Object.hasOwn(blocks,id))throw Error('Invalid display alias');
         blocks[id]={...blocks[id],source:displayIdentity(entry)};
     }
     const result={...registry,blocks};
+    if(modules.length){
+        const pairs=Object.create(null);
+        for(const {id,version,hash} of modules){
+            if(!/^[a-z][a-z0-9_]{1,63}$/.test(id)||pairs[id]||!version||!/^[a-f0-9]{64}$/.test(hash)
+                ||!Object.keys(registry.items).some(key=>key.startsWith(id+':')))
+                throw Error('Invalid paired client module '+id);
+            pairs[id]={version,sha256:hash};
+        }
+        result.pairedModules=pairs;
+    }
     // Match the bounded loopback import in Minosoft FabricLabRegistry before launch.
     for(const kind of ['blocks','items','entities']){
         if(Object.keys(result[kind]||{}).length>8192)throw Error('Lab registry exceeds 8192 '+kind);

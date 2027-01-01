@@ -126,7 +126,7 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world, *, ae2=False, tanks=False):
+def orientations(world, *, ae2=False, tanks=False, kitchen=False):
     # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
     from pathlib import Path
@@ -135,9 +135,18 @@ def orientations(world, *, ae2=False, tanks=False):
         wire = runpy.run_path(str(Path(__file__).with_name('e2-ae2.py')))['wire']
     if tanks:
         saved_volume = runpy.run_path(str(Path(__file__).with_name('e2-openblocks.py')))['saved_volume']
+    if kitchen:
+        dye = runpy.run_path(str(Path(__file__).with_name('e2-kitchen.py')))['saved_dye']
     by_chunk=defaultdict(list)
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if kitchen and (color := dye(tag)) is not None:
+                x,y,z = (int(tag[k]) for k in 'xyz')
+                if not 0 <= y <= 255:
+                    raise ValueError('Invalid kitchen position')
+                folder = file.parent.parent/'furnishings'
+                by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,color,'kitchen'])
+                continue
             if ae2 and tag.get('id') == 'appliedenergistics2:blockcablebus':
                 x,y,z = (int(tag[k]) for k in 'xyz')
                 if not 0 <= y <= 255:
