@@ -3,19 +3,19 @@
 package forge.utilities.cyclic;
 
 import java.util.List;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Turns items into fluids with the heat of lava next to it. It needs no energy. */
 final class Melter extends Machine {
@@ -44,41 +44,41 @@ final class Melter extends Machine {
         timer = PERIOD;
     }
 
-    private int heat(ServerWorld world) {
+    private int heat(ServerLevel world) {
         int heat = 0;
         for (Direction side : Direction.values()) {
-            BlockPos next = pos.offset(side);
-            if (!world.isChunkLoaded(next) || !world.getBlockState(next).isOf(Blocks.LAVA)) continue;
-            heat += world.getFluidState(next).isStill() ? 2 : 1;
+            BlockPos next = worldPosition.relative(side);
+            if (!world.hasChunkAt(next) || !world.getBlockState(next).is(Blocks.LAVA)) continue;
+            heat += world.getFluidState(next).isSource() ? 2 : 1;
         }
         return heat;
     }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         // Cyclic moved this fluid with its own pipes. Until they exist, a tank underneath takes it.
-        if (vat.volume > 0 && world.getBlockEntity(pos.down()) instanceof FluidTank below) vat.pour(below.vat, POUR);
+        if (vat.volume > 0 && world.getBlockEntity(worldPosition.below()) instanceof FluidTank below) vat.pour(below.vat, POUR);
         if (!running()) return;
         for (Melt recipe : RECIPES) {
             if (!Hydrator.matches(this, recipe.in, locked ? 2 : 1)) continue;
             int heat = heat(world);
             if (heat == 0) return;
             timer = Math.max(0, timer - heat);
-            markDirty();
+            setChanged();
             if (timer > 0 || !vat.accepts(recipe.medium, recipe.volume)) return;
             timer = PERIOD;
-            for (int i = 0; i < recipe.in.size(); i++) stacks.get(i).decrement(1);
+            for (int i = 0; i < recipe.in.size(); i++) stacks.get(i).shrink(1);
             vat.add(recipe.medium, recipe.volume);
             return;
         }
     }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!player.getWorld().isClient && vat.bucket(player, hand)) return ActionResult.CONSUME;
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!player.level().isClientSide && vat.bucket(player, hand)) return InteractionResult.CONSUME;
         return super.use(player, hand, hit);
     }
 
     @Override int comparator() { return 15 * vat.volume / vat.capacity; }
-    @Override boolean accepts(int slot, ItemStack stack) { return !locked || ItemStack.canCombine(stacks.get(slot), stack); }
+    @Override boolean accepts(int slot, ItemStack stack) { return !locked || ItemStack.isSameItemSameTags(stacks.get(slot), stack); }
     @Override boolean gives(int slot) { return false; }
     @Override boolean edits(int slot) { return true; }
 
@@ -90,12 +90,12 @@ final class Melter extends Machine {
         panel.fluid(8, 0);
     }
 
-    @Override public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    @Override public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("Locked", locked);
     }
-    @Override public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
         locked = tag.getBoolean("Locked");
         timer = Math.min(timer, PERIOD);
     }

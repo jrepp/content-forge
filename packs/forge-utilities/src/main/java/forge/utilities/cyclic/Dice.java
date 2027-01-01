@@ -2,15 +2,15 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Rolls when clicked. A comparator reads twice the number once it lies still. */
 final class Dice extends Machine {
@@ -18,25 +18,25 @@ final class Dice extends Machine {
 
     Dice(BlockPos pos, BlockState state) { super(pos, state, 0); }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (timer == 0) return;
         if (--timer % CHANGE == 0)
-            world.setBlockState(pos, getCachedState().with(MachineBlock.Omni.FACING, Direction.random(world.random)), Block.NOTIFY_LISTENERS);
-        markDirty();
+            world.setBlock(worldPosition, getBlockState().setValue(MachineBlock.Omni.FACING, Direction.getRandom(world.random)), Block.UPDATE_CLIENTS);
+        setChanged();
     }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (hand != Hand.MAIN_HAND) return ActionResult.PASS;
-        if (!player.getWorld().isClient) {
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
+        if (!player.level().isClientSide) {
             timer = SPIN;
-            markDirty();
+            setChanged();
         }
-        return ActionResult.success(player.getWorld().isClient);
+        return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
 
     @Override int comparator() {
         if (timer > 0) return 0;
-        return 2 * switch (getCachedState().get(MachineBlock.Omni.FACING)) {
+        return 2 * switch (getBlockState().getValue(MachineBlock.Omni.FACING)) {
             case NORTH -> 1;
             case SOUTH -> 2;
             case UP -> 3;

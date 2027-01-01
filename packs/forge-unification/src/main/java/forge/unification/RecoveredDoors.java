@@ -3,22 +3,22 @@ package forge.unification;
 
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockSetType;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.DoorBlock;
-import net.minecraft.block.ShapeContext;
-import net.minecraft.block.TrapdoorBlock;
-import net.minecraft.util.shape.VoxelShape;
-import net.minecraft.world.BlockView;
-import net.minecraft.block.enums.BlockHalf;
-import net.minecraft.block.enums.DoorHinge;
-import net.minecraft.block.enums.DoubleBlockHalf;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.chunk.WorldChunk;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.block.state.properties.DoorHingeSide;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+import net.minecraft.world.level.block.state.properties.Half;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Translate the split 1.12 door metadata once, before the chunk is sent. */
 final class RecoveredDoors {
@@ -52,36 +52,36 @@ final class RecoveredDoors {
         Block target;
 
         Alias(String canonical, String family, int meta, boolean hatch) {
-            super(AbstractBlock.Settings.copy(Blocks.STONE));
+            super(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE));
             this.canonical = canonical;
             this.family = family;
             this.meta = meta;
             this.hatch = hatch;
         }
 
-        @Override public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext context) {
-            return target == null ? null : target.getPlacementState(context);
+        @Override public BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext context) {
+            return target == null ? null : target.getStateForPlacement(context);
         }
 
         BlockState recoveredState() {
             if (target instanceof Door door && !hatch)
-                return door.getDefaultState().with(DoorBlock.FACING, RecoveredDoors.FACING[meta & 3])
-                    .with(DoorBlock.OPEN, (meta & 4) != 0);
+                return door.defaultBlockState().setValue(DoorBlock.FACING, RecoveredDoors.FACING[meta & 3])
+                    .setValue(DoorBlock.OPEN, (meta & 4) != 0);
             if (target instanceof Hatch hatchBlock && hatch)
-                return hatchBlock.getDefaultState().with(TrapdoorBlock.FACING, HATCH[meta & 3])
-                    .with(TrapdoorBlock.OPEN, (meta & 4) != 0)
-                    .with(TrapdoorBlock.HALF, (meta & 8) == 0 ? BlockHalf.BOTTOM : BlockHalf.TOP);
+                return hatchBlock.defaultBlockState().setValue(TrapDoorBlock.FACING, HATCH[meta & 3])
+                    .setValue(TrapDoorBlock.OPEN, (meta & 4) != 0)
+                    .setValue(TrapDoorBlock.HALF, (meta & 8) == 0 ? Half.BOTTOM : Half.TOP);
             throw new IllegalStateException("Unresolved recovered door alias " + canonical);
         }
     }
 
-    static final class Hatch extends TrapdoorBlock {
+    static final class Hatch extends TrapDoorBlock {
         final String family;
         Hatch(String family, int meta) {
-            super(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR));
+            super(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_TRAPDOOR));
             this.family = family;
-            setDefaultState(getDefaultState().with(FACING, HATCH[meta & 3]).with(OPEN, (meta & 4) != 0)
-                .with(HALF, (meta & 8) == 0 ? BlockHalf.BOTTOM : BlockHalf.TOP));
+            registerDefaultState(defaultBlockState().setValue(FACING, HATCH[meta & 3]).setValue(OPEN, (meta & 4) != 0)
+                .setValue(HALF, (meta & 8) == 0 ? Half.BOTTOM : Half.TOP));
         }
     }
 
@@ -89,7 +89,7 @@ final class RecoveredDoors {
         final String family;
         final int meta;
         Upper(String family, int meta) {
-            super(AbstractBlock.Settings.create().nonOpaque().noCollision());
+            super(BlockBehaviour.Properties.of().noOcclusion().noCollission());
             this.family = family;
             this.meta = meta;
         }
@@ -98,24 +98,24 @@ final class RecoveredDoors {
     static final class Door extends DoorBlock {
         final boolean sliding;
 
-        @Override public VoxelShape getOutlineShape(BlockState state, BlockView world, BlockPos pos, ShapeContext context) {
-            if (!sliding || !state.get(OPEN)) return super.getOutlineShape(state, world, pos, context);
+        @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+            if (!sliding || !state.getValue(OPEN)) return super.getShape(state, world, pos, context);
             // The retracted jamb is the intersection of the closed and swinging leaf planes.
-            var facing = state.get(FACING);
-            var side = state.get(HINGE) == DoorHinge.LEFT ? facing.rotateYCounterclockwise() : facing.rotateYClockwise();
+            var facing = state.getValue(FACING);
+            var side = state.getValue(HINGE) == DoorHingeSide.LEFT ? facing.getCounterClockWise() : facing.getClockWise();
             int x = facing == Direction.WEST || side == Direction.EAST ? 13 : 0;
             int z = facing == Direction.NORTH || side == Direction.SOUTH ? 13 : 0;
-            return Block.createCuboidShape(x, 0, z, x + 3, 16, z + 3);
+            return Block.box(x, 0, z, x + 3, 16, z + 3);
         }
 
         final String family;
         final boolean anchor;
         Door(String family, int meta, boolean anchor, String movement) {
-            super(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_DOOR));
+            super(BlockSetType.OAK, BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_DOOR));
             this.family = family;
             this.anchor = anchor;
             sliding = movement == null ? legacySliding(family) : movement.equals("sliding");
-            setDefaultState(getDefaultState().with(FACING, RecoveredDoors.FACING[meta & 3]).with(OPEN, (meta & 4) != 0));
+            registerDefaultState(defaultBlockState().setValue(FACING, RecoveredDoors.FACING[meta & 3]).setValue(OPEN, (meta & 4) != 0));
         }
 
         private static boolean legacySliding(String family) {
@@ -125,11 +125,11 @@ final class RecoveredDoors {
         }
     }
 
-    static void restore(WorldChunk chunk) {
+    static void restore(LevelChunk chunk) {
         var positions = new ArrayList<BlockPos>();
-        chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof Alias
-            || (state.getBlock() instanceof Door && state.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER),
-            (pos, state) -> positions.add(pos.toImmutable()));
+        chunk.findBlocks(state -> state.getBlock() instanceof Alias
+            || (state.getBlock() instanceof Door && state.getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER),
+            (pos, state) -> positions.add(pos.immutable()));
         for (var pos : positions) {
             BlockState lower = chunk.getBlockState(pos);
             if (lower.getBlock() instanceof Alias alias) {
@@ -138,13 +138,13 @@ final class RecoveredDoors {
                 if (alias.hatch) continue;
             }
             Door door = (Door) lower.getBlock();
-            var above = chunk.getBlockState(pos.up());
+            var above = chunk.getBlockState(pos.above());
             if (above.getBlock() instanceof Upper top && top.family.equals(door.family)) {
-                lower = lower.with(DoorBlock.HINGE, (top.meta & 1) == 0 ? DoorHinge.LEFT : DoorHinge.RIGHT)
-                    .with(DoorBlock.POWERED, (top.meta & 2) != 0);
+                lower = lower.setValue(DoorBlock.HINGE, (top.meta & 1) == 0 ? DoorHingeSide.LEFT : DoorHingeSide.RIGHT)
+                    .setValue(DoorBlock.POWERED, (top.meta & 2) != 0);
                 chunk.setBlockState(pos, lower, false);
-            } else if (!door.anchor || !above.isAir() || chunk.isOutOfHeightLimit(pos.up())) continue;
-            chunk.setBlockState(pos.up(), lower.with(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
+            } else if (!door.anchor || !above.isAir() || chunk.isOutsideBuildHeight(pos.above())) continue;
+            chunk.setBlockState(pos.above(), lower.setValue(DoorBlock.HALF, DoubleBlockHalf.UPPER), false);
         }
     }
 }

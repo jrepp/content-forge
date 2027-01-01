@@ -1,6 +1,6 @@
 package forge.lanternroad;
 
-import static net.minecraft.server.command.CommandManager.literal;
+import static net.minecraft.commands.Commands.literal;
 
 import forge.kit.KitPlatform;
 import java.util.ArrayList;
@@ -10,22 +10,22 @@ import java.util.Map;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.ai.pathing.LandPathNodeMaker;
-import net.minecraft.entity.ai.pathing.PathNodeType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroups;
-import net.minecraft.item.SpawnEggItem;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraft.world.level.pathfinder.WalkNodeEvaluator;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 public final class Company {
     static final Map<Role, EntityType<RoadMob>> TYPES = new EnumMap<>(Role.class);
@@ -80,46 +80,46 @@ public final class Company {
         }
 
         BlockPos formationPosition(BlockPos center) {
-            return center.add(column, 0, row);
+            return center.offset(column, 0, row);
         }
     }
 
     static void register() {
         for (Role role : Role.values()) {
-            var builder = EntityType.Builder.<RoadMob>create((entityType, world) -> role.hostile()
+            var builder = EntityType.Builder.<RoadMob>of((entityType, world) -> role.hostile()
                                     ? new RoadMob.Enemy(entityType, world, role) : new RoadMob(entityType, world, role),
-                                    role.hostile() ? SpawnGroup.MONSTER : SpawnGroup.CREATURE)
-                    .setDimensions(role.width, role.height).maxTrackingRange(10);
-            if (role == Role.CINDERHART) builder.makeFireImmune();
-            EntityType<RoadMob> type = Registry.register(Registries.ENTITY_TYPE, LanternRoad.id(role.id),
+                                    role.hostile() ? MobCategory.MONSTER : MobCategory.CREATURE)
+                    .sized(role.width, role.height).clientTrackingRange(10);
+            if (role == Role.CINDERHART) builder.fireImmune();
+            EntityType<RoadMob> type = Registry.register(BuiltInRegistries.ENTITY_TYPE, LanternRoad.id(role.id),
                     builder.build());
             TYPES.put(role, type);
             FabricDefaultAttributeRegistry.register(type, RoadMob.attributes(role));
             KitPlatform.behavior(type, RoadMob::tickJourney);
-            Item egg = Registry.register(Registries.ITEM, LanternRoad.id(role.id + "_spawn_egg"),
-                    new SpawnEggItem(type, role.primaryColor, role.secondaryColor, new Item.Settings()));
-            ItemGroupEvents.modifyEntriesEvent(ItemGroups.SPAWN_EGGS).register(entries -> entries.add(egg));
+            Item egg = Registry.register(BuiltInRegistries.ITEM, LanternRoad.id(role.id + "_spawn_egg"),
+                    new SpawnEggItem(type, role.primaryColor, role.secondaryColor, new Item.Properties()));
+            ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> entries.accept(egg));
         }
 
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
-                dispatcher.register(literal("lanternroad").requires(source -> source.hasPermissionLevel(2))
+                dispatcher.register(literal("lanternroad").requires(source -> source.hasPermission(2))
                         .then(literal("company").executes(context -> {
                             var source = context.getSource();
-                            BlockPos origin = BlockPos.ofFloored(source.getPosition());
+                            BlockPos origin = BlockPos.containing(source.getPosition());
                             var population = KitPlatform.populations().get(LanternRoad.id("company"));
                             List<BlockPos> sites = List.of(origin, origin.east(4), origin.west(4), origin.south(4), origin.north(4));
-                            if (sites.stream().noneMatch(site -> population.spawn(source.getWorld(), site))) {
-                                source.sendError(Text.translatable("command.lantern_road.company.failed"));
+                            if (sites.stream().noneMatch(site -> population.spawn(source.getLevel(), site))) {
+                                source.sendFailure(Component.translatable("command.lantern_road.company.failed"));
                                 return 0;
                             }
-                            source.sendFeedback(() -> Text.translatable("command.lantern_road.company.success"), true);
+                            source.sendSuccess(() -> Component.translatable("command.lantern_road.company.success"), true);
                             return 1;
                         }))));
     }
 
     /** Place the whole company together. The calling site owns any once-only worldgen stamp. */
-    public static boolean spawnParty(ServerWorld world, BlockPos origin) {
-        if (!world.getEntitiesByClass(RoadMob.class, Box.of(Vec3d.ofCenter(origin), 48, 32, 48),
+    public static boolean spawnParty(ServerLevel world, BlockPos origin) {
+        if (!world.getEntitiesOfClass(RoadMob.class, AABB.ofSize(Vec3.atCenterOf(origin), 48, 32, 48),
                 mob -> mob.role == Role.WIZARD && mob.hasCompany() && mob.isAlive()).isEmpty()) {
             return false;
         }
@@ -128,9 +128,9 @@ public final class Company {
             if (role.hostile()) continue;
             RoadMob member = TYPES.get(role).create(world);
             if (member == null) return false;
-            Vec3d destination = findFooting(world, member, role.formationPosition(origin));
+            Vec3 destination = findFooting(world, member, role.formationPosition(origin));
             if (destination == null) return false;
-            member.refreshPositionAndAngles(destination.x, destination.y, destination.z, world.random.nextFloat() * 360, 0);
+            member.moveTo(destination.x, destination.y, destination.z, world.random.nextFloat() * 360, 0);
             party.add(member);
         }
         RoadMob wizard = party.get(0);
@@ -139,7 +139,7 @@ public final class Company {
         }
         List<RoadMob> spawned = new ArrayList<>();
         for (RoadMob member : party) {
-            if (!world.spawnEntity(member)) {
+            if (!world.addFreshEntity(member)) {
                 spawned.forEach(RoadMob::discard);
                 return false;
             }
@@ -148,18 +148,18 @@ public final class Company {
         return true;
     }
 
-    static Vec3d findFooting(ServerWorld world, RoadMob mob, BlockPos position) {
+    static Vec3 findFooting(ServerLevel world, RoadMob mob, BlockPos position) {
         for (int offset : new int[]{0, 1, -1, 2, -2, 3, -3}) {
-            BlockPos feet = position.up(offset);
-            if (!world.isChunkLoaded(feet) || !world.getWorldBorder().contains(feet)) continue;
-            BlockPos floor = feet.down();
-            if (!world.getBlockState(floor).isSideSolidFullSquare(world, floor, Direction.UP)
-                    || LandPathNodeMaker.getLandNodeType(world, feet.mutableCopy()) != PathNodeType.WALKABLE) continue;
-            Vec3d center = Vec3d.ofBottomCenter(feet);
-            Box bounds = mob.getBoundingBox().offset(center.subtract(mob.getPos()));
-            if (world.isSpaceEmpty(mob, bounds) && !world.containsFluid(bounds)
-                    && world.getOtherEntities(mob, bounds, entity -> entity instanceof RoadMob
-                            || entity instanceof PlayerEntity).isEmpty()) {
+            BlockPos feet = position.above(offset);
+            if (!world.hasChunkAt(feet) || !world.getWorldBorder().isWithinBounds(feet)) continue;
+            BlockPos floor = feet.below();
+            if (!world.getBlockState(floor).isFaceSturdy(world, floor, Direction.UP)
+                    || WalkNodeEvaluator.getBlockPathTypeStatic(world, feet.mutable()) != BlockPathTypes.WALKABLE) continue;
+            Vec3 center = Vec3.atBottomCenterOf(feet);
+            AABB bounds = mob.getBoundingBox().move(center.subtract(mob.position()));
+            if (world.noCollision(mob, bounds) && !world.containsAnyLiquid(bounds)
+                    && world.getEntities(mob, bounds, entity -> entity instanceof RoadMob
+                            || entity instanceof Player).isEmpty()) {
                 return center;
             }
         }

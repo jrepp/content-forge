@@ -2,26 +2,26 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.item.AutomaticItemPlacementContext;
-import net.minecraft.item.BlockItem;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Sets blocks into the space in front of it whenever that is empty. */
 final class BlockPlacer extends Machine {
     BlockPlacer(BlockPos pos, BlockState state) { super(pos, state, 9); }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (!running()) return;
-        var facing = getCachedState().get(MachineBlock.Omni.FACING);
-        BlockPos target = pos.offset(facing);
-        if (!world.isChunkLoaded(target) || !world.isAir(target)) return;
+        var facing = getBlockState().getValue(MachineBlock.Omni.FACING);
+        BlockPos target = worldPosition.relative(facing);
+        if (!world.hasChunkAt(target) || !world.isEmptyBlock(target)) return;
         for (ItemStack stack : stacks) {
             if (!(stack.getItem() instanceof BlockItem item)) continue;
-            item.place(new AutomaticItemPlacementContext(world, target, facing, stack, facing.getOpposite()));
-            markDirty();
+            item.place(new DirectionalPlaceContext(world, target, facing, stack, facing.getOpposite()));
+            setChanged();
             return;
         }
     }

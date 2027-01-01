@@ -2,52 +2,52 @@ package forge.sevenkettles;
 
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.world.PersistentState;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.saveddata.SavedData;
 
 /** World-owned progression and pending entitlements. Mutation happens on the server thread. */
-final class Progress extends PersistentState {
-    private static final Type<Progress> TYPE = new Type<>(Progress::new, Progress::new, null);
-    private final NbtCompound players;
+final class Progress extends SavedData {
+    private static final Factory<Progress> TYPE = new Factory<>(Progress::new, Progress::new, null);
+    private final CompoundTag players;
 
     private Progress() {
-        this(new NbtCompound());
+        this(new CompoundTag());
     }
 
-    private Progress(NbtCompound nbt) {
+    private Progress(CompoundTag nbt) {
         players = nbt.getCompound("players");
     }
 
     static Progress get(MinecraftServer server) {
-        return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE, "seven_kettles_progress");
+        return server.overworld().getDataStorage().computeIfAbsent(TYPE, "seven_kettles_progress");
     }
 
     @Override
-    public NbtCompound writeNbt(NbtCompound nbt) {
+    public CompoundTag save(CompoundTag nbt) {
         nbt.put("players", players.copy());
         return nbt;
     }
 
-    private NbtCompound player(UUID id) {
+    private CompoundTag player(UUID id) {
         String key = id.toString();
-        if (!players.contains(key, NbtElement.COMPOUND_TYPE)) players.put(key, new NbtCompound());
+        if (!players.contains(key, Tag.TAG_COMPOUND)) players.put(key, new CompoundTag());
         return players.getCompound(key);
     }
 
-    Tier nextTier(ServerPlayerEntity player) {
-        return Tier.values()[Math.min(player(player.getUuid()).getInt("cleared"), Tier.values().length - 1)];
+    Tier nextTier(ServerPlayer player) {
+        return Tier.values()[Math.min(player(player.getUUID()).getInt("cleared"), Tier.values().length - 1)];
     }
 
-    boolean qualifies(ServerPlayerEntity player, Tier tier) {
+    boolean qualifies(ServerPlayer player, Tier tier) {
         if (tier == Tier.REEDWIFE) return true;
-        return player(player.getUuid()).getInt("cleared") >= tier.ordinal()
+        return player(player.getUUID()).getInt("cleared") >= tier.ordinal()
                 && player.getInventory().contains(new ItemStack(SevenKettles.ITEMS.get(tier.counter)));
     }
 
@@ -75,12 +75,12 @@ final class Progress extends PersistentState {
                 player.putLong("finale_day", day);
             }
             player.put("pending", pending);
-            markDirty();
+            setDirty();
         }
     }
 
-    boolean reissue(ServerPlayerEntity receiver, Tier tier, long day) {
-        var record = player(receiver.getUuid());
+    boolean reissue(ServerPlayer receiver, Tier tier, long day) {
+        var record = player(receiver.getUUID());
         if (tier.harvest.isEmpty() || record.getInt("cleared") <= tier.ordinal()) return false;
         String key = "reissued_" + tier.id;
         if (record.contains(key) && record.getLong(key) == day) return false;
@@ -90,14 +90,14 @@ final class Progress extends PersistentState {
         record.putLong(key, day);
         add(pending, tier.harvest, 1);
         record.put("pending", pending);
-        markDirty();
+        setDirty();
         return true;
     }
 
-    int claim(ServerPlayerEntity receiver) {
-        var pending = player(receiver.getUuid()).getCompound("pending");
+    int claim(ServerPlayer receiver) {
+        var pending = player(receiver.getUUID()).getCompound("pending");
         int delivered = 0;
-        for (String id : Set.copyOf(pending.getKeys())) {
+        for (String id : Set.copyOf(pending.getAllKeys())) {
             Item item = switch (id) {
                 case "minecraft:diamond" -> Items.DIAMOND;
                 case "minecraft:enchanted_golden_apple" -> Items.ENCHANTED_GOLDEN_APPLE;
@@ -107,9 +107,9 @@ final class Progress extends PersistentState {
             if (item == null) continue;
             int remaining = pending.getInt(id);
             while (remaining > 0) {
-                var stack = new ItemStack(item, Math.min(remaining, item.getMaxCount()));
+                var stack = new ItemStack(item, Math.min(remaining, item.getMaxStackSize()));
                 int count = stack.getCount();
-                receiver.getInventory().insertStack(stack);
+                receiver.getInventory().add(stack);
                 int inserted = count - stack.getCount();
                 if (inserted == 0) break;
                 remaining -= inserted;
@@ -118,8 +118,8 @@ final class Progress extends PersistentState {
             if (remaining == 0) pending.remove(id);
             else pending.putInt(id, remaining);
         }
-        if (delivered > 0) markDirty();
-        receiver.sendMessage(Text.literal("Claimed " + delivered + " items. Pending kinds: " + pending.getSize()), false);
+        if (delivered > 0) setDirty();
+        receiver.displayClientMessage(Component.literal("Claimed " + delivered + " items. Pending kinds: " + pending.size()), false);
         return delivered;
     }
 
@@ -130,10 +130,10 @@ final class Progress extends PersistentState {
 
     void cooldown(UUID owner, String key, long tick) {
         player(owner).putLong(key, tick);
-        markDirty();
+        setDirty();
     }
 
-    private static void add(NbtCompound pending, String id, int amount) {
+    private static void add(CompoundTag pending, String id, int amount) {
         pending.putInt(id, pending.getInt(id) + amount);
     }
 }

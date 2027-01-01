@@ -2,7 +2,7 @@
 package net.minecraftforge.event;
 
 import java.util.Objects;
-import net.minecraft.registry.Registry;
+import net.minecraft.core.Registry;
 import net.minecraftforge.fml.common.eventhandler.Event;
 
 public abstract class RegistryEvent<T> extends Event {

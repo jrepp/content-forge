@@ -2,29 +2,29 @@
 package forge.unification;
 
 import java.util.Locale;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.util.StringIdentifiable;
+import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 /** The archived center cable and the live neighbor mask are independent. */
 final class Ae2Cable extends RecoveredMaterials.Cable {
-    enum Wire implements StringIdentifiable {
+    enum Wire implements StringRepresentable {
         GLASS, COVERED, SMART, DENSE_SMART, DENSE_COVERED, BLUE_GLASS, BLUE_COVERED;
-        @Override public String asString() { return name().toLowerCase(Locale.ROOT); }
+        @Override public String getSerializedName() { return name().toLowerCase(Locale.ROOT); }
     }
 
-    static final EnumProperty<Wire> WIRE = EnumProperty.of("wire", Wire.class);
+    static final EnumProperty<Wire> WIRE = EnumProperty.create("wire", Wire.class);
 
-    Ae2Cable(AbstractBlock.Settings settings) {
+    Ae2Cable(BlockBehaviour.Properties settings) {
         super(settings);
-        setDefaultState(getDefaultState().with(WIRE, Wire.GLASS));
+        registerDefaultState(defaultBlockState().setValue(WIRE, Wire.GLASS));
     }
 
-    @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-        super.appendProperties(builder);
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(WIRE);
     }
 }

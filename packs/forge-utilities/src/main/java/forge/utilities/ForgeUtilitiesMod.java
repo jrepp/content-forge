@@ -15,49 +15,49 @@ import java.util.Map;
 import java.util.Objects;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.HorizontalFacingBlock;
-import net.minecraft.block.SlabBlock;
-import net.minecraft.block.StairsBlock;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.state.StateManager;
-import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.Direction;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 
 public final class ForgeUtilitiesMod implements ModInitializer {
-    private static final class MachineFacingBlock extends HorizontalFacingBlock {
+    private static final class MachineFacingBlock extends HorizontalDirectionalBlock {
         static final MapCodec<MachineFacingBlock> CODEC = Codec.BOOL.fieldOf("luminous")
-            .xmap(l -> new MachineFacingBlock(l, false), b -> b.getDefaultState().getLuminance() > 0);
+            .xmap(l -> new MachineFacingBlock(l, false), b -> b.defaultBlockState().getLightEmission() > 0);
 
         MachineFacingBlock(boolean luminous, boolean wood) {
-            super(AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.IRON_BLOCK)
-                .luminance(state -> luminous ? 12 : 0));
-            setDefaultState(getDefaultState().with(FACING, Direction.NORTH));
+            super(BlockBehaviour.Properties.ofFullCopy(wood ? Blocks.OAK_PLANKS : Blocks.IRON_BLOCK)
+                .lightLevel(state -> luminous ? 12 : 0));
+            registerDefaultState(defaultBlockState().setValue(FACING, Direction.NORTH));
         }
 
         @Override
-        protected MapCodec<? extends HorizontalFacingBlock> getCodec() {
+        protected MapCodec<? extends HorizontalDirectionalBlock> codec() {
             return CODEC;
         }
 
         @Override
-        protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(FACING);
         }
 
         @Override
-        public BlockState getPlacementState(ItemPlacementContext ctx) {
-            return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+        public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+            return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
         }
     }
 
@@ -82,8 +82,8 @@ public final class ForgeUtilitiesMod implements ModInitializer {
             if (spec.blocks != null) {
                 for (RegistrySpec.BlockSpec b : spec.blocks) {
                     boolean wood = "wood".equals(b.material);
-                    AbstractBlock.Settings settings = AbstractBlock.Settings.copy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
-                        .luminance(state -> b.luminous ? 12 : 0);
+                    BlockBehaviour.Properties settings = BlockBehaviour.Properties.ofFullCopy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
+                        .lightLevel(state -> b.luminous ? 12 : 0);
                     Block block = CyclicMachines.create(b.id);
                     if (block != null) {
                         // A working machine, registered below like any other block.
@@ -91,27 +91,27 @@ public final class ForgeUtilitiesMod implements ModInitializer {
                         block = new SlabBlock(settings);
                     } else if ("stairs".equals(b.kind)) {
                         Block base = registeredBlocks.getOrDefault(b.baseBlock, Blocks.DEEPSLATE_BRICKS);
-                        block = new StairsBlock(base.getDefaultState(), settings);
+                        block = new StairBlock(base.defaultBlockState(), settings);
                     } else if ("facing".equals(b.kind)) {
                         block = new MachineFacingBlock(b.luminous, wood);
                     } else {
                         block = new Block(settings);
                     }
-                    Identifier id = new Identifier("forge_utilities", b.id);
-                    Registry.register(Registries.BLOCK, id, block);
+                    ResourceLocation id = new ResourceLocation("forge_utilities", b.id);
+                    Registry.register(BuiltInRegistries.BLOCK, id, block);
                     registeredBlocks.put(b.id, block);
-                    Item blockItem = Registry.register(Registries.ITEM, id, CyclicMachines.item(block, new Item.Settings()));
+                    Item blockItem = Registry.register(BuiltInRegistries.ITEM, id, CyclicMachines.item(block, new Item.Properties()));
                     creativeEntries.add(blockItem);
                 }
             }
             if (spec.items != null) {
                 for (String itemName : spec.items) {
-                    Identifier id = new Identifier("forge_utilities", itemName);
+                    ResourceLocation id = new ResourceLocation("forge_utilities", itemName);
                     Item cyclic = CyclicItems.create(itemName);
-                    Item item = Registry.register(Registries.ITEM, id, cyclic != null ? cyclic : switch (itemName) {
+                    Item item = Registry.register(BuiltInRegistries.ITEM, id, cyclic != null ? cyclic : switch (itemName) {
                         case "jetpack" -> new Jetpack();
                         case "teleportation_wand" -> new TeleportationWand();
-                        default -> new Item(new Item.Settings());
+                        default -> new Item(new Item.Properties());
                     });
                     creativeEntries.add(item);
                 }
@@ -123,21 +123,21 @@ public final class ForgeUtilitiesMod implements ModInitializer {
         CyclicMachines.register();
         CyclicItems.register();
         net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback.EVENT.register((dispatcher, access, environment) ->
-            dispatcher.register(net.minecraft.server.command.CommandManager.literal("hover")
-                .executes(context -> Jetpack.toggleHover(context.getSource().getPlayerOrThrow()))));
+            dispatcher.register(net.minecraft.commands.Commands.literal("hover")
+                .executes(context -> Jetpack.toggleHover(context.getSource().getPlayerOrException()))));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
             (handler, server) -> Jetpack.clearGauge(handler.player));
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (var player : server.getPlayerManager().getPlayerList()) Jetpack.tick(player);
+            for (var player : server.getPlayerList().getPlayers()) Jetpack.tick(player);
         });
-        Item icon = Registries.ITEM.getOrEmpty(new Identifier("forge_utilities", "angel_block")).orElse(
+        Item icon = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("forge_utilities", "angel_block")).orElse(
             creativeEntries.isEmpty() ? Items.IRON_INGOT : creativeEntries.get(0)
         );
-        ItemGroup group = FabricItemGroup.builder()
+        CreativeModeTab group = FabricItemGroup.builder()
             .icon(() -> new ItemStack(icon))
-            .displayName(Text.translatable("itemGroup.forge_utilities.main"))
-            .entries((ctx, entries) -> creativeEntries.forEach(entries::add))
+            .title(Component.translatable("itemGroup.forge_utilities.main"))
+            .displayItems((ctx, entries) -> creativeEntries.forEach(entries::accept))
             .build();
-        Registry.register(Registries.ITEM_GROUP, new Identifier("forge_utilities", "main"), group);
+        Registry.register(BuiltInRegistries.CREATIVE_MODE_TAB, new ResourceLocation("forge_utilities", "main"), group);
     }
 }

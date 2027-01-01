@@ -3,54 +3,60 @@ package forge.machinery;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
-import net.minecraft.block.*;
-import net.minecraft.block.entity.*;
-import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.state.StateManager;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
 
-final class ProcessingBlock extends HorizontalFacingBlock implements BlockEntityProvider {
+final class ProcessingBlock extends HorizontalDirectionalBlock implements EntityBlock {
     private static final MapCodec<ProcessingBlock> CODEC = Codec.BOOL.fieldOf("cell")
         .xmap(ProcessingBlock::new, b -> b.cell);
     final boolean cell;
 
     ProcessingBlock(boolean cell) {
-        super(Settings.copy(Blocks.IRON_BLOCK).pistonBehavior(PistonBehavior.BLOCK)
-            .luminance(state -> cell ? 12 : 0));
+        super(Properties.ofFullCopy(Blocks.IRON_BLOCK).pushReaction(PushReaction.BLOCK)
+            .lightLevel(state -> cell ? 12 : 0));
         this.cell = cell;
-        setDefaultState(getDefaultState().with(FACING, net.minecraft.util.math.Direction.NORTH));
+        registerDefaultState(defaultBlockState().setValue(FACING, net.minecraft.core.Direction.NORTH));
     }
 
-    @Override protected MapCodec<? extends HorizontalFacingBlock> getCodec() { return CODEC; }
-    @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(FACING); }
-    @Override public BlockState getPlacementState(ItemPlacementContext ctx) {
-        return getDefaultState().with(FACING, ctx.getHorizontalPlayerFacing().getOpposite());
+    @Override protected MapCodec<? extends HorizontalDirectionalBlock> codec() { return CODEC; }
+    @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
+    @Override public BlockState getStateForPlacement(BlockPlaceContext ctx) {
+        return defaultBlockState().setValue(FACING, ctx.getHorizontalDirection().getOpposite());
     }
-    @Override public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new ProcessingEntity(pos, state);
     }
-    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient || cell || type != ProcessingEntity.TYPE) return null;
+    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClientSide || cell || type != ProcessingEntity.TYPE) return null;
         return (w, pos, s, entity) -> ((ProcessingEntity) entity).process(w);
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                         Hand hand, BlockHitResult hit) {
-        if (!world.isClient && world.getBlockEntity(pos) instanceof ProcessingEntity machine)
+    @Override public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
+                                         InteractionHand hand, BlockHitResult hit) {
+        if (!world.isClientSide && world.getBlockEntity(pos) instanceof ProcessingEntity machine)
             machine.interact(player, hand);
-        return ActionResult.success(world.isClient);
+        return InteractionResult.sidedSuccess(world.isClientSide);
     }
 
-    @Override public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState next, boolean moved) {
-        if (!world.isClient && !state.isOf(next.getBlock()) && world.getBlockEntity(pos) instanceof ProcessingEntity machine)
-            ItemScatterer.spawn(world, pos, machine);
-        super.onStateReplaced(state, world, pos, next, moved);
+    @Override public void onRemove(BlockState state, Level world, BlockPos pos, BlockState next, boolean moved) {
+        if (!world.isClientSide && !state.is(next.getBlock()) && world.getBlockEntity(pos) instanceof ProcessingEntity machine)
+            Containers.dropContents(world, pos, machine);
+        super.onRemove(state, world, pos, next, moved);
     }
 }

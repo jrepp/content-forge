@@ -3,16 +3,16 @@
 package forge.utilities.cyclic;
 
 import java.util.ArrayList;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** Files enchanted books into the Ender Bookshelves around it, by hand or by hopper. */
 final class Library extends Machine {
@@ -21,10 +21,10 @@ final class Library extends Machine {
     Library(BlockPos pos, BlockState state) { super(pos, state, 2); }
 
     /** Prefers a shelf that already has the enchantment. Returns null when no shelf has room. */
-    private ItemStack file(World world, ItemStack book) {
+    private ItemStack file(Level world, ItemStack book) {
         var shelves = new ArrayList<Bookshelf>();
-        for (BlockPos next : BlockPos.iterateOutwards(pos, RANGE, RANGE, RANGE))
-            if (world.isChunkLoaded(next) && world.getBlockEntity(next) instanceof Bookshelf shelf) shelves.add(shelf);
+        for (BlockPos next : BlockPos.withinManhattan(worldPosition, RANGE, RANGE, RANGE))
+            if (world.hasChunkAt(next) && world.getBlockEntity(next) instanceof Bookshelf shelf) shelves.add(shelf);
         for (Bookshelf shelf : shelves) {
             int quarter = shelf.matching(book);
             if (quarter >= 0) return shelf.add(book, quarter);
@@ -36,29 +36,29 @@ final class Library extends Machine {
         return null;
     }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (timer > 0) { timer--; return; }
         timer = PERIOD;
         ItemStack in = stacks.get(IN);
         if (in.isEmpty() || !stacks.get(OUT).isEmpty()) return;
-        ItemStack rest = in.isOf(Items.ENCHANTED_BOOK) ? file(world, in) : null;
-        if (rest == null) setStack(OUT, removeStack(IN));
+        ItemStack rest = in.is(Items.ENCHANTED_BOOK) ? file(world, in) : null;
+        if (rest == null) setItem(OUT, removeItemNoUpdate(IN));
         else {
             // A book with more enchantments goes round again.
-            boolean more = rest.isOf(Items.ENCHANTED_BOOK);
-            setStack(IN, more ? rest : ItemStack.EMPTY);
-            if (!more) setStack(OUT, rest);
+            boolean more = rest.is(Items.ENCHANTED_BOOK);
+            setItem(IN, more ? rest : ItemStack.EMPTY);
+            if (!more) setItem(OUT, rest);
         }
     }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        ItemStack held = player.getStackInHand(hand);
-        if (!held.isOf(Items.ENCHANTED_BOOK) || held.getCount() != 1) return ActionResult.PASS;
-        if (!player.getWorld().isClient) {
-            ItemStack rest = file(world, held);
-            if (rest != null) player.setStackInHand(hand, rest);
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        ItemStack held = player.getItemInHand(hand);
+        if (!held.is(Items.ENCHANTED_BOOK) || held.getCount() != 1) return InteractionResult.PASS;
+        if (!player.level().isClientSide) {
+            ItemStack rest = file(level, held);
+            if (rest != null) player.setItemInHand(hand, rest);
         }
-        return ActionResult.success(player.getWorld().isClient);
+        return InteractionResult.sidedSuccess(player.level().isClientSide);
     }
 
     @Override boolean accepts(int slot, ItemStack stack) { return slot == IN; }

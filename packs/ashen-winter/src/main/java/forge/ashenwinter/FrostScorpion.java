@@ -1,29 +1,29 @@
 package forge.ashenwinter;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.ai.goal.LookAroundGoal;
-import net.minecraft.entity.ai.goal.SwimGoal;
-import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.world.World;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.level.Level;
 
 final class FrostScorpion extends WinterWildlife {
-    FrostScorpion(EntityType<? extends FrostScorpion> type, World world) {
+    FrostScorpion(EntityType<? extends FrostScorpion> type, Level world) {
         super(type, world, "frost_scorpion");
     }
 
-    static DefaultAttributeContainer.Builder createAttributes() {
+    static AttributeSupplier.Builder createAttributes() {
         return createMobAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, 10)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.17)
-                .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 12);
+                .add(Attributes.MAX_HEALTH, 10)
+                .add(Attributes.MOVEMENT_SPEED, 0.17)
+                .add(Attributes.FOLLOW_RANGE, 12);
     }
 
     @Override
-    protected void initGoals() {
-        goalSelector.add(0, new SwimGoal(this));
-        goalSelector.add(2, new WanderAroundFarGoal(this, 0.85));
-        goalSelector.add(3, new LookAroundGoal(this));
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new FloatGoal(this));
+        goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.85));
+        goalSelector.addGoal(3, new RandomLookAroundGoal(this));
     }
 }

@@ -3,15 +3,15 @@
 package forge.utilities.cyclic;
 
 import java.util.ArrayList;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Crafts the recipe laid out in its middle grid. The grid is a pattern and is never used up. */
 final class AutoCrafter extends Machine {
@@ -20,17 +20,17 @@ final class AutoCrafter extends Machine {
     AutoCrafter(BlockPos pos, BlockState state) { super(pos, state, END); }
 
     /** Never opened. Crafting inventories need an owner. */
-    static final class Nobody extends ScreenHandler {
+    static final class Nobody extends AbstractContainerMenu {
         Nobody() { super(null, 0); }
-        @Override public ItemStack quickMove(PlayerEntity player, int slot) { return ItemStack.EMPTY; }
-        @Override public boolean canUse(PlayerEntity player) { return false; }
+        @Override public ItemStack quickMoveStack(Player player, int slot) { return ItemStack.EMPTY; }
+        @Override public boolean stillValid(Player player) { return false; }
     }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (!running()) return;
         if (timer > 0) { timer--; return; }
         timer = PERIOD;
-        var pattern = DefaultedList.ofSize(9, ItemStack.EMPTY);
+        var pattern = NonNullList.withSize(9, ItemStack.EMPTY);
         for (int i = 0; i < 9; i++) pattern.set(i, stacks.get(GRID + i).copyWithCount(1));
         if (pattern.stream().allMatch(ItemStack::isEmpty)) return;
 
@@ -40,16 +40,16 @@ final class AutoCrafter extends Machine {
             if (need.isEmpty()) continue;
             int found = -1;
             for (int i = 0; i < GRID && found < 0; i++)
-                if (ItemStack.canCombine(need, stacks.get(i)) && take[i] < stacks.get(i).getCount()) found = i;
+                if (ItemStack.isSameItemSameTags(need, stacks.get(i)) && take[i] < stacks.get(i).getCount()) found = i;
             if (found < 0) return;
             take[found]++;
         }
-        var grid = new CraftingInventory(new Nobody(), 3, 3, pattern);
-        var recipe = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, grid, world).orElse(null);
+        var grid = new TransientCraftingContainer(new Nobody(), 3, 3, pattern);
+        var recipe = world.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, grid, world).orElse(null);
         if (recipe == null) return;
         var made = new ArrayList<ItemStack>();
-        made.add(recipe.value().craft(grid, world.getRegistryManager()));
-        made.addAll(recipe.value().getRemainder(grid));
+        made.add(recipe.value().assemble(grid, world.registryAccess()));
+        made.addAll(recipe.value().getRemainingItems(grid));
         made.removeIf(ItemStack::isEmpty);
         if (made.isEmpty()) return;
         var before = new ArrayList<ItemStack>();
@@ -59,8 +59,8 @@ final class AutoCrafter extends Machine {
             for (int i = OUT; i < END; i++) stacks.set(i, before.get(i - OUT));
             return;
         }
-        for (int i = 0; i < GRID; i++) stacks.get(i).decrement(take[i]);
-        markDirty();
+        for (int i = 0; i < GRID; i++) stacks.get(i).shrink(take[i]);
+        setChanged();
     }
 
     @Override boolean accepts(int slot, ItemStack stack) { return slot < GRID; }

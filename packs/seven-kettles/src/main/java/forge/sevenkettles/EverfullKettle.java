@@ -1,18 +1,18 @@
 package forge.sevenkettles;
 
 import java.util.List;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.potion.Potion;
-import net.minecraft.potion.PotionUtil;
-import net.minecraft.potion.Potions;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.text.Text;
-import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
-import net.minecraft.world.World;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.level.Level;
 
 final class EverfullKettle extends Item {
     private static final List<Potion> BREWS = List.of(Potions.STRONG_HEALING, Potions.FIRE_RESISTANCE, Potions.SWIFTNESS);
@@ -20,34 +20,34 @@ final class EverfullKettle extends Item {
     private static final String CHOICE = "brew";
 
     EverfullKettle() {
-        super(new Item.Settings().maxCount(1));
+        super(new Item.Properties().stacksTo(1));
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity user, Hand hand) {
-        ItemStack kettle = user.getStackInHand(hand);
-        if (!(user instanceof ServerPlayerEntity player)) return TypedActionResult.success(kettle);
-        int choice = Math.floorMod(kettle.getOrCreateNbt().getInt(CHOICE), BREWS.size());
-        if (player.isSneaking()) {
+    public InteractionResultHolder<ItemStack> use(Level world, Player user, InteractionHand hand) {
+        ItemStack kettle = user.getItemInHand(hand);
+        if (!(user instanceof ServerPlayer player)) return InteractionResultHolder.success(kettle);
+        int choice = Math.floorMod(kettle.getOrCreateTag().getInt(CHOICE), BREWS.size());
+        if (player.isShiftKeyDown()) {
             choice = (choice + 1) % BREWS.size();
-            kettle.getOrCreateNbt().putInt(CHOICE, choice);
-            player.sendMessage(Text.literal("Everfull Kettle · " + LABELS.get(choice)), true);
-            return TypedActionResult.success(kettle);
+            kettle.getOrCreateTag().putInt(CHOICE, choice);
+            player.displayClientMessage(Component.literal("Everfull Kettle · " + LABELS.get(choice)), true);
+            return InteractionResultHolder.success(kettle);
         }
-        long day = world.getTimeOfDay() / 24000;
+        long day = world.getDayTime() / 24000;
         Progress ledger = Progress.get(player.getServer());
-        if (!ledger.ready(player.getUuid(), "kettle_ready_day", day)) {
-            player.sendMessage(Text.literal("The kettle refills at dawn."), true);
-            return TypedActionResult.fail(kettle);
+        if (!ledger.ready(player.getUUID(), "kettle_ready_day", day)) {
+            player.displayClientMessage(Component.literal("The kettle refills at dawn."), true);
+            return InteractionResultHolder.fail(kettle);
         }
-        int slot = player.getInventory().getSlotWithStack(new ItemStack(Items.GLASS_BOTTLE));
+        int slot = player.getInventory().findSlotMatchingItem(new ItemStack(Items.GLASS_BOTTLE));
         if (slot < 0) {
-            player.sendMessage(Text.literal("Carry an empty glass bottle to fill."), true);
-            return TypedActionResult.fail(kettle);
+            player.displayClientMessage(Component.literal("Carry an empty glass bottle to fill."), true);
+            return InteractionResultHolder.fail(kettle);
         }
-        player.getInventory().getStack(slot).decrement(1);
-        player.giveItemStack(PotionUtil.setPotion(new ItemStack(Items.POTION), BREWS.get(choice)));
-        ledger.cooldown(player.getUuid(), "kettle_ready_day", day + 1);
-        return TypedActionResult.success(kettle);
+        player.getInventory().getItem(slot).shrink(1);
+        player.addItem(PotionUtils.setPotion(new ItemStack(Items.POTION), BREWS.get(choice)));
+        ledger.cooldown(player.getUUID(), "kettle_ready_day", day + 1);
+        return InteractionResultHolder.success(kettle);
     }
 }

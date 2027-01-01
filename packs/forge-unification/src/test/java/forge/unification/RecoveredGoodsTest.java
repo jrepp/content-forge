@@ -5,9 +5,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import net.minecraft.SharedConstants;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.StringNbtReader;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.TagParser;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -15,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 final class RecoveredGoodsTest {
     @BeforeAll static void start() {
-        SharedConstants.createGameVersion();
+        SharedConstants.tryDetectVersion();
     }
 
     @Test void readsOnlyNamedGoodsWithASaneDurability(@TempDir Path world) throws Exception {
@@ -33,11 +33,11 @@ final class RecoveredGoodsTest {
         // The nested stack and the capability belong to old mods, so the game must leave them alone.
         String data = "{chiseldata:{mode:\"single\",target:{id:\"minecraft:stone\",Count:1b,Damage:3s}},"
             + "ForgeCaps:{\"mod:holder\":{Most:1L,Least:2L}},Damage:7}";
-        NbtCompound old = StringNbtReader.parse("{Slot:4b,id:\"forge_unification:stored_tool\",Count:1b,Damage:0s,tag:" + data + "}");
-        var goods = new NbtList();
+        CompoundTag old = TagParser.parseTag("{Slot:4b,id:\"forge_unification:stored_tool\",Count:1b,Damage:0s,tag:" + data + "}");
+        var goods = new ListTag();
         goods.add(old);
-        NbtCompound stack = RecoveredMachines.upgrade(goods, id -> true).getCompound(0);
-        assertEquals(StringNbtReader.parse(data), stack.getCompound("tag"));
+        CompoundTag stack = RecoveredMachines.upgrade(goods, id -> true).getCompound(0);
+        assertEquals(TagParser.parseTag(data), stack.getCompound("tag"));
         assertEquals("forge_unification:stored_tool", stack.getString("id"));
         assertEquals(1, stack.getByte("Count"));
         assertEquals(4, stack.getByte("Slot"));

@@ -8,17 +8,17 @@ import java.nio.file.StandardOpenOption;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.util.ScreenshotRecorder;
-import net.minecraft.client.gui.screen.TitleScreen;
-import net.minecraft.client.gui.screen.multiplayer.ConnectScreen;
-import net.minecraft.client.network.ServerAddress;
-import net.minecraft.client.network.ServerInfo;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.ConnectScreen;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.LoggerFactory;
 
 final class DojoCapture {
@@ -37,7 +37,7 @@ final class DojoCapture {
 
     static void register() {
         if (!CAPTURE_ENABLED) return;
-        Path root = MinecraftClient.getInstance().runDirectory.toPath().resolve("dojocapture");
+        Path root = Minecraft.getInstance().gameDirectory.toPath().resolve("dojocapture");
         var capture = new DojoCapture(root);
         ClientTickEvents.END_CLIENT_TICK.register(capture::poll);
     }
@@ -48,15 +48,15 @@ final class DojoCapture {
         GLOW_DRAWS.put(tier, new GlowDraw(tick, previous == null ? 1 : previous.submissions() + 1));
     }
 
-    private void poll(MinecraftClient client) {
-        if (!joined && address.matches("127\\.0\\.0\\.1:[0-9]{1,5}") && client.currentScreen instanceof TitleScreen) {
+    private void poll(Minecraft client) {
+        if (!joined && address.matches("127\\.0\\.0\\.1:[0-9]{1,5}") && client.screen instanceof TitleScreen) {
             joined = true;
-            ConnectScreen.connect(client.currentScreen, client, ServerAddress.parse(address),
-                    new ServerInfo("Seven Kettles Dojo", address, ServerInfo.ServerType.OTHER), false);
+            ConnectScreen.startConnecting(client.screen, client, ServerAddress.parseString(address),
+                    new ServerData("Seven Kettles Dojo", address, ServerData.Type.OTHER), false);
             return;
         }
         Path request = directory.resolve("request.txt");
-        if (client.player == null || client.world == null || client.currentScreen != null || !Files.isRegularFile(request)) return;
+        if (client.player == null || client.level == null || client.screen != null || !Files.isRegularFile(request)) return;
         try {
             String[] command = Files.readString(request).strip().split(" +");
             Files.delete(request);
@@ -79,8 +79,8 @@ final class DojoCapture {
                     int tier = Integer.parseInt(command[1]);
                     if (tier < 2 || tier > 7) throw new IOException("Invalid marker tier");
                     var pos = new BlockPos(tier * Dojo.SPACING, Dojo.Y - 1, 2);
-                    client.interactionManager.interactBlock(client.player, Hand.MAIN_HAND,
-                            new BlockHitResult(new Vec3d(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5),
+                    client.gameMode.useItemOn(client.player, InteractionHand.MAIN_HAND,
+                            new BlockHitResult(new Vec3(pos.getX() + .5, pos.getY() + 1, pos.getZ() + .5),
                                     Direction.UP, pos, false));
                     Files.writeString(directory.resolve("counter.status"), tier + "\n");
                 }
@@ -96,17 +96,17 @@ final class DojoCapture {
         }
     }
 
-    private void capture(MinecraftClient client, String id) throws ReflectiveOperationException, IOException {
+    private void capture(Minecraft client, String id) throws ReflectiveOperationException, IOException {
         Path png = directory.resolve("screenshots").resolve(id + ".png");
         Path details = directory.resolve(id + ".json");
         if (Files.exists(png) || Files.exists(details)) throw new IOException("Capture ID already exists");
         var state = new LinkedHashMap<String, Object>();
         var p = client.player;
-        state.put("camera", new double[]{p.getX(), p.getY(), p.getZ(), p.getYaw(), p.getPitch()});
-        state.put("timeOfDay", client.world.getTimeOfDay());
-        state.put("worldTick", client.world.getTime());
-        state.put("fov", client.options.getFov().getValue());
-        state.put("frustum", new int[]{client.getFramebuffer().textureWidth, client.getFramebuffer().textureHeight});
+        state.put("camera", new double[]{p.getX(), p.getY(), p.getZ(), p.getYRot(), p.getXRot()});
+        state.put("timeOfDay", client.level.getDayTime());
+        state.put("worldTick", client.level.getGameTime());
+        state.put("fov", client.options.fov().get());
+        state.put("frustum", new int[]{client.getMainRenderTarget().width, client.getMainRenderTarget().height});
         boolean irisInstalled = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("iris");
         state.put("irisInstalled", irisInstalled);
         if (irisInstalled) {
@@ -118,11 +118,11 @@ final class DojoCapture {
         }
         var glowDraws = new LinkedHashMap<String, GlowDraw>();
         GLOW_DRAWS.forEach((tier, draw) -> {
-            if (draw.tick() <= client.world.getTime() && client.world.getTime() - draw.tick() <= 20) glowDraws.put(tier, draw);
+            if (draw.tick() <= client.level.getGameTime() && client.level.getGameTime() - draw.tick() <= 20) glowDraws.put(tier, draw);
         });
         state.put("geckoGlowSubmissions", glowDraws);
         state.put("renderer", org.lwjgl.opengl.GL11.glGetString(org.lwjgl.opengl.GL11.GL_RENDERER));
-        ScreenshotRecorder.saveScreenshot(directory.toFile(), id + ".png", client.getFramebuffer(), result -> {
+        Screenshot.grab(directory.toFile(), id + ".png", client.getMainRenderTarget(), result -> {
             try {
                 state.put("result", result.getString());
                 Files.writeString(details, new GsonBuilder().setPrettyPrinting().create().toJson(state) + "\n",

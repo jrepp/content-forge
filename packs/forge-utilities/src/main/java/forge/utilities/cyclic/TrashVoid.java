@@ -2,12 +2,12 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.item.Items;
-import net.minecraft.item.ItemStack;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Destroys whatever is put into it. */
 final class TrashVoid extends Machine {
@@ -18,9 +18,9 @@ final class TrashVoid extends Machine {
         vat = new Vat(this, 16000, null);
     }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (!running()) return;
-        if (items && !isEmpty()) clear();
+        if (items && !isEmpty()) clearContent();
         if (fluid && vat.volume > 0) vat.remove(vat.volume);
     }
 
@@ -35,13 +35,13 @@ final class TrashVoid extends Machine {
         panel.button(2, 1, () -> Panel.label(Items.BUCKET, fluid ? "Destroys fluids" : "Keeps fluids"), () -> fluid ^= true);
     }
 
-    @Override public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    @Override public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putBoolean("DoItems", items);
         tag.putBoolean("DoFluid", fluid);
     }
-    @Override public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
         items = !tag.contains("DoItems") || tag.getBoolean("DoItems");
         fluid = !tag.contains("DoFluid") || tag.getBoolean("DoFluid");
     }

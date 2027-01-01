@@ -5,32 +5,32 @@ import com.google.gson.JsonObject;
 import java.util.WeakHashMap;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.phys.BlockHitResult;
 
 final class RecoveredOpenBlocks {
     static final class Elevator extends Block {
         final int dye, turn;
 
-        Elevator(Settings settings, JsonObject spec) {
+        Elevator(Properties settings, JsonObject spec) {
             super(settings);
             dye = spec.get("dye").getAsInt();
             turn = spec.has("turn") ? spec.get("turn").getAsInt() : -1;
@@ -42,66 +42,66 @@ final class RecoveredOpenBlocks {
 
     // Use the vanilla motion stream. No legacy OpenMods packets are sent to Minosoft.
     static void registerElevators() {
-        var feet = new WeakHashMap<ServerPlayerEntity, Footing>();
+        var feet = new WeakHashMap<ServerPlayer, Footing>();
         ServerTickEvents.END_WORLD_TICK.register(world -> {
-            for (var player : world.getPlayers()) {
-                if (player.isSpectator() || player.hasVehicle() || player.getAbilities().flying || !player.isAlive()) {
+            for (var player : world.players()) {
+                if (player.isSpectator() || player.isPassenger() || player.getAbilities().flying || !player.isAlive()) {
                     feet.remove(player);
                     continue;
                 }
-                var pos = player.getBlockPos().down();
-                var prior = feet.put(player, new Footing(pos, player.isOnGround(), player.isSneaking()));
+                var pos = player.blockPosition().below();
+                var prior = feet.put(player, new Footing(pos, player.onGround(), player.isShiftKeyDown()));
                 if (prior == null || !prior.pos.equals(pos) || !prior.grounded) continue;
                 if (!(world.getBlockState(pos).getBlock() instanceof Elevator source)) continue;
                 double rise = player.getY() - pos.getY() - 1;
-                if (player.isOnGround() && player.isSneaking() && !prior.sneaking) {
+                if (player.onGround() && player.isShiftKeyDown() && !prior.sneaking) {
                     move(world, player, pos, source, -1);
-                } else if (!player.isOnGround() && rise > 0.2 && !player.isSneaking()) {
+                } else if (!player.onGround() && rise > 0.2 && !player.isShiftKeyDown()) {
                     move(world, player, pos, source, 1);
                 }
             }
         });
     }
 
-    private static void move(ServerWorld world, ServerPlayerEntity player, BlockPos at, Elevator source, int direction) {
+    private static void move(ServerLevel world, ServerPlayer player, BlockPos at, Elevator source, int direction) {
         int floor = OpenBlocksRules.destination(at.getY(), direction, y -> {
-            var candidate = at.withY(y);
+            var candidate = at.atY(y);
             return world.getBlockState(candidate).getBlock() instanceof Elevator other && source.dye == other.dye
-                && world.isSpaceEmpty(player, player.getDimensions(net.minecraft.entity.EntityPose.STANDING)
-                    .getBoxAt(player.getX(), y + 1, player.getZ()));
+                && world.noCollision(player, player.getDimensions(net.minecraft.world.entity.Pose.STANDING)
+                    .makeBoundingBox(player.getX(), y + 1, player.getZ()));
         });
         if (floor == at.getY()) return;
-        var target = (Elevator) world.getBlockState(at.withY(floor)).getBlock();
-        float yaw = target.turn == -1 ? player.getYaw() : target.turn * 90f - 180f;
-        player.networkHandler.requestTeleport(player.getX(), floor + 1, player.getZ(), yaw, player.getPitch());
+        var target = (Elevator) world.getBlockState(at.atY(floor)).getBlock();
+        float yaw = target.turn == -1 ? player.getYRot() : target.turn * 90f - 180f;
+        player.connection.teleport(player.getX(), floor + 1, player.getZ(), yaw, player.getXRot());
         player.fallDistance = 0;
-        player.setVelocity(0, 0, 0);
-        player.velocityModified = true;
+        player.setDeltaMovement(0, 0, 0);
+        player.hurtMarked = true;
     }
 
     /** The source amount is exact. Only the client model is quantized to bucket heights. */
-    static final class Tank extends Block implements BlockEntityProvider {
-        static final IntProperty LEVEL = IntProperty.of("level", 0, 16);
+    static final class Tank extends Block implements EntityBlock {
+        static final IntegerProperty LEVEL = IntegerProperty.create("level", 0, 16);
 
-        Tank(Settings settings) { super(settings.nonOpaque()); }
+        Tank(Properties settings) { super(settings.noOcclusion()); }
 
         void register() {
-            Contents.type = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("forge_unification:open_tank"),
+            Contents.type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("forge_unification:open_tank"),
                 FabricBlockEntityTypeBuilder.create(Contents::new, this).build());
         }
 
-        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(LEVEL);
         }
 
-        @Override public BlockEntity createBlockEntity(BlockPos pos, BlockState state) { return new Contents(pos, state); }
+        @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new Contents(pos, state); }
 
-        @Override public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player,
-                                            Hand hand, BlockHitResult hit) {
-            if (!world.isClient && world.getBlockEntity(pos) instanceof Contents contents) {
-                player.sendMessage(Text.literal("Liquid XP " + contents.amount + " / 16,000 mB"), true);
+        @Override public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player,
+                                            InteractionHand hand, BlockHitResult hit) {
+            if (!world.isClientSide && world.getBlockEntity(pos) instanceof Contents contents) {
+                player.displayClientMessage(Component.literal("Liquid XP " + contents.amount + " / 16,000 mB"), true);
             }
-            return ActionResult.success(world.isClient);
+            return InteractionResult.sidedSuccess(world.isClientSide);
         }
     }
 
@@ -113,24 +113,24 @@ final class RecoveredOpenBlocks {
         Contents(BlockPos pos, BlockState state) { super(type, pos, state); }
 
         void restore(int volume) {
-            if (initialized || world == null) return;
-            int level = OpenBlocksRules.level(volume);
+            if (initialized || level == null) return;
+            int filled = OpenBlocksRules.level(volume);
             amount = volume;
             initialized = true;
-            world.setBlockState(pos, getCachedState().with(Tank.LEVEL, level), Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
-            markDirty();
+            level.setBlock(worldPosition, getBlockState().setValue(Tank.LEVEL, filled), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            setChanged();
         }
 
-        @Override public void writeNbt(NbtCompound tag) {
-            super.writeNbt(tag);
+        @Override public void saveAdditional(CompoundTag tag) {
+            super.saveAdditional(tag);
             if (initialized) {
                 tag.putString("Medium", amount > 0 ? "xpjuice" : "");
                 tag.putInt("Volume", amount);
             }
         }
 
-        @Override public void readNbt(NbtCompound tag) {
-            super.readNbt(tag);
+        @Override public void load(CompoundTag tag) {
+            super.load(tag);
             if (!tag.contains("Volume")) return;
             amount = tag.getInt("Volume");
             OpenBlocksRules.level(amount);

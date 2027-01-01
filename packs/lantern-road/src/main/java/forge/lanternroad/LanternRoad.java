@@ -1,10 +1,10 @@
 package forge.lanternroad;
 
 import net.fabricmc.api.ModInitializer;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.ResourceLocation;
 
 public final class LanternRoad implements ModInitializer {
-    public static Identifier id(String path) { return new Identifier("lantern_road", path); }
+    public static ResourceLocation id(String path) { return new ResourceLocation("lantern_road", path); }
 
     @Override
     public void onInitialize() {

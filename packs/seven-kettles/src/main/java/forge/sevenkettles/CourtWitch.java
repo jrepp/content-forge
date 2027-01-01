@@ -9,35 +9,35 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.MovementType;
-import net.minecraft.entity.ai.goal.LookAtEntityGoal;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.particle.DefaultParticleType;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.RaycastContext;
-import net.minecraft.world.World;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -47,20 +47,20 @@ import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public final class CourtWitch extends HostileEntity implements GeoEntity {
+public final class CourtWitch extends Monster implements GeoEntity {
     private static final Logger LOG = LoggerFactory.getLogger(CourtWitch.class);
-    private static final TrackedData<Integer> ACTION = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Long> START = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.LONG);
-    private static final TrackedData<Integer> SEQUENCE = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Integer> PHASE = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.INTEGER);
-    private static final TrackedData<Long> OPEN_UNTIL = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.LONG);
-    private static final TrackedData<Integer> POSE_TICK = DataTracker.registerData(CourtWitch.class, TrackedDataHandlerRegistry.INTEGER);
+    private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> SEQUENCE = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> PHASE = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> OPEN_UNTIL = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> POSE_TICK = SynchedEntityData.defineId(CourtWitch.class, EntityDataSerializers.INT);
     private static final Gson EVENT_JSON = new Gson();
     private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
     final Tier tier;
     private Set<UUID> party = Set.of();
-    private Vec3d origin;
-    private Vec3d marker;
+    private Vec3 origin;
+    private Vec3 marker;
     private EncounterFlow flow;
     private long eventSequence;
     private BehaviorState lastState;
@@ -77,10 +77,10 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
     private int strafe = 1;
     private final java.util.Map<UUID, Long> retries = new java.util.HashMap<>(4);
 
-    CourtWitch(EntityType<? extends CourtWitch> type, World world, Tier tier) {
+    CourtWitch(EntityType<? extends CourtWitch> type, Level world, Tier tier) {
         super(type, world);
         this.tier = tier;
-        setPersistent();
+        setPersistenceRequired();
         setNoGravity(true);
         setSilent(true);
     }
@@ -90,56 +90,56 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
                 (byte) PHASE.getId(), (byte) OPEN_UNTIL.getId(), (byte) POSE_TICK.getId()};
     }
 
-    static DefaultAttributeContainer.Builder attributes(Tier tier) {
-        return HostileEntity.createHostileAttributes()
-                .add(EntityAttributes.GENERIC_MAX_HEALTH, tier.hp)
-                .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.24)
-                .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 1);
+    static AttributeSupplier.Builder attributes(Tier tier) {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, tier.hp)
+                .add(Attributes.MOVEMENT_SPEED, 0.24)
+                .add(Attributes.KNOCKBACK_RESISTANCE, 1);
     }
 
     void start(Set<UUID> participants, boolean practice, boolean freezePose) {
         party = Set.copyOf(participants);
-        origin = getPos();
+        origin = position();
         marker = origin.add(0, 0.12, 2);
         rehearsal = practice;
-        startingDifficulty = getWorld().getDifficulty();
+        startingDifficulty = level().getDifficulty();
         freeze = freezePose;
         startingHp = tier.hp * (1 + .5f * (party.size() - 1));
-        getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(startingHp);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(startingHp);
         setHealth(startingHp);
-        flow = new EncounterFlow(getWorld().getTime(), freeze, tier != Tier.REEDWIFE, tier == Tier.MIDNIGHT);
+        flow = new EncounterFlow(level().getGameTime(), freeze, tier != Tier.REEDWIFE, tier == Tier.MIDNIGHT);
         nextThrow = flow.nextTell() + 85;
         audit("start");
     }
 
     @Override
-    protected void initGoals() {
-        goalSelector.add(0, new LookAtEntityGoal(this, PlayerEntity.class, 8));
+    protected void registerGoals() {
+        goalSelector.addGoal(0, new LookAtPlayerGoal(this, Player.class, 8));
     }
 
     @Override
-    protected void initDataTracker() {
-        super.initDataTracker();
-        dataTracker.startTracking(ACTION, Cast.IDLE.ordinal());
-        dataTracker.startTracking(START, 0L);
-        dataTracker.startTracking(SEQUENCE, 0);
-        dataTracker.startTracking(PHASE, 0);
-        dataTracker.startTracking(OPEN_UNTIL, 0L);
-        dataTracker.startTracking(POSE_TICK, -1);
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(ACTION, Cast.IDLE.ordinal());
+        entityData.define(START, 0L);
+        entityData.define(SEQUENCE, 0);
+        entityData.define(PHASE, 0);
+        entityData.define(OPEN_UNTIL, 0L);
+        entityData.define(POSE_TICK, -1);
     }
 
     void pose(String action, int tick) {
-        dataTracker.set(POSE_TICK, tick);
-        setAction(action, getWorld().getTime(), "pose_selected");
+        entityData.set(POSE_TICK, tick);
+        setAction(action, level().getGameTime(), "pose_selected");
     }
 
     private String action() {
-        return Cast.values()[dataTracker.get(ACTION)].key();
+        return Cast.values()[entityData.get(ACTION)].key();
     }
 
     private void syncFlow() {
-        dataTracker.set(OPEN_UNTIL, flow.wardUntil());
-        dataTracker.set(PHASE, flow.phase());
+        entityData.set(OPEN_UNTIL, flow.wardUntil());
+        entityData.set(PHASE, flow.phase());
     }
 
     private int phase() {
@@ -151,9 +151,9 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
     }
 
     private void setAction(String action, long tick, String event) {
-        dataTracker.set(START, tick);
-        dataTracker.set(ACTION, Cast.of(action).ordinal());
-        dataTracker.set(SEQUENCE, dataTracker.get(SEQUENCE) + 1);
+        entityData.set(START, tick);
+        entityData.set(ACTION, Cast.of(action).ordinal());
+        entityData.set(SEQUENCE, entityData.get(SEQUENCE) + 1);
         audit(event);
     }
 
@@ -166,7 +166,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
             // The running cast still samples the server clock below. Frozen studies
             // and impact reactions must enter their requested pose immediately.
             boolean airborne = tier == Tier.GLASS || tier == Tier.MIDNIGHT;
-            boolean blend = airborne && dataTracker.get(POSE_TICK) < 0 && switch (base) {
+            boolean blend = airborne && entityData.get(POSE_TICK) < 0 && switch (base) {
                 case "idle", "walk", "signature", "still_bell", "stitch_dawn", "ascend", "drink", "throw" -> true;
                 default -> false;
             };
@@ -178,11 +178,11 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
             @Override
             protected double adjustTick(double tick) {
                 double vanilla = super.adjustTick(tick);
-                int pose = dataTracker.get(POSE_TICK);
+                int pose = entityData.get(POSE_TICK);
                 if (pose >= 0 && getAnimationState() == State.RUNNING) return pose;
                 String cast = action();
                 if (!cast.equals("idle") && !cast.equals("walk") && getAnimationState() == State.RUNNING) {
-                    return Math.max(0, getWorld().getTime() - dataTracker.get(START)) + tick % 1;
+                    return Math.max(0, level().getGameTime() - entityData.get(START)) + tick % 1;
                 }
                 return vanilla;
             }
@@ -200,20 +200,20 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         forge.kit.KitPlatform.tick(this);
     }
 
-    void tickEncounter(ServerWorld world) {
+    void tickEncounter(ServerLevel world) {
         if (echoUntil > 0) {
-            if (world.getTime() >= echoUntil) discard();
+            if (world.getGameTime() >= echoUntil) discard();
             return;
         }
         if (origin == null || world.getDifficulty() != startingDifficulty) {
             discard();
             return;
         }
-        if (getY() < origin.y - .5 || getPos().subtract(origin).horizontalLengthSquared() > 80) {
-            refreshPositionAndAngles(origin.x, origin.y, origin.z, getYaw(), getPitch());
+        if (getY() < origin.y - .5 || position().subtract(origin).horizontalDistanceSqr() > 80) {
+            moveTo(origin.x, origin.y, origin.z, getYRot(), getXRot());
         }
         if (flow.lifecycle() != EncounterFlow.Lifecycle.ACTIVE) return;
-        long now = world.getTime();
+        long now = world.getGameTime();
         if (players(world).findAny().isEmpty()) {
             if (missingSince < 0) missingSince = now;
             if (now - missingSince >= 600) {
@@ -224,14 +224,14 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         } else {
             missingSince = -1;
         }
-        if (now % 20 == 0) players(world).filter(player -> player.squaredDistanceTo(origin) >= 100)
-                .forEach(player -> player.sendMessage(Text.literal("Court boundary ahead. Return to stay in the encounter."), true));
+        if (now % 20 == 0) players(world).filter(player -> player.distanceToSqr(origin) >= 100)
+                .forEach(player -> player.displayClientMessage(Component.literal("Court boundary ahead. Return to stay in the encounter."), true));
         tickShots(world);
         for (var transition = flow.step(now); transition != EncounterFlow.Event.NONE; transition = flow.step(now)) {
             switch (transition) {
                 case TELL -> {
                     if (tier == Tier.HOUSE && getY() > origin.y) {
-                        move(MovementType.SELF, new Vec3d(0, origin.y - getY(), 0));
+                        move(MoverType.SELF, new Vec3(0, origin.y - getY(), 0));
                     }
                     setAction(signature(), now, "tell_started");
                     if (tier == Tier.GLASS) spawnEchoes(world, now);
@@ -258,7 +258,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
             String current = action();
             boolean locomotion = current.equals("idle") || current.equals("walk");
             if (locomotion && !flow.wardOpen(now)) moveInCourt(world, now);
-            long elapsed = now - dataTracker.get(START);
+            long elapsed = now - entityData.get(START);
             if (current.equals("throw") && elapsed == 16) {
                 release(world, "throw_release");
             }
@@ -276,27 +276,27 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         }
     }
 
-    private void playCue(ServerWorld world, boolean warning) {
+    private void playCue(ServerLevel world, boolean warning) {
         SoundEvent sound = switch (tier) {
-            case REEDWIFE -> SoundEvents.ENTITY_WITCH_AMBIENT;
-            case TALLOW -> SoundEvents.ITEM_FIRECHARGE_USE;
-            case BRIAR -> SoundEvents.BLOCK_ROOTED_DIRT_BREAK;
-            case GLASS -> SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME;
-            case BELL -> SoundEvents.BLOCK_BELL_USE;
-            case HOUSE -> SoundEvents.BLOCK_ANVIL_LAND;
-            case MIDNIGHT -> SoundEvents.BLOCK_RESPAWN_ANCHOR_CHARGE;
+            case REEDWIFE -> SoundEvents.WITCH_AMBIENT;
+            case TALLOW -> SoundEvents.FIRECHARGE_USE;
+            case BRIAR -> SoundEvents.ROOTED_DIRT_BREAK;
+            case GLASS -> SoundEvents.AMETHYST_BLOCK_CHIME;
+            case BELL -> SoundEvents.BELL_BLOCK;
+            case HOUSE -> SoundEvents.ANVIL_LAND;
+            case MIDNIGHT -> SoundEvents.RESPAWN_ANCHOR_CHARGE;
         };
-        world.playSound(null, getBlockPos(), sound, SoundCategory.HOSTILE, 1f, warning ? .8f : 1.2f);
+        world.playSound(null, blockPosition(), sound, SoundSource.HOSTILE, 1f, warning ? .8f : 1.2f);
         message(world, tier.cue(phase()) + (!warning && tier != Tier.REEDWIFE ? " · counter now" : ""));
         audit(warning ? "warning" : "reveal");
     }
 
-    private void drawCastMarkers(ServerWorld world, long now) {
+    private void drawCastMarkers(ServerLevel world, long now) {
         long elapsed = now - flow.tellStart();
         if (elapsed < WARNING_TICK || elapsed >= RELEASE_TICK || elapsed % 4 != 0) return;
         drawTell(world, elapsed);
         if (elapsed >= COUNTER_TICK) {
-            world.spawnParticles(ParticleTypes.END_ROD, marker.x, marker.y + .25, marker.z,
+            world.sendParticles(ParticleTypes.END_ROD, marker.x, marker.y + .25, marker.z,
                     5, .32, .15, .32, .01);
         }
     }
@@ -310,39 +310,39 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         };
     }
 
-    private java.util.stream.Stream<ServerPlayerEntity> players(ServerWorld world) {
-        return world.getPlayers(player -> party.contains(player.getUuid())
-                && player.isAlive() && !player.isSpectator() && player.squaredDistanceTo(origin) <= 144).stream();
+    private java.util.stream.Stream<ServerPlayer> players(ServerLevel world) {
+        return world.getPlayers(player -> party.contains(player.getUUID())
+                && player.isAlive() && !player.isSpectator() && player.distanceToSqr(origin) <= 144).stream();
     }
 
-    private void message(ServerWorld world, String text) {
-        players(world).forEach(player -> player.sendMessage(Text.literal(text), true));
+    private void message(ServerLevel world, String text) {
+        players(world).forEach(player -> player.displayClientMessage(Component.literal(text), true));
     }
 
-    private void release(ServerWorld world, String event) {
+    private void release(ServerLevel world, String event) {
         audit(event);
         if (tier == Tier.REEDWIFE || tier == Tier.TALLOW || tier == Tier.GLASS) {
             shoot(world);
             return;
         }
-        world.spawnParticles(ParticleTypes.WITCH, marker.x, marker.y + .4, marker.z, 30, 1, .3, 1, .04);
+        world.sendParticles(ParticleTypes.WITCH, marker.x, marker.y + .4, marker.z, 30, 1, .3, 1, .04);
         if (tier == Tier.BELL || tier == Tier.MIDNIGHT && phase() == 1) {
-            world.playSound(null, getBlockPos(), SoundEvents.BLOCK_BELL_USE, SoundCategory.HOSTILE, 1f, .65f);
+            world.playSound(null, blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.HOSTILE, 1f, .65f);
         }
-        if (tier == Tier.BRIAR && !rehearsal && world.getBlockState(getBlockPos().down()).isSolidBlock(world, getBlockPos().down())) {
+        if (tier == Tier.BRIAR && !rehearsal && world.getBlockState(blockPosition().below()).isRedstoneConductor(world, blockPosition().below())) {
             healLimited(4);
         }
         players(world).forEach(player -> {
-            Vec3d offset = player.getPos().subtract(origin);
-            double distance = offset.horizontalLength();
+            Vec3 offset = player.position().subtract(origin);
+            double distance = offset.horizontalDistance();
             boolean hit = switch (tier) {
                 case REEDWIFE, TALLOW, GLASS -> false;
-                case BRIAR -> player.squaredDistanceTo(marker) <= 10;
+                case BRIAR -> player.distanceToSqr(marker) <= 10;
                 case BELL -> distance >= 2 && distance <= 8 && offset.x >= -.8;
                 case HOUSE -> Math.abs(offset.z - 2) <= 1.4 && Math.abs(offset.x) <= 3;
                 case MIDNIGHT -> switch (phase()) {
                     case 1 -> distance >= 2 && distance <= 9 && Math.abs(offset.x) > .9;
-                    case 2 -> player.squaredDistanceTo(marker) <= 25;
+                    case 2 -> player.distanceToSqr(marker) <= 25;
                     default -> distance <= 9 && offset.x >= -1;
                 };
             };
@@ -353,30 +353,30 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
             switch (tier) {
                 case REEDWIFE, TALLOW, GLASS -> { }
                 case BRIAR -> {
-                    boolean root = player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 70), this);
-                    boolean poison = player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 90), this);
+                    boolean root = player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 70), this);
+                    boolean poison = player.addEffect(new MobEffectInstance(MobEffects.POISON, 90), this);
                     effect("nature_root", player, root || poison ? "applied" : "resisted", 0);
                 }
                 case BELL -> {
                     float before = player.getHealth();
-                    player.damage(getDamageSources().magic(), 6);
+                    player.hurt(damageSources().magic(), 6);
                     float taken = before - player.getHealth();
                     effect("blood_siphon", player, taken > 0 ? "applied" : "resisted", taken);
                     if (taken > 0) {
                         healLimited(taken);
-                        world.spawnParticles(ParticleTypes.HEART, getX(), getY() + 1.3, getZ(), 3, .2, .3, .2, .01);
+                        world.sendParticles(ParticleTypes.HEART, getX(), getY() + 1.3, getZ(), 3, .2, .3, .2, .01);
                     }
                 }
                 case HOUSE -> {
-                    boolean hurt = player.damage(getDamageSources().magic(), 6);
+                    boolean hurt = player.hurt(damageSources().magic(), 6);
                     if (hurt) {
-                        player.addVelocity(0, .45, 0);
-                        player.velocityModified = true;
+                        player.push(0, .45, 0);
+                        player.hurtMarked = true;
                     }
                     effect("house_footfall", player, hurt ? "applied" : "resisted", hurt ? 6 : 0);
                 }
                 case MIDNIGHT -> {
-                    boolean hurt = player.damage(getDamageSources().magic(), 8);
+                    boolean hurt = player.hurt(damageSources().magic(), 8);
                     effect(schoolEffect(), player, hurt ? "applied" : "resisted", hurt ? 8 : 0);
                 }
             }
@@ -399,80 +399,80 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         };
     }
 
-    private void effect(String kind, ServerPlayerEntity target, String outcome, float amount) {
+    private void effect(String kind, ServerPlayer target, String outcome, float amount) {
         audit("effect", new Effect(kind, target.getId(), outcome, amount));
     }
 
-    Vec3d courtOrigin() {
+    Vec3 courtOrigin() {
         return origin;
     }
 
-    private void moveInCourt(ServerWorld world, long now) {
-        ServerPlayerEntity target = players(world).min(java.util.Comparator.comparingDouble(this::squaredDistanceTo)).orElse(null);
+    private void moveInCourt(ServerLevel world, long now) {
+        ServerPlayer target = players(world).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if (target == null) return;
-        Vec3d difference = target.getPos().subtract(getPos()).multiply(1, 0, 1);
-        Vec3d toward = difference.normalize();
-        Vec3d tangent = new Vec3d(toward.z * strafe, 0, -toward.x * strafe);
+        Vec3 difference = target.position().subtract(position()).multiply(1, 0, 1);
+        Vec3 toward = difference.normalize();
+        Vec3 tangent = new Vec3(toward.z * strafe, 0, -toward.x * strafe);
         if (now % 50 == 0) strafe = -strafe;
-        Vec3d step = switch (tier) {
-            case REEDWIFE -> difference.horizontalLengthSquared() < 21
-                    ? toward.multiply(-.12).add(tangent.multiply(.04))
-                    : tangent.multiply(.08).add(toward.multiply(.045));
-            case TALLOW -> tangent.multiply(.065);
-            case BRIAR -> toward.multiply(difference.horizontalLengthSquared() > 16 ? .045 : -.035);
-            case GLASS -> tangent.multiply(.12);
-            case BELL -> difference.horizontalLengthSquared() > 11 ? toward.multiply(.055) : Vec3d.ZERO;
+        Vec3 step = switch (tier) {
+            case REEDWIFE -> difference.horizontalDistanceSqr() < 21
+                    ? toward.scale(-.12).add(tangent.scale(.04))
+                    : tangent.scale(.08).add(toward.scale(.045));
+            case TALLOW -> tangent.scale(.065);
+            case BRIAR -> toward.scale(difference.horizontalDistanceSqr() > 16 ? .045 : -.035);
+            case GLASS -> tangent.scale(.12);
+            case BELL -> difference.horizontalDistanceSqr() > 11 ? toward.scale(.055) : Vec3.ZERO;
             case HOUSE -> {
                 double time = now % 40;
                 double hop = time <= 15 ? .82 * (4 * time * (15 - time)) / (15 * 15) : 0;
-                yield toward.multiply(time <= 15 ? .19 : .028).add(0, origin.y + hop - getY(), 0);
+                yield toward.scale(time <= 15 ? .19 : .028).add(0, origin.y + hop - getY(), 0);
             }
-            case MIDNIGHT -> tangent.multiply(.04);
+            case MIDNIGHT -> tangent.scale(.04);
         };
-        if (getPos().add(step).subtract(origin).horizontalLengthSquared() > 16) {
+        if (position().add(step).subtract(origin).horizontalDistanceSqr() > 16) {
             double elevation = step.y;
-            step = origin.subtract(getPos()).multiply(1, 0, 1).normalize().multiply(.075).add(0, elevation, 0);
+            step = origin.subtract(position()).multiply(1, 0, 1).normalize().scale(.075).add(0, elevation, 0);
         }
-        Vec3d before = getPos();
-        move(MovementType.SELF, step);
-        String locomotion = getPos().subtract(before).horizontalLengthSquared() > .0001 ? "walk" : "idle";
+        Vec3 before = position();
+        move(MoverType.SELF, step);
+        String locomotion = position().subtract(before).horizontalDistanceSqr() > .0001 ? "walk" : "idle";
         if (!action().equals(locomotion)) setAction(locomotion, now);
-        if (now % 20 == 0) recordMovement(target, step, getPos().subtract(before));
+        if (now % 20 == 0) recordMovement(target, step, position().subtract(before));
         float facing = (float)(Math.atan2(-difference.x, difference.z) * 180 / Math.PI);
-        setYaw(facing);
-        setBodyYaw(facing);
-        setHeadYaw(facing);
+        setYRot(facing);
+        setYBodyRot(facing);
+        setYHeadRot(facing);
     }
 
-    private void shoot(ServerWorld world) {
-        ServerPlayerEntity target = players(world).min(java.util.Comparator.comparingDouble(this::squaredDistanceTo)).orElse(null);
+    private void shoot(ServerLevel world) {
+        ServerPlayer target = players(world).min(java.util.Comparator.comparingDouble(this::distanceToSqr)).orElse(null);
         if (target == null) return;
-        Vec3d start = getPos().add(-.25, 1.15, .25);
-        world.playSound(null, getBlockPos(), SoundEvents.ENTITY_WITCH_THROW, SoundCategory.HOSTILE, .8f, 1f);
+        Vec3 start = position().add(-.25, 1.15, .25);
+        world.playSound(null, blockPosition(), SoundEvents.WITCH_THROW, SoundSource.HOSTILE, .8f, 1f);
         int count = tier == Tier.TALLOW ? 3 : 1;
         audit("projectile_launch", new Effect(schoolEffect(), target.getId(), "launched", count));
         if (tier == Tier.TALLOW) {
-            Vec3d aim = target.getPos().subtract(start).multiply(1, 0, 1).normalize();
-            Vec3d across = new Vec3d(aim.z, 0, -aim.x);
+            Vec3 aim = target.position().subtract(start).multiply(1, 0, 1).normalize();
+            Vec3 across = new Vec3(aim.z, 0, -aim.x);
             for (int lane : new int[]{-2, 0, 2}) {
-                Vec3d end = target.getPos().add(across.multiply(lane * 1.4 + 1.4));
+                Vec3 end = target.position().add(across.scale(lane * 1.4 + 1.4));
                 shots.add(new BrewShot(start, end, .57, .25, ParticleTypes.SMALL_FLAME));
             }
         } else {
-            shots.add(new BrewShot(start, target.getPos().add(0, .4, 0), .42, .31,
+            shots.add(new BrewShot(start, target.position().add(0, .4, 0), .42, .31,
                     tier == Tier.GLASS ? ParticleTypes.ENCHANT : ParticleTypes.WITCH));
         }
     }
 
-    private void tickShots(ServerWorld world) {
+    private void tickShots(ServerLevel world) {
         shots.removeIf(shot -> {
             boolean flying = shot.advance(world, this);
-            boolean hit = players(world).anyMatch(player -> player.getBoundingBox().expand(.20).contains(shot.position()));
+            boolean hit = players(world).anyMatch(player -> player.getBoundingBox().inflate(.20).contains(shot.position()));
             if (flying && !hit) return false;
             shot.impact(world);
             audit(hit ? "projectile_hit" : "projectile_impact");
             players(world).forEach(player -> {
-                if (player.squaredDistanceTo(shot.position()) > 5) effect(schoolEffect(), player, "miss", 0);
+                if (player.distanceToSqr(shot.position()) > 5) effect(schoolEffect(), player, "miss", 0);
                 else if (rehearsal || player.isCreative()) effect(schoolEffect(), player, rehearsal ? "preview" : "immune", 0);
                 else potionImpact(player, shot.position());
             });
@@ -480,30 +480,30 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         });
     }
 
-    private void potionImpact(ServerPlayerEntity player, Vec3d impact) {
+    private void potionImpact(ServerPlayer player, Vec3 impact) {
         float before = player.getHealth();
         String kind;
         boolean affected;
         if (tier == Tier.TALLOW) {
             kind = "candle_fire";
-            affected = player.damage(getDamageSources().inFire(), 4);
-            if (affected) player.setOnFireFor(2);
+            affected = player.hurt(damageSources().inFire(), 4);
+            if (affected) player.setSecondsOnFire(2);
         } else if (tier == Tier.GLASS) {
             kind = "lunar_illusion";
-            boolean darkness = player.addStatusEffect(new StatusEffectInstance(StatusEffects.DARKNESS, 65), this);
-            affected = player.damage(getDamageSources().magic(), 3) || darkness;
-        } else if (player.squaredDistanceTo(getPos()) > 36) {
+            boolean darkness = player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 65), this);
+            affected = player.hurt(damageSources().magic(), 3) || darkness;
+        } else if (player.distanceToSqr(position()) > 36) {
             kind = "alchemy_slowness";
-            affected = player.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 100), this);
+            affected = player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 100), this);
         } else if (player.getHealth() >= 8) {
             kind = "alchemy_poison";
-            affected = player.addStatusEffect(new StatusEffectInstance(StatusEffects.POISON, 100), this);
-        } else if (player.squaredDistanceTo(impact) < 2.25) {
+            affected = player.addEffect(new MobEffectInstance(MobEffects.POISON, 100), this);
+        } else if (player.distanceToSqr(impact) < 2.25) {
             kind = "alchemy_weakness";
-            affected = player.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100), this);
+            affected = player.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 100), this);
         } else {
             kind = "alchemy_harming";
-            affected = player.damage(getDamageSources().magic(), 4);
+            affected = player.hurt(damageSources().magic(), 4);
         }
         effect(kind, player, affected ? "applied" : "resisted", Math.max(0, before - player.getHealth()));
     }
@@ -518,27 +518,27 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
     }
 
     @Override
-    public ActionResult interactMob(PlayerEntity player, Hand hand) {
-        if (player.getWorld().isClient) return tier.counter.isEmpty() ? ActionResult.PASS : ActionResult.SUCCESS;
-        if (!(player instanceof ServerPlayerEntity participant) || tier.counter.isEmpty()
-                || !party.contains(player.getUuid()) || freeze || player.isSpectator()) return ActionResult.PASS;
+    public InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (player.level().isClientSide) return tier.counter.isEmpty() ? InteractionResult.PASS : InteractionResult.SUCCESS;
+        if (!(player instanceof ServerPlayer participant) || tier.counter.isEmpty()
+                || !party.contains(player.getUUID()) || freeze || player.isSpectator()) return InteractionResult.PASS;
         tryCounter(participant, hand);
-        return ActionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
-    boolean tryCounter(ServerPlayerEntity player, Hand hand) {
-        if (tier.counter.isEmpty() || freeze || player.isSpectator() || !party.contains(player.getUuid())) return false;
-        ServerWorld world = player.getServerWorld();
-        long now = world.getTime();
-        if (now < retries.getOrDefault(player.getUuid(), 0L)) return false;
-        boolean valid = player.getStackInHand(hand).isOf(SevenKettles.ITEMS.get(tier.counter))
+    boolean tryCounter(ServerPlayer player, InteractionHand hand) {
+        if (tier.counter.isEmpty() || freeze || player.isSpectator() || !party.contains(player.getUUID())) return false;
+        ServerLevel world = player.serverLevel();
+        long now = world.getGameTime();
+        if (now < retries.getOrDefault(player.getUUID(), 0L)) return false;
+        boolean valid = player.getItemInHand(hand).is(SevenKettles.ITEMS.get(tier.counter))
                 && flow != null && flow.canCounter(now)
-                && player.getEyePos().squaredDistanceTo(marker) <= 36
-                && world.raycast(new RaycastContext(player.getEyePos(), marker,
-                RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, player)).getType() == HitResult.Type.MISS;
+                && player.getEyePosition().distanceToSqr(marker) <= 36
+                && world.clip(new ClipContext(player.getEyePosition(), marker,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
         if (!valid) {
-            retries.put(player.getUuid(), now + 20);
-            player.sendMessage(Text.literal("Missed the opening. Use " + tier.counter + " at the lit mark."), true);
+            retries.put(player.getUUID(), now + 20);
+            player.displayClientMessage(Component.literal("Missed the opening. Use " + tier.counter + " at the lit mark."), true);
             audit("counter_miss");
             return false;
         }
@@ -546,23 +546,23 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         syncFlow();
         clearEchoes();
         setAction("break_ward", now, "counter_success");
-        world.playSound(null, getBlockPos(), SoundEvents.BLOCK_AMETHYST_BLOCK_BREAK, SoundCategory.HOSTILE, 1f, 1.6f);
+        world.playSound(null, blockPosition(), SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.HOSTILE, 1f, 1.6f);
         return true;
     }
 
     @Override
-    public boolean damage(DamageSource source, float amount) {
-        if (!(getWorld() instanceof ServerWorld world) || freeze || !(amount > 0)
-                || !(source.getAttacker() instanceof ServerPlayerEntity player)
-                || !party.contains(player.getUuid()) || player.isSpectator() || origin == null
-                || player.squaredDistanceTo(origin) > 144 || !flow.acceptsDamage(world.getTime())) {
-            if (!getWorld().isClient) audit("damage_blocked");
+    public boolean hurt(DamageSource source, float amount) {
+        if (!(level() instanceof ServerLevel world) || freeze || !(amount > 0)
+                || !(source.getEntity() instanceof ServerPlayer player)
+                || !party.contains(player.getUUID()) || player.isSpectator() || origin == null
+                || player.distanceToSqr(origin) > 144 || !flow.acceptsDamage(world.getGameTime())) {
+            if (!level().isClientSide) audit("damage_blocked");
             return false;
         }
         float floor = flow.healthFloor(startingHp);
-        boolean damaged = super.damage(source, MathHelper.clamp(amount, 0, Math.max(0, getHealth() - floor)));
+        boolean damaged = super.hurt(source, Mth.clamp(amount, 0, Math.max(0, getHealth() - floor)));
         if (!damaged || !isAlive()) return damaged;
-        long now = world.getTime();
+        long now = world.getGameTime();
         if (floor > 0 && getHealth() <= floor + .001f) {
             flow.advance(now);
             syncFlow();
@@ -575,21 +575,21 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
     }
 
     @Override
-    public void onDeath(DamageSource source) {
-        if (getWorld() instanceof ServerWorld world) {
+    public void die(DamageSource source) {
+        if (level() instanceof ServerLevel world) {
             if (flow != null) {
                 flow.terminate();
                 syncFlow();
-                setAction("death", world.getTime());
+                setAction("death", world.getGameTime());
             }
             clearEchoes();
             shots.clear();
-            if (!rehearsal && !freeze) Progress.get(world.getServer()).clear(party, tier, getUuid(), world.getTimeOfDay() / 24000);
+            if (!rehearsal && !freeze) Progress.get(world.getServer()).clear(party, tier, getUUID(), world.getDayTime() / 24000);
         }
-        super.onDeath(source);
+        super.die(source);
     }
 
-    private void drawTell(ServerWorld world, long elapsed) {
+    private void drawTell(ServerLevel world, long elapsed) {
         switch (tier) {
             case REEDWIFE -> particles(world, ParticleTypes.WITCH, origin.add(-.4, 1.2, .3), 4);
             case TALLOW -> {
@@ -611,7 +611,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
             }
             case BELL -> ring(world, ParticleTypes.CRIMSON_SPORE, origin, elapsed >= COUNTER_TICK ? 5.5 : 2.5, true);
             case HOUSE -> {
-                Vec3d foot = elapsed >= COUNTER_TICK ? marker : origin.add(-2, .12, -1);
+                Vec3 foot = elapsed >= COUNTER_TICK ? marker : origin.add(-2, .12, -1);
                 particles(world, ParticleTypes.CLOUD, foot, 10);
                 if (elapsed >= COUNTER_TICK) ring(world, ParticleTypes.ELECTRIC_SPARK, foot, 2, false);
             }
@@ -621,7 +621,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         }
     }
 
-    private void ring(ServerWorld world, DefaultParticleType type, Vec3d center, double radius, boolean safeWest) {
+    private void ring(ServerLevel world, SimpleParticleType type, Vec3 center, double radius, boolean safeWest) {
         for (int index = 0; index < 20; index++) {
             double angle = index * Math.PI / 10;
             double x = Math.cos(angle) * radius;
@@ -631,22 +631,22 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         }
     }
 
-    private static void particles(ServerWorld world, DefaultParticleType type, Vec3d position, int count) {
-        world.spawnParticles(type, position.x, position.y, position.z, count, .09, .05, .09, .005);
+    private static void particles(ServerLevel world, SimpleParticleType type, Vec3 position, int count) {
+        world.sendParticles(type, position.x, position.y, position.z, count, .09, .05, .09, .005);
     }
 
-    private void spawnEchoes(ServerWorld world, long now) {
+    private void spawnEchoes(ServerLevel world, long now) {
         for (int side : new int[]{-1, 1}) {
             CourtWitch echo = SevenKettles.TYPES.get(tier).create(world);
             if (echo == null) continue;
             var location = origin.add(side * 2.8, 0, -.7);
-            echo.refreshPositionAndAngles(location.x, location.y, location.z, getYaw(), 0);
+            echo.moveTo(location.x, location.y, location.z, getYRot(), 0);
             echo.echoUntil = now + RELEASE_TICK;
-            echo.setAiDisabled(true);
+            echo.setNoAi(true);
             echo.setNoGravity(true);
-            echo.setGlowing(true);
+            echo.setGlowingTag(true);
             echo.setAction("signature", now + 12);
-            if (world.spawnEntity(echo)) echoes.add(echo);
+            if (world.addFreshEntity(echo)) echoes.add(echo);
         }
     }
 
@@ -657,7 +657,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
 
     @Override
     public void remove(RemovalReason reason) {
-        if (flow != null && flow.state() != EncounterFlow.State.TERMINAL && !getWorld().isClient) {
+        if (flow != null && flow.state() != EncounterFlow.State.TERMINAL && !level().isClientSide) {
             flow.terminate();
             syncFlow();
             audit("removed");
@@ -672,8 +672,8 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         return echoUntil == 0 && super.isAttackable();
     }
 
-    boolean isCounterMarker(net.minecraft.util.math.BlockPos position) {
-        return marker != null && net.minecraft.util.math.BlockPos.ofFloored(marker).down().equals(position);
+    boolean isCounterMarker(net.minecraft.core.BlockPos position) {
+        return marker != null && net.minecraft.core.BlockPos.containing(marker).below().equals(position);
     }
 
     boolean isEncounterActor() {
@@ -686,10 +686,10 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
 
     String status() {
         return tier.id + " hp=" + getHealth() + " phase=" + (phase() + 1) + " action=" + action()
-                + " sequence=" + dataTracker.get(SEQUENCE) + " start=" + dataTracker.get(START)
-                + " open_until=" + dataTracker.get(OPEN_UNTIL) + " state=" + flow.state().name().toLowerCase(java.util.Locale.ROOT)
+                + " sequence=" + entityData.get(SEQUENCE) + " start=" + entityData.get(START)
+                + " open_until=" + entityData.get(OPEN_UNTIL) + " state=" + flow.state().name().toLowerCase(java.util.Locale.ROOT)
                 + " mode=" + mode() + " marker=" + marker + " target=" + getId()
-                + " tick=" + getWorld().getTime() + " encounter=" + getUuidAsString();
+                + " tick=" + level().getGameTime() + " encounter=" + getStringUUID();
     }
 
     private void audit(String event) {
@@ -700,21 +700,21 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
         audit(event, effect, null);
     }
 
-    private void recordMovement(ServerPlayerEntity target, Vec3d requested, Vec3d actual) {
+    private void recordMovement(ServerPlayer target, Vec3 requested, Vec3 actual) {
         audit("movement", null, new Movement(target.getId(), Position.of(requested), Position.of(actual)));
     }
 
     private void audit(String event, Effect effect, Movement movement) {
-        if (flow == null || getWorld().isClient
+        if (flow == null || level().isClientSide
                 || flow.lifecycle() == EncounterFlow.Lifecycle.TERMINAL && lastState != null
                 && lastState.lifecycle() == EncounterFlow.Lifecycle.TERMINAL) return;
         var state = new BehaviorState(flow.lifecycle(), flow.state(), flow.ward(), flow.phase());
         var previous = lastState != null && !lastState.equals(state) ? lastState : null;
         lastState = state;
         LOG.info("SK_EVENT {}", EVENT_JSON.toJson(new EncounterEvent(
-                1, getUuidAsString(), ++eventSequence, getWorld().getTime(), getId(), tier.id, mode(),
-                state, previous, event, action(), dataTracker.get(SEQUENCE), dataTracker.get(START),
-                flow.tellStart(), flow.wardUntil(), getHealth(), Position.of(getPos()), effect, movement
+                1, getStringUUID(), ++eventSequence, level().getGameTime(), getId(), tier.id, mode(),
+                state, previous, event, action(), entityData.get(SEQUENCE), entityData.get(START),
+                flow.tellStart(), flow.wardUntil(), getHealth(), Position.of(position()), effect, movement
         )));
     }
 
@@ -722,7 +722,7 @@ public final class CourtWitch extends HostileEntity implements GeoEntity {
                                  EncounterFlow.Ward ward, int phase) { }
 
     private record Position(double x, double y, double z) {
-        static Position of(Vec3d vector) {
+        static Position of(Vec3 vector) {
             return new Position(vector.x, vector.y, vector.z);
         }
     }

@@ -4,49 +4,49 @@ package forge.utilities.cyclic;
 
 import java.util.ArrayList;
 import java.util.function.Supplier;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.inventory.SimpleInventory;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.screen.slot.SlotActionType;
-import net.minecraft.text.Text;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.SimpleContainer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** A machine screen drawn as a vanilla container, so a client needs no code for it. Settings are items to click. */
-final class Panel extends ScreenHandler {
+final class Panel extends AbstractContainerMenu {
     private record Button(Supplier<ItemStack> face, Runnable press) {}
 
     private final Machine machine;
     private final int cells;
     private final Slot[] plan;
     private final Button[] buttons;
-    private final Inventory faces;
+    private final Container faces;
 
-    Panel(int id, PlayerInventory player, Machine machine) {
+    Panel(int id, Inventory player, Machine machine) {
         super(switch (machine.rows()) {
-            case 1 -> ScreenHandlerType.GENERIC_9X1;
-            case 2 -> ScreenHandlerType.GENERIC_9X2;
-            case 3 -> ScreenHandlerType.GENERIC_9X3;
-            case 4 -> ScreenHandlerType.GENERIC_9X4;
+            case 1 -> MenuType.GENERIC_9x1;
+            case 2 -> MenuType.GENERIC_9x2;
+            case 3 -> MenuType.GENERIC_9x3;
+            case 4 -> MenuType.GENERIC_9x4;
             default -> throw new IllegalArgumentException("Unexpected screen size");
         }, id);
         this.machine = machine;
         cells = machine.rows() * 9;
         plan = new Slot[cells];
         buttons = new Button[cells];
-        faces = new SimpleInventory(cells);
+        faces = new SimpleContainer(cells);
         machine.layout(this);
         for (int i = 0; i < cells; i++) {
             if (plan[i] == null) {
                 if (buttons[i] == null) button(i % 9, i / 9, () -> label(Items.GRAY_STAINED_GLASS_PANE, " "), () -> {});
                 plan[i] = new Slot(faces, i, 0, 0) {
-                    @Override public boolean canInsert(ItemStack stack) { return false; }
-                    @Override public boolean canTakeItems(PlayerEntity who) { return false; }
+                    @Override public boolean mayPlace(ItemStack stack) { return false; }
+                    @Override public boolean mayPickup(Player who) { return false; }
                 };
             }
             addSlot(plan[i]);
@@ -57,13 +57,13 @@ final class Panel extends ScreenHandler {
     }
 
     static ItemStack label(Item item, String text) {
-        return new ItemStack(item).setCustomName(Text.literal(text).styled(style -> style.withItalic(false)));
+        return new ItemStack(item).setHoverName(Component.literal(text).withStyle(style -> style.withItalic(false)));
     }
 
-    void slot(int column, int row, int index) {
-        plan[row * 9 + column] = new Slot(machine, index, 0, 0) {
+    void slot(int column, int row, int stored) {
+        plan[row * 9 + column] = new Slot(machine, stored, 0, 0) {
             // A player may place anything a pipe may, and also fill the recipe of a crafter.
-            @Override public boolean canInsert(ItemStack stack) { return machine.accepts(index, stack) || machine.edits(index); }
+            @Override public boolean mayPlace(ItemStack stack) { return machine.accepts(stored, stack) || machine.edits(stored); }
         };
     }
 
@@ -88,47 +88,47 @@ final class Panel extends ScreenHandler {
         for (int i = 0; i < cells; i++) {
             if (buttons[i] == null) continue;
             ItemStack face = buttons[i].face.get();
-            if (!ItemStack.areEqual(faces.getStack(i), face)) faces.setStack(i, face);
+            if (!ItemStack.matches(faces.getItem(i), face)) faces.setItem(i, face);
         }
     }
 
-    @Override public void sendContentUpdates() {
+    @Override public void broadcastChanges() {
         refresh();
-        super.sendContentUpdates();
+        super.broadcastChanges();
     }
 
-    @Override public void onSlotClick(int index, int key, SlotActionType action, PlayerEntity player) {
+    @Override public void clicked(int index, int key, ClickType action, Player player) {
         if (index >= 0 && index < cells && buttons[index] != null) {
-            if (action == SlotActionType.PICKUP) {
+            if (action == ClickType.PICKUP) {
                 buttons[index].press.run();
-                machine.markDirty();
+                machine.setChanged();
             }
             // The client guessed that the item was picked up. Send the true contents back.
             refresh();
-            syncState();
+            sendAllDataToRemote();
             return;
         }
-        super.onSlotClick(index, key, action, player);
+        super.clicked(index, key, action, player);
     }
 
-    @Override public ItemStack quickMove(PlayerEntity player, int index) {
+    @Override public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = slots.get(index);
-        if (!slot.hasStack() || !slot.canTakeItems(player)) return ItemStack.EMPTY;
-        ItemStack stack = slot.getStack(), before = stack.copy();
+        if (!slot.hasItem() || !slot.mayPickup(player)) return ItemStack.EMPTY;
+        ItemStack stack = slot.getItem(), before = stack.copy();
         if (index < cells) {
-            if (!insertItem(stack, cells, slots.size(), true)) return ItemStack.EMPTY;
+            if (!moveItemStackTo(stack, cells, slots.size(), true)) return ItemStack.EMPTY;
         } else {
             var targets = new ArrayList<Integer>();
             for (int i = 0; i < cells; i++)
-                if (buttons[i] == null && machine.accepts(slots.get(i).getIndex(), stack)) targets.add(i);
+                if (buttons[i] == null && machine.accepts(slots.get(i).getContainerSlot(), stack)) targets.add(i);
             boolean moved = false;
-            for (int i : targets) if (!stack.isEmpty()) moved |= insertItem(stack, i, i + 1, false);
+            for (int i : targets) if (!stack.isEmpty()) moved |= moveItemStackTo(stack, i, i + 1, false);
             if (!moved) return ItemStack.EMPTY;
         }
-        if (stack.isEmpty()) slot.setStack(ItemStack.EMPTY);
-        else slot.markDirty();
+        if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+        else slot.setChanged();
         return before;
     }
 
-    @Override public boolean canUse(PlayerEntity player) { return machine.canPlayerUse(player); }
+    @Override public boolean stillValid(Player player) { return machine.stillValid(player); }
 }
