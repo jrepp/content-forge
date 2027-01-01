@@ -3,9 +3,11 @@
 import hashlib
 import io
 import json
+import math
 from pathlib import Path
 import re
 import runpy
+import subprocess
 import zipfile
 
 from PIL import Image, ImageChops
@@ -31,6 +33,126 @@ VANILLA = {
     'sapling_oak':'oak_sapling','sapling_spruce':'spruce_sapling','stone_andesite_smooth':'polished_andesite','tallgrass':'short_grass',
 }
 RUSTIC_DOORS = {'ironwood_door':'door_ironwood', 'olive_door':'door_olive'}
+
+
+# Generator metadata is not the model enumeration index. Verify each constructor
+# against the pinned source layout and use the paired Mekanism core atlas.
+RENDERERS = {
+    0:('Heat',16), 1:('Solar',8), 3:('Gas',19), 4:('Bio',6),
+    5:('AdvancedSolar',16), 6:('Wind',21),
+}
+
+
+def box_quads(part, pivot, angles, quads):
+    """Rotate around the renderer pivot before converting model pixels to block units."""
+    lo,hi = part['from'],part['to']
+    for face,desc in part['faces'].items():
+        axis,positive = next((i,side==pair[1]) for i,pair in enumerate(
+            [('west','east'),('down','up'),('north','south')]) for side in pair if side==face)
+        u,v = [(2,1),(0,2),(0,1)][axis]
+        uv = desc['uv']
+        poly = []
+        for right,bottom in ((0,0),(0,1),(1,1),(1,0)):
+            point = list(lo)
+            point[axis] = (hi if positive else lo)[axis]
+            if right ^ (face in ('east','north')):
+                point[u] = hi[u]
+            if bottom ^ (face!='up'):
+                point[v] = hi[v]
+            for i,angle in enumerate(angles):
+                a,b = (i+1)%3,(i+2)%3
+                x,y = point[a]-pivot[a],point[b]-pivot[b]
+                c,s = math.cos(angle),math.sin(angle)
+                point[a],point[b] = pivot[a]+x*c-y*s,pivot[b]+x*s+y*c
+            poly.append(tuple(n/16 for n in [*point,uv[2*right],uv[2*bottom+1]]))
+        yield from quads('atlas',poly)
+
+
+def generator_parts(output, kind, expected, model_box, native=None):
+    """Read constant ModelBox constructor calls only, never execute a legacy class."""
+    if native is not None:
+        emit_quad = runpy.run_path(str(Path(__file__).with_name('e2-device-parts.py')))['quads']
+    values,parts = [],[]
+    for line in output.splitlines():
+        if ': return' in line:
+            break
+        literal = re.search(r'(?:[fi]const_(\d)|[bs]ipush\s+(-?\d+)|// float ([-.0-9]+)f$)',line)
+        if literal:
+            values.append(float(next(s for s in literal.groups() if s)))
+        if 'Field field_78090_t:I' in line:
+            width = values[-1]
+        elif 'ModelRenderer."<init>":' in line:
+            uv = values[-2:]
+        elif 'ModelRenderer.func_78789_a:' in line:
+            offset,size = values[-6:-3],values[-3:]
+        elif 'ModelRenderer.func_78793_a:' in line:
+            pivot = [8-values[-3],24-values[-2],8+values[-1]]
+        elif 'Method setRotation:' in line:
+            low = [round(pivot[i]-offset[i]-size[i] if i<2 else pivot[i]+offset[i],4) for i in range(3)]
+            high = [round(low[i]+size[i],4) for i in range(3)]
+            part = model_box(low,high,uv,16/width)
+            angles = [-values[-3],-values[-2],values[-1]]
+            if native is not None:
+                native.extend(box_quads(part,pivot,angles,emit_quad))
+            axis = max(range(3),key=lambda i:abs(angles[i]))
+            angle = max(-2,min(2,round(angles[axis]*8/math.pi)))*22.5
+            # Vanilla caps element coordinates at 32. Keep the source UVs,
+            # lower the solar panels as a unit and shorten the static rotor.
+            if kind=='AdvancedSolar':
+                for point in (low,high,pivot):
+                    if point[1]>=36:
+                        point[1] -= 12.5
+            elif kind=='Wind':
+                blade = pivot[1]==72 and size[1]>=28
+                for point in (low,high,pivot):
+                    if blade:
+                        point[1] = 21+(point[1]-72)*11/32
+                    elif point[1]>40:
+                        point[1] -= 51
+            if angle:
+                part['rotation'] = dict(axis='xyz'[axis],angle=angle,origin=pivot)
+            parts.append(part)
+    if len(parts)!=expected:
+        raise ValueError('Unexpected '+kind+' generator layout')
+    # The four tapered wind posts coincide when their two-degree rotations
+    # are rounded to block-model increments. Keep a single visible post.
+    return [part for i,part in enumerate(parts) if part not in parts[:i]]
+
+
+def generator_model(path, meta, assets, used):
+    root = Path(__file__).parent
+    specs = json.loads((root/'e2-adapters.json').read_text())['adapters']
+    dep = next(s for s in specs if s['namespace']=='mekanism')
+    library = path.parent/dep['archive']
+    if not library.is_file():
+        return
+    if library.is_symlink() or hashlib.sha256(library.read_bytes()).hexdigest()!=dep['sha256']:
+        raise ValueError('Source version mismatch mekanism')
+    kind,count = RENDERERS[meta]
+    model = 'mekanism.generators.client.model.Model'+kind+'Generator'
+    used.add(model.replace('.','/')+'.class')
+    output = subprocess.run(['javap','-classpath',str(path.resolve()),'-c','-p',model],
+                            capture_output=True,check=True,text=True,timeout=20).stdout
+    box = runpy.run_path(str(root/'e2-mekanism.py'))['model_box']
+    native = []
+    parts = generator_parts(output,kind,count,box,native)
+    with zipfile.ZipFile(library) as archive:
+        def image(stem):
+            file = 'render/'+stem+'.png'
+            used.add('mekanism:'+file)
+            return Image.open(io.BytesIO(archive.read('assets/mekanism/'+file))).convert('RGBA')
+        atlas = image(kind.lower()+'generator')
+        if kind=='Heat':
+            atlas.alpha_composite(image('heatgenerator_overlayoff'))
+    square = Image.new('RGBA',(atlas.width,atlas.width))
+    square.paste(atlas,(0,0))
+    buf = io.BytesIO()
+    square.save(buf,format='PNG')
+    raw = buf.getvalue()
+    stem = 'source_'+hashlib.sha256(raw).hexdigest()
+    (assets/'textures/block'/(stem+'.png')).write_bytes(raw)
+    ref = 'forge_unification:block/'+stem
+    return {'elements':parts,'textures':dict(atlas=ref,particle=ref),'minosoft:quads':native}
 
 
 def rotate(element, turns):
@@ -242,6 +364,8 @@ def adapt(path, rows, traits, assets, write, spec):
                 return combine([(body,0),(mount,pin.get('y',0)//90)])
 
         def generators():
+            if block=='generator' and meta in RENDERERS:
+                return generator_model(Path(path),meta,assets,used)
             stem = GENERATORS.get(block,{}).get(meta)
             if not stem:
                 return
@@ -336,7 +460,8 @@ def adapt(path, rows, traits, assets, write, spec):
                     traits[key]['light'] = entry['light'] = 15
                 elif block=='lightning_rod_insulated':
                     traits[key]['light'] = entry['light'] = 0
-                if ns in ('minecolonies','torchmaster') or block in ('laser_lens_colored','laser_lens','lightning_rod_insulated'):
+                if (ns in ('minecolonies','torchmaster') or block in ('laser_lens_colored','laser_lens','lightning_rod_insulated')
+                        or block=='generator' and meta in RENDERERS):
                     traits[key]['surface'] = entry['family'] = 'joinery'
             write(assets/'blockstates'/(name+'.json'),dict(variants=variants))
             entry.update(settlement=True,original=dict(archiveSha256=spec['sha256'],resources=sorted(used)))

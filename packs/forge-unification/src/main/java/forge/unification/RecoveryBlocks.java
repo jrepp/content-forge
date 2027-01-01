@@ -154,11 +154,20 @@ final class RecoveryBlocks {
                     }
                     continue;
                 }
-                if ("mekanism".equals(row.get(4).getAsString()) || "duct".equals(row.get(4).getAsString())) {
-                    var property = state.getBlock() instanceof RecoveredMaterials.Conductor
-                        ? RecoveredMaterials.Conductor.PART : RecoveredMaterials.MachinePart.PART;
-                    if (state.hasProperty(property)) {
-                        var model = state.setValue(property, row.get(3).getAsInt());
+                if (state.getBlock() instanceof RecoveredMaterials.SavedPart part) {
+                    String kind = row.get(4).getAsString();
+                    boolean matches = switch (kind) {
+                        case "quark_chest" -> part instanceof RecoveredMaterials.ChestPart;
+                        case "watermill" -> part instanceof RecoveredMaterials.WheelPart;
+                        case "woodenpost" -> part instanceof RecoveredMaterials.PostPart;
+                        case "belljar" -> part instanceof RecoveredMaterials.ClochePart;
+                        case "fluidpipe", "itempipe", "duct" -> part instanceof RecoveredMaterials.MachinePart;
+                        case "mekanism" -> part instanceof RecoveredMaterials.MachinePart || part instanceof RecoveredMaterials.Conductor;
+                        default -> false;
+                    };
+                    int value = row.get(3).getAsInt();
+                    if (matches && part.property().getPossibleValues().contains(value)) {
+                        var model = state.setValue(part.property(), value);
                         if (model != state) world.setBlock(pos, model, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
                     }
                     continue;

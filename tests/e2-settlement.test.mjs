@@ -74,3 +74,42 @@ with tempfile.TemporaryDirectory() as tmp:
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });
+
+test('Generator geometry uses the original UV scale and keeps tall models inside vanilla bounds',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+module=runpy.run_path('scripts/e2-settlement.py')
+parts=module['generator_parts']
+box=runpy.run_path('scripts/e2-mekanism.py')['model_box']
+assert set(module['RENDERERS'])=={0,1,3,4,5,6}
+def make(offset,size,origin,angles=(0,0,0)):
+    def numbers(values):
+        return ''.join('0: ldc // float '+str(v)+'f'+chr(10) for v in values)
+    return (numbers([0,0])+'ModelRenderer."<init>":'+chr(10)+
+        numbers([*offset,*size])+'ModelRenderer.func_78789_a:'+chr(10)+
+        numbers(origin)+'ModelRenderer.func_78793_a:'+chr(10)+
+        numbers(angles)+'Method setRotation:'+chr(10))
+head='5: sipush 128'+chr(10)+'8: putfield // Field field_78090_t:I'+chr(10)
+post=make([-2,-2,-2],[4,68,4],[0,-46,0])
+blade=make([-1,-32,0],[2,32,1],[0,-48,-6])
+sample=head+post+post+blade+'48: return'+chr(10)+blade
+native=[]
+wind=parts(sample,'Wind',3,box,native)
+assert len(native)==18
+assert max(v[1] for q in native for v in q['vertices'])==104/16
+assert {q['direction'] for q in native}=={'north','south','east','west','up','down'}
+assert all(q['texture']=='#atlas' for q in native)
+assert len(wind)==2 and wind[1]['to'][1]==32
+assert wind[1]['from'][1]==21 and wind[0]['to'][1]==21
+assert wind[1]['faces']['north']['uv']==[0.125,0.125,0.375,4.125]
+panel=make([-8,-1,-8],[16,1,16],[0,-18,0])
+solar=parts(head+panel,'AdvancedSolar',1,box)
+assert solar[0]['to']==[16,30.5,16]
+try:
+    parts(sample,'Wind',4,box)
+    raise AssertionError('unexpected layout accepted')
+except ValueError:
+    pass
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});

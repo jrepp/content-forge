@@ -403,3 +403,17 @@ in place. Rehearse using a fresh disposable copy after changing the registry.
 | Thermal Dynamics | Check saved duct arms across chunk boundaries | Routing, attachments and in-flight stacks |
 | ArchitectureCraft | Compare roof base materials and orientations | Approximate profiles and no secondary material |
 | Tinkers and Construct’s Armory | Compare saved stats, mining speed and breakage | Special modifiers, area mining, repair and armor visuals |
+| Immersive Engineering | Inspect all 21 cells of a north-facing water wheel, post arms, cloche segments and fluid pipe links | Static poses, no crop render, no transfer, simplified pipe fittings |
+| Quark | Check adjoining chests for continuous wood and a centered latch | Closed models only, no new container behavior |
+| Mekanism Generators | Compare heat, solar, gas, bio, advanced solar and wind equipment | Fixed pose, inactive atlas, shorter tall models in vanilla fallback |
+| Embers | Check item pipe links and blocked faces against the saved side flags | Static links without endpoint collars or routing |
+
+Device models use the existing bounded integer `part` property. The compiler
+writes per-chunk indices from saved offsets, connection flags and wood types.
+Keep the client registry, server module and generated models together. A changed
+part count requires a fresh server export and a new client registry.
+
+The Minosoft renderer reads `minosoft:quads` for native angles and atlas UVs.
+The multipart Immersive Engineering models require this extension. Generator
+models also include a bounded vanilla element fallback. A geometry check cannot
+establish working generation, rotation or transport.
