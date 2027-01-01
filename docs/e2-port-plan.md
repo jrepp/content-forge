@@ -37,7 +37,7 @@ Each row can be handed to one agent. Use separate branches or worktrees and a un
 
 ### Cyclic handoff
 
-J also owns the first behavior tests for the seven missing item stacks covering warp tools, charms, the sleeping mat, ender sack and auto torch. Use synthetic stacks until G can supply the saved item payloads. E owns travel and equipment integration. Route converter, registry and shared runtime edits through A with proposed mappings and fixtures. Keep the machine logic independent of the save reader and client screens.
+J owns behavior tests for the two warp tools, two charms, sleeping mat, ender sack and auto torch. G restores their inventory slots, wear, switch settings and saved capability data through `player_stack`. E owns travel and equipment integration. Route converter, registry and shared runtime edits through A with proposed mappings and fixtures. Keep the machine logic independent of the save reader and client screens.
 
 For the initial fourteen machines, validate the combined registry and run the machine GameTests. Separately verify restored inventory, fluids and settings on a freshly converted disposable save. A passing test with new machines leaves saved-state fidelity open.
 
@@ -51,11 +51,18 @@ Each handoff includes the source version, owned files, newly claimed IDs, depend
 
 Run synthetic checks first, then build a fresh conversion or clone an unplayed converted baseline into isolated scratch storage. Give every test its own loopback ports. Exercise login, interactions and reload on the disposable copy, inspect logs and discard the copy. Never launch the original snapshot or reuse a played world as a baseline. Leave the active player session alone. Roll back by reverting the adapter change and regenerating the pack and registry together.
 
-### Goods held by machines
+### Goods held by machines and players
 
-Restored fields register their own produce. Anything else that a machine held is listed by the converter in
+Restored fields register their own produce. The converter combines supported goods from machines,
+player inventories and ender chests into
 `recovered-items.json` beside the world, and the server registers those items at startup. `GOODS` in
 `scripts/e2-convert.py` names the sources other than HarvestCraft. An unlisted item still stays in the archive.
+
+The full material rehearsal can also restore plain player-held blocks listed in `PLAIN_MATERIALS` when
+the world has a matching registered block item for that source ID and metadata. Tagged blocks and
+unknown machines stay archived. Run `node --test tests/e2-world-audit.test.mjs` before converting.
+Check imported and archived counts with `--audit-profiles` on a fresh disposable conversion, then
+verify login and saved item behavior separately.
 
 A stored stack keeps its count, its `tag` and any Forge capability data, which moves to `tag.ForgeCaps` and
 `tag.ForgeData`. Nested stacks keep their 1.12 IDs and metadata. Translate them when a mechanic needs them.

@@ -225,16 +225,58 @@ def clean_stack(stack, counts, registered=None):
     return True
 
 
-# Goods found inside machines. No restored block brings these items along, so the world lists them for the server.
+# Goods held by machines or players. The world lists them for the server.
 GOODS = {
     ('natura:materials', 2): dict(id='stored_natura_wheat_flour'),
     ('chisel:chisel_diamond', None): dict(id='stored_chisel_diamond', maxDamage=5056),
 }
 
+# These are carried items already registered by forge_utilities, separate from Cyclic's blocks.
+CYCLIC_WEAR = {
+    'tool_warp_spawn': 16, 'tool_warp_home': 16, 'charm_speed': 20000, 'charm_fire': 16,
+    'tool_auto_torch': 256, 'sleeping_mat': 100, 'sack_ender': 0,
+}
+
+# Only plain variants whose item metadata denotes the same material as the placed state.
+# A matching machine or container appearance does not establish an inventory contract.
+PLAIN_MATERIALS = {
+    'actuallyadditions:block_crystal', 'biomesoplenty:flower_0', 'botania:flower',
+    'extrautils2:decorativesolid', 'forestry:logs.3', 'gardenstuff:metal_fence',
+    'immersiveengineering:ore', 'natura:overworld_logs2', 'quark:thatch', 'rustic:planks',
+    'thaumcraft:leaves_silverwood', 'wizardry:wisdom_wood_planks',
+}
+
+
+def player_stack(stack, counts, registered):
+    """Recover only player items with known identities and storage rules."""
+    key = str(stack.get('id', ''))
+    meta = int(stack.get('Damage', 0))
+    if key in PLAIN_MATERIALS and 0 <= meta < 16 and not any(k in stack for k in ('tag', 'ForgeCaps', 'ForgeData')):
+        target = legacy_id(key, meta)
+        if target in registered:
+            stack.update(id=n.String(target), Damage=n.Short(0))
+            counts['plainMaterialStacks'] += 1
+            return True
+    namespace, _, name = key.partition(':')
+    if namespace == 'cyclicmagic' and name in CYCLIC_WEAR:
+        if int(stack.get('Count', 0)) != 1 or not 0 <= meta <= CYCLIC_WEAR[name]:
+            counts['quarantinedStacks'] += 1
+            return False
+        recovered = translated_stack(stack, 'forge_utilities:'+name, meta, counts)
+        counts['cyclicItemStacks'] += 1
+    else:
+        recovered = stored_good(stack, counts) if registered else None
+        if recovered is None:
+            return clean_stack(stack, counts, registered)
+        counts['storedGoodStacks'] += 1
+    stack.clear()
+    stack.update(recovered)
+    return True
+
 
 def stored_good(original, counts):
     """Rename a stack to an item registered for it. Its data keeps the form that the old mod gave it."""
-    key, meta = str(original['id']), int(original.get('Damage', 0))
+    key, meta = str(original.get('id', '')), int(original.get('Damage', 0))
     food = re.fullmatch('harvestcraft:([a-z0-9_]+)item', key)
     spec = GOODS.get((key, meta)) or GOODS.get((key, None))
     if food and not meta:
@@ -242,26 +284,34 @@ def stored_good(original, counts):
         spec = dict(id='produce_'+food[1])
     if not spec or meta and not 0 < meta <= spec.get('maxDamage', meta):
         return None
+    stack = translated_stack(original, 'forge_unification:'+spec['id'], meta if 'maxDamage' in spec else 0, counts)
+    source = key if 'maxDamage' in spec else f'{key}@{meta}'
+    counts['stored:'+json.dumps(dict(spec, source=source), sort_keys=True)] += 1
+    return stack
+
+
+def translated_stack(original, target, wear, counts):
+    """Keep mod data inside the part of the stack that survives the 1.20 reader."""
     tag = deepcopy(original.get('tag', n.Compound()))
     for field in ('ForgeCaps', 'ForgeData'):
         if original.get(field):
             if field in tag:
                 raise ValueError('Ambiguous stack data')
             tag[field] = deepcopy(original[field])
-    if meta and 'maxDamage' in spec:
-        tag['Damage'] = n.Int(meta)
+    if wear:
+        if 'Damage' in tag and tag['Damage'] != wear:
+            raise ValueError('Ambiguous stack wear')
+        tag['Damage'] = n.Int(wear)
     stack = n.Compound({k: original[k] for k in ('Slot', 'Count') if k in original})
-    stack.update(id=n.String('forge_unification:'+spec['id']), Damage=n.Short(0))
+    stack.update(id=n.String(target), Damage=n.Short(0))
     if tag:
         stack['tag'] = tag
         counts['storedPayloads'] += 1
-    source = key if 'maxDamage' in spec else f'{key}@{meta}'
-    counts['stored:'+json.dumps(dict(spec, source=source), sort_keys=True)] += 1
     return stack
 
 
 def stored_items(counts):
-    """List each stored good once, from the totals of every region."""
+    """List each stored good once across regions and player inventories."""
     result = {}
     for label in sorted(counts):
         if label.startswith('stored:'):
@@ -720,15 +770,15 @@ def main():
             raise ValueError('No supported building materials in selection')
         (stage/'recovered-materials.json').write_text(json.dumps(ids))
         registered.update(ids)
-    goods = stored_items(counts)
-    if goods:
-        (stage/'recovered-items.json').write_text(json.dumps(goods, sort_keys=True))
     players = {}
     claims = {}
     if not args.spawn_only:
         migration['import_drives'](trees, counts)
-        players = migration['migrate_profiles'](source, stage, lambda stack, totals: clean_stack(stack, totals, registered))
+        players = migration['migrate_profiles'](source, stage, lambda stack, totals: player_stack(stack, totals, registered))
         claims = migration['migrate_claims'](source, stage)
+    goods = stored_items(counts.keys() | players.keys())
+    if goods:
+        (stage/'recovered-items.json').write_text(json.dumps(goods, sort_keys=True))
     n.File({'Data':data}).save(stage/'level.dat',gzipped=True)
     report = dict(counts,regionTrees=len(trees),regions=len(jobs),spawnOnly=args.spawn_only,preview=True,playerDataImported=bool(players.get("players")),profiles=players,claims=claims)
     stage.rename(world)

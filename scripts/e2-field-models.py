@@ -78,7 +78,7 @@ NATURA = Path(__file__).resolve().parents[1]/'packs/forge-unification/source/nat
 
 
 def goods(home, folder, assets, write, labels):
-    """Draw the items that only machines hold. Return the gaps, for which a plain stand-in is used."""
+    """Draw stored goods from machines and players. Report any icons that use a stand-in."""
     manifest=home/'server/e2-lab/recovered-items.json'
     gaps=[]
     for item,spec in sorted(json.loads(manifest.read_text()).items()) if manifest.is_file() else ():
