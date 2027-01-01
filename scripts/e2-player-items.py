@@ -49,7 +49,8 @@ def definitions():
                                   label=item['label'], single=item.get('single', False))
             if recovery:
                 layers = item['layers']
-                if (recovery not in ('block', 'carrier', 'icon') or recovery=='icon' and len(layers)!=1
+                if (recovery not in ('block', 'carrier', 'icon', 'tinker') or recovery=='icon' and len(layers)!=1
+                        or recovery=='tinker' and (not layers or not item.get('single') or variant)
                         or any(not re.fullmatch(r'[a-z0-9_]+/(textures|render)/[a-z0-9_./]+', ref)
                                or '..' in ref or not re.fullmatch('[a-f0-9]{64}', digest)
                                for ref,digest in layers.items())):
@@ -57,6 +58,8 @@ def definitions():
                 result[source].update(recovery=recovery, layers=list(layers.items()))
                 if recovery == 'carrier':
                     result[source]['label'] = 'Archived - '+item['label']
+                elif recovery == 'tinker':
+                    result[source]['label'] = 'Recovered - '+item['label']
             else:
                 result[source].update(sprite=sprite, iconSha256=item['sha256'])
             if 'equipment' in item:
@@ -223,6 +226,10 @@ def layered_sprite(root, spec):
             if canvas is None:
                 canvas = Image.new('RGBA', face.size)
             canvas.alpha_composite(face)
+    if spec['recovery'] == 'tinker':
+        result = io.BytesIO()
+        canvas.save(result, 'PNG')
+        return result.getvalue()
     glyph = Image.new('RGBA', (8, 8))
     draw = ImageDraw.Draw(glyph)
     draw.rectangle((1, 2, 6, 7), '#a35f22', '#341e16')

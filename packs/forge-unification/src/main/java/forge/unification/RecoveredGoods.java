@@ -22,11 +22,13 @@ import net.minecraft.world.level.Level;
 
 /**
  * Items from restored machines and player inventories. They keep their identity and data.
- * Equipment retains its slot. Protection and mod-specific effects need their own ports.
+ * Only explicitly ported equipment enables stats. Other identities are storage-only.
  */
 final class RecoveredGoods {
     /** Do not invent a durability limit for a non-stackable, charge-powered tool. */
-    record Spec(int wear, boolean single, EquipmentSlot equipment) {}
+    record Spec(int wear, boolean single, EquipmentSlot equipment, RecoveredTinkers.Kind tinker) {
+        Spec(int wear, boolean single, EquipmentSlot equipment) { this(wear, single, equipment, null); }
+    }
 
     private static final class Equipment extends Item implements Equipable {
         private final EquipmentSlot slot;
@@ -69,7 +71,14 @@ final class RecoveredGoods {
                         default -> throw new IllegalArgumentException("Invalid equipment slot");
                     };
                 }
-                result.put(entry.getKey(), new Spec(limit, unique, slot));
+                var row = entry.getValue().getAsJsonObject();
+                RecoveredTinkers.Kind tinker = null;
+                if (row.has("recovery") && "tinker".equals(row.get("recovery").getAsString())) {
+                    tinker = RecoveredTinkers.Kind.resolve(entry.getKey(), row.get("source").getAsString());
+                    if (!unique || limit != 0 || slot != tinker.equipment())
+                        throw new IllegalArgumentException("Incorrect Tinker equipment registration");
+                }
+                result.put(entry.getKey(), new Spec(limit, unique, slot, tinker));
             }
             return result;
         } catch (IOException ex) {
@@ -82,6 +91,10 @@ final class RecoveredGoods {
         read(world).forEach((name, spec) -> {
             var id = new ResourceLocation("forge_unification", name);
             if (name.startsWith("produce_") && BuiltInRegistries.ITEM.containsKey(id)) return;
+            if (spec.tinker() != null) {
+                Registry.register(BuiltInRegistries.ITEM, id, RecoveredTinkers.create(spec.tinker()));
+                return;
+            }
             var settings = new Item.Properties();
             if (spec.wear() > 0) settings.durability(spec.wear());
             else if (spec.single()) settings.stacksTo(1);
