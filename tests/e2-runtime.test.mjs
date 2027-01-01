@@ -28,18 +28,23 @@ test('E2 tech modules have consistent block and item assets',()=>{
     }
 });
 
-test('E2 tech recipes reach every craftable output and expose missing world producers',()=>{
+test('E2 tech recipes reach every craftable output and its world-produced blocks',()=>{
     const {required,unreachable,items}=auditItems(mods);
     assert.ok(required.length>=194);
     const sprout=items.find(row=>row.id==='forge_utilities:sprout');
     assert.equal(sprout.recipe,false);
     assert.equal(sprout.createdBy,'forge_utilities:sprout_seed');
     assert.equal(sprout.reachable,true);
-    // The two fire effects need J's Fire Starter. Keep them visible in the audit.
-    const fires=['forge_utilities:fire_dark','forge_utilities:fire_frost'];
-    assert.deepEqual(unreachable,fires);
-    for(const id of fires)assert.deepEqual(items.find(row=>row.id===id).gaps,
-        ['Missing reachable producer forge_utilities:fire_starter']);
+    assert.deepEqual(unreachable,[]);
+    const starter=items.find(row=>row.id==='forge_utilities:fire_starter');
+    assert.equal(starter.recipe,true);
+    for(const id of ['forge_utilities:fire_dark','forge_utilities:fire_frost']){
+        const fire=items.find(row=>row.id===id);
+        assert.equal(fire.recipe,false);
+        assert.equal(fire.createdBy,starter.id);
+        assert.equal(fire.reachable,true);
+        assert.deepEqual(fire.gaps,[]);
+    }
 });
 
 test('liquid and gas blocks have separate recipes and preserve tank contents on harvest',()=>{
