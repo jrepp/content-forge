@@ -2,6 +2,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {fitCuboidUV} from '../../../producers/model/cuboid-uv.mjs';
 import {makeCanvas, makeRng, shadeRgb, mixRgb} from '../../../producers/raster/pixel-canvas.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -656,7 +657,7 @@ function generateBlockModelsAndStates() {
                     up: {uv: [4, 4, 12, 12], texture: '#top'}
                 }
             }
-        ]
+        ].map(element => fitCuboidUV(element))
     });
     writeFacingBlockstate('thermionic_fabricator');
     writeJson('models/item/thermionic_fabricator.json', {parent: `${NS}:block/thermionic_fabricator`});

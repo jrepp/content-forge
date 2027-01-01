@@ -2,6 +2,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {fitCuboidUV} from '../../../producers/model/cuboid-uv.mjs';
 import {makeCanvas, makeRng, shadeRgb, mixRgb} from '../../../producers/raster/pixel-canvas.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -260,7 +261,7 @@ function generateBlockModelsAndStates() {
                     west: {uv: [0, 12, 16, 14], texture: '#wood'}
                 }
             }
-        ]
+        ].map(element => fitCuboidUV(element, ['#top']))
     });
     writeFacingBlockstate('quest_lectern');
 
@@ -298,7 +299,7 @@ function generateBlockModelsAndStates() {
             {from: [3, 7, 3], to: [13, 9, 13], faces: allFaces('#stone')},
             {from: [6, 9, 6], to: [10, 12, 10], faces: allFaces('#bronze')},
             {from: [4, 12, 4], to: [12, 16, 12], faces: allFaces('#bronze')}
-        ]
+        ].map(element => fitCuboidUV(element, element.from[1] === 12 ? ['#bronze'] : []))
     });
     writeFacingBlockstate('trophy_plinth_bronze');
 
@@ -317,7 +318,7 @@ function generateBlockModelsAndStates() {
             {from: [6, 9, 6], to: [10, 11, 10], faces: allFaces('#gold')},
             {from: [3, 12, 7], to: [13, 14, 9], faces: allFaces('#gold')},
             {from: [6, 11, 6], to: [10, 16, 10], faces: allFaces('#gold')}
-        ]
+        ].map(element => fitCuboidUV(element))
     });
     writeFacingBlockstate('trophy_plinth_gold');
 
@@ -335,7 +336,7 @@ function generateBlockModelsAndStates() {
             {from: [4, 8, 4], to: [12, 12, 12], faces: allFaces('#rune')},
             {from: [5, 12, 5], to: [11, 15, 11], faces: allFaces('#stone')},
             {from: [6, 15, 6], to: [10, 16, 10], faces: allFaces('#rune')}
-        ]
+        ].map(element => fitCuboidUV(element, element.from[1] === 8 ? ['#rune'] : []))
     });
     writeFacingBlockstate('wayfinder_obelisk');
 
