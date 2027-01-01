@@ -2,7 +2,7 @@
 import {installLightPredicates,measureLight} from './acceptance/light.mjs';
 import {runRecoveryUse} from './acceptance/recovery-use.mjs';
 import {withPlayer,hasPlayer} from './acceptance/player.mjs';
-import {doorCycles,runBehavior} from './acceptance/behavior.mjs';
+import {behaviorCases,runBehavior} from './acceptance/behavior.mjs';
 import {agentBrief} from './acceptance/brief.mjs';
 import {conveyor} from './acceptance/conveyor.mjs';
 import {fluids} from './acceptance/fluids.mjs';
@@ -58,13 +58,13 @@ async function end(c){
     clearTimeout(timer);
 }
 async function main(){
-    const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage,registry:staged}=loadLab(root);
+    const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage,crops,registry:staged}=loadLab(root);
     if(action==='brief'){
         const shard=process.argv[4]??'1/1';
         if(!/^\d+\/\d+$/.test(shard)||process.argv.length>5)throw Error('Specify an agent number and total as part/parts.');
         const [part,parts]=shard.split('/').map(Number);
         const mods=!selection||selection==='all'?[]:selection.split(',');
-        return report('brief',agentBrief({groups,coverage,registry:staged},{mods,part,parts}));
+        return report('brief',agentBrief({groups,coverage,crops,registry:staged},{mods,part,parts}));
     }
     if(action==='coverage')return report('coverage',coverage.summary());
     if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
@@ -80,8 +80,8 @@ async function main(){
     if((player||action==='place')&&!hasPlayer())throw Error('Install the Mod Lab protocol player before running interaction tests.');
     const selected=behavior&&(!selection||selection==='all')?[...groups.keys()]:selection.split(',');
     if(behavior&&process.argv.length>4)throw Error('Behavior tests use whole namespaces.');
-    if(behavior&&!doorCycles(groups,staged,selected,{player}).length)
-        throw Error('No supported door or hatch cases for this selection.');
+    if(behavior&&!behaviorCases(groups,staged,selected,{player,crops}).length)
+        throw Error('No supported behavior cases for this selection.');
     const sweeping=['full','sweep','resume'].includes(action);
     const suites=behavior||exact?[{mods:selected,checks:[]}]:sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
     if(!suites.length)return report('complete',{checked:0,remaining:0});
@@ -147,13 +147,13 @@ rcon.password=${password}
         return;
     }
     if(behavior){
-        const cases=doorCycles(groups,registry,selected,{player});
+        const cases=behaviorCases(groups,registry,selected,{player,crops});
         const covered=new Set(cases.map(c=>c.mod));
         const unsupported=selected.filter(m=>!covered.has(m));
         report('behavior-plan',{cases:cases.length,covered:[...covered],unsupported});
         const check=click=>runBehavior(cases,run,row=>report('behavior-case',row),()=>stopping,click);
         const result=player?await withPlayer({port:game,run},'ForgeDoorProbe',async({commands,click})=>{
-            await commands('gamemode survival ForgeDoorProbe','tp ForgeDoorProbe 6.5 90 8.5 180 0');
+            await commands('gamerule randomTickSpeed 0','gamemode survival ForgeDoorProbe','tp ForgeDoorProbe 6.5 90 8.5 180 0');
             await sleep(250);
             return check(click);
         }):await check();

@@ -56,7 +56,7 @@
   "cosmeticarmorreworked": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "planned"},
   "craftstudioapi": {"slot": "core_vanilla_replacement", "packages": [], "status": "planned", "surface": "Fabric services"},
   "crafttweaker": {"slot": "questing_recipe_unification", "packages": ["forge_unification"], "status": "in-progress"},
-  "ctm": {"slot": "rendering_shader_pipeline", "packages": ["sodium", "iris"], "status": "integrated"},
+  "ctm": {"slot": "rendering_shader_pipeline", "packages": ["sodium", "iris"], "status": "in-progress", "surface": "Connected textures"},
   "custombackgrounds": {"slot": "core_vanilla_replacement", "packages": [], "status": "planned", "surface": "Minosoft"},
   "custommainmenu": {"slot": "core_vanilla_replacement", "packages": [], "status": "planned", "surface": "Minosoft"},
   "cyclicmagic": {"slot": "utility_chests_draconic", "packages": ["forge_utilities"], "status": "in-progress", "exercises": [{"id": "corner-cyclic-conveyor", "label": "Conveyor belt transport"}]},

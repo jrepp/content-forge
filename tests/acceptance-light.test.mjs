@@ -40,3 +40,16 @@ test('emission checks require darkness, exact falloff and return to darkness',as
     assert.equal(result.passed,1);
     assert.ok(events[0].lit&&events[0].cleared);
 });
+
+test('a floor-mounted panel is supported before its light is sampled',async()=>{
+    const id='demo:panel';
+    let supported=false;
+    const run=async commands=>commands.map(cmd=>{
+        if(cmd==='setblock 7 93 7 minecraft:stone')supported=true;
+        if(cmd==='setblock 7 94 7 '+id)assert.ok(supported);
+        return {response:'Test passed'};
+    });
+    const result=await measureLight([{id,source:'demo:panel@0'}],{blocks:{[id]:{luminance:15}}},run,()=>{});
+    assert.equal(result.passed,1);
+    assert.ok(supported);
+});

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {deflateRawSync} from 'node:zlib';
 import {
+    publishP0,
     queryEnigmaticaMods,
     getEnigmaticaModDetail,
     extractZipEntry,
@@ -187,6 +188,17 @@ test('E2 routes cover all pages, resolve colliding source IDs and join audits by
     assert.equal(scoped.coverage.audited,1);
     assert.equal(scoped.mods.length,1);
     assert.equal(scoped.mods[0].port.next,'Verify channels');
+    const batch={inventory:'v1',rows:[{id:'appliedenergistics2',placement:null,probes:[
+        {probe:'light',total:2,passed:1,failed:1,failures:[{source:'private'}]}
+    ]}]};
+    assert.throws(()=>publishP0(config,batch,'stale'),/audit changed/);
+    publishP0(config,batch,report.generatedAt);
+    const receipt=getEnigmaticaModDetail(config,'appliedenergistics2').port.lab;
+    assert.equal(receipt.probes[0].failed,1);
+    assert.ok(!JSON.stringify(receipt).includes('private'));
+    report.generatedAt='2027-01-02T02:02:02Z';
+    writeFileSync(join(dir,'e2-port-summary.json'),JSON.stringify(report));
+    assert.equal(getEnigmaticaModDetail(config,'appliedenergistics2').port.lab,undefined);
     assert.equal(scoped.mods[0].port.exercises[0].ref,'corner:corner-logistics-item-routing');
     assert.ok(scoped.mods[0].port.reasons.some(reason=>reason.includes('8 missing')));
     assert.equal(getEnigmaticaModDetail(config,'storagedrawers').port.audit,null);

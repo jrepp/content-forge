@@ -246,3 +246,36 @@ Missing measurements are unknown. Priority estimates testing demand, including
 high-risk integrations and saved block entities. Quest gaps count distinct
 missing or unobtainable items by namespace. A recommended check is a test
 plan, separate from its result.
+
+### P0 acceptance in the disposable lab
+
+Use the private staged inventory and the published save audit above. Point
+`E2_PRIVATE` at the rehearsal root. Keep the original world read-only.
+
+```sh
+./forge lab full
+./forge lab p0
+./forge lab p0 forestry actuallyadditions --run
+./forge lab interact harvestcraft actuallyadditions
+./forge lab p0 --run --publish
+./forge query references --priority P0 --compact
+./forge inspect e2:mekanism
+```
+
+The full scan records placement coverage. The P0 plan reads those results,
+lists each audited source and gives focused rerun commands. A run places and
+breaks one high-demand block item per matching namespace, checks registered
+light sources for emission, falloff and removal, cycles doors and hatches via
+redstone and player input, and harvests supported crops. The survival probe
+disables random ticks, checks that age six yields nothing, sets age seven,
+checks for one expected item and an age-zero reset, then checks for duplicate
+yield. Natural growth and original drop balance still need separate checks.
+
+Only an unfiltered run can publish. The local receipt in
+`.forge-workspace/e2-p0-results.json` records aggregate results, time and
+fixture digest. The E2 index joins it by source JAR hash and audit generation.
+Rerun after changing fixtures or runtime code. Open
+`/#area=stack&sub=e2index&e2priority=P0` or inspect `port.lab` for details.
+Sources without matching blocks need separate service, native or client
+evidence. The CTM and CraftTweaker counts in `port.scope` measure source
+declarations. Neither a count nor passing probes grants parity or approval.

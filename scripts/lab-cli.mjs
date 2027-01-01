@@ -1,4 +1,6 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {queryEnigmaticaMods,publishP0} from './workspace/enigmatica.mjs';
+import {p0Plan,p0Report,runP0} from './acceptance/p0.mjs';
 import {fork} from 'node:child_process';
 import {parseArgs} from 'node:util';
 import {loadConfig} from './config.mjs';
@@ -7,6 +9,8 @@ import {textureAudit} from './acceptance/swatch.mjs';
 import {agentBrief} from './acceptance/brief.mjs';
 
 const help=`./forge lab <action> [mod ...] [options]
+  p0 [mods] [--run]             Audit P0 placements and optionally run supported player and redstone probes
+  p0 --run --publish            Save complete P0 batch counts for the local E2 explorer
   next [mods] [--shard 1/3]     Highest-priority task and runnable commands
   brief [mods] [--shard 1/3]    Full assignment, station and provenance details
   textures [mods] [--limit 12]  Rank generated and unresolved preview faces
@@ -28,11 +32,13 @@ const assigned=['brief','next'];
 const runs=['light','place','test','launch','behavior','interact','sweep','full','resume'];
 export function labArgs(args){
     const {values,positionals}=parseArgs({args,allowPositionals:true,options:{
-        events:{type:'boolean'},limit:{type:'string'},page:{type:'string'},shard:{type:'string'}
+        publish:{type:'boolean'},run:{type:'boolean'},events:{type:'boolean'},limit:{type:'string'},page:{type:'string'},shard:{type:'string'}
     }});
     const [action='next',...names]=positionals;
-    if(![...runs,...assigned,'list','preview','coverage','textures'].includes(action))throw Error('Unknown lab action. Run ./forge lab --help.');
+    if(![...runs,...assigned,'p0','list','preview','coverage','textures'].includes(action))throw Error('Unknown lab action. Run ./forge lab --help.');
+    if(values.run&&action!=='p0')throw Error('--run is only supported for p0.');
     const mods=[...new Set(names.flatMap(s=>s.split(',')).map(s=>s.trim()))];
+    if(values.publish&&(!values.run||mods.length))throw Error('--publish requires p0 --run without a subset.');
     if(action==='place'||action==='light'){
         if(!mods.length||mods.some(m=>!/^[a-z0-9_-]+:[a-z0-9_./-]+(?:@[0-9]+)?$/.test(m)||m.includes('..')))
             throw Error('Choose exact source IDs from the Mod Lab inventory, including saved metadata.');
@@ -48,7 +54,7 @@ export function labArgs(args){
     if((values.shard!==undefined&&!assigned.includes(action))||!/^\d+\/\d+$/.test(shard))throw Error('Use --shard 1/3 with brief or next.');
     const [part,parts]=shard.split('/').map(Number);
     if(part<1||part>parts||parts>128)throw Error('Choose a shard from 1 through the total (maximum 128).');
-    return {action,mods,limit:+limit,page:+page,part,parts,events:values.events||action==='launch'};
+    return {action,mods,...(values.run?{run:true}:{}),...(values.publish?{publish:true}:{}),limit:+limit,page:+page,part,parts,events:values.events||action==='launch'};
 }
 
 export function labSummary(action){
@@ -77,7 +83,7 @@ export function labSummary(action){
     };
 }
 
-async function runWorker({action,mods,page,events}){
+async function runWorker({action,mods,page,events},observe){
     const args=[action];
     if(mods.length)args.push(mods.join(','));
     if(paged.includes(action))args.push(String(page));
@@ -90,6 +96,7 @@ async function runWorker({action,mods,page,events}){
     try{
         child.on('message',message=>{
             if(events)console.log(JSON.stringify(message));
+            observe?.(message);
             result=record(message);
         });
         const code=await new Promise((resolve,reject)=>{
@@ -97,9 +104,10 @@ async function runWorker({action,mods,page,events}){
             child.once('close',resolve);
         });
         if(!result)throw Error('Lab worker exited without a result.');
-        if(!events)console.log(JSON.stringify(result));
+        if(!events&&!observe)console.log(JSON.stringify(result));
         if(code!==0||result.phase==='failed')process.exitCode=code||1;
         else if(result.phase==='stopped'&&action!=='launch')process.exitCode=130;
+        return result;
     }finally{
         process.off('SIGINT',stop);
         process.off('SIGTERM',stop);
@@ -113,6 +121,24 @@ export async function runLabCli(args){
     const root=labRoot(loadConfig());
     if(runs.includes(action))return runWorker(options);
     const lab=loadLab(root);
+    if(action==='p0'){
+        const source=queryEnigmaticaMods(loadConfig(),{priority:'P0',sort:'priority'});
+        if(!source.available||!source.coverage.audited||source.coverage.audited!==source.coverage.indexed)
+            throw Error('Refresh the full E2 index and publish the port audit summary first.');
+        const selected=source.mods.filter(m=>!mods.length||mods.includes(m.id));
+        if(mods.length&&selected.length!==mods.length)throw Error('Unknown P0 source. List sources with ./forge query references --priority P0');
+        const plan=p0Plan(selected,lab);
+        if(options.run&&!plan.cases.length)throw Error('No supported interaction probes for these P0 sources.');
+        const ran=options.run?await runP0(plan,(action,mods,observe)=>runWorker({action,mods},observe)):null;
+        const report=p0Report(plan.rows,lab.coverage.digest,ran);
+        if(options.publish){
+            if(loadLab(root).coverage.digest!==report.inventory)throw Error('Lab inventory changed during the run.');
+            publishP0(loadConfig(),report,selected[0]?.port.audit.generatedAt);
+        }
+        console.log(JSON.stringify(report));
+        if(ran===false||report.placements.failed)process.exitCode=1;
+        return;
+    }
     for(const mod of mods)if(!lab.groups.has(mod)){
         const matches=[...lab.groups.keys()].filter(id=>id.includes(mod)||mod.includes(id)).slice(0,5);
         throw Error('Unknown namespace '+mod+'. '+(matches.length?'Try '+matches.join(', '):'Run ./forge lab list'));
@@ -133,7 +159,7 @@ export async function runLabCli(args){
     task.next='./forge lab '+(task.failed||task.untested?'test ':'preview ')+fixture;
     task.launch='./forge lab launch '+fixture;
     if(task.probes){
-        task.probes.power='./forge lab behavior '+task.mod;
+        if(task.probes.power)task.probes.power='./forge lab behavior '+task.mod;
         task.probes.player='./forge lab interact '+task.mod;
     }
     print({schema:1,inventory:brief.inventory,part,parts,assigned:brief.shard.counts,

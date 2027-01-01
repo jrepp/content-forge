@@ -30,6 +30,42 @@ export function doorCycles(groups,registry,mods,{player=false}={}){
     return [...cases.values()];
 }
 
+// Use the recovered source binding, never a block-name substring. Test each
+// registered variant because multiple saved ages can have distinct runtime IDs.
+export function cropCycles(groups,registry,mods,crops=new Map()){
+    const cases=new Map();
+    for(const mod of mods){
+        for(const {id,source} of groups.get(mod)||[]){
+            if(!crops.has(id)||cases.has(id))continue;
+            const produce=crops.get(id);
+            if(!/^forge_unification:[a-z0-9_]+$/.test(id)||!/^produce_[a-z0-9_]+$/.test(produce))
+                throw Error('Invalid crop binding.');
+            const item='forge_unification:'+produce;
+            if(!Object.hasOwn(registry.items,item)||![0,6,7].every(age=>
+                registry.blocks[id]?.states.some(state=>String(state.age)===String(age))))
+                throw Error('Incomplete crop registration for '+source);
+            const state=age=>'6 90 6 '+id+'[age='+age+']';
+            const click=[6,90,6];
+            const one='if data entity ForgeDoorProbe Inventory[{id:"'+item+'",Count:1b}]';
+            const empty='unless data entity ForgeDoorProbe Inventory[]';
+            cases.set(id,{id,source,mod,probe:'crop-harvest',steps:[
+                {name:'immature',stimulus:['clear ForgeDoorProbe','setblock 6 89 6 minecraft:farmland[moisture=7]',
+                    'setblock '+state(6)],expected:[state(6)],inventory:empty},
+                {name:'no-early-yield',click,expected:[state(6)],inventory:empty},
+                {name:'mature',stimulus:['setblock '+state(7)],expected:[state(7)]},
+                {name:'harvest',click,expected:[state(0)],inventory:one},
+                {name:'no-repeat-yield',click,expected:[state(0)],inventory:one}
+            ]});
+        }
+    }
+    return [...cases.values()];
+}
+
+export function behaviorCases(groups,registry,mods,{player,crops}){
+    const doors=doorCycles(groups,registry,mods,{player});
+    return player?doors.concat(cropCycles(groups,registry,mods,crops)):doors;
+}
+
 export async function runBehavior(cases,run,report,cancelled=()=>false,clickBlock){
     if(!cases.length)throw Error('No supported behavior cases for this selection.');
     let passed=0;
@@ -41,12 +77,15 @@ export async function runBehavior(cases,run,report,cancelled=()=>false,clickBloc
     for(const {id,source,mod,probe,steps} of cases){
         if(cancelled())return;
         let success=true;
-        for(const {name,stimulus,expected,click} of steps){
+        for(const {name,stimulus,expected,click,inventory} of steps){
             if(cancelled())return;
             if(click)await clickBlock(...click);
             else await batch(stimulus);
-            const replies=await batch(expected.map(t=>'execute if block '+t));
+            const checks=expected.map(t=>'execute if block '+t);
+            if(inventory)checks.push('execute '+inventory);
+            const replies=await batch(checks);
             const failures=expected.filter((_,i)=>!/^Test passed\b/.test(replies[i]?.response??''));
+            if(inventory&&!/^Test passed\b/.test(replies.at(-1)?.response??''))failures.push(inventory);
             if(failures.length){
                 report({mod,id,source,probe,failedStep:name,expected:failures});
                 success=false;

@@ -46,3 +46,31 @@ test('agent assignments include runnable probes only for supported fixtures',asy
     assert.equal(probes.player,'node scripts/mod-lab.mjs interact example');
     assert.equal(probes.power,'node scripts/mod-lab.mjs behavior example');
 });
+
+test('crop probe checks early harvest, yield identity, reset and repeat clicks',async()=>{
+    const {behaviorCases}=await import('../scripts/acceptance/behavior.mjs');
+    const id='forge_unification:rice';
+    const crops=new Map([[id,'produce_rice']]);
+    const groups=new Map([['example',[{id,source:'example:rice@3'}]]]);
+    const registry={blocks:{[id]:{states:[0,6,7].map(age=>({age:String(age)}))}},items:{'forge_unification:produce_rice':{}}};
+    const plan=player=>behaviorCases(groups,registry,['example'],{player,crops});
+    assert.equal(plan(false).length,0);
+    const cases=plan(true);
+    assert.equal(cases[0].probe,'crop-harvest');
+    const sent=[],clicked=[],reports=[];
+    const run=commands=>{
+        sent.push(...commands);
+        return ok(commands).map((row,i)=>clicked.length===3&&commands[i].includes('Count:1b')?{response:'Test failed'}:row);
+    };
+    const result=await runBehavior(cases,run,row=>reports.push(row),()=>false,(...pos)=>clicked.push(pos));
+    assert.equal(result.failed,1);
+    assert.equal(reports[0].failedStep,'no-repeat-yield');
+    assert.equal(clicked.length,3);
+    assert.ok(sent.some(s=>s.includes('unless data entity ForgeDoorProbe Inventory[]')));
+    assert.ok(sent.some(s=>s.includes('id:"forge_unification:produce_rice",Count:1b')));
+    assert.ok(sent.some(s=>s.includes('rice[age=0]')));
+    crops.set(id,'produce_rice\nstop');
+    assert.throws(()=>plan(true),/Invalid crop/);
+    crops.set(id,'produce_unknown');
+    assert.throws(()=>plan(true),/Incomplete crop/);
+});

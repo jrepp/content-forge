@@ -1,5 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-import {existsSync,openSync,readSync,closeSync,statSync,readFileSync} from 'node:fs';
+import {existsSync,openSync,readSync,closeSync,statSync,readFileSync,writeFileSync,renameSync} from 'node:fs';
 import {join,basename} from 'node:path';
 import {inflateRawSync} from 'node:zlib';
 import {execFile} from 'node:child_process';
@@ -37,6 +37,9 @@ function portRecord(mod,available,report){
     else if(status==='in-progress')reasons.push('The port still needs a per-mod acceptance result');
     else if(status==='integrated')reasons.push('Stack integration recorded. Full source parity has not been assessed');
     else if(status==='cached-1.20.4')reasons.push('Cached artifact still needs a runtime check');
+    const scope=mod.sourceScope;
+    if(mod.id==='ctm'&&scope)reasons.push(`${scope.ctmTextures} CTM texture declarations in ${Object.keys(scope.bySource).length} source mods need renderer comparison`);
+    if(mod.id==='crafttweaker'&&scope)reasons.push(`${scope.scripts} scripts with ${scope.directRecipeCalls} direct recipe calls including ${scope.directRemovals} removals need result comparison`);
     if(!evidence)reasons.push('No matching save audit for this JAR');
     if(evidence?.absent)reasons.push(evidence.absent+' missing inventory stacks');
     if(evidence?.panels)reasons.push(variants(evidence.panels,'panel'));
@@ -49,15 +52,37 @@ function portRecord(mod,available,report){
     const exercises=(mod.replacement.exercises||[]).map(({id,label})=>({
         label,ref:'corner:'+id,url:'/#area=stack&sub=corners&suite=asset-corners-functional&corner='+encodeURIComponent(id)
     }));
-    return {target:surface||packages.join(', ')||slot,assetPacks,reasons,next,exercises,
+    return {target:surface||packages.join(', ')||slot,assetPacks,reasons,next,exercises,scope,
         audit:evidence?{...evidence,generatedAt:report.generatedAt}:null};
+}
+
+// Only local run counts are shared with the workspace. Never publish commands,
+// item IDs, player data, private paths or raw server responses.
+export function publishP0(config,report,started){
+    const idx=loadEnigmaticaIndex(config);
+    const expected=idx.mods.filter(m=>m.port.audit?.priority==='P0');
+    if(!started||!expected.length||expected.length!==report.rows.length||
+        expected.some(m=>m.port.audit.generatedAt!==started||!report.rows.some(row=>row.id===m.id)))
+        throw Error('P0 audit changed during the run. Refresh the plan.');
+    const results={};
+    for(const {id,placement,probes} of report.rows){
+        const mod=expected.find(m=>m.id===id);
+        results[mod.sha256]={placement,probes:probes.map(({probe,total,passed,failed})=>({probe,total,passed,failed}))};
+    }
+    const path=join(config.repoRoot,'.forge-workspace','e2-p0-results.json');
+    const tmp=path+'.'+process.pid+'.tmp';
+    writeFileSync(tmp,JSON.stringify({schema:1,audit:started,inventory:report.inventory,
+        generatedAt:new Date().toISOString(),results}),{mode:0o600});
+    renameSync(tmp,path);
+    cachedStamp='';
 }
 
 export function loadEnigmaticaIndex(config){
     const file=enigmaticaIndexPath(config);
     if(!existsSync(file))return null;
     const summary=join(config.repoRoot,'.forge-workspace','e2-port-summary.json');
-    const stamp=[file,summary,routesFile].map(path=>{
+    const results=join(config.repoRoot,'.forge-workspace','e2-p0-results.json');
+    const stamp=[file,summary,routesFile,results].map(path=>{
         const st=statSync(path,{throwIfNoEntry:false});
         return [path,st?.mtimeMs,st?.size].join(':');
     }).join('|');
@@ -65,6 +90,7 @@ export function loadEnigmaticaIndex(config){
     const index=JSON.parse(readFileSync(file,'utf8'));
     const routes=JSON.parse(readFileSync(routesFile,'utf8'));
     const report=existsSync(summary)?JSON.parse(readFileSync(summary,'utf8')):null;
+    const lab=existsSync(results)?JSON.parse(readFileSync(results,'utf8')):null;
     const available=new Set(discoverContentPacks(config).map(p=>p.id));
     index.parityCounts={};
     for(const mod of index.mods){
@@ -73,6 +99,8 @@ export function loadEnigmaticaIndex(config){
         const status=mod.replacement.status;
         index.parityCounts[status]=(index.parityCounts[status]||0)+1;
         mod.port=portRecord(mod,available,report?.schema===1?report:null);
+        const run=lab?.schema===1&&lab.audit&&mod.port.audit?.generatedAt===lab.audit&&lab.results?.[mod.sha256];
+        if(run)mod.port.lab={...run,inventory:lab.inventory,generatedAt:lab.generatedAt};
     }
     cachedIndex=index;
     cachedStamp=stamp;

@@ -1,5 +1,5 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-import {doorCycles} from './behavior.mjs';
+import {doorCycles,cropCycles} from './behavior.mjs';
 import {stations} from './stations.mjs';
 
 const compare=(a,b)=>a<b?-1:a>b?1:0;
@@ -30,6 +30,7 @@ export function agentBrief(lab,{parts=1,part=1,mods=[]}={}){
     const available=stations(selected.namespaces);
     const coverage=new Map(lab.coverage.summary().mods.map(m=>[m.id,m]));
     const cycles=lab.registry?doorCycles(lab.groups,lab.registry,selected.namespaces):[];
+    const harvest=lab.crops?cropCycles(lab.groups,lab.registry,selected.namespaces,lab.crops):[];
     const commands=data.map(({namespace:mod,pages,rows})=>{
         const {passed,failed,untested,firstFailedPage,firstUntestedPage}=coverage.get(mod);
         const reviewIndex=rows.findIndex(row=>row.art==='Review');
@@ -37,7 +38,8 @@ export function agentBrief(lab,{parts=1,part=1,mods=[]}={}){
         const next=firstFailedPage??firstUntestedPage??Math.max(0,Math.floor(reviewIndex/12));
         const action=failed||untested?'test':'preview';
         const doors=cycles.filter(c=>c.mod===mod).length;
-        const probes=doors?{doors,power:`node scripts/mod-lab.mjs behavior ${mod}`,player:`node scripts/mod-lab.mjs interact ${mod}`}:null;
+        const crops=harvest.filter(c=>c.mod===mod).length;
+        const probes=doors||crops?{doors,...(crops?{crops}:{}),...(doors?{power:`node scripts/mod-lab.mjs behavior ${mod}`}:{}),player:`node scripts/mod-lab.mjs interact ${mod}`}:null;
         return {mod,pages,passed,failed,untested,review,probes,nextPage:next,next:`node scripts/mod-lab.mjs ${action} ${mod} ${next}`,
             launch:`node scripts/mod-lab.mjs launch ${mod} ${next}`};
     }).sort((a,b)=>b.failed-a.failed||b.untested-a.untested||b.review-a.review||compare(a.mod,b.mod));
