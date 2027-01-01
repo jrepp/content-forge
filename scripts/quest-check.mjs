@@ -54,6 +54,12 @@ export function itemResolver(mappings,registry){
     };
 }
 
+// Compare parsed NBT without retaining its values in the public report.
+function tagKey(tag){
+    return JSON.stringify(tag??{},(_,v)=>v&&typeof v==='object'&&!Array.isArray(v)
+        ?Object.fromEntries(Object.keys(v).sort().map(k=>[k,v[k]])):v);
+}
+
 function readBook(saved,resolve){
     const book=plain(saved);
     const chapters=list(book.questLines).sort((a,b)=>(a.order??0)-(b.order??0)).map(line=>({
@@ -67,6 +73,8 @@ function readBook(saved,resolve){
         }));
         return {
             id:Number(quest.questID),name:props.name??'',
+            icon:typeof props.icon?.id==='string'&&props.icon.id?resolve(props.icon):null,
+            iconTag:tagKey(props.icon?.tag),
             needs:list(quest.preRequisites).map(Number),
             questLogic:LOGIC[props.questlogic]??LOGIC.AND,taskLogic:LOGIC[props.tasklogic]??LOGIC.AND,
             tasks:stacks(quest.tasks,'taskID',ITEM_TASKS),rewards:stacks(quest.rewards,'rewardID',ITEM_REWARDS),
@@ -165,7 +173,7 @@ export function checkBook(saved,{registry,mappings,mods=[],loot}={}){
         for(const item of unclaimable)problems.push('Gives '+item.source+', which the server does not have');
         if(!placed.has(quest.id))problems.push('Is in no chapter');
         const finished=done.has(quest.id);
-        return {id:quest.id,name:quest.name,chapter:placed.get(quest.id)??null,canFinish:finished,canClaim:!unclaimable.length,
+        return {id:quest.id,name:quest.name,icon:quest.icon,chapter:placed.get(quest.id)??null,canFinish:finished,canClaim:!unclaimable.length,
             waitsFor:finished?[]:quest.needs.filter(id=>!done.has(id)),inCircle:inCircle.has(quest.id),problems};
     });
 
@@ -182,7 +190,24 @@ export function checkBook(saved,{registry,mappings,mods=[],loot}={}){
         unlocks:play(quests,lootItems,mods,i=>i.source.startsWith(mod+':')).done.size-done.size,
     })).sort((a,b)=>b.unlocks-a.unlocks||b.missing-a.missing||a.mod.localeCompare(b.mod));
 
-    return {schema:1,errors,summary:{
+    // A missing display item can affect many nodes without blocking any task.
+    const icons=quests.map(q=>q.icon).filter(Boolean);
+    const missing=new Map();
+    for(const {icon,iconTag} of quests)if(icon?.kind==='missing'){
+        const mod=icon.source.split(':')[0];
+        if(!missing.has(mod))missing.set(mod,new Map());
+        const sources=missing.get(mod);
+        if(!sources.has(icon.source))sources.set(icon.source,{count:0,tags:new Set()});
+        const entry=sources.get(icon.source);
+        entry.count++;
+        entry.tags.add(iconTag);
+    }
+    const iconGaps=Array.from(missing,([mod,sources])=>({
+        mod,references:[...sources.values()].reduce((a,b)=>a+b.count,0),
+        items:Array.from(sources,([source,{count,tags}])=>({source,count,tagVariants:tags.size})).sort((a,b)=>b.count-a.count||a.source.localeCompare(b.source)),
+    })).sort((a,b)=>b.references-a.references||a.mod.localeCompare(b.mod));
+    return {schema:1,errors,iconGaps,summary:{
+        iconReferences:icons.length,iconMissing:iconGaps.reduce((n,g)=>n+g.references,0),
         quests:quests.length,chapters:chapters.length,
         canFinish:done.size,canClaim:rows.filter(r=>r.canClaim).length,both:rows.filter(r=>r.canFinish&&r.canClaim).length,
         lootItems:groups.reduce((n,g)=>n+g.items.length,0),lootMissing:groups.reduce((n,g)=>n+g.items.filter(i=>i.kind==='missing').length,0),
@@ -205,11 +230,13 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
     else{
         const s=report.summary;
         console.log(s.quests+' quests in '+s.chapters+' chapters · '+s.canFinish+' can be finished · '+s.canClaim+' have rewards that exist · '+s.both+' both');
+        console.log(s.iconMissing+' of '+s.iconReferences+' quest icon references unresolved in the registry audit');
         if(s.lootItems)console.log('Loot: '+(s.lootItems-s.lootMissing)+' of '+s.lootItems+' items exist');
         for(const error of report.errors)console.log('ERROR '+error);
         if(values.chapter){
-            for(const row of report.quests)if(row.chapter===values.chapter&&(row.problems.length||!row.canFinish)){
+            for(const row of report.quests)if(row.chapter===values.chapter&&(row.problems.length||!row.canFinish||row.icon?.kind==='missing')){
                 console.log('#'+row.id+' '+row.name+(row.waitsFor.length?'  (waits for '+row.waitsFor.join(', ')+')':''));
+                if(row.icon?.kind==='missing')console.log('    Unresolved icon '+row.icon.source);
                 for(const problem of row.problems)console.log('    '+problem);
             }
         }else{

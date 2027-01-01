@@ -125,3 +125,22 @@ test('circles, missing quests and double IDs are errors',()=>{
     assert.deepEqual(report.quests.map(q=>q.inCircle),[true,true,true,true,false,false]);
     assert.match(checkBook(book(quest(1),quest(1)),{registry}).errors[0],/same ID/);
 });
+
+test('icon gaps preserve metadata and repeats without affecting task or reward availability',()=>{
+    const quests=[1,2,3,4,5].map(id=>quest(id,{asks:[stack('minecraft:stone')]}));
+    const before=checkBook(book(...quests),{registry,mappings});
+    for(const [i,damage] of [1,2,3,2].entries()){
+        quests[i]['properties:10']['betterquesting:10']['icon:10']=stack('old:part',damage);
+    }
+    quests[3]['properties:10']['betterquesting:10']['icon:10']['tag:10']={'type:8':'private-variant'};
+    const report=checkBook(book(...quests),{registry,mappings});
+    assert.equal(JSON.stringify(report).includes('private-variant'),false);
+    assert.deepEqual([report.summary.iconReferences,report.summary.iconMissing],[4,3]);
+    assert.deepEqual(report.iconGaps,[{mod:'old',references:3,items:[
+        {source:'old:part@2',count:2,tagVariants:2},{source:'old:part@3',count:1,tagVariants:1}
+    ]}]);
+    assert.equal(row(report,1).icon.id,'new:gear');
+    assert.equal(row(report,5).icon,null);
+    assert.deepEqual(report.mods,before.mods);
+    assert.deepEqual(report.quests.map(({icon,...q})=>q),before.quests.map(({icon,...q})=>q));
+});
