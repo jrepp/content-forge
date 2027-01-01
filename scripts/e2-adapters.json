@@ -8,7 +8,7 @@
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives", "workshop"],
+      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives", "workshop", "furniture_art"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
       "gaps": ["Species-specific drops and recipes", "Tile-specific foliage genomes, pollination and fruit growth"],
@@ -37,7 +37,7 @@
     },
     {
       "namespace": "bibliocraft",
-      "kind": "bibliocraft",
+      "kind": "bibliocraft", "additional": ["furniture_art"],
       "archive": "BiblioCraft[v2.4.5][MC1.12.2].jar",
       "sha256": "b3aab967cf9a2fcaf1330b5a5997f8d31e7a73884eac7451f1f31b2fa1394add",
       "gaps": [
@@ -46,7 +46,7 @@
     },
     {
       "namespace": "enderio",
-      "kind": "surface",
+      "kind": "surface", "additional": ["powered_art"],
       "archive": "EnderIO-1.12.2-5.3.70.jar",
       "sha256": "e32e12f066a4e18fee15bde717d02cbf46b21406c1ba7bc16e64f3df50a5c847",
       "gaps": [
@@ -67,7 +67,7 @@
     },
     {
       "namespace": "extrautils2",
-      "additional": ["workshop"],
+      "additional": ["workshop", "machine_art"],
       "kind": "surface",
       "archive": "extrautils2-1.12-1.9.9.jar",
       "sha256": "6c1809eb2222604ebf3c051e1c7834b84049013b537633c2e5a1b0077ef9a940",
@@ -78,7 +78,7 @@
     },
     {
       "namespace": "ic2",
-      "kind": "surface",
+      "kind": "surface", "additional": ["powered_art"],
       "archive": "industrialcraft-2-2.8.164-ex112.jar",
       "sha256": "942453356baf02b37376158b1784f5104c123c4a6118548e586b425d173a90c9",
       "gaps": [
@@ -127,7 +127,7 @@
     },
     {
       "namespace": "mekanism",
-      "kind": "mekanism",
+      "kind": "mekanism", "additional": ["powered_art"],
       "archive": "Mekanism-1.12.2-9.8.3.390.jar",
       "sha256": "17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1",
       "gaps": [
@@ -204,7 +204,7 @@
       "archive": "Draconic-Evolution-1.12.2-2.3.27.353-universal.jar",
       "sha256": "493e9a8c357096fe79a52c434cf35ef68572531de3ae8b8d8b70bcaf2ee146dd",
       "gaps": [
-        "Only verified terrain and ore variants"
+        "Active machine state, crafting injectors and energy effects"
       ]
     },
     {
@@ -213,7 +213,7 @@
       "archive": "LibVulpes-1.12.2-0.4.2-83-universal.jar",
       "sha256": "fe1f015c1de1eb82f9a84c617af14cb21842ad149102535dbb0edf9b97a63d28",
       "gaps": [
-        "Only verified terrain and ore variants"
+        "Saved multiblock placeholders need tile-specific materials", "Motor mesh and tinted coils"
       ]
     },
     {
@@ -278,11 +278,11 @@
     },
     {
       "namespace": "embers",
-      "kind": "surface",
+      "kind": "surface", "additional": ["machine_art"],
       "archive": "EmbersRekindled-1.18.jar",
       "sha256": "22d636b947c663fde2ee24f68f19eb88e3a4ce7d2228eaad46194fa57a05bffe",
       "gaps": [
-        "Mechanical and powered blocks"
+        "Mechanical links, lever interactions and active machine behavior"
       ]
     },
     {
