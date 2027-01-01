@@ -345,6 +345,26 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
             );
         });
 
+        const link=(label,href)=>ui.el('a',{href,target:'_blank',rel:'noopener noreferrer',class:'text-mint'},label);
+        const spaced=items=>items.flatMap((item,i)=>i?[' · ',item]:[item]);
+        const terms=id=>({null:'No license found','LicenseRef-AllRightsReserved':'All rights reserved','LicenseRef-Custom':'Own terms'})[id]??id.replace('LicenseRef-','');
+        const sourceRow=s=>ui.el('span',{},
+            s.gone?ui.el('span',{class:'text-muted'},s.url):link(s.url.replace('https://github.com/',''),s.url),
+            ' · '+s.relation.replace('-',' ')+(s.gone?' · no longer online':'')+(s.archived?' · archived':''),
+            ...(s.commit?[
+                ' · ',link(s.branch+' at '+s.commit.slice(0,8),s.url+'/tree/'+s.commit),
+                ' · '+terms(s.license)+(s.licenseFrom?' ('+s.licenseFrom+')':'')+(s.licenseNow?', now '+terms(s.licenseNow):''),
+                s.note?' · '+s.note:''
+            ]:[])
+        );
+        const origin=mod.upstream?ui.el('div',{class:'grid gap-1 text-xs'},
+            ui.el('strong',{},'Origin'),
+            ui.el('span',{},'By ',...spaced(mod.upstream.authors.map(a=>a.url?link(a.name,a.url):a.name))),
+            ...mod.upstream.sources.map(sourceRow),
+            mod.upstream.sources.length?null:ui.el('span',{class:'text-muted'},'No public source found'),
+            ui.el('span',{},...spaced(mod.upstream.contacts.map(c=>link(c.kind[0].toUpperCase()+c.kind.slice(1),c.url))))
+        ):null;
+
         const sampleSection=(label,items,fmt)=>items?.length?ui.el('details',{class:'m-0 border-t border-edge pt-2'},
             ui.el('summary',{class:'text-xs font-semibold text-mint cursor-pointer'},`${label} (${items.length} shown)`),
             ui.el('div',{class:'mt-2 flex flex-wrap gap-1.5'},
@@ -375,6 +395,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                         ui.el('strong',{},'Acceptance check'),
                         ui.el('span',{},mod.port.next),
                         ...(mod.port.exercises||[]).map(c=>ui.el('a',{href:c.url,class:'text-mint'},'Test corner · '+c.label+' →'))):null,
+                    origin,
                     mod.description?ui.el('p',{class:'m-0 text-xs text-muted'},mod.description):null,
                     ui.el('div',{class:'font-mono text-2xs text-muted'},
                         `JAR: ${mod.jarFile} (${(mod.sizeBytes/1024).toFixed(1)} KiB · ${mod.classCount.toLocaleString()} classes) · Namespaces: ${(mod.namespaces||[]).join(', ')||'none'}${mod.overridesMinecraft?' · OVERRIDES MINECRAFT':''}`
