@@ -122,6 +122,24 @@ final class RecoveredMaterials {
         @Override IntegerProperty property() { return PART; }
     }
 
+    static final class FridgePart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 2);
+        FridgePart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class OvenPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
+        OvenPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class MilkPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 8);
+        MilkPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
     static final class Kitchen extends Block {
         static final IntegerProperty DYE = IntegerProperty.create("dye", 0, 15);
 
@@ -391,6 +409,9 @@ final class RecoveredMaterials {
             case "mekanism_conductor" -> new Conductor(settings);
             case "botania_flower" -> new SpecialFlower(settings);
             case "kitchen" -> new Kitchen(settings);
+            case "kitchen_fridge" -> new FridgePart(settings);
+            case "kitchen_oven" -> new OvenPart(settings);
+            case "kitchen_milk_jar", "kitchen_cow_jar" -> new MilkPart(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);
             case "water", "liquid", "plant", "crystal", "fixture_light" -> new Passable(settings);

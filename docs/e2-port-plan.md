@@ -177,8 +177,8 @@ runtime probe, then launch the paired client. With JEI enabled, require 15 activ
 and an empty blocked list in FABRIC_PACK_ACTIVE. Check login, render readiness and the
 restored block comparison separately. A successful activation alone cannot grade a scene.
 
-The kitchen pass restores orientation and dye. Stacked fridges, oven power and milk levels
-still need tile data. The biome pass uses static tint and neighbor approximations. The
+The kitchen pass restores orientation, dye, stacked fridge geometry, saved oven power and burn
+state, and eight visible fill steps for milk and cow jars. The biome pass uses static tint and neighbor approximations. The
 Mekanism pass leaves tier-dependent machines and transmitters unresolved. Keep those
 cases in the visual audit. For entity review, compare court actions and glow, traveller
 facing, and winter combat poses in addition to idle and walking.
