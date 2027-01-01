@@ -329,13 +329,18 @@ def player_stack(stack, counts, registered, icons=None):
                 or set(stack)-{'Slot', 'Count', 'id', 'Damage', 'tag', 'ForgeData', 'ForgeCaps'}):
             counts['quarantinedStacks'] += 1
             return False
-        if spec.get('recovery') == 'block':
-            target = legacy_id(key, meta)
+        if spec.get('recovery') in ('block', 'panel'):
+            panel = spec['recovery'] == 'panel'
+            target = legacy_id(key, 0 if panel else meta)
             if target not in registered or any(k in stack for k in ('tag', 'ForgeCaps', 'ForgeData')):
                 counts['quarantinedStacks'] += 1
                 return False
             stack.update(id=n.String(target), Damage=n.Short(0))
-            counts['plainMaterialStacks'] += 1
+            if panel:
+                stack['tag'] = n.Compound({'CustomModelData': n.Int(meta+1)})
+                counts['glowPanelStacks'] += 1
+            else:
+                counts['plainMaterialStacks'] += 1
             return True
         if spec.get('recovery') in ('carrier', 'tinker'):
             # Deliberately keep names, effects and nested storage out of the active tag.

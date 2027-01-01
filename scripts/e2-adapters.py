@@ -10,6 +10,10 @@ import runpy
 # Only these local modules may handle pinned archives. Each marker identifies
 # a successfully ported row, independently of other model families.
 HANDLERS = {
+    'construction': ('e2-construction.py', 'construction'),
+    'chisel_extras': ('e2-chisel-extras.py', 'chisel_extras'),
+    'hives': ('e2-hives.py', 'hives'),
+    'wild': ('e2-wild.py', 'wild'),
     'indexed': ('e2-chisel.py', 'chisel'),
     'door': ('e2-doors.py', 'door'),
     'cable': ('e2-ae2.py', 'ae2'),

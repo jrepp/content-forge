@@ -2,13 +2,13 @@
   "schema": 1,
   "adapters": [
     {
-      "namespace": "chisel", "kind": "indexed",
+      "namespace": "chisel", "kind": "indexed", "additional": ["chisel_extras"],
       "archive": "Chisel-MC1.12.2-1.0.2.45.jar",
       "sha256": "64c62f20a89939db2c03d47737c7bd371d8bd8c10ae42e2e8c63432ae89db2c7",
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves"],
+      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
       "gaps": ["Species-specific drops and recipes", "Tile-specific foliage genomes, pollination and fruit growth"],
@@ -153,6 +153,7 @@
     },
     {
       "namespace": "immersiveengineering",
+      "additional": ["construction"],
       "kind": "surface",
       "archive": "ImmersiveEngineering-0.12-98.jar",
       "sha256": "1dceb974d037dae7161f9a8e9f78cb33dfaad9e3adf02d14d52a3024eb961e58",
@@ -166,7 +167,7 @@
       "archive": "NuclearCraft-2.18z-1.12.2.jar",
       "sha256": "2761c38fb434f9baa2a32a7bf7292624116c92a3874d535745a3d0c4230ad9f4",
       "gaps": [
-        "Only verified terrain and ore variants"
+        "Plant growth and machine behavior"
       ]
     },
     {
@@ -184,7 +185,7 @@
       "archive": "mysticalworld-1.12.2-1.9.8.jar",
       "sha256": "4aeb1fc2f9d3080f787ec46a845955a2e8b9090f460599256bb6897bb32209e9",
       "gaps": [
-        "Only verified terrain and ore variants"
+        "Plant growth and machine behavior"
       ]
     },
     {
@@ -207,11 +208,12 @@
     },
     {
       "namespace": "actuallyadditions",
+      "additional": ["wild"],
       "kind": "surface",
       "archive": "ActuallyAdditions-1.12.2-r152.jar",
       "sha256": "21311e401f36a58222a50b6f0d66ac29614d7ab039c961dcc307fe499da030b6",
       "gaps": [
-        "Only verified terrain and ore variants"
+        "Plant growth and machine behavior"
       ]
     },
     {
@@ -275,6 +277,7 @@
     },
     {
       "namespace": "astralsorcery",
+      "additional": ["wild"],
       "kind": "surface",
       "archive": "astralsorcery-1.12.2-1.10.27.jar",
       "sha256": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
@@ -293,11 +296,84 @@
     },
     {
       "namespace": "extratrees",
+      "additional": ["construction"],
       "kind": "forest_leaves",
       "archive": "binnie-mods-1.12.2-2.5.1.203.jar",
       "sha256": "2ead1181ab49131241862d98a78d72f4b171f102d2774c730b0f67677fcfd03f",
       "gaps": [
         "Tile-specific foliage genomes, pollination and fruit growth"
+      ]
+    },
+    {
+      "namespace": "magicbees",
+      "kind": "hives",
+      "archive": "MagicBees-1.12.2-3.2.25.jar",
+      "sha256": "2c780e8e7b22a374c069e3a20674fac9382fe0ef1100555197ff23eb9ab12d9e",
+      "gaps": [
+        "Bee spawning, harvesting and genetics"
+      ]
+    },
+    {
+      "namespace": "extrabees",
+      "kind": "hives",
+      "archive": "binnie-mods-1.12.2-2.5.1.203.jar",
+      "sha256": "2ead1181ab49131241862d98a78d72f4b171f102d2774c730b0f67677fcfd03f",
+      "gaps": [
+        "Bee spawning, harvesting and genetics"
+      ]
+    },
+    {
+      "namespace": "integrateddynamics",
+      "kind": "surface",
+      "archive": "IntegratedDynamics-1.12.2-1.1.11.jar",
+      "sha256": "88d3da662fc35c6709d0dc6931682318bb84964e169819fa8291e2f41451b5f1",
+      "gaps": [
+        "Machine operation and Menril growth"
+      ]
+    },
+    {
+      "namespace": "gardenstuff",
+      "kind": "surface",
+      "archive": "GardenStuff-1.12-2.1.1.jar",
+      "sha256": "f87256f4781137e9ccefeccc4bce240079178257fa1585e92a454081338de935",
+      "gaps": [
+        "Crop growth and connected fences"
+      ]
+    },
+    {
+      "namespace": "environmentalmaterials",
+      "kind": "surface",
+      "archive": "environmentalmaterials-1.12.2-1.0.20.1.jar",
+      "sha256": "3bb8d4919ce75ed324a2b303b8c5c131b3c189098486269db81a180d5b897413",
+      "gaps": [
+        "Connected geometry and stairs"
+      ]
+    },
+    {
+      "namespace": "unlimitedchiselworks",
+      "kind": "chisel_extras",
+      "archive": "UnlimitedChiselWorks-0.3.5.jar",
+      "sha256": "49ba148c69e4337d35b64d0ecb75925462d546139116f8e9fe60505a13b01d91",
+      "gaps": [
+        "Connected textures and tool interactions"
+      ]
+    },
+    {
+      "namespace": "structurize",
+      "kind": "construction",
+      "archive": "structurize.jar",
+      "sha256": "de7f076abb90775fc1ce369dcc454b30fc9c16f5b106a23f14caf8d329c2de3e",
+      "gaps": [
+        "Blueprint placement and colony behavior"
+      ]
+    },
+    {
+      "namespace": "compactmachines3",
+      "kind": "surface",
+      "archive": "compactmachines3-1.12.2-3.0.18-b278.jar",
+      "sha256": "61d9bb9eb409f3a3e0ded5870aa6cbb101cedc81f5fbb1ab6bfcd65b3ff51de1",
+      "gaps": [
+        "Machine dimension links and projectors"
       ]
     }
   ]

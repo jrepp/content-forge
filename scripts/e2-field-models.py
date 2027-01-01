@@ -9,8 +9,9 @@ import runpy
 import zipfile
 from PIL import Image
 
-COLORS = ('292929','365aa8','409447','319697','a13939','964eb4','ed9033','b5b8b9',
-          '595c60','6256bf','81dd52','52dbdc','ec5049','f49fbd','fae264','fffbee')
+# Mekanism 9.8 EnumColor.DYES uses dye damage order, not the enum's ordinal order.
+COLORS = ('000000','ff0000','00aa00','964b00','0000aa','aa00aa','00ffff','aaaaaa',
+          '555555','ffc0cb','55ff55','ffff55','5555ff','ff55ff','ffaa00','ffffff')
 SIDES = ('down','up','north','south','west','east')
 
 
@@ -18,7 +19,30 @@ def box(lo, hi, texture='all'):
     return dict(**{'from':lo,'to':hi},faces={face:dict(texture='#'+texture) for face in SIDES})
 
 
-def fixtures(key, entry, spec, assets, write):
+def panel_item(name, ref, assets, write, atlas):
+    """Use the original frame and tint only the white light in its center."""
+    frame = None
+    if atlas:
+        with Image.open(io.BytesIO(atlas)) as image:
+            if image.size != (32,32):
+                raise ValueError('Unexpected Glow Panel sprite')
+            frame=image.convert('RGBA').crop((8,8,24,24))
+    overrides=[]
+    for dye,rgb in enumerate(COLORS):
+        model=ref+'_part_'+str(3*16+dye)
+        if frame:
+            icon=frame.copy()
+            icon.paste('#'+rgb,(2,2,14,14))
+            stem='glow_panel_item_'+str(dye)
+            icon.save(assets/'textures/block'/(stem+'.png'))
+            write(assets/'models/item'/(stem+'.json'),dict(parent='minecraft:item/generated',
+                  textures=dict(layer0='forge_unification:block/'+stem)))
+            model='forge_unification:item/'+stem
+        overrides.append(dict(predicate=dict(custom_model_data=dye+1),model=model))
+    write(assets/'models/item'/(name+'.json'),dict(parent=ref,overrides=overrides))
+
+
+def fixtures(key, entry, spec, assets, write, panel_atlas=None):
     name=key.split(':')[1]
     ref='forge_unification:block/'+name
     panel=entry.get('legacy')=='mekanism:glowpanel'
@@ -70,6 +94,8 @@ def fixtures(key, entry, spec, assets, write):
                 tile.putpixel((i,j),(183,161,236))
                 tile.putpixel((j,i),(183,161,236))
         tile.save(assets/'textures/block'/(name+'.png'))
+    if panel:
+        panel_item(name,ref,assets,write,panel_atlas)
     write(assets/'blockstates'/(name+'.json'),dict(variants=variants))
 
 
@@ -143,7 +169,13 @@ def adapt(home, palette, traits, assets, write, labels):
     folder=home.parent/'jars'
     for key,entry in palette.items():
         if key in traits:
-            fixtures(key,entry,traits[key],assets,write)
+            atlas=None
+            if entry.get('legacy')=='mekanism:glowpanel':
+                player=runpy.run_path(str(Path(__file__).with_name('e2-player-items.py')))
+                panel=player['available'](home.parent).get('mekanism:glowpanel@2')
+                if panel:
+                    atlas=player['icon'](home.parent,panel['layers'][0][1])
+            fixtures(key,entry,traits[key],assets,write,atlas)
     if not folder.is_dir():
         return
     for ns,pattern in [('chisel','Chisel-MC1.12.2-1.0.2.45.jar'),('actuallyadditions','ActuallyAdditions.jar'),

@@ -64,7 +64,7 @@ TERRAIN = {
     'embers:archaic_edge': ('archaic_edge',),
     'embers:ashen_brick': ('ashen_brick',),
     'embers:ashen_tile': ('ashen_tile',),
-    'astralsorcery:blockmarbledoubleslab': ('marble_raw',),
+    'astralsorcery:blockmarbledoubleslab': ('marble_bricks',),
     'tconstruct:ore': ('ore_cobalt', 'ore_ardite'),
 }
 
@@ -81,7 +81,110 @@ def liquid(top, side, level):
                 elements=[{'from':[0,0,0], 'to':[16,height,16], 'faces':faces}])
 
 
+def local_model(ns, stem, texture, model):
+    """Flatten local parent slots before mapping archive textures into the private pack."""
+    chain = set()
+    slots = {}
+    elements = None
+    while stem not in chain:
+        chain.add(stem)
+        body = model(stem)
+        if not body:
+            return None
+        if elements is None:
+            elements = body.get('elements')
+        slots = {**body.get('textures', {}), **slots}
+        parent = body.get('parent', '').removeprefix('minecraft:')
+        if not parent.startswith(ns+':block/'):
+            break
+        stem = parent.split('/', 1)[1]
+    else:
+        raise ValueError('Cyclic model parent '+stem)
+    if not elements and parent not in ('block/cube', 'block/cube_all', 'block/cross', 'block/crop', 'block/cube_column'):
+        return None
+
+    def bind(ref):
+        seen = set()
+        while ref.startswith('#'):
+            if ref in seen or ref[1:] not in slots:
+                raise ValueError('Unresolved model texture '+ref)
+            seen.add(ref)
+            ref = slots[ref[1:]]
+        if not ref.startswith(ns+':blocks/') or not re.fullmatch(r'[a-z0-9_/]+', ref.split(':')[1]):
+            raise ValueError('Unexpected texture namespace '+ref)
+        return texture(ref.split(':')[1])
+
+    result = dict(textures={k:bind(v) for k,v in slots.items()})
+    if elements:
+        result['elements'] = elements
+    else:
+        result['parent'] = 'minecraft:'+parent
+    return result
+
+
+def vegetation(key, meta, texture, model, rotation):
+    ns, name = key.split(':')
+    if ns == 'mysticalworld':
+        if name == 'charred_log' and meta in (0,4,8):
+            return column(texture('blocks/charred_log'), texture('blocks/charred_log_top'), 'yxz'[meta//4], rotation)
+        if name in ('charred_planks', 'mud_brick') and meta == 0:
+            return cube(texture('blocks/'+name))
+        if name == 'thatch' and meta == 0:
+            return local_model(ns, name, texture, model)
+        if name == 'aubergine_crop' and meta in range(8):
+            return dict(parent='minecraft:block/crop', textures=dict(crop=texture('blocks/aubergine_'+str(meta))))
+    if ns == 'integrateddynamics':
+        if name == 'menril_leaves' and meta in range(4):
+            return local_model(ns, name, texture, model)
+        if name in ('mechanical_drying_basin', 'mechanical_squeezer') and meta == 0:
+            return local_model(ns, name, texture, model)
+        if name in ('menril_log', 'menril_log_filled'):
+            # ConfigurableBlockLog stores X/Y/Z/NONE in ordinal order.
+            # The filled variant uses the lower two bits for the resin face.
+            axis, side = divmod(meta, 4) if name.endswith('_filled') else (meta, 0)
+            if axis not in range(4):
+                return None
+            if axis in (0, 2):
+                rotation['x'] = 90 if name == 'menril_log' else side*90
+                if axis == 0:
+                    rotation['y'] = 90
+                if name.endswith('_filled'):
+                    name += '_side'
+            elif side:
+                rotation['y'] = side*90
+            if axis == 3:
+                name += '_bark'
+            return local_model(ns, name, texture, model)
+    if key == 'gardenstuff:candelilla' and meta in range(8):
+        stage = (0,1,2,3,3,4,4,5)[meta]
+        return local_model(ns, 'candelilla/candelilla_stage'+str(stage), texture, model)
+    if key == 'environmentalmaterials:alabaster' and meta in range(16):
+        color = 'white orange magenta light_blue yellow lime pink gray silver cyan purple blue brown green red black'.split()[meta]
+        return local_model(ns, 'alabaster_'+color, texture, model)
+    if ns == 'nuclearcraft':
+        if meta == 0 and name in ('glowing_mushroom', 'water_source', 'water_source_compact',
+                                  'water_source_dense', 'cobblestone_generator_compact'):
+            return local_model(ns, name, texture, model)
+        if name.endswith(('_idle','_active')) and meta in range(2,6):
+            result = local_model(ns, name, texture, model)
+            if result:
+                rotation['y'] = (0,180,270,90)[meta-2]
+            return result
+    if key == 'compactmachines3:wall' and meta == 0:
+        return cube(texture('blocks/wall'))
+    if key == 'embers:archaic_light' and meta == 0:
+        return local_model(ns, name, texture, model)
+    if ns == 'thaumcraft' and name in ('cinderpearl','shimmerleaf','vishroom') and meta == 0:
+        return cross(texture('blocks/'+name))
+    if key == 'thaumcraft:grass_ambient' and meta == 0:
+        # The pinned state uses vanilla grass_normal with a biome tint.
+        return dict(parent='minecraft:block/grass_block', textures={})
+
+
 def resolve(key, meta, texture, model, rotation):
+    adapted = vegetation(key, meta, texture, model, rotation)
+    if adapted:
+        return adapted
     if key == 'immersivepetroleum:fluid_crude_oil' and 0 <= meta < 8:
         return liquid(texture('blocks/fluid/oil_still'), texture('blocks/fluid/oil_flow'), meta)
     if key.startswith('streams:'):
@@ -241,6 +344,12 @@ def adapt(path, rows, traits, assets, write, spec):
                 continue
             write(assets/'models/block'/(name+'.json'), body)
             write(assets/'blockstates'/(name+'.json'), dict(variants={'': state}))
-            if ns == 'streams':
+            if row['legacy'] in ('thaumcraft:cinderpearl', 'thaumcraft:shimmerleaf'):
+                row['family'] = traits[full]['surface'] = 'plant'
+                if row['legacy'] == 'thaumcraft:cinderpearl':
+                    row['light'] = traits[full]['light'] = 7
+            if row['legacy'] == 'nuclearcraft:glowing_mushroom':
+                row['light'] = traits[full]['light'] = 15
+            if ns == 'streams' or row['legacy'] == 'thaumcraft:grass_ambient':
                 row['vanillaSurface'] = True
             row.update(surfacePort=True, original=dict(archiveSha256=spec['sha256'], textures=sorted(used)))

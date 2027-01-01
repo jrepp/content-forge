@@ -60,3 +60,37 @@ assert material('industrialforegoing:unknown',2)[0] is None
 `],{encoding:'utf8'});
     assert.equal(check.status,0,check.stderr);
 });
+
+test('saved vegetation and processor models flatten local parents and preserve metadata',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+api=runpy.run_path('scripts/e2-source-surfaces.py')
+def model(name):
+    if name=='extractor_idle':
+        return dict(parent='nuclearcraft:block/processor',textures=dict(front='nuclearcraft:blocks/output'))
+    if name=='processor':
+        return dict(parent='block/cube',textures=dict(north='#front',front='#front'))
+    if name in ('menril_log_filled_bark','menril_log_filled','menril_log'):
+        return dict(parent='block/cube_column',textures=dict(side='integrateddynamics:blocks/'+name))
+    if name.startswith('candelilla/'):
+        return dict(parent='block/crop',textures=dict(crop='gardenstuff:blocks/'+name))
+def resolve(key,meta):
+    state={}
+    return api['resolve'](key,meta,str,model,state),state
+machine,state=resolve('nuclearcraft:extractor_idle',5)
+assert machine['textures']['north']=='blocks/output' and state=={'y':90}
+assert resolve('integrateddynamics:menril_log_filled',14)[0]['textures']['side'].endswith('_bark')
+assert resolve('integrateddynamics:menril_log_filled',7)[1]=={'y':270}
+assert resolve('mysticalworld:charred_log',4)[1]=={'x':90,'y':90}
+assert resolve('mysticalworld:charred_log',3)[0] is None
+for age,stage in enumerate([0,1,2,3,3,4,4,5]):
+    assert resolve('gardenstuff:candelilla',age)[0]['textures']['crop'].endswith('stage'+str(stage))
+for bad in [dict(parent='test:block/root'),dict(parent='block/cube',textures=dict(a='#b',b='#a'))]:
+    try:
+        api['local_model']('test','root',str,lambda _:bad)
+    except ValueError:
+        continue
+    raise AssertionError('cycle accepted')
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
