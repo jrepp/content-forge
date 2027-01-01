@@ -15,6 +15,7 @@ import {discoverContentPacks, selectContentPack} from '../content-packs.mjs';
 import {loadStackTargets} from '../stack-targets.mjs';
 import {registryPlan} from '../registry-plan.mjs';
 import {decodePNG} from '../../producers/raster/png.mjs';
+import {atlasCompanions} from './atlas-pbr.mjs';
 import {buildPbrCompanions} from '../../producers/raster/core-pbr-and-lang.mjs';
 import {loadEnigmaticaIndex} from './enigmatica.mjs';
 
@@ -957,7 +958,7 @@ export function syncModpackPbrShaders(config, {packs = null, overwrite = false, 
 
                 const decoded = decodePNG(readFileSync(join(texDir, f)));
                 const {proxyName} = classifyModBlockForPbr(stem);
-                const pbr = buildPbrCompanions(proxyName, decoded);
+                const pbr = atlasCompanions(ns+':'+stem, decoded) ?? buildPbrCompanions(proxyName, decoded);
 
                 if (needN) {
                     if (!dryRun) writeFileSync(nFile, pbr.normalBytes);
