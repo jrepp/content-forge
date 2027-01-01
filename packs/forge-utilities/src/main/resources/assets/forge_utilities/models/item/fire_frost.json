@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "forge_utilities:block/cyclic_fire_fire_frost_layer_0"
+  }
+}

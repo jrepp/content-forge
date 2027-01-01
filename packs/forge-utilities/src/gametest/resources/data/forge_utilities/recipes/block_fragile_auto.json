@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "s s",
+    "sxs",
+    "s s"
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:stick"
+    },
+    "x": {
+      "item": "minecraft:redstone"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:block_fragile_auto",
+    "count": 16
+  }
+}

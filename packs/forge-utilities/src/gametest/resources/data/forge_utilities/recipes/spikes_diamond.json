@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " s ",
+    " s ",
+    "ttt"
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:diamond"
+    },
+    "t": {
+      "item": "minecraft:iron_block"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:spikes_diamond",
+    "count": 2
+  }
+}

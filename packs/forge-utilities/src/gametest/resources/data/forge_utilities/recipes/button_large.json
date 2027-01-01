@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "bn",
+    "un"
+  ],
+  "key": {
+    "b": {
+      "item": "minecraft:oak_button"
+    },
+    "n": {
+      "item": "minecraft:iron_nugget"
+    },
+    "u": {
+      "item": "minecraft:stone_pressure_plate"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:button_large",
+    "count": 1
+  }
+}

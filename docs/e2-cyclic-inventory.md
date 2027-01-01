@@ -5,8 +5,9 @@ This is the source ID list for slice J of the E2 port plan. It covers every bloc
 | Count | Blocks |
 | ---: | --- |
 | 93 | registered in the saved pack |
-| 14 | ported, covering all 140 placements in the restored world |
-| 79 | remaining, with no saved placement |
+| 31 | ported. The 14 machines cover all 140 placements in the restored world |
+| 14 | built and tested, waiting for registration |
+| 48 | remaining, with no saved placement |
 
 The IDs come from the block registry in the saved `level.dat`, and the placements from the private block count of the whole save. The pack used Cyclic 1.20.8. Behavior was read from branch `trunk/1.12` at `6f43f36`, which is MIT licensed.
 
@@ -29,14 +30,29 @@ The IDs come from the block registry in the saved `level.dat`, and the placement
 | `placer_block` | `block_placer` |
 | `trash` | `trash_void` |
 
+The 17 plates keep their source IDs:
+
+- Slime plates: `plate_launch_small`, `plate_launch_med`, `plate_launch_large`, `plate_launch_extra`
+- Conveyor belts: `plate_push`, `plate_push_corner`, `plate_push_med_angle`, `plate_push_slow`, `plate_push_slow_corner`, `plate_push_slow_angle`, `plate_push_slowest`, `plate_push_slowest_corner`, `plate_push_slowest_angle`, `plate_push_fast`, `plate_push_fast_corner`, `plate_push_fast_angle`
+- Aerial Faith Plate, with saved settings: `plate_vector`
+
+## Waiting for registration
+
+The 14 simple blocks have their behavior, art, recipes, drops and tests. The module does not register them yet.
+They keep their source IDs. The magic bean item is `sprout_seed`.
+
+- Scaffolding: `block_fragile`, `block_fragile_auto`, `block_fragile_weak`
+- Contact damage and shearing: `spikes_iron`, `spikes_diamond`, `block_shears`
+- Fires: `fire_dark`, `fire_frost`
+- Plants: `apple`, `sprout`
+- Others: `glass_strong`, `button_large`, `doorbell_simple`, `block_soundproofing`
+
 ## Remaining
 
 The groups follow what each block needs. All of them need registration through slice A.
 
 | Group | Count | Needs |
 | --- | ---: | --- |
-| Plates | 17 | nothing else |
-| Simple blocks | 14 | nothing else, except that soundproofing needs client work |
 | Redstone | 8 | nothing else |
 | Area effects | 4 | nothing else |
 | Unpowered machines | 3 | the machine screen already in the module |
@@ -45,20 +61,6 @@ The groups follow what each block needs. All of them need registration through s
 | Fluid blocks | 6 | slice F, for the shared fluid registry |
 | Batteries and transfer nodes | 5 | slice F, for the network contract |
 | Client display | 4 | slice I and a Minosoft renderer or sound hook |
-
-### Plates
-
-- Slime plates: `plate_launch_small`, `plate_launch_med`, `plate_launch_large`, `plate_launch_extra`
-- Conveyor belts: `plate_push`, `plate_push_corner`, `plate_push_med_angle`, `plate_push_slow`, `plate_push_slow_corner`, `plate_push_slow_angle`, `plate_push_slowest`, `plate_push_slowest_corner`, `plate_push_slowest_angle`, `plate_push_fast`, `plate_push_fast_corner`, `plate_push_fast_angle`
-- Aerial Faith Plate, with saved settings: `plate_vector`
-
-### Simple blocks
-
-- Scaffolding: `block_fragile`, `block_fragile_auto`, `block_fragile_weak`
-- Contact damage and shearing: `spikes_iron`, `spikes_diamond`, `block_shears`
-- Fires: `fire_dark`, `fire_frost`
-- Plants: `apple`, `sprout`
-- Others: `glass_strong`, `button_large`, `doorbell_simple`, `block_soundproofing`
 
 ### Redstone
 
@@ -97,9 +99,14 @@ The groups follow what each block needs. All of them need registration through s
 
 Cyclic also contains pipes, pumps, peat machines, an uncrafting grinder and ores for other dimensions. The saved registry has none of them, so they are outside this port. The mod has settings that turn them off. The pack's own settings file was not available to confirm that.
 
+## Newer content
+
+Cyclic's 1.20.1 version, also MIT, treats these blocks much as 1.12 did. It adds fire and curse spikes, and diamond
+and emerald apple sprouts. They are not in the save, so they can follow as new content.
+
 ## Order of work
 
-1. Plates, simple blocks, redstone and area effects. These 43 blocks need no shared interface.
+1. Redstone and area effects. These 12 blocks need no shared interface.
 2. The 17 powered and unpowered machines, on the machine base that the first fourteen use.
 3. Fluid blocks, fluid machines, batteries and transfer nodes, after slice F settles its contracts.
 4. Client displays, with slice I.

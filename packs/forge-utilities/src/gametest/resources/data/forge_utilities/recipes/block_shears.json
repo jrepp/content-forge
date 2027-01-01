@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " s ",
+    "sos",
+    " s "
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:shears"
+    },
+    "o": {
+      "item": "minecraft:black_wool"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:block_shears",
+    "count": 1
+  }
+}

@@ -55,5 +55,20 @@
   "block.forge_utilities.plate_push_slowest": "Slowest Conveyor Belt",
   "block.forge_utilities.plate_push_slowest_corner": "Slowest Conveyor Belt Corner",
   "block.forge_utilities.plate_push_slowest_angle": "Slowest Conveyor Belt Ramp",
-  "block.forge_utilities.plate_vector": "Aerial Faith Plate"
+  "block.forge_utilities.plate_vector": "Aerial Faith Plate",
+  "block.forge_utilities.block_fragile": "Fragile Scaffolding",
+  "block.forge_utilities.block_fragile_auto": "Responsive Scaffolding",
+  "block.forge_utilities.block_fragile_weak": "Replaceable Scaffolding",
+  "block.forge_utilities.spikes_iron": "Iron Spikes",
+  "block.forge_utilities.spikes_diamond": "Diamond Spikes",
+  "block.forge_utilities.block_shears": "Shearing Block",
+  "block.forge_utilities.fire_dark": "Dark Fire",
+  "block.forge_utilities.fire_frost": "Frost Fire",
+  "block.forge_utilities.apple": "Apple Sprout",
+  "block.forge_utilities.sprout": "Magic Bean Sprout",
+  "block.forge_utilities.glass_strong": "Tempered Glass",
+  "block.forge_utilities.button_large": "Large Button",
+  "block.forge_utilities.doorbell_simple": "Doorbell",
+  "block.forge_utilities.block_soundproofing": "Soundproofing",
+  "item.forge_utilities.sprout_seed": "Magic Bean"
 }

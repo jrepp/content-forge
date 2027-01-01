@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/cross",
+  "textures": {
+    "cross": "forge_utilities:block/cyclic_apple_3"
+  }
+}
