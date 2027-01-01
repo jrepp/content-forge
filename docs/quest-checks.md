@@ -23,8 +23,9 @@ A book saved in 1.12 names items as they were then. `e2-item-names.py` writes th
    in a recipe or in the code, and not by its look.
 2. **Carried** items go through the same conversion as the stacks that players carry, so a quest and an inventory
    always agree on the new item.
-3. **Look-alike** blocks have the shape of the original and nothing else. They are counted and left out, because a
-   reward would be a machine that does nothing. `--look` adds them.
+3. **Look-alikes** have the shape of the original and nothing else. They are counted and left out, because a reward
+   would be a machine that does nothing. `--look` adds them. Registered machines and tools without a function are
+   listed as `shells` in `e2-item-names.json`. Take one off the list when it works.
 
 ## What the check does
 
@@ -42,15 +43,15 @@ done, and it does not compare item data or amounts.
 
 ## Enigmatica 2
 
-With the registry of the combined build on 2027-01-01 and the 95 names found for the book and its loot:
+With the registry of the combined build on 2027-01-01 and the 84 names found for the book and its loot:
 
 | | Count |
 | --- | --- |
 | Quests | 863 |
-| Can be finished | 42 |
+| Can be finished | 38 |
 | All rewards exist | 726 |
-| Both | 24 |
-| Loot items that exist | 66 of 355 |
+| Both | 22 |
+| Loot items that exist | 65 of 355 |
 
-The book has no errors. Mekanism would open the most quests, 69, followed by Botania with 55, Draconic Evolution with 52,
+The book has no errors. Mekanism would open the most quests, 71, followed by Botania with 55, Draconic Evolution with 52,
 and Applied Energistics 2 and Blood Magic with 51 each.
