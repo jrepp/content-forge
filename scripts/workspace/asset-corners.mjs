@@ -1841,11 +1841,25 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
         };
     };
 
+    // Resolved placements share prototype elements. Offsets and world rotations
+    // do not affect local UV samples, but preview tints and multipart layers do.
+    const profiles = new WeakMap(), inspected = new WeakMap();
+    function placementProfile(models) {
+        if (models.length !== 1 || !models[0].elements?.length || models[0].layers?.length)
+            return profileModelsFaceUv(models);
+        const {elements, previewTint} = models[0];
+        if (!profiles.has(elements)) profiles.set(elements, new Map());
+        const colors = profiles.get(elements);
+        const tint = Array.isArray(previewTint) ? previewTint.join(',') : '';
+        if (!colors.has(tint)) colors.set(tint, profileModelsFaceUv(models));
+        return colors.get(tint);
+    }
+
     for (const p of placements) {
         repeatCounts.set(p.id, (repeatCounts.get(p.id) || 0) + 1);
         const key = (p.pos || [0, 0, 0]).join(',');
         const pModels = modelsByPosKey.get(key) || [];
-        const primaryTex = profileModelsFaceUv(pModels);
+        const primaryTex = placementProfile(pModels);
         const [ns] = String(p.id).includes(':') ? String(p.id).split(':') : ['minecraft', p.id];
         const ownerPack = nsPacks.get(ns)?.id || 'core';
 
@@ -1903,7 +1917,10 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 });
             }
 
-            if (!m.rotation && (m.elements?.length || 0) > 1) {
+            if (!m.rotation && (m.elements?.length || 0) > 1 && !inspected.get(m.elements)?.has(p.id)) {
+                // Local face findings are deduplicated per block ID. Keep the first position.
+                if (!inspected.has(m.elements)) inspected.set(m.elements, new Set());
+                inspected.get(m.elements).add(p.id);
                 const localFaces = [];
                 m.elements.forEach((el, elIdx) => {
                     if (el.rotation?.angle) return;
@@ -2002,7 +2019,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
         }
     }
 
-    // Spatial plane-bucketed check for cross-block coplanar Z-fighting (fast even on 500+ voxel 4x vistas)
+    // Compare coplanar faces only in overlapping 16-pixel cells. Preserve input order.
     const facesByPlaneBucket = new Map();
     for (const wf of worldSameDirFaces) {
         const bKey = `${wf.dir}|${wf.rect.axis}|${Math.round(wf.rect.plane * 20)}`;
@@ -2011,8 +2028,27 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
     }
     for (const bucket of facesByPlaneBucket.values()) {
         if (bucket.length < 2) continue;
+        const cells = new Map(), groups = [];
+        const indexed = bucket.length > 32 && bucket.every(({rect:r}) =>
+            r.u1-r.u0 <= 256 && r.v1-r.v0 <= 256 && [r.u0,r.u1,r.v0,r.v1].every(x => Math.abs(x) < 1e7));
+        if (indexed) bucket.forEach(({rect:r}, i) => {
+            const covered = [];
+            for (let u = Math.floor(r.u0/16); u < Math.ceil(r.u1/16); u++) {
+                for (let v = Math.floor(r.v0/16); v < Math.ceil(r.v1/16); v++) {
+                    const key = u + ',' + v;
+                    if (!cells.has(key)) cells.set(key, []);
+                    const indices = cells.get(key);
+                    indices.push(i);
+                    covered.push(indices);
+                }
+            }
+            groups.push(covered);
+        });
+        const all = indexed ? null : [...bucket.keys()];
         for (let i = 0; i < bucket.length; i++) {
-            for (let j = i + 1; j < bucket.length; j++) {
+            const candidates = all || (groups[i].length === 1 ? groups[i][0] : [...new Set(groups[i].flat())].sort((a,b) => a-b));
+            for (const j of candidates) {
+                if (j <= i) continue;
                 const a = bucket[i], b = bucket[j];
                 if (a.posKey === b.posKey) continue;
                 if (Math.abs(a.rect.plane - b.rect.plane) > 0.01) continue;
