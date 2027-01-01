@@ -55,7 +55,7 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',wild:'wild',construction:'construction',chisel_extras:'chisel_extras',hives:'hives',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 ![spec.kind,...(spec.additional||[])].includes(entry.port.kind)||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])

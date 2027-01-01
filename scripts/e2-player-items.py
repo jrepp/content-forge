@@ -49,7 +49,8 @@ def definitions():
                                   label=item['label'], single=item.get('single', False))
             if recovery:
                 layers = item['layers']
-                if (recovery not in ('block', 'carrier', 'icon', 'tinker') or recovery=='icon' and len(layers)!=1
+                if (recovery not in ('block', 'carrier', 'icon', 'tinker', 'panel') or recovery=='icon' and len(layers)!=1
+                        or recovery=='panel' and (namespace!='mekanism' or name!='glowpanel' or not variant or int(variant)>15)
                         or recovery=='tinker' and (not layers or not item.get('single') or variant)
                         or any(not re.fullmatch(r'[a-z0-9_]+/(textures|render)/[a-z0-9_./]+', ref)
                                or '..' in ref or not re.fullmatch('[a-f0-9]{64}', digest)

@@ -226,7 +226,7 @@
       "atomicdisassembler@0": {"label": "Atomic Disassembler", "sha256": "dec5e6ac2298527cfdbad2a09805a32c3fb597a2b1dd47871ea93076fa848511", "single": true, "modelSha256": "449080bbdb26717445fa80f16e981904422206698f90f0970ea5b94499d1d09d"},
       "configurator@0": {"label": "Configurator", "sha256": "4dbe83b855d1e48b3d67d1731e5ccb335eb1b0e218e9342a2f1d3060a4c04fa6", "single": true},
       "freerunners@0": {"label": "Free Runners", "sha256": "28cbf7d665dad88fd8105ea5ca9573074b2f7f054d37f3928e74c7c9568ce8d8", "single": true, "modelSha256": "6324a7f0c046db04fb6213ecffaa29feb281f484a32d8a4cc61086f02e652939", "equipment": "feet"},
-      "glowpanel@2": {"label": "Glow Panel", "single": false, "recovery": "carrier", "layers": {"mekanism/textures/blocks/models/multipart/glowpanel": "0dae202800a8bc39e7a9c668a27456b0767abee38cfd1505f2b5b589bb602a54"}},
+      "glowpanel@2": {"label": "Green Glow Panel", "single": false, "recovery": "panel", "layers": {"mekanism/textures/blocks/models/multipart/glowpanel": "0dae202800a8bc39e7a9c668a27456b0767abee38cfd1505f2b5b589bb602a54"}},
       "machineblock@13": {"label": "Personal Chest", "single": true, "recovery": "carrier", "layers": {"mekanism/render/personalchest": "b7b48f3db95e50caf4d62e247e3429c98b786117891b2eef95418425645fb8c3"}},
       "portableteleporter@0": {"label": "Portable Teleporter", "sha256": "fb93fff0d40cdf0b9b990453b718c7cecb30ac281b725e94a590192117ee79be", "single": true},
       "transmitter@0": {"label": "Ultimate Universal Cable", "single": false, "recovery": "carrier", "layers": {"mekanism/textures/blocks/models/multipart/universalcableultimate": "5bf9346c40d6d87281806e2bc518611c690c38622764b69d9e349f2de2acab5b"}}

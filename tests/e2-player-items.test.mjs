@@ -236,3 +236,50 @@ with tempfile.TemporaryDirectory() as tmp:
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });
+
+test('Glow Panels carry dye on the existing block item and select matching source-colored models',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import io, runpy, tempfile
+from collections import Counter
+from pathlib import Path
+import nbtlib as n
+from PIL import Image
+c=runpy.run_path('scripts/e2-convert.py')
+p=runpy.run_path('scripts/e2-player-items.py')
+f=runpy.run_path('scripts/e2-field-models.py')
+key='mekanism:glowpanel'
+registered=c['legacy_id'](key,0)
+icons=p['definitions']()
+old=n.parse_nbt('{id:"mekanism:glowpanel",Slot:3b,Count:4b,Damage:2s}')
+counts=Counter()
+assert not c['player_stack'](old,Counter(),{'other'},icons)
+assert c['player_stack'](old,counts,{registered},icons)
+assert old['id']==registered and old['Slot']==3 and old['Count']==4 and old['Damage']==0
+assert old['tag']==n.parse_nbt('{CustomModelData:3}')
+assert counts==Counter(glowPanelStacks=1) and not c['stored_items'](counts)
+tagged=n.parse_nbt('{id:"mekanism:glowpanel",Slot:3b,Count:4b,Damage:2s,tag:{data:1}}')
+assert not c['player_stack'](tagged,Counter(),{registered},icons) and tagged['tag']['data']==1
+with tempfile.TemporaryDirectory() as temp:
+    root=Path(temp)
+    (root/'textures/block').mkdir(parents=True)
+    atlas=io.BytesIO()
+    Image.new('RGBA',(32,32),(150,150,150,255)).save(atlas,'PNG')
+    out={}
+    name=registered.split(':')[1]
+    spec={}
+    f['fixtures'](registered,dict(legacy=key),spec,root,lambda path,obj:out.update({path.relative_to(root).as_posix():obj}),atlas.getvalue())
+    assert spec['light']==15 and spec['surface']=='glow_panel'
+    assert len(out['blockstates/'+name+'.json']['variants'])==96
+    item=out['models/item/'+name+'.json']
+    assert item['parent']=='forge_unification:block/'+name and len(item['overrides'])==16
+    for dye,override in enumerate(item['overrides']):
+        assert override['predicate']=={'custom_model_data':dye+1}
+        sub=out['models/'+override['model'].split(':')[1]+'.json']
+        path=root/'textures'/(sub['textures']['layer0'].split(':')[1]+'.png')
+        with Image.open(path) as icon,Image.open(root/'textures/block'/('glow_face_'+str(dye)+'.png')) as face:
+            assert icon.getpixel((0,0))==(150,150,150,255)
+            assert icon.getpixel((8,8))[:3]==face.getpixel((8,8))
+            if dye==2: assert face.getpixel((8,8))==(0,170,0)
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});

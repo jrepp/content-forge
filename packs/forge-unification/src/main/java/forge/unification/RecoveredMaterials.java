@@ -28,6 +28,7 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SlabBlock;
@@ -168,7 +169,24 @@ final class RecoveredMaterials {
         GlowPanel(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
         @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(PANEL); }
         @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-            return defaultBlockState().setValue(PANEL, context.getClickedFace().getOpposite().get3DDataValue()*16+15);
+            int panel = RecoveredGlowPanels.placement(context.getClickedFace(), context.getItemInHand().getTag());
+            if (panel < 0 || !RecoveredGlowPanels.supported(panel, context.getLevel(), context.getClickedPos())) return null;
+            return defaultBlockState().setValue(PANEL, panel);
+        }
+        @Override public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+            return RecoveredGlowPanels.supported(state.getValue(PANEL), level, pos);
+        }
+        @Override public BlockState updateShape(BlockState state, Direction side, BlockState neighbor,
+                LevelAccessor world, BlockPos pos, BlockPos other) {
+            if (side == RecoveredGlowPanels.support(state.getValue(PANEL)) && !neighbor.isFaceSturdy(world, other, side.getOpposite()))
+                return Blocks.AIR.defaultBlockState();
+            return state;
+        }
+        @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder context) {
+            return List.of(RecoveredGlowPanels.stack(state));
+        }
+        @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+            return RecoveredGlowPanels.stack(state);
         }
         @Override public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
             return SHAPES[state.getValue(PANEL)/16];
