@@ -61,7 +61,7 @@ Each row can be handed to one agent. Use separate branches or worktrees and a un
 | H · Player journeys | Minosoft recipe, map and quest screens | Verify search by source name, recipes and uses, waypoint persistence in scratch, quest progress and rewards without duplication. | G for progress, B–F for entries |
 | I · Rendering | Minosoft visibility, lighting and capture tests | Revisit missing geometry, glow panels and candles at chunk boundaries, near and far, by day and night. Compare matched viewpoints and check GL errors. | None for baseline |
 | J · Machines | Per-mod machine logic, menus, recipes and machine tests | Start with Cyclic. Verify tick behavior, energy use, sided transfers, redstone, settings and break/reload. Inventory remaining blocks by source ID before claiming coverage. | A for registrations, F for network interfaces, G for storage |
-| K · Quests | Quest engine, its file format, importer and tests | Load "Vanilla & Info" from our own file, complete it on the server and claim each reward once across a restart. See [the quest book](e2-quest-book.md). The owner of J builds it. | A for registration, G for saved progress, H for the Minosoft screen |
+| K · Quests | Quest engine, its file format, importer and tests | Load "Vanilla & Info" from our own file, complete it on the server and claim each reward once across a restart. The [engine](quests.md) and that chapter are done; the importer is next. See [the quest book](e2-quest-book.md). The owner of J builds it. | A for registration, G for saved progress, H for the Minosoft screen |
 
 ### Cyclic handoff
 
