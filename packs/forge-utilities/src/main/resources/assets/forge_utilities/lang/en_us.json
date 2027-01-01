@@ -31,5 +31,12 @@
   "block.forge_utilities.hydrator": "Hydrator",
   "block.forge_utilities.stone_workbench": "Stone Workbench",
   "block.forge_utilities.block_placer": "Block Placer",
-  "block.forge_utilities.dice": "Dice"
+  "block.forge_utilities.dice": "Dice",
+  "item.forge_utilities.tool_warp_spawn": "Ender Wing",
+  "item.forge_utilities.tool_warp_home": "Ender Wing Prime",
+  "item.forge_utilities.charm_speed": "Speed Charm",
+  "item.forge_utilities.charm_fire": "Fire Charm",
+  "item.forge_utilities.tool_auto_torch": "Automatic Torch",
+  "item.forge_utilities.sleeping_mat": "Sleeping Mat",
+  "item.forge_utilities.sack_ender": "Ender Sack"
 }
