@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "facing=north,flipped=false": {
+      "model": "forge_utilities:block/conveyor_fast_corner_r"
+    },
+    "facing=east,flipped=false": {
+      "model": "forge_utilities:block/conveyor_fast_corner_r",
+      "y": 90
+    },
+    "facing=south,flipped=false": {
+      "model": "forge_utilities:block/conveyor_fast_corner_r",
+      "y": 180
+    },
+    "facing=west,flipped=false": {
+      "model": "forge_utilities:block/conveyor_fast_corner_r",
+      "y": 270
+    },
+    "facing=north,flipped=true": {
+      "model": "forge_utilities:block/conveyor_fast_corner_l"
+    },
+    "facing=east,flipped=true": {
+      "model": "forge_utilities:block/conveyor_fast_corner_l",
+      "y": 90
+    },
+    "facing=south,flipped=true": {
+      "model": "forge_utilities:block/conveyor_fast_corner_l",
+      "y": 180
+    },
+    "facing=west,flipped=true": {
+      "model": "forge_utilities:block/conveyor_fast_corner_l",
+      "y": 270
+    }
+  }
+}

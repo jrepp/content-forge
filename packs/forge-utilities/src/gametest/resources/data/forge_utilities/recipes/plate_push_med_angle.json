@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cc",
+    "uu"
+  ],
+  "key": {
+    "c": {
+      "item": "forge_utilities:plate_push"
+    },
+    "u": {
+      "item": "minecraft:stone"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:plate_push_med_angle",
+    "count": 2
+  }
+}

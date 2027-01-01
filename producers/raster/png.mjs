@@ -98,7 +98,7 @@ function paeth(a, b, c) {
 
 /**
  * Decode an 8-bit PNG to an RGBA pixel buffer. Handles color types 6 (RGBA),
- * 2 (RGB), and 0 (grayscale), with all five scanline filters. No interlacing
+ * 3 (palette), 2 (RGB), and 0 (grayscale), with all five scanline filters. No interlacing
  * (Adam7) — sufficient for 16x16 texture tiles and our own encoder's output.
  * @param {Buffer} buf @returns {{width:number,height:number,data:Uint8ClampedArray}}
  */
@@ -108,18 +108,22 @@ export function decodePNG(buf) {
 	const bitDepth = buf[24], colorType = buf[25], interlace = buf[28];
 	if (bitDepth !== 8) throw new Error(`unsupported bit depth ${bitDepth}`);
 	if (interlace) throw new Error('interlaced PNG not supported');
-	const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 0 ? 1 : 0;
+	const channels = colorType === 6 ? 4 : colorType === 2 ? 3 : colorType === 0 || colorType === 3 ? 1 : 0;
 	if (!channels) throw new Error(`unsupported color type ${colorType}`);
 
 	// concat all IDAT chunks, then inflate
 	const idat = [];
+	let palette, alpha = [];
 	let off = 8;
 	while (off < buf.length) {
 		const len = buf.readUInt32BE(off), type = buf.toString('latin1', off + 4, off + 8);
 		if (type === 'IDAT') idat.push(buf.subarray(off + 8, off + 8 + len));
+		if (type === 'PLTE') palette = buf.subarray(off + 8, off + 8 + len);
+		if (type === 'tRNS') alpha = buf.subarray(off + 8, off + 8 + len);
 		if (type === 'IEND') break;
 		off += 12 + len;
 	}
+	if (colorType === 3 && !palette) throw new Error('palette PNG without a palette');
 	const raw = inflateSync(Buffer.concat(idat));
 
 	const bpp = channels;                       // bytes per pixel (8-bit)
@@ -147,6 +151,11 @@ export function decodePNG(buf) {
 			const s = x * bpp, d = (y * width + x) * 4;
 			if (channels === 4) { out[d] = cur[s]; out[d + 1] = cur[s + 1]; out[d + 2] = cur[s + 2]; out[d + 3] = cur[s + 3]; }
 			else if (channels === 3) { out[d] = cur[s]; out[d + 1] = cur[s + 1]; out[d + 2] = cur[s + 2]; out[d + 3] = 255; }
+			else if (colorType === 3) {
+				if (cur[s] * 3 + 2 >= palette.length) throw new Error('palette index out of range');
+				for (let i = 0; i < 3; i++) out[d + i] = palette[cur[s] * 3 + i];
+				out[d + 3] = alpha[cur[s]] ?? 255;
+			}
 			else { out[d] = out[d + 1] = out[d + 2] = cur[s]; out[d + 3] = 255; }
 		}
 		prev.set(cur);

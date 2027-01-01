@@ -14,12 +14,12 @@ import net.minecraft.registry.Registry;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 
-/** The working blocks ported from Cyclic. They share one block entity type, chosen by block. */
+/** The working blocks ported from Cyclic. Its machines share one block entity type, chosen by block. */
 public final class CyclicMachines {
     interface Factory extends BiFunction<BlockPos, BlockState, Machine> {}
     private static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
 
-    /** Returns null for every block of the module that is not one of these machines. */
+    /** Returns null for every block of the module that is not one of these. */
     public static Block create(String id) {
         Block block = switch (id) {
             case "fan" -> new MachineBlock.Lit(Fan::new);
@@ -36,7 +36,8 @@ public final class CyclicMachines {
             case "stone_workbench" -> new MachineBlock(Workbench::new);
             case "block_placer" -> new MachineBlock.Omni(BlockPlacer::new);
             case "dice" -> new MachineBlock.Omni(Dice::new);
-            default -> null;
+            case "plate_vector" -> new VectorPlate.Plate();
+            default -> Plates.create(id);
         };
         if (block != null) BLOCKS.put(id, block);
         return block;
@@ -46,10 +47,13 @@ public final class CyclicMachines {
         Machine.TYPE = Registry.register(Registries.BLOCK_ENTITY_TYPE, new Identifier("forge_utilities:cyclic_machine"),
             FabricBlockEntityTypeBuilder.<Machine>create(
                 (pos, state) -> ((MachineBlock) state.getBlock()).factory.apply(pos, state),
-                BLOCKS.values().toArray(Block[]::new)).build());
+                BLOCKS.values().stream().filter(MachineBlock.class::isInstance).toArray(Block[]::new)).build());
         FluidStorage.SIDED.registerForBlockEntity((machine, side) -> machine.vat, Machine.TYPE);
         ImbueStation.watchArrows();
+        Plates.register();
     }
+
+    static Block block(String id) { return BLOCKS.get(id); }
 
     private CyclicMachines() {}
 }

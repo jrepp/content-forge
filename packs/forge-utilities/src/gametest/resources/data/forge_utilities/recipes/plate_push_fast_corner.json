@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cc",
+    "uu"
+  ],
+  "key": {
+    "c": {
+      "item": "forge_utilities:plate_push_fast"
+    },
+    "u": {
+      "item": "minecraft:cobblestone"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:plate_push_fast_corner",
+    "count": 2
+  }
+}

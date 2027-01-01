@@ -34,6 +34,17 @@ ITEMS = {
     "charm_fire": "Fire Charm", "tool_auto_torch": "Automatic Torch", "sleeping_mat": "Sleeping Mat",
     "sack_ender": "Ender Sack",
 }
+# Blocks that the module does not register yet. Their art is staged with the rest. Their recipes and drops would
+# fail to load without the blocks, so those go to the tests, which do register them.
+PLATES = {
+    "plate_launch_small": "Soft Slime Plate", "plate_launch_med": "Slime Plate",
+    "plate_launch_large": "Hardened Slime Plate", "plate_launch_extra": "Extreme Slime Plate",
+    **{f"plate_push{speed}{part}": f"{prefix}Conveyor Belt{name}"
+       for speed, prefix in (("", ""), ("_fast", "Fast "), ("_slow", "Slow "), ("_slowest", "Slowest "))
+       for part, name in (("", ""), ("_corner", " Corner"), ("_angle" if speed else "_med_angle", " Ramp"))},
+    "plate_vector": "Aerial Faith Plate",
+}
+TEST_DATA = RES.parent.parent / "gametest/resources/data" / NS
 # What a tank holds. Lava, milk and biomass have their original art. The others are flat stand-ins: water
 # is grey until a client tints it, and the rest belonged to other mods. "other" is every medium not in Vat.
 CONTENTS = {
@@ -103,7 +114,7 @@ class Art:
         return {**base, **{k: v for k, v in model.items() if k != "parent"},
                 "textures": {**base.get("textures", {}), **model.get("textures", {})}}
 
-    def model(self, name: str, target: str) -> str:
+    def model(self, name: str, target: str, display: bool = False) -> str:
         raw = self.load("block/" + name)
         elements = raw.get("elements")
         body = {"parent": BLOCK_DISPLAY if elements else "minecraft:" + raw["parent"]}
@@ -116,6 +127,8 @@ class Art:
                 for face in part["faces"].values():
                     face.pop("tintindex", None)
             body["elements"] = [p for p in elements if p["faces"]]
+            if display and "display" in raw:
+                body["display"] = raw["display"]
         write(ASSETS / "models/block" / (target + ".json"), body)
         return f"{NS}:block/{target}"
 
@@ -209,6 +222,65 @@ def stage_assets(art: Art) -> None:
     write(registry, spec)
 
 
+def stage_plates(art: Art) -> None:
+    turns = {"north": 0, "east": 90, "south": 180, "west": 270}
+    speeds = {"": "medium", "_fast": "fast", "_slow": "slow", "_slowest": "slowest"}
+    states = {n: {"": turned(art.model(n, n))} for n in PLATES if not n.startswith("plate_push")}
+    for speed, name in speeds.items():
+        def belt(part: str) -> str:
+            return art.model(f"conveyor_{name}_{part}", f"conveyor_{name}_{part}", display=True)
+        straight = belt("straight")
+        states["plate_push" + speed] = {f"facing={d}": turned(straight, y) for d, y in turns.items()}
+        for block, plain, flipped in ((f"plate_push{speed}_corner", "corner_r", "corner_l"),
+                                      (f"plate_push{speed or '_med'}_angle", "angle", "angle_down")):
+            states[block] = {f"facing={d},flipped={f}": turned(m, y)
+                             for f, m in (("false", belt(plain)), ("true", belt(flipped))) for d, y in turns.items()}
+    if set(states) != set(PLATES):
+        raise ValueError("Every plate needs a block state")
+    for name, variants in states.items():
+        write(ASSETS / "blockstates" / (name + ".json"), {"variants": variants})
+        write(ASSETS / "models/item" / (name + ".json"), {"parent": next(iter(variants.values()))["model"]})
+    lang = ASSETS / "lang/en_us.json"
+    text = json.loads(lang.read_text())
+    text.update({f"block.{NS}.{k}": v for k, v in PLATES.items()})
+    write(lang, text)
+
+    iron = "heavy_weighted_pressure_plate"
+    recipes = {
+        "plate_launch_small": (["sss", "ggg", "iii"], {"s": "slime_ball", "g": "light_weighted_pressure_plate", "i": iron}, 12),
+        "plate_launch_med": (["sss", "ggg", "iii"], {"s": "slime_ball", "g": "oak_pressure_plate", "i": iron}, 6),
+        "plate_launch_large": (["sss", "ggg", "iii"], {"s": "slime_ball", "g": "stone_pressure_plate", "i": iron}, 6),
+        "plate_launch_extra": (["sss", "ggg", "iii"], {"s": "nether_bricks", "g": "slime_ball", "i": "iron_nugget"}, 1),
+        "plate_vector": ([" t ", "idi", "bbb"], {"i": "iron_ingot", "d": "redstone", "b": "oak_pressure_plate", "t": "glowstone_dust"}, 6),
+    }
+    for speed, dye in (("", "purple"), ("_fast", "red"), ("_slow", "magenta"), ("_slowest", "light_blue")):
+        recipes["plate_push" + speed] = (["sbs", "bxb", "sbs"], {"s": "iron_ingot", "x": "clay_ball", "b": dye + "_dye"}, 8)
+        for part, base in (("_corner", "cobblestone"), ("_angle" if speed else "_med_angle", "stone")):
+            recipes["plate_push" + speed + part] = (["cc", "uu"], {"c": f"{NS}:plate_push{speed}", "u": base}, 2)
+    kept = {"plate_vector": {k: k for k in ("vectorAngle", "vectorYaw", "vectorPower", "sound", "redst")}}
+    for name in PLATES:
+        write_recipe(TEST_DATA, name, *recipes[name])
+        write_drop(TEST_DATA, name, kept.get(name))
+
+
+def write_recipe(data: Path, name: str, pattern: list, key: dict, count: int = 1) -> None:
+    write(data / "recipes" / (name + ".json"), {
+        "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
+        "key": {k: {"item": v if ":" in v else "minecraft:" + v} for k, v in key.items()},
+        "result": {"item": f"{NS}:{name}", "count": count},
+    })
+
+
+def write_drop(data: Path, name: str, stored: dict = None) -> None:
+    """Drop the block. The stored tags of its block entity, if any, move to the given tags of the item."""
+    entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
+    if stored:
+        entry["functions"] = [{"function": "minecraft:copy_nbt", "source": "block_entity",
+                               "ops": [{"source": k, "target": v, "op": "replace"} for k, v in stored.items()]}]
+    write(data / "loot_tables/blocks" / (name + ".json"), {"type": "minecraft:block", "pools": [
+        {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+
+
 def stage_data() -> None:
     recipes = {
         "fan": ([" I ", "IRI", "SIS"], {"I": "iron_ingot", "R": "repeater", "S": "stone"}),
@@ -240,22 +312,13 @@ def stage_data() -> None:
         "ingredients": [{"item": "minecraft:red_wool"}, {"item": "minecraft:leather"}],
         "result": {"item": f"{NS}:sleeping_mat", "count": 1},
     })
-    for name, (pattern, key, *count) in recipes.items():
-        write(DATA / "recipes" / (name + ".json"), {
-            "type": "minecraft:crafting_shaped", "category": "misc", "pattern": pattern,
-            "key": {k: {"item": v if ":" in v else "minecraft:" + v} for k, v in key.items()},
-            "result": {"item": f"{NS}:{name}", "count": count[0] if count else 1},
-        })
+    for name, recipe in recipes.items():
+        write_recipe(DATA, name, *recipe)
         if name not in NAMES:
             continue
-        entry = {"type": "minecraft:item", "name": f"{NS}:{name}"}
         # A tank or shelf keeps what it holds when it is mined, as it did in Cyclic.
-        stored = {"fluid_storage_tank": ["Medium", "Volume"], "ender_bookshelf": ["TL", "TR", "BL", "BR"]}.get(name)
-        if stored:
-            entry["functions"] = [{"function": "minecraft:copy_nbt", "source": "block_entity",
-                                   "ops": [{"source": k, "target": "BlockEntityTag." + k, "op": "replace"} for k in stored]}]
-        write(DATA / "loot_tables/blocks" / (name + ".json"), {"type": "minecraft:block", "pools": [
-            {"rolls": 1, "entries": [entry], "conditions": [{"condition": "minecraft:survives_explosion"}]}]})
+        stored = {"fluid_storage_tank": ["Medium", "Volume"], "ender_bookshelf": ["TL", "TR", "BL", "BR"]}.get(name, [])
+        write_drop(DATA, name, {k: "BlockEntityTag." + k for k in stored})
 
 
 if __name__ == "__main__":
@@ -264,6 +327,7 @@ if __name__ == "__main__":
     if not re.match(r"\s*(The )?MIT License", licence):
         sys.exit("Expected the MIT licensed Cyclic checkout")
     stage_assets(Art(checkout))
+    stage_plates(Art(checkout))
     stage_data()
     # Use the same missing-map pass as Content Forge. Keep hand-authored companions.
     subprocess.run(["node", "scripts/forge.mjs", "act", "world.sync-pbr",

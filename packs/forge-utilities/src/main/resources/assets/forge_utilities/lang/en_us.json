@@ -38,5 +38,22 @@
   "item.forge_utilities.charm_fire": "Fire Charm",
   "item.forge_utilities.tool_auto_torch": "Automatic Torch",
   "item.forge_utilities.sleeping_mat": "Sleeping Mat",
-  "item.forge_utilities.sack_ender": "Ender Sack"
+  "item.forge_utilities.sack_ender": "Ender Sack",
+  "block.forge_utilities.plate_launch_small": "Soft Slime Plate",
+  "block.forge_utilities.plate_launch_med": "Slime Plate",
+  "block.forge_utilities.plate_launch_large": "Hardened Slime Plate",
+  "block.forge_utilities.plate_launch_extra": "Extreme Slime Plate",
+  "block.forge_utilities.plate_push": "Conveyor Belt",
+  "block.forge_utilities.plate_push_corner": "Conveyor Belt Corner",
+  "block.forge_utilities.plate_push_med_angle": "Conveyor Belt Ramp",
+  "block.forge_utilities.plate_push_fast": "Fast Conveyor Belt",
+  "block.forge_utilities.plate_push_fast_corner": "Fast Conveyor Belt Corner",
+  "block.forge_utilities.plate_push_fast_angle": "Fast Conveyor Belt Ramp",
+  "block.forge_utilities.plate_push_slow": "Slow Conveyor Belt",
+  "block.forge_utilities.plate_push_slow_corner": "Slow Conveyor Belt Corner",
+  "block.forge_utilities.plate_push_slow_angle": "Slow Conveyor Belt Ramp",
+  "block.forge_utilities.plate_push_slowest": "Slowest Conveyor Belt",
+  "block.forge_utilities.plate_push_slowest_corner": "Slowest Conveyor Belt Corner",
+  "block.forge_utilities.plate_push_slowest_angle": "Slowest Conveyor Belt Ramp",
+  "block.forge_utilities.plate_vector": "Aerial Faith Plate"
 }
