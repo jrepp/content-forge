@@ -20,6 +20,7 @@ import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
 import {catalogOptions} from '../scripts/content-packs.mjs';
 import {inspectDomainEntity, queryDomainEntities} from '../scripts/workspace/domain-service.mjs';
 import {needsPack} from './generated.mjs';
+import {expectedE2Packs} from './e2-packs.mjs';
 
 test('OKLCH color-theory engine round-trips sRGB, detects value collapse, generates harmonies, and synthesizes shader profiles', () => {
     const amber = hexToOklch('#e9bb79');
@@ -87,7 +88,7 @@ test('world-ecology domain model connects 3D .nbt adjacencies, biomes, LabPBR sh
 
     const config = loadConfig();
     const eco = analyzeModpackWorldEcology(config, {stack: 'enigmatica_2_179'});
-    assert.equal(eco.summary.activePacks, 13);
+    assert.equal(eco.summary.activePacks, expectedE2Packs(config).size);
     assert.ok(eco.summary.structureScenes >= 25);
     assert.ok(eco.summary.crossModAdjacencyPairs >= 100);
 
