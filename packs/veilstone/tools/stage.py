@@ -1,5 +1,6 @@
 """Stage checked editor exports into a fresh resource tree."""
 from pathlib import Path
+import subprocess
 import json,sys,shutil,hashlib,base64,io
 from PIL import Image
 import numpy as np
@@ -19,7 +20,8 @@ assets=res/'assets/veilstone'
 data=res/'data/veilstone'
 tex=assets/'textures/block/strata.png'
 tex.parent.mkdir(parents=True)
-shutil.copy(seed/'strata.png',tex)
+subprocess.run(['node', Path(__file__).resolve().parents[3]/'producers/raster/publish-atlas.mjs',
+                'veilstone:strata', seed/'strata.png', tex.parent], check=True)
 write(res/'veilstone.json',names)
 write(assets/'lang/en_us.json',{'block.veilstone.'+n:'Veilstone '+n.replace('_',' ').title() for n in names})
 write(res/'data/minecraft/tags/blocks/mineable/pickaxe.json',dict(replace=False,values=['veilstone:'+n for n in names]))
@@ -30,7 +32,7 @@ for name in names:
     shutil.copy(raw/project.name,project)
     doc=json.loads(project.read_text())
     embedded=base64.b64decode(doc['textures'][0]['source'].split(',')[1])
-    assert Image.open(io.BytesIO(embedded)).convert('RGB').tobytes()==Image.open(tex).tobytes()
+    assert Image.open(io.BytesIO(embedded)).convert('RGB').tobytes()==Image.open(seed/'strata.png').convert('RGB').tobytes()
     path=raw/(name+'.json')
     m=json.loads(path.read_text())
     assert m['textures']['0']=='veilstone:block/strata'

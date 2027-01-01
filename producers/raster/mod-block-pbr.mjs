@@ -33,8 +33,9 @@ const palettes = new Map([
 
 export function atlasCompanions(id, {width,height,data}) {
     if (!palettes.has(id)) return null;
-    const [side,materials] = palettes.get(id);
+    const [masterSide,materials] = palettes.get(id);
     const columns = Math.ceil(Math.sqrt(materials.length));
+    const side = width === 16*columns ? 16 : masterSide;
     if (width !== side*columns || height !== width || data.length !== width*height*4)
         throw Error('Unexpected material atlas dimensions for '+id);
     const normal = new Uint8Array(data.length), specular = new Uint8Array(data.length);

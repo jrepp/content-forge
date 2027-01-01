@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {join,dirname} from 'node:path';
 import assert from 'node:assert/strict';
 import {repoRoot} from '../../scripts/config.mjs';
+import {sampleMaterialAtlas} from './publish-atlas.mjs';
 import {decodePNG,encodePNG} from './png.mjs';
 import {loadTextureCore} from '../lib/texture-core.mjs';
 import {buildPbrCompanions} from './core-pbr-and-lang.mjs';
@@ -22,19 +23,18 @@ for(const [ns,id,light,variants] of [
 ]){
     const base='assets/'+ns,dir=join(repoRoot,'packs',ns.replace('_','-'),'src/main/resources');
     const atlas=base+'/textures/block/'+id;
-    const src=decodePNG(readFileSync(join(dir,atlas+'.png')));
-    assert.equal(src.width,128);assert.equal(src.height,128);
+    const source=decodePNG(readFileSync(join(dir,atlas+'.png')));
+    const src=source.width===128?sampleMaterialAtlas(source,ns+':'+id):source;
+    assert.equal(src.width,64);assert.equal(src.height,64);
     const rgb=new Uint8Array(64*64*4),n=rgb.slice(),s=rgb.slice();
     const rng=core.rng('grain-'+id).nextInt;
     const slot=(x,y)=>4*(y>>4)+(x>>4);
     for(let y=0;y<64;y++)for(let x=0;x<64;x++){
-        const i=4*(y*64+x),j=8*(y*128+x),k=slot(x,y);
+        const i=4*(y*64+x),k=slot(x,y);
         const wood=id==='hearth'&&[1,2,3,4,8].includes(k);
         const grain=wood?Math.round(4*Math.sin(Math.PI*y*.75+.6*Math.sin(Math.PI*x/8)))+rng(5)-2:rng(5)-2;
         for(let c=0;c<3;c++){
-            const p=j+c;
-            const mean=(src.data[p]+src.data[p+4]+src.data[p+512]+src.data[p+516])/4;
-            rgb[i+c]=clamp(mean+grain);
+            rgb[i+c]=clamp(src.data[i+c]+grain);
         }
         rgb[i+3]=255;
         s.set([k===light?165:wood?36:48,12,42,255],i);

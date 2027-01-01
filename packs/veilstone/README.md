@@ -30,7 +30,7 @@ Built with Gradle 9.5, JDK 21 and Java 17 bytecode. The packaging check expects 
 
 ## Editing
 
-Open individual source/*.bbmodel projects in Blockbench. The embedded atlas uses 32-pixel swatches on a 128-pixel sheet. Source inventory records the editor version, plugins and SHA-256 hashes. The following commands reproduce the procedural drafts in fresh directories. For hand edits, use a copy of the seed directory with edited projects substituted. Preserve the backing cube first and the rectangular relief partition. Compare staged files before adopting them.
+Open individual source/*.bbmodel projects in Blockbench. The embedded atlas uses 32-pixel swatches on a 128-pixel sheet. During staging, Node runs `producers/raster/publish-atlas.mjs` to sample the swatches at 16 pixels per block and rebuild both LabPBR maps. The 32-step carving grid, UVs and embedded texture stay intact. The inventory atlas hash identifies the 64-pixel runtime sheet. Source inventory records the editor version, plugins and SHA-256 hashes. The following commands reproduce the procedural drafts in fresh directories. For hand edits, use a copy of the seed directory with edited projects substituted. Preserve the backing cube first and the rectangular relief partition. Compare staged files before adopting them.
 
 ```sh
 uv run --locked python tools/carve.py build/new-seeds
