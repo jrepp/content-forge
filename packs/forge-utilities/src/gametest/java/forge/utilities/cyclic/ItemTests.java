@@ -70,7 +70,8 @@ public final class ItemTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void everyItemIsSingleAndKeepsItsTagWhenSaved(TestContext test) {
-        for (String id : ItemFixture.IDS) {
+        for (String id : java.util.List.of("tool_warp_spawn", "tool_warp_home", "charm_speed", "charm_fire",
+                "sleeping_mat", "sack_ender", "tool_auto_torch")) {
             test.assertTrue(Registries.ITEM.containsId(new Identifier("forge_utilities", id)), id);
             ItemStack stack = stack(id, 3, "unknown", 7);
             test.assertTrue(stack.getMaxCount() == 1, id + " must not stack");

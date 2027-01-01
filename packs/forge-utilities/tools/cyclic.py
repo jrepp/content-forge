@@ -204,6 +204,7 @@ def stage_assets(art: Art) -> None:
     kept = [b for b in spec["blocks"] if b["id"] not in NAMES]
     spec["blocks"] = sorted(kept + [{"id": k, "kind": "facing" if "facing=" in json.dumps(states[k]) else "cube", "baseBlock": None, "luminous": False,
                                      "material": "metal_stone"} for k in NAMES], key=lambda b: b["id"])
+    spec["items"].extend(name for name in ITEMS if name not in spec["items"])
     write(registry, spec)
 
 
