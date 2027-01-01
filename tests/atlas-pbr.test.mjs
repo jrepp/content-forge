@@ -35,6 +35,7 @@ test('normal gradients do not cross material boundaries',()=>{
 test('a controller repaint retains every molten pixel and leaves masonry dark', async () => {
     const {updateSourceImage} = await import('../producers/raster/source-images.mjs');
     const {createHash} = await import('node:crypto');
+    const {buildModBlockPbr} = await import('../producers/raster/mod-block-pbr.mjs');
     const {loadConfig} = await import('../scripts/config.mjs');
     const root = join(repoRoot, 'packs/forge-smeltery/src/main/resources');
     const target = 'assets/forge_smeltery/textures/block/smeltery_controller_front.png';
@@ -47,5 +48,9 @@ test('a controller repaint retains every molten pixel and leaves masonry dark', 
         config: loadConfig(), dryRun: true, mode: 'exact', pbr: 'labpbr'
     });
     const specular = result.companions.find(c => c.channel === 'specular');
-    assert.equal(specular.sha256, createHash('sha256').update(expected).digest('hex'));
+    // PNG compression can differ between runtimes. Compare the shipped pixels,
+    // then verify the painter used the same locally encoded map as shader sync.
+    const {specularBytes} = buildModBlockPbr('forge_smeltery', 'smeltery_controller_front', decodePNG(original));
+    assert.deepEqual(decodePNG(specularBytes).data, data);
+    assert.equal(specular.sha256, createHash('sha256').update(specularBytes).digest('hex'));
 });

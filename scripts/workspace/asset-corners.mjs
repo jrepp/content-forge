@@ -2075,6 +2075,17 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
     // A brick block and its matching stair share a continuous surface. Keep
     // the full material name so plural bricks and singular brick_stairs match.
     const shapeBase = id => id.replace(/_(stairs|slab|wall)$/, '').replace(/_(brick|tile)s$/, '_$1');
+    const sameSurface = (a, b) => {
+        if (!a.tex.singleUntintedTile || !b.tex.singleUntintedTile
+            || shapeBase(a.placement.id) !== shapeBase(b.placement.id)) return false;
+        if (a.tex.target === b.tex.target) return true;
+        // Core shape exports may duplicate a static tile under a shape-specific
+        // filename. Compare every RGBA pixel, never just the mean colour.
+        const left = a.tex.decoded, right = b.tex.decoded;
+        return left.width === right.width && left.height === right.height
+            && a.tex.height === left.height && b.tex.height === right.height
+            && left.data.every((value, index) => value === right.data[index]);
+    };
     const seenPairs = new Set();
     const dirs6 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     for (const [, nodeA] of blockAtPos.entries()) {
@@ -2094,10 +2105,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 const hexB = nodeB.tex.oklch.meanHex || nodeB.tex.oklch.dominantHex;
                 const harmony = evaluatePairHarmony(hexA, hexB);
                 // Contiguous pieces of one material should match in value across a bend.
-                const sameTile = nodeA.tex.singleUntintedTile && nodeB.tex.singleUntintedTile
-                    && nodeA.tex.target === nodeB.tex.target
-                    && shapeBase(nodeA.placement.id) === shapeBase(nodeB.placement.id);
-                const continuous = sameTile || (nodeA.placement.materialFamily
+                const continuous = sameSurface(nodeA, nodeB) || (nodeA.placement.materialFamily
                     && nodeA.placement.materialFamily === nodeB.placement.materialFamily);
                 if (!continuous && harmony.relation === 'value-collapse') {
                     const targetPack = nodeA.pack !== 'core' ? nodeA.pack : nodeB.pack;
