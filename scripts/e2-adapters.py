@@ -23,6 +23,8 @@ HANDLERS = {
     'quark': ('e2-quark.py', 'quark'),
     'thermal': ('e2-thermal.py', 'thermal'),
     'wizardry': ('e2-wizardry.py', 'wizardry'),
+    'natura': ('e2-natura.py', 'natura'),
+    'tinker': ('e2-tinker.py', 'tinker'),
     'surface': ('e2-source-surfaces.py', 'surfacePort'),
 }
 

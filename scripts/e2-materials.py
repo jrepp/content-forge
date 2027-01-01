@@ -306,7 +306,9 @@ def sweep(home):
         if 'legacy' not in entry:
             continue
         mod = entry['legacy'].split(':')[0]
-        if entry.get('original'):
+        if entry.get('vanillaSurface'):
+            kind = 'custom'
+        elif entry.get('original'):
             kind = 'archive'
         elif entry.get('fixture') or entry['family']=='joinery':
             kind = 'custom'

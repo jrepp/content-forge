@@ -215,7 +215,7 @@
       ]
     },
     {
-      "namespace": "tconstruct",
+      "namespace": "tconstruct", "additional": ["tinker"],
       "kind": "surface",
       "archive": "TConstruct-1.12.2-2.13.0.183.jar",
       "sha256": "707107f746ffc9d2bf35912953ae1ce780f7b7c4b7cf86b4821a1a151bcf9f6f",
@@ -230,6 +230,56 @@
       "sha256": "b6422fde5d040d67587f7e90e14a38cf40a5ed210c2c2b0f1d9fe738f94cdc57",
       "gaps": [
         "Spell logic, growth and dynamic fluid simulation"
+      ]
+    },
+    {
+      "namespace": "natura",
+      "kind": "natura",
+      "additional": ["door"],
+      "rules": [
+        {"movement":"door","split":true,"splitSuffixes":["_bottom","_top"],"blocks":{"overworld_door_sakura":"doors/sakura/sakura_door"}},
+        {"movement":"hatch","blocks":{"eucalyptus_trap_door":"trap_door/overworld/eucalyptus_trap_door","ghostwood_trap_door":"trap_door/nether/ghostwood_trap_door"}}
+      ],
+      "archive": "natura-1.12.2-4.3.2.69.jar",
+      "sha256": "7663b57daf6ca0b36fbc8dd8ed06dc64447648237579b0c08910e15434ce36b2",
+      "gaps": [
+        "Dynamic foliage tint and growth"
+      ]
+    },
+    {
+      "namespace": "immersivepetroleum",
+      "kind": "surface",
+      "archive": "immersivepetroleum-1.12.2-1.1.9.jar",
+      "sha256": "6e6b7bcd22966ef6362eec013ef915521c22232f847c3153b57189b5a4011823",
+      "gaps": [
+        "Static oil level without flow simulation"
+      ]
+    },
+    {
+      "namespace": "streams",
+      "kind": "surface",
+      "archive": "Streams-1.12-0.4.9.jar",
+      "sha256": "32fc4972d4198d5decb8d0b38c112915c29953ae172441a590bf51ce4a647188",
+      "gaps": [
+        "Static levels and client water tint, no current physics"
+      ]
+    },
+    {
+      "namespace": "embers",
+      "kind": "surface",
+      "archive": "EmbersRekindled-1.18.jar",
+      "sha256": "22d636b947c663fde2ee24f68f19eb88e3a4ce7d2228eaad46194fa57a05bffe",
+      "gaps": [
+        "Mechanical and powered blocks"
+      ]
+    },
+    {
+      "namespace": "astralsorcery",
+      "kind": "surface",
+      "archive": "astralsorcery-1.12.2-1.10.27.jar",
+      "sha256": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
+      "gaps": [
+        "Rituals, active devices and connected pillars"
       ]
     }
   ]

@@ -46,6 +46,15 @@ assert material('tconstruct:ore',1)[0]['textures']['all']=='blocks/ore_ardite'
 assert material('libvulpes:ore0',1)[0] is None
 assert material('libvulpes:ore0',8)[0]['textures']['all']=='blocks/orerutile'
 assert material('advancedrocketry:moonturf',-1)[0] is None
+for level in range(8):
+    oil,_=material('immersivepetroleum:fluid_crude_oil',level)
+    assert oil['elements'][0]['to'][1]==16-level*2
+    assert oil['textures']['side']=='blocks/fluid/oil_flow'
+assert material('immersivepetroleum:fluid_crude_oil',8)[0] is None
+for path,y in [('2/1',270),('-2/1',90),('1/2',0),('0/-2',180)]:
+    river,state=material('streams:river/tile.water/'+path,0)
+    assert state['y']==y and river['textures']['top']=='minecraft:block/water_flow'
+assert material('streams:river/tile.water/0/0',0)[0] is None
 assert material('ic2:te',0)[0] is None
 assert material('industrialforegoing:unknown',2)[0] is None
 `],{encoding:'utf8'});

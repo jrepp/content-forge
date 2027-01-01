@@ -9,7 +9,7 @@ import {createConnection} from 'node:net';
 import {uvCommand,uvPython} from './python.mjs';
 import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
 import {modelOverrides} from './e2-model-overrides.mjs';
-import {checkMaterialPack,clientRegistry,withDisposableServer} from './e2-rehearsal.mjs';
+import {checkMaterialPack,clientRegistry,storedItemSources,withDisposableServer} from './e2-rehearsal.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
@@ -592,7 +592,7 @@ switch(action){
         const manifest=restored&&existsSync(join(server,'e2-lab/recovered-materials.json'))
             ?json(join(home,'material-pack/materials.json')):{blocks:{}};
         const modules=json(join(home,'artifacts.json')).filter(j=>mods.some(p=>p.id===j.id));
-        const view=clientRegistry(registry,manifest,modules);
+        const view=clientRegistry(registry,manifest,modules,restored?storedItemSources(home):{});
         env.MINOSOFT_LAB_REGISTRY=join(home,'client-registry.json');
         writeFileSync(env.MINOSOFT_LAB_REGISTRY,JSON.stringify(view),{mode:0o600});
         env.MINOSOFT_LAB_ADDRESS=env.MINECRAFT_SERVER_ADDRESS;

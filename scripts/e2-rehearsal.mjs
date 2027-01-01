@@ -29,13 +29,14 @@ export function withDisposableServer(server,run){
     }
 }
 
+const read=file=>JSON.parse(readFileSync(file,"utf8"));
+
 // Validate the same blockstate combinations exported by the live server.
 // Family-level archive evidence does not imply an exact texture match.
 export function checkMaterialPack(home,registry){
     const manifest=join(home,'server/e2-lab/recovered-materials.json');
     const actual=Object.keys(registry.blocks).filter(id=>id.startsWith('forge_unification:recovered_')).sort();
     if(!existsSync(manifest)&&!actual.length)return 0;
-    const read=file=>JSON.parse(readFileSync(file,'utf8'));
     const ids=read(manifest);
     if(!ids.length||JSON.stringify(ids)!==JSON.stringify(actual))throw Error('Recovered registry differs from the preview');
     const pack=join(home,'material-pack'),assets=join(pack,'assets/forge_unification');
@@ -54,7 +55,7 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 ![spec.kind,...(spec.additional||[])].includes(entry.port.kind)||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
@@ -198,13 +199,31 @@ export function displayIdentity(entry){
     return {id,name:title(label)+(meta!==undefined&&!entry.door?' #'+meta:'')};
 }
 
-export function clientRegistry(registry,materials,modules=[]){
+export function storedItemSources(home){
+    const goods=join(home,'server/e2-lab/recovered-items.json');
+    if(!existsSync(goods))return {};
+    const labels=read(join(home,'material-pack/assets/forge_unification/lang/en_us.json'));
+    return Object.fromEntries(Object.entries(read(goods)).map(([key,item])=>[
+        'forge_unification:'+key,{source:{id:item.source.split('@')[0],name:labels['item.forge_unification.'+key]}}
+    ]));
+}
+
+export function clientRegistry(registry,materials,modules=[],itemSources={}){
     const blocks={...registry.blocks};
     for(const [id,entry] of Object.entries(materials.blocks)){
         if(!id.startsWith('forge_unification:recovered_')||!Object.hasOwn(blocks,id))throw Error('Invalid display alias');
         blocks[id]={...blocks[id],source:displayIdentity(entry)};
     }
     const result={...registry,blocks};
+    if(Object.keys(itemSources).length){
+        for(const [key,{source}] of Object.entries(itemSources)){
+            if(!/^forge_unification:(produce|stored)_[a-z0-9_]+$/.test(key)||!Object.hasOwn(registry.items,key)||
+                Object.hasOwn(blocks,key)||!source||!source.name?.trim()||source.name.length>160||
+                /[§\x00-\x1f\x7f-\x9f]/.test(source.name)||!/^[a-z0-9_-]{1,64}:[a-z0-9_./-]{1,128}$/.test(source.id))
+                throw Error('Invalid stored item identity '+key);
+        }
+        result.itemSources=itemSources;
+    }
     if(modules.length){
         const pairs=Object.create(null);
         for(const {id,version,hash} of modules){

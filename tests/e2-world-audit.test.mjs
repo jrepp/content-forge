@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {checkMaterialPack,clientRegistry,displayIdentity,withDisposableServer} from '../scripts/e2-rehearsal.mjs';
+import {checkMaterialPack,clientRegistry,displayIdentity,storedItemSources,withDisposableServer} from '../scripts/e2-rehearsal.mjs';
 import {existsSync,readFileSync,symlinkSync,mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -912,4 +912,25 @@ test('client pairing exports only verified module digests and requires an export
     assert.deepEqual(result.pairedModules.forge_utilities,{version:'0.1.0',sha256:artifact.hash});
     for(const bad of [[artifact,artifact],[{...artifact,hash:'invalid'}],[{...artifact,id:'unknown'}]])
         assert.throws(()=>pair(bad),/Invalid paired/);
+});
+
+test('stored equipment preserves source identity without changing numeric item registration',()=>{
+    const key='forge_unification:stored_hammer',alias={source:{id:'example:hammer',name:'Hammer'}};
+    const pair=(id,entry)=>clientRegistry({items:{[key]:42},blocks:{}},{blocks:{}},[],{[id]:entry});
+    const view=pair(key,alias);
+    assert.equal(view.items[key],42);
+    assert.deepEqual(view.itemSources[key],alias);
+    assert.throws(()=>pair('minecraft:stone',alias),/Invalid stored/);
+    assert.throws(()=>pair(key,{source:{id:'example:hammer',name:'§cHammer'}}),/Invalid stored/);
+});
+
+test('rehearsal reads only source names from local stored goods and label files',t=>{
+    const home=mkdtempSync(join(tmpdir(),'forge-item-labels-'));
+    t.after(()=>rmSync(home,{recursive:true,force:true}));
+    assert.deepEqual(storedItemSources(home),{});
+    const world=join(home,'server/e2-lab'),lang=join(home,'material-pack/assets/forge_unification/lang');
+    for(const dir of [world,lang])mkdirSync(dir,{recursive:true});
+    writeFileSync(join(world,'recovered-items.json'),JSON.stringify({stored_food:{source:'test:food@3',single:true}}));
+    writeFileSync(join(lang,'en_us.json'),JSON.stringify({'item.forge_unification.stored_food':'Bread'}));
+    assert.deepEqual(storedItemSources(home),{'forge_unification:stored_food':{source:{id:'test:food',name:'Bread'}}});
 });
