@@ -181,7 +181,27 @@ def vegetation(key, meta, texture, model, rotation):
         return dict(parent='minecraft:block/grass_block', textures={})
 
 
+def chamber_wall(meta, doc, texture):
+    # BlockPressureChamberWall indexes EnumWallState.values(), not the JSON order.
+    states = ('none', 'center', 'xedge', 'zedge', 'yedge', 'xmin_ymin_zmin',
+              'xmin_ymin_zmax', 'xmin_ymax_zmin', 'xmin_ymax_zmax')
+    if meta not in range(len(states)):
+        return None
+    variant = doc['variants']['wall_state'][states[meta]]
+    parent = variant.get('model', doc['defaults']['model'])
+    required = {'cube_all': {'all'}, 'cube': {'up','down','east','west','north','south'}}
+    if set(variant['textures']) != required[parent]:
+        raise ValueError('Incomplete chamber wall faces')
+    slots = {**doc['defaults']['textures'], **variant['textures']}
+    body = dict(parent='block/'+parent, textures=slots)
+    return local_model('pneumaticcraft', 'pressure_chamber_wall', texture, lambda _: body)
+
+
 def resolve(key, meta, texture, model, rotation):
+    if key == 'nuclearcraft:ingot_block' and meta == 8:
+        return local_model('nuclearcraft', 'ingot_block_graphite', texture, model)
+    if key == 'pneumaticcraft:pressure_chamber_glass' and meta == 0:
+        return local_model('pneumaticcraft', 'pressure_chamber_glass', texture, model)
     adapted = vegetation(key, meta, texture, model, rotation)
     if adapted:
         return adapted
@@ -331,7 +351,10 @@ def adapt(path, rows, traits, assets, write, spec):
             used = set()
             state = dict(model='forge_unification:block/'+name)
             aspect = row['legacy'].removeprefix('thaumcraft:crystal_')
-            if aspect in ASPECTS:
+            if row['legacy'] == 'pneumaticcraft:pressure_chamber_wall':
+                doc = json.loads(archive.read('assets/pneumaticcraft/blockstates/pressure_chamber_wall.json'))
+                body = chamber_wall(row['variant'], doc, texture)
+            elif aspect in ASPECTS:
                 crystal = texture('blocks/crystal', tint=tuple(bytes.fromhex(ASPECTS[aspect])))
                 body = cluster(archive.read('assets/thaumcraft/models/obj/crystal.obj'), row['variant'] & 3, crystal)
                 row['family'] = traits[full]['surface'] = 'crystal'
