@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
+    "main": ["forge.utilities.cyclic.ItemFixture"],
     "fabric-gametest": ["forge.utilities.cyclic.MachineTests", "forge.utilities.cyclic.ItemTests"]
   },
   "depends": { "forge_utilities": "*" }

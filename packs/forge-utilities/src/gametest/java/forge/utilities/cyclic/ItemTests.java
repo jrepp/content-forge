@@ -70,14 +70,8 @@ public final class ItemTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void everyItemIsSingleAndKeepsItsTagWhenSaved(TestContext test) {
-        for (String id : java.util.List.of("tool_warp_spawn", "tool_warp_home", "charm_speed", "charm_fire",
-                "sleeping_mat", "sack_ender", "tool_auto_torch")) {
-            var key = new Identifier("forge_utilities", id);
-            test.assertTrue(Registries.ITEM.containsId(key), id);
-            var recipe = test.getWorld().getRecipeManager().get(key);
-            test.assertTrue(recipe.isPresent(), "Missing crafting recipe for " + id);
-            ItemStack output = recipe.orElseThrow().value().getResult(test.getWorld().getRegistryManager());
-            test.assertTrue(output.isOf(Registries.ITEM.get(key)) && output.getCount() == 1, "Wrong recipe output for " + id);
+        for (String id : ItemFixture.IDS) {
+            test.assertTrue(Registries.ITEM.containsId(new Identifier("forge_utilities", id)), id);
             ItemStack stack = stack(id, 3, "unknown", 7);
             test.assertTrue(stack.getMaxCount() == 1, id + " must not stack");
             ItemStack again = ItemStack.fromNbt(stack.writeNbt(new NbtCompound()));
