@@ -42,6 +42,7 @@ with parse, commands and query. Pass these lines directly to --stdin.
 Composable UNIX pipe examples:
   node scripts/forge.mjs act corner.compose
   node scripts/forge.mjs query corners --issues true
+  node scripts/forge.mjs query corners --size-override 4x
   node scripts/forge.mjs query trajectory --pack forge_machinery
   node scripts/forge.mjs act pack.reconcile --ref forge_machinery
   node scripts/forge.mjs act world.grade-harmony --ref world:enigmatica_2_179 --param dryRun=true
@@ -97,6 +98,7 @@ const OPTIONS = {
         priority: {type: 'string'},
         suite: {type: 'string'},
         size: {type: 'string'},
+        'size-override': {type: 'string'},
         issues: {type: 'string'},
         paired: {type: 'string'},
         limit: {type: 'string'},
@@ -178,6 +180,13 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
     }
 
     const [subcommand, ...rest] = positionals;
+    if (values['size-override'] !== undefined) {
+        if (subcommand !== 'query' || rest[0] !== 'corners' || values.size !== undefined ||
+            !/^[1-4]x$/.test(values['size-override'])) {
+            throw new Error('Use query corners --size-override 1x..4x without the --size filter.');
+        }
+        values.sizeOverride = values['size-override'];
+    }
     if (values['refs-only'] && ['act', 'batch'].includes(subcommand)) throw new Error('--refs-only is read-only and cannot be used with act or batch');
     const remote = values.remote || process.env.FORGE_REMOTE || '';
     const token = values.token || process.env.FORGE_TOKEN || '';
@@ -249,7 +258,7 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
         if (subcommand === 'query') {
             const domain = rest[0] || 'assets';
             const params = new URLSearchParams({domain});
-            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'issues', 'paired', 'limit', 'offset']) {
+            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
                 if (values[key] !== undefined) params.set(key, values[key]);
             }
             const out = await remoteFetch(remote, `/api/domain/query?${params}`, {token});
@@ -312,7 +321,7 @@ export async function runForgeCli(argv = process.argv.slice(2)) {
         if (subcommand === 'query') {
             const domain = rest[0] || 'assets';
             const filters = {};
-            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'issues', 'paired', 'limit', 'offset']) {
+            for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'sizeOverride', 'issues', 'paired', 'limit', 'offset']) {
                 if (values[key] !== undefined) filters[key] = values[key];
             }
             printResult(queryDomainEntities(domain, filters, ctx), values.compact, values['refs-only']);

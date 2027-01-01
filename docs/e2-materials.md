@@ -12,4 +12,4 @@ If a source tile changes, run `enable` again to rebuild or `disable` to inspect 
 
 For client review, place the generated pack above the core pack and use matching Fabric modules. The pack directory contains `pack.mcmeta` and `assets` at its root. Enabling studio previews does not change a running client. Use a disposable copy of the converted world for acceptance testing.
 
-Check native and resized layouts. For example, run `node scripts/forge.mjs query corners --size 4x` and inspect the assembled Bliss view. A clean studio audit is T4 evidence. Minosoft capture and human release approval are separate steps.
+Check native and resized layouts. Run `node scripts/forge.mjs query corners --size-override 4x` to resize every eligible scene. Use `--size 4x` alone to filter by native size. A clean studio audit is T4 evidence. Minosoft capture and human release approval are separate steps.

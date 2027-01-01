@@ -65,3 +65,11 @@ test('lab usage is discoverable without staging, and invalid options never boot 
         assert.doesNotMatch(result.stderr,/E2_PRIVATE|\n\s+at /);
     }
 });
+
+test('corner resize rejects ambiguous or unsupported size filters', () => {
+    for (const args of [['--size', '1x', '--size-override', '4x'], ['--size-override', '5x']]) {
+        const result = forge('query', 'corners', ...args);
+        assert.notEqual(result.status, 0);
+        assert.match(result.stderr, /query corners --size-override/);
+    }
+});
