@@ -25,6 +25,8 @@ HANDLERS = {
     'wizardry': ('e2-wizardry.py', 'wizardry'),
     'natura': ('e2-natura.py', 'natura'),
     'tinker': ('e2-tinker.py', 'tinker'),
+    'botania': ('e2-botania.py', 'botania'),
+    'forest_leaves': ('e2-forest-leaves.py', 'forest_leaves'),
     'surface': ('e2-source-surfaces.py', 'surfacePort'),
 }
 

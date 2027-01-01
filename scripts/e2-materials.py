@@ -289,8 +289,9 @@ def build(home, archives, originals=False):
         tanks = any(entry.get('openblocks') == 'tank' for entry in palette.values())
         kitchen = any(entry.get('dyed') for entry in palette.values())
         mekanism = any(entry.get('mekanismStates') for entry in palette.values())
-        if ae2 or tanks or kitchen or mekanism or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
-            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism)
+        botania = any(entry.get('botaniaFlower') for entry in palette.values())
+        if ae2 or tanks or kitchen or mekanism or botania or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
+            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism, botania=botania)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)

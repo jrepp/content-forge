@@ -140,6 +140,13 @@ final class RecoveryBlocks {
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
                     throw new IllegalArgumentException("Invalid furniture position");
                 var state = world.getBlockState(pos);
+                if ("botania_flower".equals(row.get(4).getAsString())) {
+                    if (state.getBlock() instanceof RecoveredMaterials.SpecialFlower) {
+                        var flower = state.setValue(RecoveredMaterials.SpecialFlower.FLOWER, row.get(3).getAsInt());
+                        if (flower != state) world.setBlock(pos, flower, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                    continue;
+                }
                 if ("mekanism".equals(row.get(4).getAsString())) {
                     var property = state.getBlock() instanceof RecoveredMaterials.Conductor
                         ? RecoveredMaterials.Conductor.PART : RecoveredMaterials.MachinePart.PART;

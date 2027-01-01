@@ -70,4 +70,19 @@ final class RecoveredGoodsTest {
             assertEquals(data, upgraded.getCompound(i).getCompound("tag"));
         }
     }
+
+    @Test void archivePayloadRemainsOpaqueDuringUpgrade() throws Exception {
+        var original = TagParser.parseTag("{id:\"old:leggings\",Slot:101b,Count:1b,Damage:23s,"
+            + "tag:{display:{Name:\"Original\"},ench:[{id:16s,lvl:1s}]},ForgeCaps:{energy:100.5d}}");
+        var carrier = TagParser.parseTag("{id:\"forge_unification:stored_archive_gear\",Slot:101b,Count:1b,Damage:0s}");
+        var tag = new CompoundTag();
+        tag.put("ContentForgeArchive", original.copy());
+        carrier.put("tag", tag);
+        var inventory = new ListTag();
+        inventory.add(carrier);
+        var upgraded = RecoveredMachines.upgrade(inventory, id -> true).getCompound(0);
+        assertEquals(tag, upgraded.getCompound("tag"));
+        assertEquals(original, upgraded.getCompound("tag").getCompound("ContentForgeArchive"));
+        assertEquals(101, upgraded.getByte("Slot"));
+    }
 }

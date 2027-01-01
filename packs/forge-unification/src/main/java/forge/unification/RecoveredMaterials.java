@@ -198,6 +198,15 @@ final class RecoveredMaterials {
         NetworkNode(BlockBehaviour.Properties settings) { super(settings); }
     }
 
+    static final class SpecialFlower extends Passable {
+        static final IntegerProperty FLOWER = IntegerProperty.create("flower", 0, 2);
+        SpecialFlower(BlockBehaviour.Properties settings) { super(settings); }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(FLOWER);
+        }
+    }
+
     static final class Garden extends Passable {
         Garden(BlockBehaviour.Properties settings) { super(settings.instabreak()); }
 
@@ -302,6 +311,7 @@ final class RecoveredMaterials {
             case "furniture" -> new Furniture(settings);
             case "mekanism" -> new MachinePart(settings);
             case "mekanism_conductor" -> new Conductor(settings);
+            case "botania_flower" -> new SpecialFlower(settings);
             case "kitchen" -> new Kitchen(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);

@@ -15,6 +15,30 @@
     }
   },
   {
+    "namespace": "ancientwarfare",
+    "archive": "ancientwarfare-1.12.2-2.7.0.1038.jar",
+    "sha256": "8d1a080c33537bbe8b9585fe67a0b52efa8879c4210972082dd52995d9de90ca",
+    "items": {
+      "engineering_station@0": {"label": "Engineering Station", "single": false, "recovery": "block", "layers": {}}
+    }
+  },
+  {
+    "namespace": "ancientwarfarenpc",
+    "archive": "ancientwarfare-1.12.2-2.7.0.1038.jar",
+    "sha256": "8d1a080c33537bbe8b9585fe67a0b52efa8879c4210972082dd52995d9de90ca",
+    "items": {
+      "iron_halberd": {"label": "Iron Halberd", "single": true, "recovery": "icon", "layers": {"ancientwarfare/textures/items/npc/iron_halberd": "a0a5ba9f7afa3bb4f0e413d289535e72c3c68712c6056b3222d8580bbf493022"}}
+    }
+  },
+  {
+    "namespace": "ancientwarfarestructure",
+    "archive": "ancientwarfare-1.12.2-2.7.0.1038.jar",
+    "sha256": "8d1a080c33537bbe8b9585fe67a0b52efa8879c4210972082dd52995d9de90ca",
+    "items": {
+      "fire_pit@0": {"label": "Fire Pit", "single": true, "recovery": "carrier", "layers": {}}
+    }
+  },
+  {
     "namespace": "animania",
     "archive": "animania-1.12.2-1.7.3.jar",
     "sha256": "87e248a3cf00cde9ef0eec876eb1d3d5f576cd92b4c6a0eebc7b82b69f28d76a",
@@ -68,7 +92,16 @@
     "archive": "chiselsandbits-14.33.jar",
     "sha256": "0b086aced1beca90ed5bb25fe6951a4d191d9b49f221af1074d1f9ff4f364b74",
     "items": {
+      "block_bit@0": {"label": "Chiseled Bit", "single": false, "recovery": "carrier", "layers": {}},
       "chisel_diamond": {"label": "Diamond Chisel", "sha256": "d528a5c409d3d55dc6cdc501edb25b4b2c7d897fcc83c85b239d99ecf18e1ab3", "single": true}
+    }
+  },
+  {
+    "namespace": "conarm",
+    "archive": "conarm-1.12.2-1.2.5.10.jar",
+    "sha256": "3ce60a0e2c757937eab9cafb2baa9bc823e96a9d41f39f462bf276c224ae099f",
+    "items": {
+      "leggings": {"label": "Leggings", "single": true, "recovery": "carrier", "layers": {"conarm/textures/items/leggings/core": "58c40188ee17007cd2d9c1c18947dc7dd94a6e80c54fe34a9d0f596685766947", "conarm/textures/items/leggings/plate": "a46f0c8542ed32ed5d7b5e9da4731bc32c2bb24ab0f75dd581d9eef2afa5c355", "conarm/textures/items/leggings/trim": "14c670fdfa1ae72bf9d59b801475768c1b35bd9519f1ea7ab643cfbaeaf5c186"}, "equipment": "legs"}
     }
   },
   {
@@ -96,6 +129,7 @@
     "archive": "EnderIO-1.12.2-5.3.70.jar",
     "sha256": "e32e12f066a4e18fee15bde717d02cbf46b21406c1ba7bc16e64f3df50a5c847",
     "items": {
+      "block_enderman_skull@0": {"label": "Block Enderman Skull", "single": false, "recovery": "block", "layers": {}},
       "item_dark_steel_bow": {"label": "Dark Bow", "sha256": "9419b9000084420fa589d9328d34e181cd40dbd7034346ef01519dbfe52d2658", "sprite": "item_dark_steel_bow_standby", "single": true},
       "item_dark_steel_helmet": {"label": "Dark Helm", "sha256": "0ed07e2053eeddae775fa2633dc3683b2a70b8304fa5a32ea65774d4ebc45b60", "single": true, "equipment": "head"},
       "item_dark_steel_leggings": {"label": "Dark Leggings", "sha256": "7bb725e78bf9618bdf70b5684a945044edb45cab52358135ec04323119df81aa", "single": true, "equipment": "legs"},
@@ -118,11 +152,23 @@
     }
   },
   {
+    "namespace": "extrautils2",
+    "archive": "extrautils2-1.12-1.9.9.jar",
+    "sha256": "6c1809eb2222604ebf3c051e1c7834b84049013b537633c2e5a1b0077ef9a940",
+    "items": {
+      "compoundbow": {"label": "Compound Bow", "single": true, "recovery": "icon", "layers": {"extrautils2/textures/compound_bow": "1f4239906dda14ed11f247044d0b44b8f298865f3a61a6bb086a3bd3600d41c0"}},
+      "goldenlasso@0": {"label": "Golden Lasso", "single": true, "recovery": "icon", "layers": {"extrautils2/textures/golden_lasso": "572249dc6507d376b332e9a083a975e75d0044804c3fe06cc4121eb366dd5576"}},
+      "trashcan@0": {"label": "Trashcan", "single": false, "recovery": "block", "layers": {}}
+    }
+  },
+  {
     "namespace": "forestry",
     "archive": "forestry_1.12.2-5.8.2.422.jar",
     "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
     "items": {
-      "fruits@0": {"label": "Cherry", "sha256": "5d707c57e72600430ffb0584445614446ba8f7521bf4979e347d57c8f07815e5", "sprite": "fruits/cherry"}
+      "bee_combs_0@0": {"label": "Bee Comb", "single": false, "recovery": "carrier", "layers": {"forestry/textures/items/bee_combs.0": "5308664d5cb84bc2daf69e0fa3686fd1a9bb4db721578e26cd939201240acff4", "forestry/textures/items/bee_combs.1": "32fc5a8bfbc0c805ec518e32aa9d497d0d285d7eb3b808e59d4e755e8538dcd3"}},
+      "fruits@0": {"label": "Cherry", "sha256": "5d707c57e72600430ffb0584445614446ba8f7521bf4979e347d57c8f07815e5", "sprite": "fruits/cherry"},
+      "sapling@0": {"label": "Cherry Sapling", "single": false, "recovery": "icon", "layers": {"forestry/textures/blocks/germlings/sapling.tree_cherry": "19cd9b5f4d312926479f81759877e1199df51ef07cd56ee9ff957a11f7f00c09"}}
     }
   },
   {
@@ -133,7 +179,8 @@
       "advanced_batpack": {"label": "Advanced BatPack", "sha256": "2245e5595340f27bc8fb0392dc0f044f6ae5ccaef5efa65c912d9f3343eab456", "sprite": "armor/advanced_batpack", "single": true},
       "chainsaw": {"label": "Chainsaw", "sha256": "2ab3b07266e339bb5b71ce3da194db415eaf330f2608d95fe9eadd4e252f9d2b", "sprite": "tool/electric/chainsaw", "single": true},
       "diamond_drill": {"label": "Diamond Drill", "sha256": "3d6b3c6eac2c54aaa5ea7cb6d3cc94b9aba82aaa2b4085887da666bc82dc8cbd", "sprite": "tool/electric/diamond_drill", "single": true},
-      "jetpack_electric": {"label": "Electric Jetpack", "sha256": "2d7767d5aaa3147125f6a4700095eae5e10c1e5d38c47b0abfd42edc2fdfe747", "sprite": "armor/jetpack_electric", "single": true}
+      "jetpack_electric": {"label": "Electric Jetpack", "sha256": "2d7767d5aaa3147125f6a4700095eae5e10c1e5d38c47b0abfd42edc2fdfe747", "sprite": "armor/jetpack_electric", "single": true},
+      "misc_resource@4": {"label": "Sticky Resin", "single": false, "recovery": "icon", "layers": {"ic2/textures/items/resource/resin": "d399d57defea635f8dfa8654c3c669293f93390eaa102a1b2a9c89e0c39ed982"}}
     }
   },
   {
@@ -141,7 +188,34 @@
     "archive": "ImmersiveEngineering-0.12-98.jar",
     "sha256": "1dceb974d037dae7161f9a8e9f78cb33dfaad9e3adf02d14d52a3024eb961e58",
     "items": {
-      "material@4": {"label": "Hemp Fiber", "sha256": "a0912f29d216e178d539f1dc0a2d0e3399245e2bb67ea80c5c09a3854d352034", "sprite": "material_hemp_fiber"}
+      "material@4": {"label": "Hemp Fiber", "sha256": "a0912f29d216e178d539f1dc0a2d0e3399245e2bb67ea80c5c09a3854d352034", "sprite": "material_hemp_fiber"},
+      "revolver@0": {"label": "Revolver", "single": true, "recovery": "carrier", "layers": {}},
+      "tool@3": {"label": "Engineer's Manual", "single": true, "recovery": "icon", "layers": {"immersiveengineering/textures/items/tool_manual": "6efe81f47d8368f0434fdc2e056ed56e2032cba5abb0fdb16ea8aab88a97f65f"}}
+    }
+  },
+  {
+    "namespace": "ironbackpacks",
+    "archive": "IronBackpacks-1.12.2-3.0.8-12.jar",
+    "sha256": "5c9e680279ca009ab3ea114c22cd869cadb41cc0bae834b7857fee709c79075e",
+    "items": {
+      "backpack@0": {"label": "Diamond Backpack", "single": true, "recovery": "carrier", "layers": {"ironbackpacks/textures/items/backpack_diamond_base": "5a221cd183bb37b39ce3204a4416ea114d291d24a3103ba713cd11e10ee91f5b", "ironbackpacks/textures/items/backpack_diamond_border": "f54db500a405ee2ba1f4e5b42f1e162d58fba062e6753eb9d239ea7cecf61ad1", "ironbackpacks/textures/items/backpack_diamond_latch_light": "16a4f9cd27fdd5a02188d81e23a1cca5f786fdcfdd4bea0eaf69f437d6d545cc"}}
+    }
+  },
+  {
+    "namespace": "ironchest",
+    "archive": "ironchest-1.12.2-7.0.72.847.jar",
+    "sha256": "29d3a4115d67b83eb542b618eb64db40db23a7f009a0f4dc9a396101d6f8491f",
+    "items": {
+      "iron_shulker_box_purple@0": {"label": "Purple Iron Shulker Box", "single": true, "recovery": "carrier", "layers": {"ironchest/textures/model/shulker/purple/shulker_purple_iron": "992c7a097d2a4c8e82d298b6be04241639433e7e7cad0831ff7d3dd5377644e9"}},
+      "iron_shulker_box_purple@5": {"label": "Purple Crystal Shulker Box", "single": true, "recovery": "carrier", "layers": {"ironchest/textures/model/shulker/purple/shulker_purple_crystal": "d224f97ea5f709ad03be494c4e48fc68c85444256ae55d8cb62ef86f9fe3973c"}}
+    }
+  },
+  {
+    "namespace": "meecreeps",
+    "archive": "meecreeps-1.12-1.3.1.jar",
+    "sha256": "7329b5daa72e8b1f67c50d02bd9813d919f2659ea2f53d35ab6ed6bb9574417d",
+    "items": {
+      "portalgun@0": {"label": "Portal Gun", "single": true, "recovery": "carrier", "layers": {"meecreeps/textures/items/portal_gun_side": "632c8b5a0f9e90ab422bee7020dc471fe9b9687ceb6888dd5e385e60e25c1a7c"}}
     }
   },
   {
@@ -152,7 +226,10 @@
       "atomicdisassembler@0": {"label": "Atomic Disassembler", "sha256": "dec5e6ac2298527cfdbad2a09805a32c3fb597a2b1dd47871ea93076fa848511", "single": true, "modelSha256": "449080bbdb26717445fa80f16e981904422206698f90f0970ea5b94499d1d09d"},
       "configurator@0": {"label": "Configurator", "sha256": "4dbe83b855d1e48b3d67d1731e5ccb335eb1b0e218e9342a2f1d3060a4c04fa6", "single": true},
       "freerunners@0": {"label": "Free Runners", "sha256": "28cbf7d665dad88fd8105ea5ca9573074b2f7f054d37f3928e74c7c9568ce8d8", "single": true, "modelSha256": "6324a7f0c046db04fb6213ecffaa29feb281f484a32d8a4cc61086f02e652939", "equipment": "feet"},
-      "portableteleporter@0": {"label": "Portable Teleporter", "sha256": "fb93fff0d40cdf0b9b990453b718c7cecb30ac281b725e94a590192117ee79be", "single": true}
+      "glowpanel@2": {"label": "Glow Panel", "single": false, "recovery": "carrier", "layers": {"mekanism/textures/blocks/models/multipart/glowpanel": "0dae202800a8bc39e7a9c668a27456b0767abee38cfd1505f2b5b589bb602a54"}},
+      "machineblock@13": {"label": "Personal Chest", "single": true, "recovery": "carrier", "layers": {"mekanism/render/personalchest": "b7b48f3db95e50caf4d62e247e3429c98b786117891b2eef95418425645fb8c3"}},
+      "portableteleporter@0": {"label": "Portable Teleporter", "sha256": "fb93fff0d40cdf0b9b990453b718c7cecb30ac281b725e94a590192117ee79be", "single": true},
+      "transmitter@0": {"label": "Ultimate Universal Cable", "single": false, "recovery": "carrier", "layers": {"mekanism/textures/blocks/models/multipart/universalcableultimate": "5bf9346c40d6d87281806e2bc518611c690c38622764b69d9e349f2de2acab5b"}}
     }
   },
   {
@@ -171,6 +248,14 @@
     }
   },
   {
+    "namespace": "minecolonies",
+    "archive": "minecolonies-1.12.2-0.11.804-RELEASE-universal.jar",
+    "sha256": "98329818db56958f3edf805d2ac26e2b84ae7a649b51ab34d60bad8e092f727e",
+    "items": {
+      "ancienttome@0": {"label": "Ancient Tome", "single": true, "recovery": "carrier", "layers": {"minecolonies/textures/items/ancienttome": "d13120505521e5d26a5324727874f7844f34bd6f1a9f676f9ff7e11267733ea6"}}
+    }
+  },
+  {
     "namespace": "mysticalworld",
     "archive": "mysticalworld-1.12.2-1.9.8.jar",
     "sha256": "4aeb1fc2f9d3080f787ec46a845955a2e8b9090f460599256bb6897bb32209e9",
@@ -179,6 +264,23 @@
       "raw_squid@0": {"label": "Raw Squid", "sha256": "6e537d172c8a8e3a1e7aad0ff1cdaf4f45e3de190071d548eed8af774de0349a"},
       "silk_cocoon@0": {"label": "Silk Cocoon", "sha256": "7573c7827eea8fea97f4653a21261bf1f90d6f08f933c2e298e4031d16ff2faf"},
       "silkworm_egg@0": {"label": "Silkworm Egg", "sha256": "98d56e403d2bee9a3db3ca693eab5cde6483e653265bf0f0b0673679db79e343"}
+    }
+  },
+  {
+    "namespace": "natura",
+    "archive": "natura-1.12.2-4.3.2.69.jar",
+    "sha256": "7663b57daf6ca0b36fbc8dd8ed06dc64447648237579b0c08910e15434ce36b2",
+    "items": {
+      "edibles@2": {"label": "Raspberry", "single": false, "recovery": "icon", "layers": {"natura/textures/items/food/raspberry": "86f59e7079b3fc2f03b0a9404fcbf2e09a4f7bc7ddbd5ce4dbb8742eeb04457a"}},
+      "overworld_sapling2@3": {"label": "Sakura Sapling", "single": false, "recovery": "icon", "layers": {"natura/textures/blocks/saplings/overworld/sakura_sapling": "e5a89b49f0fd24627a524b074b40e2c4da6ff34cddc03dcbb6ea745baea72c28"}}
+    }
+  },
+  {
+    "namespace": "naturescompass",
+    "archive": "NaturesCompass-1.12.2-1.8.5.jar",
+    "sha256": "bd4f556b7e5480687dbc09735dca05a1ceb3622dc93422adb5dab4f68cc9f2d1",
+    "items": {
+      "naturescompass@0": {"label": "Nature's Compass", "single": true, "recovery": "carrier", "layers": {"naturescompass/textures/items/natures_compass_00": "d7796b03250c36b7915acb7422ae32519eaefe188ccbeddabe21457be3982f54"}}
     }
   },
   {
@@ -201,12 +303,39 @@
     }
   },
   {
+    "namespace": "patchouli",
+    "archive": "Roots-1.12.2-3.0.35.jar",
+    "sha256": "af3a6f5a0913e3ad27a49d86659151a695ac5927d1e4a176779670a9e5766f91",
+    "items": {
+      "guide_book@0": {"label": "The Druidic Arts", "single": true, "recovery": "icon", "layers": {"roots/textures/items/druid_handbook": "454124526ca43043a41db7856b8b6c44404e89b38fb61aae9a69412b2e5ea80b"}}
+    }
+  },
+  {
+    "namespace": "plustic",
+    "archive": "plustic-8.0.3.jar",
+    "sha256": "b88d420e52cb388e167aacc6cf4c02a80cd0b1bbd5f7b9e54d80fd5601f5fb0c",
+    "items": {
+      "katana": {"label": "Katana", "single": true, "recovery": "carrier", "layers": {"plustic/textures/items/katana/handle": "02ea3cc0ded3e01679160fb3dbbad04e1d32bebea1aabb6fa1e114a39a35b5d8", "plustic/textures/items/katana/topblade": "5c50969768f6ea4557061e0c015bb7693a5444f850f94bfdbaddf97c3886a2fb", "plustic/textures/items/katana/bottomblade": "11da60c60d30d7ddb50bfd8d2a000ac5a4ba22cd657649c877481dc8b02d7922", "plustic/textures/items/katana/binding": "1fd163535853a57033f51feab1005a3a1c4c675f3131ad649bb8b8537e7286e4"}}
+    }
+  },
+  {
     "namespace": "quark",
     "archive": "Quark-r1.6-179.jar",
     "sha256": "b72490ac2de814df2fd764afd6071e4e8731281ef68b3862f282c5233224259d",
     "items": {
       "ancient_tome@0": {"label": "Ancient Tome", "sha256": "7522baa5464d107b30a07fb2c82112f6f6c99748dd229430ecc1363e2585a25e", "single": true},
+      "custom_chest@1": {"label": "Wooden Chest", "single": false, "recovery": "carrier", "layers": {}},
+      "rune@3": {"label": "Rune", "single": false, "recovery": "carrier", "layers": {"quark/textures/items/rune": "8d038cf0f138ce6f499a531bcffee9a8876f7f30b5d36df3b2957744fef3268c", "quark/textures/items/rune_overlay": "6cc04844dd01a60eec7fdeaa10f061a482d757f8a9ab826980bb279035aba195"}},
+      "spruce_pressure_plate@0": {"label": "Spruce Pressure Plate", "single": false, "recovery": "block", "layers": {}},
       "witch_hat@0": {"label": "Witch Hat", "sha256": "8be26ee656311a0abdc7b90965b9b19c50a145fbd9e385be20f3f6ad404c56ef", "single": true, "equipment": "head"}
+    }
+  },
+  {
+    "namespace": "redstonearsenal",
+    "archive": "RedstoneArsenal-1.12.2-2.6.6.1-universal.jar",
+    "sha256": "d2cc4aeb515dcd8360e1deed588db739920e04477dc4617e4ae4ee8edf40fcd9",
+    "items": {
+      "tool.wrench_flux@0": {"label": "Flux-Infused OmniWrench", "single": true, "recovery": "icon", "layers": {"redstonearsenal/textures/items/tool/wrench_flux": "fe0166912585e015a440e23c3ebc876f2c1376ca705f97ef7807b4108119746f"}}
     }
   },
   {
@@ -224,9 +353,20 @@
     "archive": "rustic-1.1.7.jar",
     "sha256": "30976de836d72cf3819338469e3e62c0c6943f5b50a6a2b10221c73909f184d8",
     "items": {
+      "barrel@0": {"label": "Barrel", "single": false, "recovery": "block", "layers": {}},
       "chili_pepper_seeds@0": {"label": "Chili Pepper Seeds", "sha256": "ab38a796eb4cb8046a9c939c81cf0b600ae20aba34a517c5ffe80ac53598477f"},
       "cohosh@0": {"label": "Cohosh", "sha256": "a40b7ed8809ba9c0ebf2493043a537be10f0f80e4d7053e11928423859b9c699", "sprite": "herbs/cohosh"},
-      "grape_stem@0": {"label": "Grape Seeds", "sha256": "9ad5ea4b3d242fd0e45c1f71474b821f5c8e7d400e93407a5ba9784d3ce110df", "sprite": "grape_seeds"}
+      "grape_stem@0": {"label": "Grape Seeds", "sha256": "9ad5ea4b3d242fd0e45c1f71474b821f5c8e7d400e93407a5ba9784d3ce110df", "sprite": "grape_seeds"},
+      "ironwood_door@0": {"label": "Ironwood Door", "single": false, "recovery": "block", "layers": {}},
+      "stairs_ironwood@0": {"label": "Ironwood Stairs", "single": false, "recovery": "carrier", "layers": {"rustic/textures/blocks/planks_ironwood": "d7643c572a163f3849a57b869f86588867020d3a686d4fe1ce7033b6f2f54284"}}
+    }
+  },
+  {
+    "namespace": "structurize",
+    "archive": "minecolonies-1.12.2-0.11.804-RELEASE-universal.jar",
+    "sha256": "98329818db56958f3edf805d2ac26e2b84ae7a649b51ab34d60bad8e092f727e",
+    "items": {
+      "sceptergold@0": {"label": "Building Tool", "single": true, "recovery": "icon", "layers": {"minecolonies/textures/items/sceptergold": "4d781e3a00b205ca9b114ce062c0005d5ae6ed81b077fb05f0bbd34bdcf66a14"}}
     }
   },
   {
@@ -234,8 +374,14 @@
     "archive": "TConstruct-1.12.2-2.13.0.183.jar",
     "sha256": "707107f746ffc9d2bf35912953ae1ce780f7b7c4b7cf86b4821a1a151bcf9f6f",
     "items": {
+      "broadsword": {"label": "Broadsword", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/broadsword/handle": "8174f188864834d75a30bb39c1245cc0938e967006ecdd95d9e2efa0fc5bd05f", "tconstruct/textures/items/broadsword/blade": "cd34f6e5fcdeddc5bb514f99a52090f718f3c97554e386b99248a1786dd08ab0", "tconstruct/textures/items/broadsword/guard": "fca2015dbc4f130a6f768454c644dc5e4717f96402c52f6f66f258bed5925f59"}},
+      "cleaver": {"label": "Cleaver", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/broadsword/handle": "8174f188864834d75a30bb39c1245cc0938e967006ecdd95d9e2efa0fc5bd05f", "tconstruct/textures/items/cleaver/head": "f1a36e3113a561bfbf71303fc990fa007e44a1d37127f18dbd054c3387ddf6ab", "tconstruct/textures/items/cleaver/shield": "46f4af81e4fe19d6aaa48461c496bb0c0e5f6c9dc2bc6f372ff60f7dd3244700", "tconstruct/textures/items/cleaver/guard": "ae33078bc012bd5701cdbd1fedf7f494fc2ae9e15b103e425df4a6f326a2f674"}},
       "edible@1": {"label": "Slimeball", "sha256": "fe2000a0975f2939fe770f96d043b7853907358aca9f42dd4d8413ff6dec5e9b", "sprite": "food/slimedrop_blue"},
+      "excavator": {"label": "Excavator", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/excavator/handle": "2ef73b84ecc97357e51aabbd58715da40282f1ddf348eac6191a96e453b7f016", "tconstruct/textures/items/excavator/head": "059d74f5889921f52b972dc70536285429ab5bae63d74b7752b67a48a5a152b7", "tconstruct/textures/items/excavator/binding": "2ebc367383eb654bcd362e5682db5e4af9e45f65ba2ed7fd78c676af815d73bc", "tconstruct/textures/items/excavator/grip": "4e2876417c25611809c08d03a133fea8fc624073897ebb47b0a0cdea56c23067"}},
+      "hammer": {"label": "Hammer", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/hammer/handle": "08481711a058b3478919bdf2d75c4ec2dec648c991013a083e863f94469cc6c7", "tconstruct/textures/items/hammer/head": "7254c321338494d3c9f4871da76fa9f0ae45c1b6d403467c5f906cf931b89015", "tconstruct/textures/items/hammer/back": "2c3b6ee6c5f7f4e929b2cf3384b9fb98612acb5445e13ede04fafdbb74a9b778", "tconstruct/textures/items/hammer/front": "ad06ab4ab8d12cd8df82fbfb43f6301a97d3fb5cf57a64500ab16a409b225cc8"}},
       "ingots@0": {"label": "Cobalt Ingot", "sha256": "3a56ff7604ed161ece587ab9a3bbdf14ef6450dd492d059ac80a6e23752c0b23", "sprite": "materials/ingot_cobalt"},
+      "lumberaxe": {"label": "Lumberaxe", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/lumberaxe/handle": "7f5bb344cd24a621bdfe874b1cecb80e0842a474ded85e05cc20e2e0b314ff97", "tconstruct/textures/items/lumberaxe/head": "852b09d26818b50908d955af3f8b09af65eacc4299916083d08812bf04d12df0", "tconstruct/textures/items/lumberaxe/shield": "8749535f1b8fdb91486687a55a2768f4ddcac11644ddd71cd7231362416cd74e", "tconstruct/textures/items/lumberaxe/binding": "92f0d2dfb10b52c7c9f43cea0f5355aab6ae3746a31a2655dd1708f4696ce356"}},
+      "pickaxe": {"label": "Pickaxe", "single": true, "recovery": "carrier", "layers": {"tconstruct/textures/items/pickaxe/handle": "15b686a802e042e0d5fd423b77463ca1af0c58c04e33e7be3281265d02b273b4", "tconstruct/textures/items/pickaxe/head": "81a10db5abdc37d8ec8e252404fe5c854a33408ef966216b40376865e05179e4", "tconstruct/textures/items/pickaxe/binding": "60c987eec594e3909dad205e120c9d22b799b9dda70640790a60391b1d5bbb3c"}},
       "slime_boots@0": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "69bc5e"},
       "slime_boots@1": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "74c5c8"},
       "slime_boots@2": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "cc68ff"},
@@ -250,8 +396,11 @@
     "sha256": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
     "items": {
       "amber@0": {"label": "Amber", "sha256": "3b4c53adfba8273d7360c9cdc4ee4d06a80337f2628b71424c0dbcaaa9c4e311"},
+      "crystal_essence@0": {"label": "Essentia Crystal", "single": false, "recovery": "carrier", "layers": {"thaumcraft/textures/items/crystal_essence": "69b3f9564fad2e4ebd2f89f30fccd263c64cfc05a86cf0df23582dea3e1a1a5d"}},
+      "curio@1": {"label": "Preserved Curiosity", "single": false, "recovery": "icon", "layers": {"thaumcraft/textures/items/curio_preserved": "c201604fe327db5987cdd91b357ee0fed0d386580d201a7a6a7421b8e50537b2"}},
       "goggles": {"label": "Goggles of Revealing", "sha256": "9b5c293aad93efa2a41a53ef87fc5c1eb5f6f84db55f8082a84a5db4530a3ae6", "single": true, "equipment": "head"},
       "sanity_checker@0": {"label": "Sanity Checker", "sha256": "6c429f568bca86524cde7977b352dbc380f3096bbb04b4f0eb55ac55ab348a6d", "single": true},
+      "thaumometer@0": {"label": "Thaumometer", "single": true, "recovery": "carrier", "layers": {"thaumcraft/textures/items/scanner": "6267ea1ede77e04f66e506a4ca997d795ee3d0c7be4009bd6ef49abd5ff6442b"}},
       "thaumonomicon@0": {"label": "Thaumonomicon", "sha256": "31231734fee929ee7e29998cd0ced59135aedfd72830bf1d5b4122145367cf3d", "single": true}
     }
   },
