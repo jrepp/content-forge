@@ -71,7 +71,8 @@ def adapt(path, palette, traits, assets, write, spec):
             movement = rule['movement']
             hatch = movement == 'hatch'
             if rule.get('split'):
-                lower, upper = texture(stem+'_lower'), texture(stem+'_upper')
+                bottom, top = rule.get('splitSuffixes', ['_lower','_upper'])
+                lower, upper = texture(stem+bottom), texture(stem+top)
             else:
                 lower = upper = texture(stem)
             kind = 'upper_marker' if not hatch and meta & 8 else movement

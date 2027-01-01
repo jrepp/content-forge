@@ -3,6 +3,7 @@
 import hashlib
 import io
 import json
+import re
 import zipfile
 from pathlib import Path
 
@@ -59,11 +60,52 @@ TERRAIN = {
     'mysticalworld:granite_quartz_ore': ('granite_quartz_ore',),
     'draconicevolution:draconium_ore': ('animated/draconium_ore', 'animated/draconium_ore_nether', 'animated/draconium_ore_end'),
     'libvulpes:ore0': ('oredilithium',) + (None,)*7 + ('orerutile',),
+    'embers:archaic_bricks': ('archaic_bricks',),
+    'embers:archaic_edge': ('archaic_edge',),
+    'embers:ashen_brick': ('ashen_brick',),
+    'embers:ashen_tile': ('ashen_tile',),
+    'astralsorcery:blockmarbledoubleslab': ('marble_raw',),
     'tconstruct:ore': ('ore_cobalt', 'ore_ardite'),
 }
 
 
+def liquid(top, side, level):
+    height = 16 * (8 - level) / 8
+    faces = {}
+    for face in ('up', 'down', 'east', 'west', 'south', 'north'):
+        obj = dict(texture='#top' if face in ('up', 'down') else '#side')
+        if face != 'up' or level == 0:
+            obj['cullface'] = face
+        faces[face] = obj
+    return dict(textures=dict(top=top, side=side, particle=top), ambientocclusion=False,
+                elements=[{'from':[0,0,0], 'to':[16,height,16], 'faces':faces}])
+
+
 def resolve(key, meta, texture, model, rotation):
+    if key == 'immersivepetroleum:fluid_crude_oil' and 0 <= meta < 8:
+        return liquid(texture('blocks/fluid/oil_still'), texture('blocks/fluid/oil_flow'), meta)
+    if key.startswith('streams:'):
+        match = re.fullmatch(r'streams:river/tile.water/(-?[0-2])/(-?[0-2])', key)
+        if not match or not 0 <= meta < 7:
+            return None
+        x,z = map(int, match.groups())
+        if max(abs(x),abs(z)) != 2:
+            return None
+        # The original mod relies on vanilla water. Orient the surface by the dominant flow axis.
+        rotation['y'] = (270 if x > 0 else 90) if abs(x) > abs(z) else (0 if z > 0 else 180)
+        water = texture('minecraft:block/water_flow', tint=(63,118,228))
+        return liquid(water, water, meta)
+    if key == 'astralsorcery:blockmarble' and 0 <= meta <= 6:
+        part = ('raw','bricks','pillar','arch','chiseled','engraved','runed')[meta]
+        original = model('marble_'+part)
+        if not original or original.get('parent') not in ('block/cube_all','block/cube','block/cube_column'):
+            return None
+        return dict(parent='minecraft:'+original['parent'], textures={
+            slot:texture(ref.split(':',1)[1]) for slot,ref in original['textures'].items()})
+    if key == 'astralsorcery:blockcustomsandore' and meta == 0:
+        return cube(texture('blocks/ore_aquamarine', under='minecraft:block/sand'))
+    if key == 'astralsorcery:blockcustomore' and meta in (0,1):
+        return cube(texture(('blocks/ore_starmetal','blocks/ore_rockcrystal')[meta], under='minecraft:block/stone'))
     if key in TERRAIN:
         variants = TERRAIN[key]
         if not 0 <= meta < len(variants) or not variants[meta]:
@@ -140,7 +182,7 @@ def adapt(path, rows, traits, assets, write, spec):
         files = set(archive.namelist())
         def source(stem):
             used.add(stem)
-            if stem in ('minecraft:block/birch_leaves', 'minecraft:block/stone', 'minecraft:block/netherrack'):
+            if stem in ('minecraft:block/birch_leaves', 'minecraft:block/stone', 'minecraft:block/netherrack', 'minecraft:block/sand', 'minecraft:block/water_flow'):
                 return (Path(__file__).resolve().parents[1]/'out/assets/minecraft/textures'/
                         (stem.split(':')[1]+'.png')).read_bytes()
             return archive.read('assets/'+ns+'/textures/'+stem+'.png')
@@ -154,6 +196,13 @@ def adapt(path, rows, traits, assets, write, spec):
                     image = image.crop((0, 0, image.width, image.width))
                 if under:
                     background = Image.open(io.BytesIO(source(under))).convert('RGBA')
+                    if background.size != image.size:
+                        if background.width != background.height or image.height % image.width:
+                            raise ValueError('Incompatible ore overlay')
+                        tile = background.resize((image.width, image.width), Image.Resampling.NEAREST)
+                        background = Image.new('RGBA', image.size)
+                        for y in range(0, image.height, tile.height):
+                            background.paste(tile, (0, y))
                     image = Image.alpha_composite(background, image)
                 if tint:
                     image = ImageChops.multiply(image, Image.new('RGBA', image.size, (*tint, 255)))
@@ -192,4 +241,6 @@ def adapt(path, rows, traits, assets, write, spec):
                 continue
             write(assets/'models/block'/(name+'.json'), body)
             write(assets/'blockstates'/(name+'.json'), dict(variants={'': state}))
+            if ns == 'streams':
+                row['vanillaSurface'] = True
             row.update(surfacePort=True, original=dict(archiveSha256=spec['sha256'], textures=sorted(used)))
