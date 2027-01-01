@@ -83,7 +83,7 @@ export function labSummary(action){
     };
 }
 
-async function runWorker({action,mods,page,events},observe){
+async function runWorker({action,mods,page,events},observe,quiet=false){
     const args=[action];
     if(mods.length)args.push(mods.join(','));
     if(paged.includes(action))args.push(String(page));
@@ -104,7 +104,7 @@ async function runWorker({action,mods,page,events},observe){
             child.once('close',resolve);
         });
         if(!result)throw Error('Lab worker exited without a result.');
-        if(!events&&!observe)console.log(JSON.stringify(result));
+        if(!events&&!observe&&!quiet)console.log(JSON.stringify(result));
         if(code!==0||result.phase==='failed')process.exitCode=code||1;
         else if(result.phase==='stopped'&&action!=='launch')process.exitCode=130;
         return result;
@@ -114,12 +114,12 @@ async function runWorker({action,mods,page,events},observe){
     }
 }
 
-export async function runLabCli(args){
+export async function runLabCli(args,{quiet=false}={}){
     if(args.includes('--help')||args[0]==='help')return console.log(help);
     const options=labArgs(args);
     const {action,mods,page,part,parts}=options;
     const root=labRoot(loadConfig());
-    if(runs.includes(action))return runWorker(options);
+    if(runs.includes(action))return runWorker(options,undefined,quiet);
     const lab=loadLab(root);
     if(action==='p0'){
         const source=queryEnigmaticaMods(loadConfig(),{priority:'P0',sort:'priority'});
@@ -135,9 +135,9 @@ export async function runLabCli(args){
             if(loadLab(root).coverage.digest!==report.inventory)throw Error('Lab inventory changed during the run.');
             publishP0(loadConfig(),report,selected[0]?.port.audit.generatedAt);
         }
-        console.log(JSON.stringify(report));
+        if(!quiet)console.log(JSON.stringify(report));
         if(ran===false||report.placements.failed)process.exitCode=1;
-        return;
+        return report;
     }
     for(const mod of mods)if(!lab.groups.has(mod)){
         const matches=[...lab.groups.keys()].filter(id=>id.includes(mod)||mod.includes(id)).slice(0,5);

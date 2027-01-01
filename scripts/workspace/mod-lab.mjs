@@ -8,6 +8,19 @@ import {Coverage,fingerprint} from '../acceptance/coverage.mjs';
 import {fork} from 'node:child_process';
 
 export const read=file=>JSON.parse(readFileSync(file,'utf8'));
+// Paired modules exchange a build identity after registry sync. A client
+// can finish that sync and still disconnect on the first module greeting.
+export function verifiedLabPairs(root,home){
+    const pairs=read(join(home,'test-pairs.json'));
+    const hashes=dir=>new Set(readdirSync(dir,{withFileTypes:true})
+        .filter(f=>f.isFile()&&f.name.endsWith('.jar'))
+        .map(f=>createHash('sha256').update(readFileSync(join(dir,f.name))).digest('hex')));
+    const client=hashes(join(root,'pack/mods')),server=hashes(join(home,'server/mods'));
+    const stale=pairs.filter(m=>!server.has(m.hash)||!client.has(m.hash));
+    if(stale.length)throw Error('Rebuild the paired lab packs. Mismatched modules: '+stale.map(m=>m.id).join(', '));
+    return pairs;
+}
+
 export function labRoot(config){
     const dir=process.env.E2_PRIVATE;
     if(!dir||!isAbsolute(dir))throw Error('Set E2_PRIVATE to a private, staged Fabric lab.');

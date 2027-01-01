@@ -41,5 +41,19 @@ export function modelOverrides(content,core,output){
     if(present(content,observer)&&!present(content,'models/block/observerextra')&&
         /^(minecraft:)?block\/observerextra$/.test(JSON.parse(read(content,observer)).parent))
         copy([observer]);
+    // Older generated packs gave orientable the required bottom slot of
+    // orientable_with_bottom. Supply the default while retaining child overrides.
+    const template='models/block/orientable';
+    if(present(content,template)){
+        const model=JSON.parse(read(content,template));
+        if(model.parent==='minecraft:block/cube'&&model.textures?.down==='#bottom'&&
+            model.textures.up==='#top'&&!Object.hasOwn(model.textures,'bottom')){
+            model.textures.bottom='#top';
+            const file=join(output,root,template+'.json');
+            mkdirSync(dirname(file),{recursive:true});
+            writeFileSync(file,JSON.stringify(model),{flag:'wx'});
+            written.push(template);
+        }
+    }
     return written;
 }

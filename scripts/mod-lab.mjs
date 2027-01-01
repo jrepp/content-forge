@@ -1,4 +1,5 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {modelOverrides} from './e2-model-overrides.mjs';
 import {installLightPredicates,measureLight} from './acceptance/light.mjs';
 import {runRecoveryUse} from './acceptance/recovery-use.mjs';
 import {withPlayer,hasPlayer} from './acceptance/player.mjs';
@@ -17,12 +18,12 @@ import {randomBytes} from 'node:crypto';
 import {createServer} from 'node:net';
 import {closeSync,constants,copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,openSync,rmSync,writeFileSync} from 'node:fs';
 import {homedir} from 'node:os';
-import {join} from 'node:path';
+import {isAbsolute,join} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {loadConfig} from './config.mjs';
 import {checkMaterialPack,clientRegistry,storedItemSources} from './e2-rehearsal.mjs';
 import {discoverJavaToolchains,sendRconCommands} from './workspace/runtimes.mjs';
-import {labRoot,loadLab,plan,read,sweepPlan} from './workspace/mod-lab.mjs';
+import {labRoot,loadLab,plan,read,sweepPlan,verifiedLabPairs} from './workspace/mod-lab.mjs';
 
 const config=loadConfig();
 const [action='list',selection='',page='0']=process.argv.slice(2);
@@ -89,6 +90,7 @@ async function main(){
     if(action==='preview')return report('preview',suite);
     if(!exact&&!behavior&&!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, place, light, behavior, interact, coverage, preview, sweep, full, resume, test or launch.');
     if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
+    const pairs=action==='launch'?verifiedLabPairs(root,home):[];
     report('preparing',{suites:suites.length});
     const java=discoverJavaToolchains(config);
     work=mkdtempSync(join(root,'acceptance-'));
@@ -98,6 +100,16 @@ async function main(){
     for(const name of ['fabric-server.jar','eula.txt','libraries','versions','mods','.fabric/server',
         'e2-lab/recovered-materials.json','e2-lab/recovered-traits.json','e2-lab/recovered-items.json']){
         cpSync(join(source,name),join(work,name),{recursive:true,mode:constants.COPYFILE_FICLONE});
+    }
+    // Explicit local companion build only. Copy definitions, never progress.
+    const questClient=action==='launch'&&process.env.E2_QUEST_CLIENT_JAR;
+    if(questClient){
+        if(!isAbsolute(questClient)||!questClient.endsWith('betterquesting-minosoft.jar'))
+            throw Error('E2_QUEST_CLIENT_JAR requires an absolute Better Questing Minosoft build path.');
+        mkdirSync(join(world,'betterquesting'),{recursive:true});
+        copyFileSync(join(source,'e2-lab/recovery/betterquesting/QuestDatabase.json'),join(world,'betterquesting/QuestDatabase.json'));
+        mkdirSync(join(work,'config/betterquesting'),{recursive:true});
+        copyFileSync(join(home,'quest-mappings.json'),join(work,'config/betterquesting/item_mappings.json'));
     }
     if(lighting)installLightPredicates(world);
     const game=await port(),rcon=await port(),password=randomBytes(24).toString('hex');
@@ -208,21 +220,34 @@ rcon.password=${password}
     if(results.some(r=>r.state==='failed'))throw Error('Station checks failed.');
     if(stopping||action!=='launch')return;
     const profile=join(work,'profiles'),clientFile=join(work,'client-registry.json');
-    const view=clientRegistry(registry,read(join(home,'material-pack/materials.json')),read(join(home,'test-pairs.json')),storedItemSources(home));
+    const view=clientRegistry(registry,read(join(home,'material-pack/materials.json')),pairs,storedItemSources(home));
     writeFileSync(clientFile,JSON.stringify(view));
     const res=join(profile,'minosoft/resources');
     mkdirSync(res,{recursive:true});
     writeFileSync(join(res,'selected'),'Default');
     const path=join(root,'merged');
-    writeFileSync(join(res,'Default.json'),JSON.stringify({version:2,assets:{resource_packs:[{type:'DIRECTORY',path}],
-        play_managed_resource_packs:[path],disable_index_assets:true,disable_jar_assets:true,play_content_provider:'composed',data_packs:[]}}));
+    const packs=[path],icons=join(root,'quest-icons');
+    const repairs=join(work,'model-overrides');
+    if(modelOverrides(path,config.outDir,repairs).length){
+        writeFileSync(join(repairs,'pack.mcmeta'),JSON.stringify({pack:{pack_format:22,description:'Lab model repairs'}}));
+        packs.push(repairs);
+    }
+    const hasIcons=questClient&&existsSync(join(icons,'icons.txt'));
+    if(hasIcons)packs.push(icons);
+    writeFileSync(join(res,'Default.json'),JSON.stringify({version:2,assets:{resource_packs:packs.map(path=>({type:'DIRECTORY',path})),
+        play_managed_resource_packs:packs,disable_index_assets:true,disable_jar_assets:true,play_content_provider:'composed',data_packs:[]}}));
     mkdirSync(join(work,'home'));
+    if(questClient){
+        const pre=join(work,'home/mods/pre');
+        mkdirSync(pre,{recursive:true});
+        copyFileSync(questClient,join(pre,'betterquesting-minosoft.jar'));
+    }
     report('joining');
     client=start('client',join(config.consumerRoot,'build/install/minosoft/bin/minosoft'),[
         '--no-eros','--connect','--address='+address,'--protocol-version=1.20.4','--mod-trajectory=forge-acceptance',
         '--hot-reload-generation=1','--fabric-pack='+join(root,'pack'),'--home='+join(work,'home'),'--profiles='+profile,
         '--assets='+join(homedir(),'Library/Caches/Minosoft/modpacks/shared/assets')],{
-        JAVA_HOME:java.java25Home,MINOSOFT_TRAJECTORY:'forge-acceptance',MINOSOFT_LAB_REGISTRY:clientFile,MINOSOFT_LAB_ADDRESS:address});
+        BQ_ICON_ROOT:hasIcons?icons:'',JAVA_HOME:java.java25Home,MINOSOFT_TRAJECTORY:'forge-acceptance',MINOSOFT_LAB_REGISTRY:clientFile,MINOSOFT_LAB_ADDRESS:address});
     for(let i=0;!stopping;i++){
         if(!alive(client)||!alive(server)||i>120)throw Error('Minosoft did not join.');
         if((await run(['list']))[0].response.startsWith('There are 1 ')){

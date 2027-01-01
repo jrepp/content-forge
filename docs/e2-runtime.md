@@ -463,3 +463,45 @@ separately for an isolated two-boot gameplay check. Use the functional corner
 tests in the port plan for real sided inventory transfers between modules.
 A rendered quest book and restored history give no guarantee that task items
 can be obtained or rewards claimed in the current pack.
+
+## Private distribution rehearsal
+
+See the [E2 release plan](e2-release-plan.md) for the dedicated machine, acceptance gates and rollback.
+
+Use a staged, owner-only E2_PRIVATE outside the checkout. Prepare the paired
+Fabric lab, merged resources, quest definitions, [quest sprites](quest-checks.md)
+and an installed Minosoft first. Keep BetterQuesting beside Content Forge.
+Set E2_QUEST_CLIENT_JAR to the absolute path of the tested
+betterquesting-minosoft.jar. Run these commands from Content Forge.
+
+```sh
+./forge distribution doctor e2
+build=$(./forge distribution build e2) || exit 1
+id=$(printf '%s' "$build" | node -p 'JSON.parse(require("fs").readFileSync(0)).sha256')
+./forge distribution verify e2 "$id"
+./forge distribution qualify e2 "$id"
+./forge distribution launch e2 "$id" forestry bibliocraft betterquesting
+```
+
+Build assembles a **private lab copy** under E2_PRIVATE/distributions/<sha256>.
+It checks the twelve module pairs and recovered materials, copies explicit
+inputs into a fresh directory, compares both trees and publishes by rename.
+Existing identities are rechecked. A changed or damaged bundle fails closed.
+Keep the reported ID separately. Select an earlier ID with its matching
+checkouts and client installation to replay it. Only the working lab receives
+disposable test worlds. Never distribute this directory or commit its contents.
+
+The lock records group hashes, module hashes, Git heads and tracked diffs,
+installed Minosoft bytes, generated model repairs and the lab inventory.
+Git observations describe the build environment. They cannot establish which
+source produced a prebuilt JAR. Untracked code, Java installations, client
+caches and original archives are external inputs. The lock does not reconstruct
+a clean toolchain. Rebuild after committing or changing a checkout.
+
+Use test instead of qualify for the full placement and station pass alone.
+Qualify also runs the supported P0 probes using the local E2 index and audit.
+After a successful run the tool rechecks the lock and writes a private receipt
+under distributions/evidence/<receipt>.json. Review uncovered namespaces
+separately. A receipt covers the listed tests only. Client screenshots, saved
+world migrations, clean-room reproducibility and human release approval require
+separate evidence.

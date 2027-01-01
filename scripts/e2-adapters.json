@@ -8,7 +8,7 @@
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives", "workshop", "furniture_art"],
+      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives", "workshop", "furniture_art", "tile_mesh"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
       "gaps": ["Species-specific drops and recipes", "Tile-specific foliage genomes, pollination and fruit growth"],
@@ -467,6 +467,24 @@
       "sha256": "558c38d0f7852d17a03aef81e4bd6cc2f28e60db8a8749c710c9ee829f2de0a4",
       "gaps": [
         "Mod-specific interaction rules"
+      ]
+    },
+    {
+      "namespace": "betterquesting",
+      "kind": "tile_mesh",
+      "archive": "BetterQuesting-3.5.329.jar",
+      "sha256": "f7803b91d54b98eb54b3e2f12143866e68a46e3f963d51997d1a1195b8469ba7",
+      "gaps": [
+        "Submission station interaction and task binding"
+      ]
+    },
+    {
+      "namespace": "architecturecraft",
+      "kind": "tile_mesh",
+      "archive": "architecturecraft-1.12-3.98.jar",
+      "sha256": "36c179868eb79b1a10f09f0e1aa1c646468d87f65a9e71aa5ccdd7611d350da1",
+      "gaps": [
+        "Sawbench cutting and saved inventory"
       ]
     }
   ]

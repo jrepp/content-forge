@@ -33,6 +33,10 @@ textures={
  'assets/bibliocraft/textures/models/typesettingtable.png':png((150,30,50,255)),
 }
 models={
+ 'clock':([(g,'wood') for g in ['largeClock','smallClock','face','itemhardware','hour']],{'wood':'minecraft:blocks/planks_oak'}),
+ 'sign':([(g,'wood') for g in ['front','sign','feetTop','feetBottom']],{'wood':'minecraft:blocks/planks_oak'}),
+ 'printpress':([(g,'wood') for g in ['press','bed','bed_item','arm_item','book1']],{'wood':'minecraft:blocks/planks_oak'}),
+ 'paintpress':([(g,'wood') for g in ['base','lid','lid_item','painting']],{'wood':'minecraft:blocks/planks_oak'}),
  'paintingframe':([('canvas','canvas'),('back','wood'),('flatTop','wood'),('fancyTop','wood')],
    {'wood':'minecraft:blocks/planks_oak','canvas':'bibliocraft:paintings/canvas'}),
  'desk':([(g,'wood' if g not in ('bookOpen','carpet') else 'stuff') for g in
@@ -74,6 +78,8 @@ with tempfile.TemporaryDirectory() as temp:
       'forge_unification:typewriter14':{'legacy':'bibliocraft:typewriter','variant':14,'placements':{'bibliocraft:typewriter@14':1}},
       'forge_unification:typesetting':{'legacy':'bibliocraft:typesettingtable','variant':0,'placements':{'bibliocraft:typesettingtable@0':1}},
       'forge_unification:cookiejar':{'legacy':'bibliocraft:cookiejar','variant':0,'placements':{'bibliocraft:cookiejar@0':1}},
+      'forge_unification:printingpress':{'legacy':'bibliocraft:printingpress','variant':0},
+      'forge_unification:paintingpress':{'legacy':'bibliocraft:paintingpress','variant':0},
       'forge_unification:clock':{'legacy':'bibliocraft:clock','variant':2,'placements':{'bibliocraft:clock@2':1}},
       'forge_unification:sign':{'legacy':'bibliocraft:fancysign','variant':0,'placements':{'bibliocraft:fancysign@0':1}},
       'forge_unification:unsupported':{'legacy':'bibliocraft:paintingframeborderless','variant':6,'placements':{'bibliocraft:paintingframeborderless@6':1}},
@@ -88,8 +94,13 @@ with tempfile.TemporaryDirectory() as temp:
     adapter(forestry_path,{k:v for k,v in rows.items() if v['legacy'].startswith('forestry:')},traits,assets,write,forestry_spec)
     for key in ['flat','fancy','desk','paneler','typewriter11','typewriter14','typesetting','cookiejar','cocoon']:
         assert rows['forge_unification:'+key].get('furniture_art'), key
-    for key in ['clock','sign','unsupported']:
-        assert not rows['forge_unification:'+key].get('furniture_art'), key
+    assert not rows['forge_unification:unsupported'].get('furniture_art')
+    for key,groups in {'clock':['face','itemhardware','smallClock'],'sign':['front','sign'],
+                       'printingpress':['arm_item','bed_item','press'],'paintingpress':['base','lid_item']}.items():
+        original=rows['forge_unification:'+key]['original']
+        assert original['groups']==groups and original['pose']=='idle'
+        states=json.loads((assets/'blockstates'/(key+'.json')).read_text())['variants']
+        assert sorted(v['y'] for v in states.values())==[0,90,180,270]
     for key,prefix,wood in [('flat','flat','minecraft:block/spruce_planks'),('fancy','fancy','minecraft:block/jungle_planks')]:
         entry=rows['forge_unification:'+key]; target=key
         assert entry['original']['archiveSha256']==biblio_spec['sha256']

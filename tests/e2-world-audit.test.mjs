@@ -640,9 +640,10 @@ driver=runpy.run_path('scripts/e2-adapters.py')
 adapt=driver['adapt']
 specs=driver['definitions']()
 adapt.__globals__['definitions']=lambda:specs
+forestry=next(spec for spec in specs if spec['namespace']=='forestry')
 resolve=runpy.run_path('scripts/e2-doors.py')['resolve']
 try:
-    resolve('doors.maple',specs[1]['rules']*2)
+    resolve('doors.maple',forestry['rules']*2)
     raise AssertionError('overlapping rules')
 except ValueError:
     pass
@@ -675,7 +676,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for alias,target in [('e','a'),('f','d')]:
         assert traits['x:'+alias]['canonical']==palette['x:'+alias]['port']['canonical']=='x:'+target
         assert list(models['blockstates/'+alias+'.json']['variants'])==['']
-    specs[1]['sha256']='0'*64
+    forestry['sha256']='0'*64
     try:
         adapt(root/'lab',palette,traits,root,None)
         raise AssertionError('wrong archive accepted')
