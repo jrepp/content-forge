@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "pack": "forge_unification",
-  "updatedAt": "2026-12-27T22:17:45.844Z",
+  "updatedAt": "2027-01-01T17:14:34.110Z",
   "targets": {
     "assets/forge_unification/textures/block/guild_stone_bricks.png": {
       "target": "assets/forge_unification/textures/block/guild_stone_bricks.png",
@@ -11,13 +11,13 @@
       "size": 16,
       "margin": 1,
       "prompt": "",
-      "sourceSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
-      "outputSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+      "sourceSha256": "3e202b1e6b9013c585c2bd777d95ea375c992bcd960bebb24ca79d5f3464de2d",
+      "outputSha256": "3e202b1e6b9013c585c2bd777d95ea375c992bcd960bebb24ca79d5f3464de2d",
       "dimensions": [
         16,
         16
       ],
-      "updatedAt": "2026-12-27T22:17:45.842Z",
+      "updatedAt": "2027-01-01T17:14:34.069Z",
       "revisions": [
         {
           "revision": 1,
@@ -161,6 +161,273 @@
               "channel": "specular",
               "target": "assets/forge_unification/textures/block/guild_stone_bricks_s.png",
               "sha256": "2dc8aa44c3887a0229999f7b2d676ff30cf8ad66eb16dce9f856de373d1e4641"
+            }
+          ]
+        },
+        {
+          "revision": 5,
+          "at": "2027-01-01T17:14:34.069Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "3e202b1e6b9013c585c2bd777d95ea375c992bcd960bebb24ca79d5f3464de2d",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "3e202b1e6b9013c585c2bd777d95ea375c992bcd960bebb24ca79d5f3464de2d",
+          "previousOutputSha256": "a9f4f63293c94acad9d8f266b1d01a7ae08e7837f4a712b5c0d37b6a0684f0e0",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate guild_stone_bricks from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.056}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_n.png",
+              "sha256": "448fe45e873b1888a5c481fd155b62ff314ba296c3e0303e4404d734ca0ea4dd"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/guild_stone_bricks_s.png",
+              "sha256": "e8d6ae6eed20f359690a730feca662d05f3c082907551e9de903d0a908cbbf5d"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_unification/textures/block/trophy_bronze.png": {
+      "target": "assets/forge_unification/textures/block/trophy_bronze.png",
+      "original": "packs/forge-unification/source/raster/originals/assets/forge_unification/textures/block/trophy_bronze.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "519d14920e56df0b5e75953e04a88d53f269b68f5b8075193f45f5332868c0c0",
+      "outputSha256": "519d14920e56df0b5e75953e04a88d53f269b68f5b8075193f45f5332868c0c0",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.078Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.078Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "519d14920e56df0b5e75953e04a88d53f269b68f5b8075193f45f5332868c0c0",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "519d14920e56df0b5e75953e04a88d53f269b68f5b8075193f45f5332868c0c0",
+          "previousOutputSha256": "f22fcbd4cc263892379cbb559fd2da60e4e6c1836a542944e28857d8eb1f52e5",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate trophy_bronze from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.048}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/trophy_bronze_n.png",
+              "sha256": "e62918ebc3bf3edc20ef5d104e91a48ebc10ddd5edf6c289ce65d6c4f7c32e00"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/trophy_bronze_s.png",
+              "sha256": "bbb1b1662e3709f23df91a0b282fb04a17605da8a86d410718ecba94a6144240"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_unification/textures/block/trophy_gold.png": {
+      "target": "assets/forge_unification/textures/block/trophy_gold.png",
+      "original": "packs/forge-unification/source/raster/originals/assets/forge_unification/textures/block/trophy_gold.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "1a04fa12146225d88a60399b7e5e42583afa77a30f26d7b977851b9fee05f42d",
+      "outputSha256": "1a04fa12146225d88a60399b7e5e42583afa77a30f26d7b977851b9fee05f42d",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.087Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.087Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "1a04fa12146225d88a60399b7e5e42583afa77a30f26d7b977851b9fee05f42d",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "1a04fa12146225d88a60399b7e5e42583afa77a30f26d7b977851b9fee05f42d",
+          "previousOutputSha256": "c058778fc55a9761f19c0a848e428f84937e8be24d82bbcd504460f8e2d86268",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate trophy_gold from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.024}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/trophy_gold_n.png",
+              "sha256": "993144a5173dffbd0edd4699287eb4085efd2e3a21ba81fb6af7a37ed66001ee"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/trophy_gold_s.png",
+              "sha256": "546c13702c753939b8c27aaf8f3f19d768baffb9d094667f5c2497a05ec06b6b"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_unification/textures/block/unification_pedestal_top.png": {
+      "target": "assets/forge_unification/textures/block/unification_pedestal_top.png",
+      "original": "packs/forge-unification/source/raster/originals/assets/forge_unification/textures/block/unification_pedestal_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "49024244baf88400e9af8ebda4f04f2e5bd88662cce3094d26cb4650d802c750",
+      "outputSha256": "49024244baf88400e9af8ebda4f04f2e5bd88662cce3094d26cb4650d802c750",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.096Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.096Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "49024244baf88400e9af8ebda4f04f2e5bd88662cce3094d26cb4650d802c750",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "49024244baf88400e9af8ebda4f04f2e5bd88662cce3094d26cb4650d802c750",
+          "previousOutputSha256": "27e5d4543daa1a5ffd7cf5e1aecb1f931e974116b1c00eafb079dfda129fb7c6",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate unification_pedestal_top from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.112}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/unification_pedestal_top_n.png",
+              "sha256": "e8bd6cafd6001b62b9c81ccb28fe46d5d3c54f3eb9c38746e039f997103ce312"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/unification_pedestal_top_s.png",
+              "sha256": "69b6855dc2009225d883fc90d6ffdbe54781346d00304ae71e129b11229a7437"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_unification/textures/block/wayfinder_rune.png": {
+      "target": "assets/forge_unification/textures/block/wayfinder_rune.png",
+      "original": "packs/forge-unification/source/raster/originals/assets/forge_unification/textures/block/wayfinder_rune.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "360758bbfe538389cf4a34f75e18d46f8e1dc04997cd31532188659efd0eee84",
+      "outputSha256": "360758bbfe538389cf4a34f75e18d46f8e1dc04997cd31532188659efd0eee84",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.109Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.109Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "360758bbfe538389cf4a34f75e18d46f8e1dc04997cd31532188659efd0eee84",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "360758bbfe538389cf4a34f75e18d46f8e1dc04997cd31532188659efd0eee84",
+          "previousOutputSha256": "52af798463ec2f866d54703edd2cf747ed00163a6679c5bb471212052d887ecb",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate wayfinder_rune from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.088}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_unification/textures/block/wayfinder_rune_n.png",
+              "sha256": "129ef50c3b5ae72242e4d79c99df26bd4d5e87de1dd009d5031b6c4d858878a6"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_unification/textures/block/wayfinder_rune_s.png",
+              "sha256": "a86db556dc9c89f827bbaf3ecbdbdbd1145871c1862189491bf47a3402d4f82d"
             }
           ]
         }

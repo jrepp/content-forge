@@ -1,8 +1,350 @@
 {
   "schema": 1,
   "pack": "forge_machinery",
-  "updatedAt": "2026-12-27T22:17:45.578Z",
+  "updatedAt": "2027-01-01T17:14:34.061Z",
   "targets": {
+    "assets/forge_machinery/textures/block/alloy_smelter_front.png": {
+      "target": "assets/forge_machinery/textures/block/alloy_smelter_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/alloy_smelter_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "17dd128e612ff5a601c6a9f23775e69f5675485982a6ad6d96a6ffd159ae44e4",
+      "outputSha256": "17dd128e612ff5a601c6a9f23775e69f5675485982a6ad6d96a6ffd159ae44e4",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.986Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.986Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "17dd128e612ff5a601c6a9f23775e69f5675485982a6ad6d96a6ffd159ae44e4",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "17dd128e612ff5a601c6a9f23775e69f5675485982a6ad6d96a6ffd159ae44e4",
+          "previousOutputSha256": "ad5d5e61d01b298743fed79aed9d1165f94fbcb683aeb8e7b9784c96344fdf38",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate alloy_smelter_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/alloy_smelter_front_n.png",
+              "sha256": "b67877afe658f809b3c7827caa4163387a49e15b2dd2e2f37b298f5e8da35681"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/alloy_smelter_front_s.png",
+              "sha256": "bc97c5f02b7fc2fddbc29c12d7803513c6c676197e225a4eaff1a600b02615d2"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/crusher_front.png": {
+      "target": "assets/forge_machinery/textures/block/crusher_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/crusher_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "c8ef7e5bb0eb33118d6474b8eaf84a4f74d5b063e54b62602f887656ec43272c",
+      "outputSha256": "c8ef7e5bb0eb33118d6474b8eaf84a4f74d5b063e54b62602f887656ec43272c",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.995Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.995Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "c8ef7e5bb0eb33118d6474b8eaf84a4f74d5b063e54b62602f887656ec43272c",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "c8ef7e5bb0eb33118d6474b8eaf84a4f74d5b063e54b62602f887656ec43272c",
+          "previousOutputSha256": "dfb6f633b240cce7d88a22765f8a4d7ffaffcde65b680880cd54e70019a577ac",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate crusher_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.096}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/crusher_front_n.png",
+              "sha256": "7f75cdd8bfe0ea8b799b08c842a63dc060a96ea45dec4ffe269fa9a5a39dc67b"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/crusher_front_s.png",
+              "sha256": "02805be41e789ad993bfcf3d066630be224c0233fbef0e655cb7bf5ab79f20ca"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/electrolytic_separator_front.png": {
+      "target": "assets/forge_machinery/textures/block/electrolytic_separator_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/electrolytic_separator_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "b8c2e8846998f7a1e8b3c57e5c62e4be332690546a499237b316d0a5c0b272e0",
+      "outputSha256": "b8c2e8846998f7a1e8b3c57e5c62e4be332690546a499237b316d0a5c0b272e0",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.005Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.005Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "b8c2e8846998f7a1e8b3c57e5c62e4be332690546a499237b316d0a5c0b272e0",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "b8c2e8846998f7a1e8b3c57e5c62e4be332690546a499237b316d0a5c0b272e0",
+          "previousOutputSha256": "e69d5055aa4e0d7bcb931c394bd2332b7e86f31d0ddffa77bcfa38415a2fc424",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate electrolytic_separator_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/electrolytic_separator_front_n.png",
+              "sha256": "894b72b964844930e9935012bb0b911378148decf3f2727d3c2081db278d5190"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/electrolytic_separator_front_s.png",
+              "sha256": "5d0efd579699fa96bdfa15a0e7520a50c3905241799b33309155f2ea0fc043a2"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/enrichment_chamber_front.png": {
+      "target": "assets/forge_machinery/textures/block/enrichment_chamber_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/enrichment_chamber_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "67dff6a5836fc4590abaa7c06c064160061aabf7714d89c686e34623bafc0270",
+      "outputSha256": "67dff6a5836fc4590abaa7c06c064160061aabf7714d89c686e34623bafc0270",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.014Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.014Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "67dff6a5836fc4590abaa7c06c064160061aabf7714d89c686e34623bafc0270",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "67dff6a5836fc4590abaa7c06c064160061aabf7714d89c686e34623bafc0270",
+          "previousOutputSha256": "b0e565bd87b6541e367f2ba79615fc23990f53d447d26f2443193ecec35507c6",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate enrichment_chamber_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/enrichment_chamber_front_n.png",
+              "sha256": "3563ca71d17c2b42e68f03942140b5e4b4a96b5c9f54d8afb3e821648153212b"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/enrichment_chamber_front_s.png",
+              "sha256": "cf7e8968516e4779cbb1130438b9c84ea11714441b065f1fd119c4aaedeb99f9"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/flux_cell_front.png": {
+      "target": "assets/forge_machinery/textures/block/flux_cell_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/flux_cell_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "610fffd7f5b935c3209c5d0df9fbed9193c8ffc59c91c9d29a66b94defd9cde7",
+      "outputSha256": "610fffd7f5b935c3209c5d0df9fbed9193c8ffc59c91c9d29a66b94defd9cde7",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.023Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.023Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "610fffd7f5b935c3209c5d0df9fbed9193c8ffc59c91c9d29a66b94defd9cde7",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "610fffd7f5b935c3209c5d0df9fbed9193c8ffc59c91c9d29a66b94defd9cde7",
+          "previousOutputSha256": "052d1637c176caef538b93cdf76b6045f7014e691a3a5c293dbdef3ddc58624e",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate flux_cell_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/flux_cell_front_n.png",
+              "sha256": "687f5c6f5c6cb58c352e82f7164b4248182c27b144a3f18dad3bc138b2603d53"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/flux_cell_front_s.png",
+              "sha256": "89582f0f48abf17a59972748b6cdc7b212a017ffaaf04450ff6f9d368fba09f9"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/metallurgic_infuser_front.png": {
+      "target": "assets/forge_machinery/textures/block/metallurgic_infuser_front.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/metallurgic_infuser_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "ae096e5ea6e164bc82e0e7cf553d9e519ad9b4587a12bf945d65adb1be196a6d",
+      "outputSha256": "ae096e5ea6e164bc82e0e7cf553d9e519ad9b4587a12bf945d65adb1be196a6d",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.032Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.032Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "ae096e5ea6e164bc82e0e7cf553d9e519ad9b4587a12bf945d65adb1be196a6d",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "ae096e5ea6e164bc82e0e7cf553d9e519ad9b4587a12bf945d65adb1be196a6d",
+          "previousOutputSha256": "e96f2f948a793794c69e89cb6649024cbd45c387cc1c56d90056bee44fff8505",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate metallurgic_infuser_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/metallurgic_infuser_front_n.png",
+              "sha256": "9621b93e1234d8d9034560331892485241c825e47625dd31e453176c2f4ca857"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/metallurgic_infuser_front_s.png",
+              "sha256": "4337648bf1a67a84508015b5d095bc5a1d5560059193b105ae1e75cd0f2db104"
+            }
+          ]
+        }
+      ]
+    },
     "assets/forge_machinery/textures/block/steel_casing.png": {
       "target": "assets/forge_machinery/textures/block/steel_casing.png",
       "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/steel_casing.png",
@@ -11,13 +353,13 @@
       "size": 16,
       "margin": 1,
       "prompt": "",
-      "sourceSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
-      "outputSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+      "sourceSha256": "fd9aa9b97dd4c2ef60726523d21168d0885973695a4ae1a6d2423a1018aa8de4",
+      "outputSha256": "fd9aa9b97dd4c2ef60726523d21168d0885973695a4ae1a6d2423a1018aa8de4",
       "dimensions": [
         16,
         16
       ],
-      "updatedAt": "2026-12-27T22:17:45.576Z",
+      "updatedAt": "2027-01-01T17:14:34.041Z",
       "revisions": [
         {
           "revision": 1,
@@ -161,6 +503,159 @@
               "channel": "specular",
               "target": "assets/forge_machinery/textures/block/steel_casing_s.png",
               "sha256": "1b67c5dcdc3bb48df3a76e8270075813726d2de2d772bb88b0aad1e052b89d10"
+            }
+          ]
+        },
+        {
+          "revision": 5,
+          "at": "2027-01-01T17:14:34.041Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "fd9aa9b97dd4c2ef60726523d21168d0885973695a4ae1a6d2423a1018aa8de4",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "fd9aa9b97dd4c2ef60726523d21168d0885973695a4ae1a6d2423a1018aa8de4",
+          "previousOutputSha256": "1cf25c5ea51eb74a330e9ea7fa219e297a1d9998d2c268cd01c993d754c94637",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate steel_casing from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.031,\"shiftH\":37,\"deltaC\":0.034}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_casing_n.png",
+              "sha256": "5858665f2ac07bf8e1163ac6c6aab9649b51199d6733ce796401518c439a1596"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_casing_s.png",
+              "sha256": "a906c2241cc0cc1a5800b0130767a659bd7b20ace4a14a13f37a7f7ee747492f"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/steel_side.png": {
+      "target": "assets/forge_machinery/textures/block/steel_side.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/steel_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "9c6d8cdfb80806f4e40c2edce8f38eb4a1ca05760e7302ba90bbc457e29c56b2",
+      "outputSha256": "9c6d8cdfb80806f4e40c2edce8f38eb4a1ca05760e7302ba90bbc457e29c56b2",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.050Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.050Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "9c6d8cdfb80806f4e40c2edce8f38eb4a1ca05760e7302ba90bbc457e29c56b2",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "9c6d8cdfb80806f4e40c2edce8f38eb4a1ca05760e7302ba90bbc457e29c56b2",
+          "previousOutputSha256": "66bceb65001e69487acdd02a616114af17359ab7a4c325010b74a30ff47d66d1",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate steel_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.032}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_side_n.png",
+              "sha256": "8568ec9bc5c40b28b661d16348120c560d2ad388f30c4afb377b3cbed70a68d4"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_side_s.png",
+              "sha256": "90770787b4ba00ddbfbc85f2b8aa3feb44935ebc749234366d8cdc2f315767d3"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_machinery/textures/block/steel_top.png": {
+      "target": "assets/forge_machinery/textures/block/steel_top.png",
+      "original": "packs/forge-machinery/source/raster/originals/assets/forge_machinery/textures/block/steel_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "74009d9ea0da5b8ff43b35aace8c54cd3df06f0a6e0fee55499f0d538b70ef27",
+      "outputSha256": "74009d9ea0da5b8ff43b35aace8c54cd3df06f0a6e0fee55499f0d538b70ef27",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.060Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.060Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "74009d9ea0da5b8ff43b35aace8c54cd3df06f0a6e0fee55499f0d538b70ef27",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "74009d9ea0da5b8ff43b35aace8c54cd3df06f0a6e0fee55499f0d538b70ef27",
+          "previousOutputSha256": "4999403448f2db7721913a3a5c6ead31dd7b586ad30bbe0f8dc33b41159360ea",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate steel_top from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.124}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_machinery/textures/block/steel_top_n.png",
+              "sha256": "076651e8805f1990d8c95c051037e550f157868271f28fb5de764bac05adbf96"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_machinery/textures/block/steel_top_s.png",
+              "sha256": "0c379cc421ad74f5e6c0e7958cc591b49b987b30ab075f26f90a992de5709e54"
             }
           ]
         }
