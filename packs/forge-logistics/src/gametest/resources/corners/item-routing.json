@@ -7,7 +7,7 @@
   "size": "2x",
   "stations": {"source": [2, 2, 2], "result": [4, 0, 3], "switch": [1, 1, 2]},
   "placements": [
-    {"pos":[2,0,2],"id":"minecraft:polished_deepslate","kind":"block","role":"floor"},
+    {"pos":[2,0,2],"id":"minecraft:smooth_quartz","kind":"block","role":"floor"},
     {"pos":[2,1,2],"id":"forge_logistics:me_controller","kind":"block","role":"focal"},
     {"pos":[2,2,2],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}},
     {"pos":[3,1,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},

@@ -237,9 +237,16 @@ final class RecoveredMaterials {
         }
         @Override public BlockState updateShape(BlockState state, Direction side, BlockState neighbor,
                 LevelAccessor world, BlockPos pos, BlockPos other) {
-            if (side == RecoveredGlowPanels.support(state.getValue(PANEL)) && !neighbor.isFaceSturdy(world, other, side.getOpposite()))
-                return Blocks.AIR.defaultBlockState();
+            // Chunk upgrades update neighbors before the saved wall orientation
+            // and its anchor are installed at the end of the first world tick.
+            // Re-read the current panel instead of breaking the temporary floor state.
+            if (side == RecoveredGlowPanels.support(state.getValue(PANEL)) &&
+                    !neighbor.isFaceSturdy(world, other, side.getOpposite()))
+                world.scheduleTick(pos, this, 2);
             return state;
+        }
+        @Override public void tick(BlockState state, ServerLevel world, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (!state.canSurvive(world, pos)) world.destroyBlock(pos, true);
         }
         @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder context) {
             return List.of(RecoveredGlowPanels.stack(state));

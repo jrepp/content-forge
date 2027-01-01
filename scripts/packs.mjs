@@ -46,7 +46,9 @@ export function resolveStackReadiness(config, stackId = 'enigmatica_2_179') {
             const meta = discovered.get(pkgId);
             const pack = selectContentPack(config, pkgId);
             const resourceRoot = pack.kind === 'core' ? config.outDir : pack.resources;
-            contentDirectories.push(resourceRoot);
+            // Data-only server packs still contribute recipes and quests. Minosoft
+            // only accepts loose content roots with an actual assets directory.
+            if (pack.kind === 'core' || existsSync(join(resourceRoot, 'assets'))) contentDirectories.push(resourceRoot);
 
             const hasPackMcmeta = existsSync(join(resourceRoot, 'pack.mcmeta'));
             const hasFabricMod = pack.kind === 'core' ? null : existsSync(join(resourceRoot, 'fabric.mod.json'));

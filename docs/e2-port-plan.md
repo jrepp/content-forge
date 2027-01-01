@@ -146,7 +146,7 @@ gradle -p packs/forge-utilities build runGametest
 The Logistics suite also runs two functional corners. The item-routing fixture checks that
 redstone pauses the controller before it moves three ingots around a cable turn. The ore-processing
 fixture routes obsidian into Mekanism's enrichment chamber, confirms it waits for power, and checks
-that a hopper collects four dust. Build the neighboring mod before running the Logistics suite.
+that a second controller delivers four dust to the output barrel. Build the neighboring mod before running the Logistics suite.
 
 ```sh
 gradle -p packs/forge-machinery remapJar

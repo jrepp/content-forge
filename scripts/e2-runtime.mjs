@@ -11,7 +11,9 @@ import {enigmaticaWorkDir} from './workspace/enigmatica.mjs';
 import {stageEffects} from './e2-sound-effects.mjs';
 import {stageEnglish} from './e2-language.mjs';
 import {modelOverrides} from './e2-model-overrides.mjs';
-import {checkMaterialPack,clientRegistry,storedItemSources,withDisposableServer} from './e2-rehearsal.mjs';
+import {activeMaterials} from './e2-materials.mjs';
+import {stageQuestHistory,rehearsalPort,checkMaterialPack,clientRegistry,storedItemSources,withDisposableServer} from './e2-rehearsal.mjs';
+import {checkLiveMachines} from './e2-live-machines.mjs';
 import {machineBench,machineCheck} from './e2-machine-check.mjs';
 import {loadConfig} from './config.mjs';
 import {resolveStackReadiness} from './packs.mjs';
@@ -25,7 +27,7 @@ const staging=process.argv.includes('--staging');
 const restored=process.argv.includes('--restored');
 if([tech,staging,restored].filter(Boolean).length>1)throw Error('Choose one lab profile');
 const instance=restored?'e2-1204-restored':tech?'e2-1204-tech':staging?'e2-1204-staging':'e2-1204';
-const port=restored?25685:tech?25681:staging?25683:25679;
+const port=restored?rehearsalPort(process.env.E2_REHEARSAL_PORT):tech?25681:staging?25683:25679;
 function privateRoot(){
     const dir=process.env.E2_PRIVATE;
     if(!dir||!isAbsolute(dir))throw Error('Set E2_PRIVATE to an existing private directory outside the checkout');
@@ -58,6 +60,12 @@ function artifacts(){
         const jei=join(config.consumerRoot,'server','mods','jei-1.20.4-fabric-17.3.1.5.jar');
         if(!existsSync(jei))throw Error('Missing the supported JEI 17.3.1.5 Fabric artifact in the consumer server');
         files.push(jei);
+    }
+    if(restored && process.env.E2_QUEST_JAR){
+        const jar=process.env.E2_QUEST_JAR;
+        if(!isAbsolute(jar)||JSON.parse(execFileSync('unzip',['-p',jar,'fabric.mod.json'],{encoding:'utf8'})).id!=='betterquesting')
+            throw Error('E2_QUEST_JAR requires an absolute path to the Better Questing Fabric jar');
+        files.push(jar);
     }
     for(const p of mods){
         const meta=json(join(p.root,'content-pack.json'));
@@ -116,13 +124,15 @@ async function prepare(){
     }
     const depends={minecraft:'1.20.4',fabricloader:'0.15.11'};
     for(const j of jars){
-        depends[j.id]=j.version;
+        const serverOnly = ['forge_quests','betterquesting'].includes(j.id);
+        if(!serverOnly)depends[j.id]=j.version;
         const path=join(cache,'sha256',j.hash);
         mkdirSync(path,{recursive:true});
-        copyFileSync(j.file,join(path,j.filename));
+        const cached=join(path,j.filename);
+        if(!existsSync(cached)||digest(cached)!==j.hash)copyFileSync(j.file,cached);
         add('mods/'+j.id+'.pw.toml',`name = "${j.id}"
 filename = "${j.filename}"
-side = "both"
+side = "${serverOnly?'server':'both'}"
 
 [download]
 hash-format = "sha256"
@@ -281,14 +291,18 @@ async function gallery(build){
 async function verifyPorts(testMachines=false){
     const travel=testMachines&&process.argv.includes('--travel');
     const fixture=testMachines?await machineCheck(travel):null;
+    // An independent fixture establishes its own registry on the first boot.
+    // The regular paired-lab check still requires the previously exported baseline.
+    const isolated=action==='test-machines';
     const baseline=join(home,'registry.json');
-    if(!existsSync(baseline))throw Error('Boot the paired lab once to establish a registry baseline');
-    const expected=json(baseline), jars=artifacts();
+    if(!isolated&&!existsSync(baseline))throw Error('Boot the paired lab once to establish a registry baseline');
+    const expected=isolated?{}:json(baseline), jars=artifacts();
+    mkdirSync(home,{recursive:true});
     const temp=mkdtempSync(join(home,'port-test-'));
-    const log=openSync(join(home,'port-check.log'),'w',0o600);
+    const log=openSync(join(home,isolated?'test-machines.log':'port-check.log'),'w',0o600);
     try{
         for(const name of ['fabric-server.jar','eula.txt','libraries','versions','.fabric/server'])
-            cpSync(join(server,name),join(temp,name),{recursive:true});
+            cpSync(join(isolated?join(seed,'server'):server,name),join(temp,name),{recursive:true});
         mkdirSync(join(temp,'mods'));
         for(const jar of jars)copyFileSync(jar.file,join(temp,'mods',jar.filename));
         writeFileSync(join(temp,'server.properties'),[
@@ -297,7 +311,8 @@ async function verifyPorts(testMachines=false){
         ].join('\n'));
         for(let boot=0;boot<(fixture?2:1);boot++){
             const snapshot=join(temp,'registry-'+boot+'.json');
-            await bootProbe(temp,snapshot,expected,log,fixture,boot);
+            await bootProbe(temp,snapshot,isolated&&boot===0?null:expected,log,fixture,boot);
+            if(isolated&&boot===0)Object.assign(expected,json(snapshot));
         }
     }finally{
         closeSync(log);
@@ -326,7 +341,7 @@ async function bootProbe(temp,snapshot,expected,log,fixture,boot){
             await new Promise(resolve=>setTimeout(resolve,250));
         }
         const actual=json(snapshot);
-        for(const key of ['minecraft','blocks','items','recipes','entities'])
+        if(expected)for(const key of ['minecraft','blocks','items','recipes','entities'])
             if(!isDeepStrictEqual(expected[key],actual[key]))throw Error('Registry drift in '+key);
         if(fixture)await fixture.exercise(boot);
     }finally{
@@ -388,7 +403,7 @@ async function checkRestored(){
     const nearby=existsSync(join(server,'e2-lab/legacy-states.json'))
         ?JSON.parse(execFileSync(uvCommand,[...uvPython,'scripts/e2-block-check.py','--near',String(cx),String(cz)],
             {cwd:config.repoRoot,maxBuffer:8*1024*1024})): {};
-    const checked={},unexpected={},millibuckets={},checks=[];
+    const checked={},unexpected={},millibuckets={},checks=[],differences=[];
     let clientMismatch=0,serverMismatch=0;
     for(let dx=-4;dx<=4;dx++)for(let dz=-4;dz<=4;dz++){
         if(dx*dx+dz*dz>25)continue;
@@ -412,6 +427,7 @@ async function checkRestored(){
         for(const [a,b,c,id,tank] of rows){
             const actual=cells[(b-bottom)*256+(c-16*z)*16+a-16*x];
             if(actual?.split("[",1)[0]!==id){
+                differences.push({pos:[a,b,c],expected:id,actual});
                 unexpected[actual]=(unexpected[actual]||0)+1;
                 clientMismatch++;
             }
@@ -445,8 +461,13 @@ async function checkRestored(){
     if(!Object.keys(checked).some(k=>k.startsWith('forge_')))throw Error('No restored mod blocks near this player');
     for(let i=0;i<checks.length;i+=16){
         const batch=checks.slice(i,i+16),replies=await commands(batch);
-        serverMismatch+=batch.length-replies.filter(r=>r.response.startsWith('Test passed')).length;
+        for(const [index,command] of batch.entries()){
+            if(replies[index]?.response.startsWith('Test passed'))continue;
+            serverMismatch++;
+            differences.push({failedServerCheck:command});
+        }
     }
+    writeFileSync(join(home,'restoration-differences.json'),JSON.stringify(differences),{mode:0o600});
     console.log(JSON.stringify({checked,millibuckets,unexpected,clientMismatch,serverMismatch,gamemode:state.player.gamemode}));
     if(clientMismatch||serverMismatch)throw Error('Restored cells differ from the original conversion plan');
 }
@@ -519,7 +540,7 @@ const play=args=>run(join(config.consumerRoot,'play.sh'),args,config.consumerRoo
 const action=process.argv[2];
 if(restored){
     process.umask(0o077);
-    if(!['prepare','pair','resolve','compose','probe','status','server','client','save-stop','upgrade','check-migrations','check-restored'].includes(action))
+    if(!['prepare','pair','resolve','compose','probe','status','server','client','save-stop','upgrade','check-migrations','check-restored','check-inventories'].includes(action))
         throw Error('Use a disposable lab for gallery or machine fixtures');
     if(action==='server'&&(!existsSync(join(server,'e2-lab','level.dat'))||!existsSync(join(home,'conversion.json'))))
         throw Error('First convert a private clone. Refusing to generate a blank world.');
@@ -538,6 +559,14 @@ switch(action){
             {...process.env,JAVA_HOME:java.java21Home,CONTENT_FORGE_UPGRADE:world});
         break;
     }
+    case 'check-inventories':{
+        if(!restored)throw Error('Use --restored for saved inventories');
+        verify();
+        await probe();
+        run(uvCommand,[...uvPython,'scripts/e2-machine-audit.py','--live-plan'],config.repoRoot);
+        console.log(JSON.stringify(await checkLiveMachines(json(join(home,'machine-checks.json')),commands)));
+        break;
+    }
     case 'check-migrations':await checkMigrations();break;
     case 'check-restored':await checkRestored();break;
     case 'save-stop':{
@@ -553,6 +582,9 @@ switch(action){
         await probe();
         await machineBench(commands,action==='machine-bench');
         break;
+    case 'test-machines':
+        if(!tech)throw Error('Use test-machines --tech for an isolated two-boot test');
+        await verifyPorts(true);break;
     case 'verify-machines':await verifyPorts(true);break;
     case 'verify-ports':await verifyPorts();break;
     case 'events':
@@ -585,7 +617,15 @@ switch(action){
         const launch=directory=>run(java.java21Bin,['-Xmx3G','-jar','fabric-server.jar','nogui'],directory,
             {...env,CONTENT_FORGE_RECOVERY:restored?join(directory,'e2-lab'):'',
                 CONTENT_FORGE_REGISTRY_EXPORT:join(home,'registry.json'),CONTENT_FORGE_PORT_TRACE:join(home,'port-events.log')});
-        if(restored)withDisposableServer(server,launch);
+        if(restored)withDisposableServer(server,directory=>{
+            if(json(join(home,'artifacts.json')).some(j=>j.id==='betterquesting')){
+                stageQuestHistory(join(directory,"e2-lab"),existsSync(join(home,"quest-link.json"))?json(join(home,"quest-link.json")):null);
+                const dir=join(directory,'config/betterquesting');
+                mkdirSync(dir,{recursive:true});
+                copyFileSync(join(home,'quest-mappings.json'),join(dir,'item_mappings.json'));
+            }
+            launch(directory);
+        });
         else launch(server);
         break;
     }
@@ -611,10 +651,15 @@ switch(action){
             const labels=restored?stageEnglish(content,overlay):0;
             if(restored)console.log(labels?'Local English labels staged '+labels:'Local 1.20.4 English labels unavailable');
             if(repairs.length||effects||labels)sources.push('--content-source','directory='+overlay);
+            if(restored && process.argv.includes('--review-materials')){
+                const review=activeMaterials(config.repoRoot,config.outDir);
+                if(!review)throw Error('Enable the E2 materials layer before requesting a client review');
+                sources.push('--content-source','directory='+review);
+            }
             play(['start','client','--modpack',profile,'--trajectory',profile,'--standalone-content',...sources]);
         }finally{rmSync(overlay,{recursive:true,force:true})}
         break;
     }
     case 'status':console.log(JSON.stringify(status()));break;
-    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery|upgrade|check-migrations|check-restored|save-stop [--tech|--staging|--restored] [--travel]');
+    default:throw Error('Usage: node scripts/e2-runtime.mjs build|prepare|compose|pair|resolve|server|client|status|recovery|events|verify-ports|verify-machines|test-machines|machine-bench|check-machine-bench|verify-events|probe|gallery|check-gallery|upgrade|check-migrations|check-inventories|check-restored|save-stop [--tech|--staging|--restored] [--travel]');
 }

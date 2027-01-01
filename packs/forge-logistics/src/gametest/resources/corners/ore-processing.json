@@ -2,19 +2,22 @@
   "id": "corner-logistics-ore-processing",
   "suiteId": "asset-corners-functional",
   "title": "Applied Energistics and Mekanism · Ore processing",
-  "description": "The controller feeds obsidian through fluix cable into a coal-powered enrichment chamber. A hopper collects the dust.",
+  "description": "The controller feeds obsidian through fluix cable into a coal-powered enrichment chamber. A second controller routes the dust into the output barrel.",
   "packs": ["forge_logistics", "forge_machinery", "core"],
   "size": "2x",
-  "stations": {"source": [2, 3, 2], "machine": [4, 1, 3], "fuel": [5, 1, 3], "result": [4, 0, 3]},
+  "stations": {"source": [2,4,2], "machine": [4,2,3], "fuel": [5,2,3], "result": [4,0,5]},
   "placements": [
-    {"pos":[2,1,2],"id":"minecraft:polished_deepslate","kind":"block","role":"support"},
-    {"pos":[2,2,2],"id":"forge_logistics:me_controller","kind":"block","role":"focal"},
-    {"pos":[2,3,2],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}},
-    {"pos":[3,2,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
-    {"pos":[4,2,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
-    {"pos":[4,2,3],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
-    {"pos":[4,1,3],"id":"forge_machinery:enrichment_chamber","kind":"block","role":"focal"},
-    {"pos":[5,1,3],"id":"forge_machinery:flux_cell","kind":"block","role":"focal"},
-    {"pos":[4,0,3],"id":"minecraft:hopper","kind":"block","role":"support","properties":{"facing":"down"}}
+    {"pos":[2,2,2],"id":"minecraft:smooth_quartz","kind":"block","role":"support"},
+    {"pos":[2,3,2],"id":"forge_logistics:me_controller","kind":"block","role":"focal"},
+    {"pos":[2,4,2],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}},
+    {"pos":[3,3,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,3,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,3,3],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,2,3],"id":"forge_machinery:enrichment_chamber","kind":"block","role":"focal"},
+    {"pos":[5,2,3],"id":"forge_machinery:flux_cell","kind":"block","role":"focal"},
+    {"pos":[4,1,3],"id":"forge_logistics:me_controller","kind":"block","role":"focal"},
+    {"pos":[4,1,4],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,1,5],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,0,5],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}}
   ]
 }

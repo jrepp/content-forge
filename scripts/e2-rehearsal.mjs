@@ -1,7 +1,14 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-import {constants,readFileSync,cpSync,existsSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
+import {constants,mkdirSync,writeFileSync,readFileSync,cpSync,existsSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+
+// The next port is reserved for loopback RCON. Keep the public lab profiles fixed.
+export function rehearsalPort(value = '25685'){
+    if(!/^[1-9][0-9]{3,4}$/.test(value)||Number(value)<1024||Number(value)>65534)
+        throw Error('E2_REHEARSAL_PORT must be an integer from 1024 through 65534');
+    return Number(value);
+}
 
 // Only the loopback recovery server uses this path. A killed process can leave
 // an orphan directory, but no later launch can select it as a starting point.
@@ -291,4 +298,34 @@ export function clientRegistry(registry,materials,modules=[],itemSources={}){
         throw Error('Lab registry exceeds 16384 block states');
     if(Buffer.byteLength(JSON.stringify(result))>4*1024*1024)throw Error('Lab registry exceeds 4 MiB');
     return result;
+}
+
+// Called only on the private, disposable world. Preserve the archived files and
+// refuse to combine two independently populated identities.
+export function stageQuestHistory(world, link) {
+    const archive=join(world,'recovery/betterquesting');
+    const target=join(world,'betterquesting');
+    const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+    if(link){
+        for(const key of ['original','offline']){
+            const id=link[key];
+            if(typeof id!=='string'||!uuid.test(id)||!existsSync(join(world,'playerdata',id+'.dat')))
+                throw Error('Expected two staged player profiles for quest recovery');
+        }
+    }
+    const files=new Map();
+    for(const name of ['QuestDatabase','QuestProgress','QuestingParties','LifeDatabase','NameCache']){
+        const file=join(archive,name+'.json');
+        if(!existsSync(file)&&!['QuestDatabase','QuestProgress'].includes(name))continue;
+        const source=readFileSync(file,'utf8');
+        JSON.parse(source);
+        let staged=source;
+        if(link&&name!=='QuestDatabase'){
+            if(source.includes(link.offline))throw Error('Offline identity already has quest history');
+            staged=source.replaceAll('"'+link.original+'"','"'+link.offline+'"');
+        }
+        files.set(name,staged);
+    }
+    mkdirSync(target);
+    for(const [name,body] of files)writeFileSync(join(target,name+'.json'),body,{flag:'wx',mode:0o600});
 }

@@ -94,7 +94,7 @@ public final class RoutingCornerTests implements FabricGameTest {
         });
         test.succeedWhen(() -> {
             test.assertTrue(machine.getItem(0).isEmpty(), "Machine has not processed the obsidian");
-            test.assertTrue(result.countItem(dust) == 4, "Hopper must receive exactly four obsidian dust");
+            test.assertTrue(result.countItem(dust) == 4, "Output barrel must receive exactly four obsidian dust");
         });
     }
 }
