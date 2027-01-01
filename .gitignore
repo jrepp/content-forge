@@ -85,3 +85,6 @@ work/placeholder-shards/
 /work/enigmatica2-1.79/
 
 /packs/forge-unification/logs/
+
+packs/forge-bridge/.gradle/
+packs/forge-bridge/build/

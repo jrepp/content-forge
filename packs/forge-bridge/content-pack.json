@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "kind": "mod",
+  "id": "forge_bridge",
+  "name": "Forge Bridge",
+  "namespaces": [
+    "forge_bridge"
+  ],
+  "registers": false,
+  "resources": "src/main/resources",
+  "sources": "source",
+  "requests": "requests"
+}
