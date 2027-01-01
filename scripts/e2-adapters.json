@@ -8,7 +8,7 @@
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives"],
+      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves", "hives", "workshop"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
       "gaps": ["Species-specific drops and recipes", "Tile-specific foliage genomes, pollination and fruit growth"],
@@ -56,6 +56,7 @@
     },
     {
       "namespace": "thaumcraft",
+      "additional": ["workshop"],
       "kind": "surface",
       "archive": "Thaumcraft-1.12.2-6.1.BETA26.jar",
       "sha256": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
@@ -66,6 +67,7 @@
     },
     {
       "namespace": "extrautils2",
+      "additional": ["workshop"],
       "kind": "surface",
       "archive": "extrautils2-1.12-1.9.9.jar",
       "sha256": "6c1809eb2222604ebf3c051e1c7834b84049013b537633c2e5a1b0077ef9a940",
@@ -172,6 +174,7 @@
     },
     {
       "namespace": "advancedrocketry",
+      "additional": ["utility"],
       "kind": "surface",
       "archive": "AdvancedRocketry-1.12.2-2.0.0-250-universal.jar",
       "sha256": "b0c5cd43e68328dde024ae58786592e01c06a10f1e50933346d3a64a5f510207",
@@ -430,6 +433,33 @@
       "sha256": "ce3f08c8a0f36ba02fceafa47f25e80c7130727bd8e11206b37a4454d51da3b0",
       "gaps": [
         "Transfer behavior and in-flight contents"
+      ]
+    },
+    {
+      "namespace": "engineersdoors",
+      "kind": "utility",
+      "archive": "engineers_doors-1.12.2-0.9.1.jar",
+      "sha256": "64843925d4d45d992ae23fe9595823c257c1e998d2d0606b0abc8c15bf690108",
+      "gaps": [
+        "Mod-specific interaction rules"
+      ]
+    },
+    {
+      "namespace": "notenoughwands",
+      "kind": "utility",
+      "archive": "notenoughwands-1.12-1.8.1.jar",
+      "sha256": "bdf3dfaaa77407282445970df7b3c542a1916255fe1afe2ebaf3a62e17862cda",
+      "gaps": [
+        "Mod-specific interaction rules"
+      ]
+    },
+    {
+      "namespace": "rftools",
+      "kind": "utility",
+      "archive": "rftools-1.12-7.73.jar",
+      "sha256": "558c38d0f7852d17a03aef81e4bd6cc2f28e60db8a8749c710c9ee829f2de0a4",
+      "gaps": [
+        "Mod-specific interaction rules"
       ]
     }
   ]

@@ -10,6 +10,8 @@ import runpy
 # Only these local modules may handle pinned archives. Each marker identifies
 # a successfully ported row, independently of other model families.
 HANDLERS = {
+    'utility': ('e2-utility-surfaces.py', 'utility'),
+    'workshop': ('e2-workshop.py', 'workshop'),
     'ducts': ('e2-ducts.py', 'ducts'),
     'settlement': ('e2-settlement.py', 'settlement'),
     'construction': ('e2-construction.py', 'construction'),
@@ -105,3 +107,76 @@ def adapt(home, palette, traits, assets, write):
                 entry['port']['canonical'] = traits[key]['canonical']
                 family['aliases'] += 1
     return dict(schema=1, adapters=reports)
+
+
+def stage(root, mods):
+    """Populate a fresh private directory by digest, including nested Structurize."""
+    specs = definitions()
+    pins = {s['archive']:s['sha256'] for s in specs}
+    by_ns = {s['namespace']:s['sha256'] for s in specs}
+    # Legacy field and inventory readers still use these private aliases.
+    pins.update({
+        'ActuallyAdditions.jar': by_ns['actuallyadditions'],
+        'bop.jar': by_ns['biomesoplenty'],
+        'Cyclic.jar': 'd832d5be258c8da114e6b6dfbed5eda293a3448ad4dc50a7241ba966578e9b16',
+        'Harvest-zg.jar': '9542e0863473b2cf61eff3fa7bdb9f096aaf7fc446c54750cbaa9db47a58f2fa',
+        'animania.jar': '87e248a3cf00cde9ef0eec876eb1d3d5f576cd92b4c6a0eebc7b82b69f28d76a',
+    })
+    colonies = next(s['archive'] for s in specs if s['namespace']=='minecolonies')
+    return stage_pins(root, mods, pins, colonies)
+
+
+def stage_pins(root, mods, pins, colonies):
+    import shutil
+    import tempfile
+    import zipfile
+    dest = root/'jars'
+    if dest.exists() or dest.is_symlink():
+        raise ValueError('Use a fresh preview for archive staging')
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        target = Path(tmp)/'jars'
+        target.mkdir(mode=0o700)
+        for file in sorted(mods.glob('*.jar')):
+            if file.is_symlink() or not file.is_file():
+                continue
+            with file.open('rb') as stream:
+                digest = hashlib.file_digest(stream,'sha256').hexdigest()
+                for name,want in pins.items():
+                    if digest!=want or (target/name).exists():
+                        continue
+                    stream.seek(0)
+                    with (target/name).open('xb') as output:
+                        shutil.copyfileobj(stream,output)
+        if not (target/'structurize.jar').exists():
+            if (target/colonies).is_file():
+                with zipfile.ZipFile(target/colonies) as archive:
+                    for info in archive.infolist():
+                        if not re.fullmatch(r'META-INF/libraries/structurize-[^/]+\.jar',info.filename):
+                            continue
+                        if info.file_size>128<<20:
+                            raise ValueError('Oversize nested archive')
+                        data = archive.read(info)
+                        if hashlib.sha256(data).hexdigest()==pins['structurize.jar']:
+                            (target/'structurize.jar').write_bytes(data)
+                            break
+        missing = sorted(name for name in pins if not (target/name).is_file())
+        if missing:
+            raise ValueError('Missing pinned builds: '+', '.join(missing))
+        for name,digest in pins.items():
+            with (target/name).open('rb') as stream:
+                if hashlib.file_digest(stream,'sha256').hexdigest()!=digest:
+                    raise ValueError('Archive changed during staging: '+name)
+        target.rename(dest)
+    return dict(files=len(pins),uniqueArchives=len(set(pins.values())))
+
+
+if __name__=='__main__':
+    import os
+    import sys
+    if len(sys.argv)!=3 or sys.argv[1]!='stage':
+        sys.exit('Use stage MODS_DIRECTORY')
+    root = Path(os.environ['E2_PRIVATE']).resolve(strict=True)
+    if root.is_relative_to(Path(__file__).resolve().parents[1]) or root.stat().st_mode & 0o077:
+        sys.exit('Expected private external workspace')
+    os.umask(0o077)
+    print(json.dumps(stage(root, Path(sys.argv[2]).resolve(strict=True))))

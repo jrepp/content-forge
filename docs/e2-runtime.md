@@ -361,11 +361,28 @@ See the [source fidelity plan and parallel work queue](e2-port-plan.md) for adap
 
 ### Private block adapters
 
-The restored stack targets Fabric 1.20.4. Place the original archives listed in
-`scripts/e2-adapters.json` in the private rehearsal's `jars` directory. The compiler
-checks their hashes before it reads them. Run the full conversion, then
+The restored stack targets Fabric 1.20.4. Set `E2_PRIVATE` to a fresh owner-only
+directory outside the checkout and `mods` to the original client pack's mods
+directory. Stage before full conversion. Keep both directories out of Git.
+
+```sh
+umask 077
+uv run --locked python scripts/e2-adapters.py stage "$mods"
+uv run --locked python scripts/e2-materials.py index "$mods" > "$E2_PRIVATE/archive-index.json"
+uv run --locked python scripts/e2-player-items.py stage "$mods" --archives
+```
+
+Staging matches archives by SHA-256, including Structurize inside MineColonies.
+It refuses to replace an existing `jars` directory or publish a partial set.
+Index the original directory so compatibility aliases do not duplicate entries.
+The player stage includes inert carriers for unsupported items. Some containers
+allow read-only inspection subject to ownership checks. Keep the original save
+for features that have no runtime port.
+
+After full conversion, run
 `uv run --locked python scripts/e2-materials.py build --originals` before upgrading
-the unplayed copy. Keep the generated material pack and archive files outside Git.
+the unplayed copy. The local effects overlay requires a verified 1.20.4 cache.
+Rebuild both sides when changing block state properties.
 
 Read the private `material-pack/ports.json` alongside `materials.json`. A matched
 archive identifies a version. Family counts measure adapted IDs and placements.
@@ -383,3 +400,6 @@ in place. Rehearse using a fresh disposable copy after changing the registry.
 | Extra Utilities 2 | Compare plant stages and both glass borders | Static glass perimeters and crop visuals |
 | IC2 | Compare wet resin holes on all four sides | Tapping and machine internals |
 | Industrial Foregoing | Check machine faces, solid extractors and tinted sewage | Active processing and fluid flow |
+| Thermal Dynamics | Check saved duct arms across chunk boundaries | Routing, attachments and in-flight stacks |
+| ArchitectureCraft | Compare roof base materials and orientations | Approximate profiles and no secondary material |
+| Tinkers and Construct’s Armory | Compare saved stats, mining speed and breakage | Special modifiers, area mining, repair and armor visuals |
