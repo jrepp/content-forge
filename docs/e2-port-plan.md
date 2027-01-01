@@ -24,11 +24,18 @@ Each row can be handed to one agent. Use separate branches or worktrees and a un
 | G · Saved capabilities | Conversion readers and private audit | Inventory unknown tags, Baubles slots, machine contents and quest ownership. Round-trip synthetic stacks and reconcile private totals by type. | None |
 | H · Player journeys | Minosoft recipe, map and quest screens | Verify search by source name, recipes and uses, waypoint persistence in scratch, quest progress and rewards without duplication. | G for progress, B–F for entries |
 | I · Rendering | Minosoft visibility, lighting and capture tests | Revisit missing geometry, glow panels and candles at chunk boundaries, near and far, by day and night. Compare matched viewpoints and check GL errors. | None for baseline |
+| J · Machines | Per-mod machine logic, menus, recipes and machine tests | Start with Cyclic. Verify tick behavior, energy use, sided transfers, redstone, settings and break/reload. Inventory remaining blocks by source ID before claiming coverage. | A for registrations, F for network interfaces, G for storage |
+
+### Cyclic handoff
+
+J also owns the first behavior tests for the seven missing item stacks covering warp tools, charms, the sleeping mat, ender sack and auto torch. Use synthetic stacks until G can supply the saved item payloads. E owns travel and equipment integration. Route converter, registry and shared runtime edits through A with proposed mappings and fixtures. Keep the machine logic independent of the save reader and client screens.
+
+For the initial fourteen machines, validate the combined registry and run the machine GameTests. Separately verify restored inventory, fluids and settings on a freshly converted disposable save. A passing test with new machines leaves saved-state fidelity open.
 
 ## Merge sequence and handoff
 
-- **Wave 1** lands A with B and C as the first consumers. G and I can gather baselines concurrently. Pin one source version per adapter. Compare old and new texture digests, state counts and private placement totals before accepting consolidation.
-- **Wave 2** lands G, then D, E and F independently. Agree on stack identity, quantity, typed capability payloads and unknown-field preservation before writing shared interfaces. Integrate H and I against the merged registry.
+- **Wave 1** lands A with B and C as the first consumers. G and I can gather baselines concurrently. J can develop machine and item behavior against fixtures. Pin one source version per adapter. Compare old and new texture digests, state counts and private placement totals before accepting consolidation.
+- **Wave 2** lands G, then D, E, F and J independently. Agree on stack identity, quantity, typed capability payloads and unknown-field preservation before writing shared interfaces. Integrate H and I against the merged registry.
 - **Wave 3** repeats the per-mod audit. Rank remaining work by data loss, blocked progression, frequency in the restored world and visible differences. Record uncovered source mods even if no saved placement exists.
 
 Each handoff includes the source version, owned files, newly claimed IDs, dependencies, fixture command, before/after counts, state budget delta, evidence level, gaps and rollback instructions. A reviewer should be able to reproduce the result from a fresh checkout and authorized private inputs.
