@@ -1,4 +1,5 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {activeMaterials} from '../e2-materials.mjs';
 import {placeVistaLandmark} from './vista-landmarks.mjs';
 import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {join, dirname} from 'node:path';
@@ -103,7 +104,7 @@ function readJsonSafe(filePath, fallback = null) {
     }
 }
 
-export function cornerPackRoots(repoRoot, outDir) {
+export function cornerPackRoots(repoRoot, outDir, materials = activeMaterials(repoRoot, outDir)) {
     const roots = [];
     if (outDir && existsSync(outDir)) roots.push(outDir);
     const packs = discoverContentPacks({repoRoot, outDir});
@@ -112,6 +113,7 @@ export function cornerPackRoots(repoRoot, outDir) {
             roots.push(p.resources);
         }
     }
+    if (materials) roots.push(materials);
     return roots;
 }
 
@@ -2682,7 +2684,8 @@ export function inspectAssetCornersSync(ctx, {
     webglUrlsBySuite = null
 } = {}) {
     const {repoRoot, outDir} = ctx;
-    const roots = cornerPackRoots(repoRoot, outDir);
+    const materials = stage ? null : activeMaterials(repoRoot, outDir);
+    const roots = cornerPackRoots(repoRoot, outDir, materials);
     let defs = listCornerDefinitions(repoRoot);
     // A staged review must resolve both geometry and diagnostics against the same
     // ordered overlays. It has separate capture proofs and no resized layouts.
@@ -2887,6 +2890,7 @@ export function inspectAssetCornersSync(ctx, {
     const filteredCorners = onlyWithIssues ? allCorners.filter(c => !c.diagnostics.clean) : allCorners;
     const summary = {
         totalSuites: suitesOut.length,
+        ...(materials ? {materialPack: 'E2 materials'} : {}),
         ...(stage ? {stage} : {}),
         totalCorners: filteredCorners.length,
         cleanCorners: filteredCorners.filter(c => c.diagnostics.clean).length,
@@ -2937,6 +2941,7 @@ export async function analyzeAssetCorners(ctx, {
         return clean;
     }
     const webglUrlsBySuite = new Map();
+    const materialRoot = activeMaterials(repoRoot, outDir);
     let webglWarning = null;
     for (const manifest of syncRes.suiteManifests) {
         try {
@@ -2945,7 +2950,7 @@ export async function analyzeAssetCorners(ctx, {
                 title: manifest.title,
                 description: manifest.description,
                 entries: manifest.entries
-            }, {outDir, config: runtimeConfig});
+            }, {outDir, config: runtimeConfig, materialRoot});
             webglUrlsBySuite.set(manifest.id, built.url);
         } catch (err) {
             webglWarning = err.message;

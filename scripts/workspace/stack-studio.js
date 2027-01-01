@@ -349,6 +349,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
 
         return `<div class="stack-filters">
             <div class="stack-chips">
+                ${s.materialPack?badge(s.materialPack,'ok'):''}
                 <small class="mono">Suite:</small>
                 <button type="button" data-csuite="" ${!cornerSuiteFilter?'class="primary"':''}>All (${cornersState.corners.length})</button>
                 ${suites.map(st=>`<button type="button" data-csuite="${esc(st.id)}" ${cornerSuiteFilter===st.id?'class="primary"':''}>${esc(st.shortLabel||st.id)} (${st.cornerCount})</button>`).join('')}

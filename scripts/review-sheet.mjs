@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {packCornerGeometry} from './review/corner-geometry.mjs';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve,join,dirname} from 'node:path';
 import {pathToFileURL} from 'node:url';
@@ -23,7 +24,7 @@ export async function buildSheet({cohortPath,roots,output,config=loadConfig(),re
     const license=readFileSync(join(config.producerRoot,'node_modules/three/LICENSE'),'utf8');
     const threePackage=JSON.parse(readFileSync(join(config.producerRoot,'node_modules/three/package.json'),'utf8'));
     cohort.renderer={name:'content-forge studio',threeVersion:threePackage.version,bundleSha256:sha256(Buffer.from(script)),scope:'Geometry/texture inspection; not Minosoft rendering acceptance'};
-    const data=JSON.stringify(cohort).replaceAll('<','\\u003c');
+    const data=JSON.stringify(packCornerGeometry(cohort)).replaceAll('<','\\u003c');
     const style=readFileSync(join(repoRoot,'scripts/review/sheet.css'),'utf8');
     const html=`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Content review · ${manifest.id}</title><style>${style}</style></head><body>
 <header><div class="eyebrow">CONTENT FORGE / COHORT REVIEW</div><h1 id="title"></h1><p id="description"></p><div class="toolbar"><span id="count"></span><button id="export">Export review notes</button></div><div class="toolbar"><span>Renderer</span><div id="shader" class="button-group" role="group" aria-label="Shader pipeline"><button data-value="default" aria-pressed="true">Default</button><button data-value="bliss" aria-pressed="false">Bliss (LabPBR)</button></div><span>View</span><div id="view" class="button-group" role="group" aria-label="Model view"><button data-value="iso" aria-pressed="true">Isometric</button><button data-value="front">Front</button><button data-value="back">Back</button><button data-value="side">Side</button><button data-value="top">Top</button></div><span>Display</span><div id="display" class="button-group" role="group" aria-label="Display transform"><button data-value="studio" aria-pressed="true">Studio</button><button data-value="gui">Inventory</button><button data-value="firstperson_righthand">First person</button><button data-value="thirdperson_righthand">Third person</button></div></div></header>
@@ -31,7 +32,7 @@ export async function buildSheet({cohortPath,roots,output,config=loadConfig(),re
 <script id="cohort-data" type="application/json">${data}</script><script>${script}</script></body></html>`;
     mkdirSync(dirname(output),{recursive:true});writeFileSync(output,html);
     const evidence={...cohort,sheetSha256:sha256(Buffer.from(html)),entries:cohort.entries.map(e=>({...e,sources:e.sources.map(({data,...s})=>s),textures:e.textures.map(({data,normalData,specularData,hasPbr,...t})=>t)}))};
-    writeFileSync(output.replace(/\.html$/,'.json'),JSON.stringify(evidence,null,2)+'\n');
+    writeFileSync(output.replace(/\.html$/,'.json'),JSON.stringify(evidence,null,cohort.entries.some(e=>e.kind==='corner')?0:2)+'\n');
     return {output,entries:cohort.entries.length,issues:cohort.entries.filter(e=>e.issues.length).length,snapshot:cohort.snapshot};
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(resolve(process.argv[1])).href){

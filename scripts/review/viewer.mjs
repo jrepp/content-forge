@@ -1,7 +1,8 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
-const cohort=JSON.parse(document.querySelector('#cohort-data').textContent);
+import {restoreCornerGeometry} from './corner-geometry.mjs';
+const cohort=restoreCornerGeometry(JSON.parse(document.querySelector('#cohort-data').textContent));
 const $=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
 const decisions={}, renderers=[], controlsById=new Map(), selected=new Set();
 // Portable sheets remain usable offline. The local review server may supply

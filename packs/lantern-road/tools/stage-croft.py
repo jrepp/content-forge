@@ -28,6 +28,10 @@ MATERIALS = {
     'trestle_table': {10: 9},
     'turf_cap': {5: 6},
     'wheel_hub': {10: 9, 12: 15},
+    # Moss-green fellies on the wet rim contrast with the dry oak spokes.
+    'wheel_lower_rim': {9: 13},
+    'wheel_side_rim': {9: 13},
+    'wheel_paddle': {9: 13},
 }
 
 DISPLAY = {
