@@ -19,6 +19,7 @@ Isomorphic domain kernel (`scripts/domain.js`) shared across CLI (`node scripts/
 | **Actors & clips (`T4`)** | `forge.mjs query clips --paired true` · `act actor.edit-animation\|clip.decide\|clip.assign` | `/api/animation/*` · `/api/clip-pose.png` · `/journey` (`window.ForgeAnimation`) | [Blockbench skill](.agents/skills/blockbench-automation/SKILL.md) |
 | **World ecology & shaders** | `forge.mjs inspect world:enigmatica_2_179` · `query world-biomes\|world-scenes\|world-gaps` · `act world.sync-pbr\|world.author-variants\|world.grade-harmony` | `/api/world-ecology*` · `/#area=stack&sub=ecology` (`ContentForge.colorTheory`) | [Modpack skill](.agents/skills/modpack-and-worldgen-authoring/SKILL.md) |
 | **Packs, tasks & runtimes** | `packs.mjs list\|stack\|headers` · `forge-mod-scaffold.mjs` · `runtimes.mjs compose [--stack enigmatica_2_179]` · `mod-audit.mjs` | `/api/runtimes/*` · `/#area=stack` | [Modpack skill](.agents/skills/modpack-and-worldgen-authoring/SKILL.md) |
+| **E2 agent reviews** | `agent-check.mjs plan\|lab\|e2\|full` · `mod-lab.mjs brief all 1/3` | `/#area=stack&sub=lab` | [Parallel reviews](docs/mod-acceptance.md#parallel-agent-reviews) |
 | **Verify & release (`T1`/`T7`)** | `npm run structure` · `npm test` · `db.mjs gate` · `release.mjs` | `npm run workspace:{paint,journey,browser}-check` | [Pipeline doc](docs/content-generation-pipeline.md) · [README](README.md) |
 
 ## `ForgeRef` shorthands
