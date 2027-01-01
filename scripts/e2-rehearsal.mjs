@@ -52,10 +52,15 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing recovered material '+id);
         const name=id.split(':')[1],model='forge_unification:block/'+name;
         const entry=audit.blocks[id];
-        if(entry.port){
+        if(entry.port?.kind==='saved_base'){
+            if(entry.port.schema!==1||entry.port.source!==entry.legacy||!entry.legacy?.startsWith('architecturecraft:shape_')||
+                entry.evidence!=='saved-shape'||!Array.isArray(entry.shapeBases)||entry.shapeBases.length<1||entry.shapeBases.length>4||
+                new Set(entry.shapeBases).size!==entry.shapeBases.length||entry.shapeBases.some(s=>!/^\w+:[a-z0-9_.]+@\d+$/.test(s)))
+                throw Error('Invalid saved shape materials for '+id);
+        }else if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',wild:'wild',construction:'construction',chisel_extras:'chisel_extras',hives:'hives',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',tinker:'tinker',kitchen:'kitchen',bop:'bop',forest_leaves:'forest_leaves',wild:'wild',ducts:'ducts',settlement:'settlement',construction:'construction',chisel_extras:'chisel_extras',hives:'hives',botania:'botania',natura:'natura',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 ![spec.kind,...(spec.additional||[])].includes(entry.port.kind)||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
@@ -73,7 +78,7 @@ export function checkMaterialPack(home,registry){
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.mekanismStates||(entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.mekanismStates||entry.ductStates||(entry.shapeBases?.length>1?4:entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -87,7 +92,11 @@ export function checkMaterialPack(home,registry){
             throw Error('Missing item or texture for '+id);
         const variants=Object.entries(states).map(([selector,result])=>{
             const parts=selector?selector.split(',').map(part=>part.split('=')):[];
-            if(entry.dyed){
+            if(entry.port?.kind==='saved_base'){
+                const base=entry.shapeBases.length>1?Number(parts[0]?.[1]):0;
+                if(!Number.isInteger(base)||base<0||base>3||selector!==(entry.shapeBases.length>1?'base='+base:'')||
+                    result.model!==(base?model+'_base_'+base:model))throw Error('Invalid shape variant for '+id);
+            }else if(entry.dyed){
                 const dye=Number(parts[0]?.[1]);
                 if(!entry.kitchen||parts.length!==1||selector!=='dye='+dye||!Number.isInteger(dye)||dye<0||dye>15||
                     result.model!==(dye?model+'_dye_'+dye:model))throw Error('Invalid kitchen dye state for '+id);
@@ -106,11 +115,13 @@ export function checkMaterialPack(home,registry){
                 if(!['glass','covered','smart','dense_smart','dense_covered','blue_glass','blue_covered'].includes(wire)||
                     selector!=='wire='+wire+',links='+mask||!Number.isInteger(mask)||mask<0||mask>63||
                     result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
-            }else if(entry.mekanismStates){
+            }else if(entry.mekanismStates||entry.ductStates){
+                const count=entry.mekanismStates||entry.ductStates;
+                const valid=entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
                 const part=Number(parts[0]?.[1]);
-                if(!entry.mekanism||![64,256].includes(entry.mekanismStates)||selector!=='part='+part||
-                    !Number.isInteger(part)||part<0||part>=entry.mekanismStates||![0,90,180,270].includes(result.y??0)||
-                    result.model!==(part?model+'_part_'+part:model))throw Error('Invalid Mekanism state for '+id);
+                if(!valid||selector!=='part='+part||
+                    !Number.isInteger(part)||part<0||part>=count||![0,90,180,270].includes(result.y??0)||
+                    result.model!==(part?model+'_part_'+part:model))throw Error('Invalid machine or duct state for '+id);
             }else if(entry.fixture||entry.crop||entry.botaniaFlower){
                 const index=Number(parts[0]?.[1]),key=entry.botaniaFlower?'flower':entry.crop?'age':entry.fixture==='cable'?'links':'panel';
                 const suffix=entry.botaniaFlower?'_flower_':entry.crop?'_age_':'_part_';
@@ -130,7 +141,7 @@ export function checkMaterialPack(home,registry){
         }
         for(const ref of new Set(variants.map(v=>v.model))){
             const body=read(join(assets,'models',ref.split(':')[1]+'.json'));
-            if(entry.original){
+            if(entry.original||entry.port?.kind==='saved_base'){
                 const legacySource=entry.legacy??Object.keys(entry.placements)[0];
                 const direct=/^(rustic|forestry|malisisdoors|animania|harvestcraft|cyclicmagic|actuallyadditions|chisel|biomesoplenty):/.test(legacySource);
                 if((!entry.port&&!direct)||(!body.elements?.length&&!body.parent))

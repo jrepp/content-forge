@@ -126,7 +126,7 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False):
+def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False, shape_links=None, ducts=False):
     # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
     from pathlib import Path
@@ -139,11 +139,15 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
         dye = runpy.run_path(str(Path(__file__).with_name('e2-kitchen.py')))['saved_dye']
     if mekanism:
         visuals = runpy.run_path(str(Path(__file__).with_name('e2-mekanism.py')))['SavedVisuals']()
+    if ducts:
+        pipes = runpy.run_path(str(Path(__file__).with_name('e2-ducts.py')))['SavedVisuals']()
     if botania:
         flower = runpy.run_path(str(Path(__file__).with_name('e2-botania.py')))['saved_flower']
-    by_chunk=defaultdict(list)
+    by_chunk=defaultdict(list, shape_links or {})
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if ducts:
+                pipes.add(file.parent.parent, tag)
             if mekanism:
                 visuals.add(file.parent.parent, tag)
             if botania and (kind := flower(tag)) is not None:
@@ -190,8 +194,10 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
                 continue
             folder=file.parent.parent/'furnishings'
             by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,turn,int(tag.get('filledSlots',0))>0])
-    if mekanism:
-        for folder,row in visuals.rows():
+    for group in (visuals if mekanism else None, pipes if ducts else None):
+        if group is None:
+            continue
+        for folder,row in group.rows():
             by_chunk[folder/f'{row[0]//16}.{row[2]//16}.json'].append(row)
     for file,rows in by_chunk.items():
         file.parent.mkdir(exist_ok=True)

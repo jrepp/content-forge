@@ -72,6 +72,11 @@ final class RecoveredGoods {
                     };
                 }
                 var row = entry.getValue().getAsJsonObject();
+                var cargo = RecoveredContainers.Kind.forItem(entry.getKey());
+                if (cargo != null && (!unique || limit != 0 || slot != null
+                        || !row.has("recovery") || !"carrier".equals(row.get("recovery").getAsString())
+                        || !row.has("source") || !(cargo.source + "@" + cargo.variant).equals(row.get("source").getAsString())))
+                    throw new IllegalArgumentException("Invalid archived container");
                 RecoveredTinkers.Kind tinker = null;
                 if (row.has("recovery") && "tinker".equals(row.get("recovery").getAsString())) {
                     tinker = RecoveredTinkers.Kind.resolve(entry.getKey(), row.get("source").getAsString());
@@ -93,6 +98,11 @@ final class RecoveredGoods {
             if (name.startsWith("produce_") && BuiltInRegistries.ITEM.containsKey(id)) return;
             if (spec.tinker() != null) {
                 Registry.register(BuiltInRegistries.ITEM, id, RecoveredTinkers.create(spec.tinker()));
+                return;
+            }
+            var cargo = RecoveredContainers.Kind.forItem(name);
+            if (cargo != null) {
+                Registry.register(BuiltInRegistries.ITEM, id, new RecoveredContainers.ArchiveItem(cargo));
                 return;
             }
             var settings = new Item.Properties();

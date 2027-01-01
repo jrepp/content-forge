@@ -89,6 +89,11 @@ def collector(obj, texture):
     return dict(elements=elements,textures=dict(crystal=texture,particle=texture))
 
 
+def animation_data(raw):
+    # The pinned grinder frames end with a trailing comma rejected by Minosoft.
+    return json.loads(re.sub(rb'(?<=\d),\s*\]', b']', raw))
+
+
 def adapt(path, rows, traits, assets, write, spec):
     ns = spec['namespace']
     with zipfile.ZipFile(path) as archive:
@@ -112,7 +117,7 @@ def adapt(path, rows, traits, assets, write, spec):
             output = assets/'textures/block'/(name+'.png')
             output.write_bytes(raw)
             if 'assets/'+ns+'/'+file+'.mcmeta' in archive.NameToInfo:
-                output.with_suffix('.png.mcmeta').write_bytes(read(file+'.mcmeta'))
+                write(output.with_suffix('.png.mcmeta'),animation_data(read(file+'.mcmeta')))
             return 'forge_unification:block/'+name
 
         def convert(block, choice, result):

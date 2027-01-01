@@ -276,14 +276,25 @@ final class RecoveredMaterials {
 
     // Each saved metadata value has its own stable ID. Reuse native shapes
     // without expanding the Cartesian product of states for every such ID.
-    static final class FixedShape extends Block {
+    static final class ShapeBase extends FixedShape {
+        static final IntegerProperty BASE = IntegerProperty.create("base", 0, 3);
+        ShapeBase(BlockBehaviour.Properties settings, String geometry) { super(settings, geometry); }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(BASE);
+        }
+    }
+
+    static class FixedShape extends Block {
         final String geometry;
         private final BlockState template;
 
         FixedShape(BlockBehaviour.Properties settings, String geometry) {
             super(settings.noOcclusion());
             this.geometry = geometry;
-            if (geometry.matches("stair[0-7]")) {
+            if (geometry.equals("cube")) {
+                template = Blocks.STONE.defaultBlockState();
+            } else if (geometry.matches("stair[0-7]")) {
                 int bits = geometry.charAt(5) - '0';
                 Direction[] facing = {Direction.EAST, Direction.WEST, Direction.SOUTH, Direction.NORTH};
                 template = Blocks.BRICK_STAIRS.defaultBlockState().setValue(StairBlock.FACING, facing[bits & 3])
@@ -313,6 +324,8 @@ final class RecoveredMaterials {
         if (light < 0 || light > 15) throw new IllegalArgumentException("Invalid light level");
         var settings = BlockBehaviour.Properties.ofFullCopy(Blocks.STONE).lightLevel(state -> light);
         String geometry = spec.get("shape").getAsString();
+        if (spec.get("surface").getAsString().equals("shape_base"))
+            return new ShapeBase(settings, geometry);
         if (!geometry.equals("cube")) return new FixedShape(settings, geometry);
         return switch (spec.get("surface").getAsString()) {
             case "elevator" -> new RecoveredOpenBlocks.Elevator(settings, spec);
@@ -327,7 +340,7 @@ final class RecoveredMaterials {
             case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
-            case "mekanism" -> new MachinePart(settings);
+            case "mekanism", "duct" -> new MachinePart(settings);
             case "mekanism_conductor" -> new Conductor(settings);
             case "botania_flower" -> new SpecialFlower(settings);
             case "kitchen" -> new Kitchen(settings);

@@ -272,10 +272,13 @@ def build(home, archives, originals=False):
             write(assets/'blockstates'/(name+'.json'),states)
             write(assets/'models/item'/(name+'.json'),dict(parent=model))
         fields=runpy.run_path(str(repo/'scripts/e2-field-models.py'))
+        shape_links = {}
         if originals:
             fields['adapt'](home,palette,traits,assets,write,labels)
             adapters = runpy.run_path(str(repo/'scripts/e2-adapters.py'))
             write(stage/'ports.json', adapters['adapt'](home,palette,traits,assets,write))
+            shapes = runpy.run_path(str(repo/'scripts/e2-shape-materials.py'))
+            shape_links = shapes['bind'](legacy.parent,palette,traits,assets,write,adapters['adapt'])
         # After the fields, which draw their own produce.
         gaps=fields['goods'](home,home.parent/'jars' if originals else None,assets,write,labels)
         if gaps:
@@ -290,8 +293,9 @@ def build(home, archives, originals=False):
         kitchen = any(entry.get('dyed') for entry in palette.values())
         mekanism = any(entry.get('mekanismStates') for entry in palette.values())
         botania = any(entry.get('botaniaFlower') for entry in palette.values())
-        if ae2 or tanks or kitchen or mekanism or botania or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
-            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism, botania=botania)
+        ducts = any(entry.get('ductStates') for entry in palette.values())
+        if ducts or shape_links or ae2 or tanks or kitchen or mekanism or botania or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
+            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism, botania=botania, shape_links=shape_links, ducts=ducts)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)
@@ -307,7 +311,7 @@ def sweep(home):
         if 'legacy' not in entry:
             continue
         mod = entry['legacy'].split(':')[0]
-        if entry.get('vanillaSurface'):
+        if entry.get('vanillaSurface') or entry.get('shapeBases'):
             kind = 'custom'
         elif entry.get('original'):
             kind = 'archive'

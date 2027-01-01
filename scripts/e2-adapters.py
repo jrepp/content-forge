@@ -10,6 +10,8 @@ import runpy
 # Only these local modules may handle pinned archives. Each marker identifies
 # a successfully ported row, independently of other model families.
 HANDLERS = {
+    'ducts': ('e2-ducts.py', 'ducts'),
+    'settlement': ('e2-settlement.py', 'settlement'),
     'construction': ('e2-construction.py', 'construction'),
     'chisel_extras': ('e2-chisel-extras.py', 'chisel_extras'),
     'hives': ('e2-hives.py', 'hives'),
@@ -86,9 +88,13 @@ def adapt(home, palette, traits, assets, write):
                 if entry.get(marker):
                     markers[key] = handler_kind
         report['unhandledIds'] = 0
+        report['priorOriginalIds'] = 0
         for key, entry in rows.items():
             if key not in markers:
-                report['unhandledIds'] += 1
+                if entry.get('original', {}).get('archiveSha256') == spec['sha256']:
+                    report['priorOriginalIds'] += 1
+                else:
+                    report['unhandledIds'] += 1
                 continue
             source = entry.get('legacy') or next(iter(entry['placements'])).split('@')[0]
             entry['port'] = dict(schema=1, kind=markers[key], source=source)

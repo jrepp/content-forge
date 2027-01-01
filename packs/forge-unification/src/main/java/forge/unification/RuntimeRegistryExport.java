@@ -66,7 +66,7 @@ public final class RuntimeRegistryExport {
             var base = block.defaultBlockState();
             blocks.put(id.toString(), Map.of("raw", BuiltInRegistries.BLOCK.getId(block), "first", first,
                 "states", states, "luminance", base.getLightEmission(), "nonOpaque", !base.canOcclude(),
-                "geometry", block instanceof RecoveredMaterials.FixedShape fixed ? fixed.geometry
+                "geometry", block instanceof RecoveredMaterials.FixedShape fixed ? (fixed.geometry.equals("cube") ? "generic" : fixed.geometry)
                     : block instanceof RecoveredDoors.Door door ? (door.sliding ? "sliding" : "door")
                     : block instanceof net.minecraft.world.level.block.TrapDoorBlock ? "hatch"
                     : block instanceof RecoveredMaterials.GlowPanel ? "glow_panel"

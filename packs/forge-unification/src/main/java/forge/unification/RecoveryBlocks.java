@@ -140,6 +140,13 @@ final class RecoveryBlocks {
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
                     throw new IllegalArgumentException("Invalid furniture position");
                 var state = world.getBlockState(pos);
+                if ("shape_base".equals(row.get(4).getAsString())) {
+                    if (state.getBlock() instanceof RecoveredMaterials.ShapeBase) {
+                        var shape = state.setValue(RecoveredMaterials.ShapeBase.BASE, row.get(3).getAsInt());
+                        if (shape != state) world.setBlock(pos, shape, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                    }
+                    continue;
+                }
                 if ("botania_flower".equals(row.get(4).getAsString())) {
                     if (state.getBlock() instanceof RecoveredMaterials.SpecialFlower) {
                         var flower = state.setValue(RecoveredMaterials.SpecialFlower.FLOWER, row.get(3).getAsInt());
@@ -147,7 +154,7 @@ final class RecoveryBlocks {
                     }
                     continue;
                 }
-                if ("mekanism".equals(row.get(4).getAsString())) {
+                if ("mekanism".equals(row.get(4).getAsString()) || "duct".equals(row.get(4).getAsString())) {
                     var property = state.getBlock() instanceof RecoveredMaterials.Conductor
                         ? RecoveredMaterials.Conductor.PART : RecoveredMaterials.MachinePart.PART;
                     if (state.hasProperty(property)) {
