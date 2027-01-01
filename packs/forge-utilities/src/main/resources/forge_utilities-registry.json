@@ -129,6 +129,20 @@
       "material": "metal_stone"
     },
     {
+      "id": "stone_workbench_slab",
+      "kind": "slab",
+      "baseBlock": "stone_workbench",
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "stone_workbench_stairs",
+      "kind": "stairs",
+      "baseBlock": "stone_workbench",
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "trash_void",
       "kind": "cube",
       "baseBlock": null,

@@ -70,5 +70,7 @@
   "block.forge_utilities.button_large": "Large Button",
   "block.forge_utilities.doorbell_simple": "Doorbell",
   "block.forge_utilities.block_soundproofing": "Soundproofing",
-  "item.forge_utilities.sprout_seed": "Magic Bean"
+  "item.forge_utilities.sprout_seed": "Magic Bean",
+  "block.forge_utilities.stone_workbench_slab": "Stone Workbench Slab",
+  "block.forge_utilities.stone_workbench_stairs": "Stone Workbench Stairs"
 }
