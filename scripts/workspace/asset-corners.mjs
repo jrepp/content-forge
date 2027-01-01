@@ -75,6 +75,12 @@ export const CORNER_SUITES = Object.freeze([
         shortLabel: '005 · Grand Biome Vistas (3x–4x)',
         title: 'Asset Corners 005 · Grand Biome Vistas & Natural Landscapes (3x–4x)',
         description: '12x8x12 (3x) and 16x10x16 (4x) terraced biome vistas with full 3D tree canopies, meandering rivers & lava ravines, footbridges, flora, and nestled sanctuaries.'
+    },
+    {
+        id: 'asset-corners-functional',
+        shortLabel: 'Functional corners',
+        title: 'Functional corners',
+        description: 'Review the layouts used by server gameplay tests.'
     }
 ]);
 
@@ -940,7 +946,7 @@ export function resizeCornerDefinition(def, sizeOverride = '') {
     return {...def, nativeSize: def.nativeSize || def.size || '1x', size: targetSize};
 }
 
-// 24 Curated Asset Corners across 4 themed review suites spanning all 13 packs
+// Functional corners share the placement data consumed by the corresponding server GameTest.
 export function builtInCornerDefinitions() {
     return [
         // ==================== SUITE 001: HEAVY INDUSTRY, SMELTERY & POWER ====================
@@ -1626,7 +1632,7 @@ export function builtInCornerDefinitions() {
 }
 
 // Rotate a model-space [0..16] box by blockstate apply {x, y} around [8, 8, 8]
-function transformModelBox(from, to, apply = {}) {
+function transformModelBox(from, to, apply = {}, rotation = null) {
     const corners = [
         [from[0], from[1], from[2]],
         [to[0], from[1], from[2]],
@@ -1636,7 +1642,17 @@ function transformModelBox(from, to, apply = {}) {
         [to[0], from[1], to[2]],
         [from[0], to[1], to[2]],
         [to[0], to[1], to[2]]
-    ].map(([px, py, pz]) => {
+    ].map(point => {
+        // Apply the element transform before the blockstate rotation, as in the studio renderer.
+        if (rotation?.angle) {
+            const {axis, origin = [0, 0, 0], angle, rescale} = rotation;
+            const i = ('xyz'.indexOf(axis) + 1) % 3, j = (i + 1) % 3;
+            const c = Math.cos(angle * Math.PI / 180), s = Math.sin(angle * Math.PI / 180);
+            const a = point[i] - origin[i], b = point[j] - origin[j];
+            point[i] = origin[i] + (a*c - b*s) / (rescale ? c : 1);
+            point[j] = origin[j] + (a*s + b*c) / (rescale ? c : 1);
+        }
+        const [px, py, pz] = point;
         let x = px - 8, y = py - 8, z = pz - 8;
         if (apply.x === 90) [y, z] = [z, -y];
         else if (apply.x === 180) [y, z] = [-y, -z];
@@ -1712,11 +1728,14 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
             const hasSpecular = roots.some(r => existsSync(join(r, `${baseNoExt}_s.png`)));
             const ns = tex.target.split('/')[1] || 'minecraft';
             const ownerPack = nsPacks.get(ns)?.id || 'core';
+            // UVs address one frame, never the full vertical animation strip.
+            const animated = decoded.height > decoded.width && decoded.height % decoded.width === 0
+                && roots.some(root => existsSync(join(root, tex.target + '.mcmeta')));
             texProfiles.set(tex.target, {
                 target: tex.target,
                 pack: ownerPack,
                 width: decoded.width,
-                height: decoded.height,
+                height: animated ? decoded.width : decoded.height,
                 decoded,
                 oklch,
                 fillRatio: paintInfo.fillRatio,
@@ -1951,7 +1970,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
             const apply = {x: m.x || 0, y: m.y || 0};
             for (const el of m.elements || []) {
                 if (el.rotation?.angle) {
-                    minLocalY = Math.min(minLocalY, el.from[1]);
+                    minLocalY = Math.min(minLocalY, transformModelBox(el.from, el.to, apply, el.rotation).min[1]);
                     continue;
                 }
                 const tb = transformModelBox(el.from, el.to, apply);
@@ -2031,7 +2050,10 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 const hexA = nodeA.tex.oklch.meanHex || nodeA.tex.oklch.dominantHex;
                 const hexB = nodeB.tex.oklch.meanHex || nodeB.tex.oklch.dominantHex;
                 const harmony = evaluatePairHarmony(hexA, hexB);
-                if (harmony.relation === 'value-collapse') {
+                // Contiguous pieces of one material should match in value across a bend.
+                const continuous = nodeA.placement.materialFamily
+                    && nodeA.placement.materialFamily === nodeB.placement.materialFamily;
+                if (!continuous && harmony.relation === 'value-collapse') {
                     const targetPack = nodeA.pack !== 'core' ? nodeA.pack : nodeB.pack;
                     const targetTex = nodeA.pack !== 'core' ? nodeA.tex.target : nodeB.tex.target;
                     pushFinding({
@@ -2374,6 +2396,16 @@ export function listCornerDefinitions(repoRoot) {
     const map = new Map();
     for (const def of builtInCornerDefinitions()) {
         map.set(def.id, hydrateDef(def, 'built-in'));
+    }
+    for (const pack of discoverContentPacks({repoRoot}).filter(p=>p.kind==='mod')) {
+        const folder = join(pack.root, 'src/gametest/resources/corners');
+        if (!existsSync(folder)) continue;
+        for (const file of readdirSync(folder).filter(name=>name.endsWith('.json')).sort()) {
+            const def = JSON.parse(readFileSync(join(folder, file), 'utf8'));
+            if (!CORNER_ID_PATTERN.test(def.id || '') || map.has(def.id) || !def.placements?.length)
+                throw Error('Invalid or duplicate GameTest corner in '+pack.id+'/'+file);
+            map.set(def.id, hydrateDef(def, 'gametest'));
+        }
     }
     const dir = join(repoRoot, 'review/corners');
     if (existsSync(dir)) {

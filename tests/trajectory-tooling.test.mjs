@@ -36,7 +36,8 @@ test('trajectory planner, pack.reconcile, multi-ref paint.apply, OKLCH harmony s
     const tempDir = mkdtempSync(join(tmpdir(), 'forge-trajectory-test-'));
     const store = new WorkspaceStore({repoRoot: config.repoRoot, path: join(tempDir, 'workspace.sqlite')});
     const catalogs = new Map();
-    const packConfig = {repoRoot: config.repoRoot, outDir: config.outDir};
+    // Both reconciliation and its nested inventory audit need isolated catalogs.
+    const packConfig = {repoRoot: config.repoRoot, outDir: config.outDir, packCatalogRoot: tempDir};
     const scopedAssets = (id = 'core') => {
         if (catalogs.has(id)) return catalogs.get(id);
         const cat = new AssetCatalog(catalogOptions(packConfig, id));
@@ -47,7 +48,7 @@ test('trajectory planner, pack.reconcile, multi-ref paint.apply, OKLCH harmony s
         repoRoot: config.repoRoot,
         outDir: config.outDir,
         packConfig,
-        runtimeConfig: config,
+        runtimeConfig: {...config, packCatalogRoot: tempDir},
         store,
         scopedAssets,
         actor: {name: 'Trajectory Agent', role: 'author'}
