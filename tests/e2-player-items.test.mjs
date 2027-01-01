@@ -168,7 +168,8 @@ pants=defs['conarm:leggings']
 bits=defs['chiselsandbits:block_bit@0']
 barrel=defs['rustic:barrel@0']
 guide=defs['patchouli:guide_book@0']
-assert pants['label'].startswith('Archived') and pants['equipment']=='legs'
+assert pants['label'].startswith('Recovered') and pants['equipment']=='legs'
+assert bits['label'].startswith('Archived')
 with tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp).resolve()
     jar=root/'test.jar'
@@ -191,19 +192,33 @@ with tempfile.TemporaryDirectory() as tmp:
     registered={c['legacy_id']('rustic:barrel',0)}
     def recover(item, counts):
         return c['player_stack'](item,counts,registered,icons)
-    old=n.parse_nbt('{id:"conarm:leggings",Damage:17s,Slot:101b,Count:1b,tag:{display:{Name:"Old"},ench:[{id:3s,lvl:1s}]},ForgeCaps:{test:7L}}')
+    old=n.parse_nbt('{id:"conarm:leggings",Damage:17s,Slot:101b,Count:1b,tag:{TinkerData:{},Stats:{Defense:10f,Toughness:2f,Durability:25},display:{Name:"Old"},ench:[{id:3s,lvl:1s}]},ForgeCaps:{test:7L}}')
     bad=deepcopy(old)
     bad['Slot']=n.Byte(102)
     assert not recover(bad,Counter()) and bad['id']=='conarm:leggings'
     counts=Counter()
     new=deepcopy(old)
     assert recover(new,counts) and new['Slot']==101 and new['Damage']==0
-    assert set(new['tag'])=={'ContentForgeArchive'} and c['unpack_carrier'](new,icons)==old
+    assert set(new['tag'])=={'ContentForgeArchive','ContentForgeWear'} and new['tag']['ContentForgeWear']==17
+    new['tag']['ContentForgeWear']=n.Int(24)
+    assert c['unpack_carrier'](new,icons)==old
     stored=c['stored_items'](counts)
-    assert counts['archiveCarrierStacks']==counts['equippedArchiveCarriers']==1 and not counts['equippedStacks']
+    assert counts['activeTinkerStacks']==counts['equippedStacks']==1 and not counts['archiveCarrierStacks']
     assert not counts['playerIconStacks']
     with Image.open(io.BytesIO(p['sprite'](root,stored[pants['id']]))) as image:
-        assert image.getpixel((0,0))==(0,0,2,255) and image.getpixel((11,9))!=(0,0,2,255)
+        assert image.getpixel((0,0))==image.getpixel((11,9))==(0,0,2,255)
+    broken=deepcopy(old)
+    broken['tag']['Stats']['Broken']=n.Byte(1)
+    assert recover(broken,counts) and broken['tag']['ContentForgeWear']==25
+    assert counts['brokenTinkerStacks']==counts['activeTinkerStacks']==1
+    for bad in [n.Float(float('nan')),n.Float(-2),n.Float(5000),n.String('10')]:
+        invalid=deepcopy(old)
+        invalid['tag']['Stats']['Defense']=bad
+        assert not recover(invalid,Counter())
+    tool=n.parse_nbt('{id:"tconstruct:hammer",Damage:2s,tag:{TinkerData:{},Stats:{Attack:4f,AttackSpeedMultiplier:2f,MiningSpeed:9f,HarvestLevel:2,Durability:50}}}')
+    assert c['tinker_wear'](tool)==2
+    tool['tag']['Stats']['HarvestLevel']=n.Int(10)
+    assert c['tinker_wear'](tool) is None
     pieces=n.parse_nbt('{id:"chiselsandbits:block_bit",Slot:4b,Count:3b,Damage:0s,tag:{id:42}}')
     assert recover(pieces,counts)
     pieces['Count']=n.Byte(2)
@@ -217,7 +232,7 @@ with tempfile.TemporaryDirectory() as tmp:
     assert not recover(n.parse_nbt('{id:"unknown:tool",Slot:0b,Count:1b}'),Counter())
     block=n.parse_nbt('{id:"rustic:barrel",Damage:0s,Count:4b,Slot:2b}')
     assert recover(block,counts) and block['id'] in registered and 'tag' not in block
-    assert counts['plainMaterialStacks']==1 and counts['archiveCarrierStacks']==2
+    assert counts['plainMaterialStacks']==1 and counts['archiveCarrierStacks']==1
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });

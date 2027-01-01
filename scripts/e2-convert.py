@@ -262,6 +262,30 @@ def carried_variant(stack, key):
     return True
 
 
+def tinker_wear(stack):
+    """Use bounded, final 1.12 stats. An invalid payload cannot activate a tool."""
+    tag = stack.get('tag')
+    if not isinstance(tag, n.Compound) or not isinstance(tag.get('TinkerData'), n.Compound):
+        return None
+    data = tag.get('Stats')
+    if not isinstance(data, n.Compound) or not isinstance(stack.get('Damage'), n.Short):
+        return None
+    wear, limit = int(stack['Damage']), data.get('Durability')
+    if not isinstance(limit, n.Int) or not (0 <= wear <= limit and 1 <= limit <= 32767):
+        return None
+    if stack['id'] == 'conarm:leggings':
+        bounds = {'Defense': 40, 'Toughness': 12}
+    else:
+        bounds = {'Attack': 64, 'MiningSpeed': 128, 'AttackSpeedMultiplier': 4}
+        if not isinstance(data.get('HarvestLevel'), n.Int) or not 0 <= data['HarvestLevel'] <= 5:
+            return None
+    if any(not isinstance(data.get(key), n.Float) or not 0 <= data[key] <= cap for key,cap in bounds.items()):
+        return None
+    if 'Attack' in bounds and data['AttackSpeedMultiplier'] <= 0:
+        return None
+    return int(limit) if data.get('Broken') else wear
+
+
 def unpack_carrier(stack, icons):
     """Reverse an opt-in carrier without promoting nested payloads to live item behavior."""
     original = stack.get('tag', {}).get('ContentForgeArchive')
@@ -270,7 +294,7 @@ def unpack_carrier(stack, icons):
     key, meta = str(original.get('id', '')), int(original.get('Damage', 0))
     spec = icons.get(f'{key}@{meta}') or icons.get(key)
     count = int(stack.get('Count', 0))
-    if (not spec or spec.get('recovery') != 'carrier' or stack.get('id') != 'forge_unification:'+spec['id']
+    if (not spec or spec.get('recovery') not in ('carrier', 'tinker') or stack.get('id') != 'forge_unification:'+spec['id']
             or not 0 < count <= int(original.get('Count', 0)) <= (1 if spec['single'] else 64)):
         raise ValueError('Invalid archive identity or quantity')
     restored = deepcopy(original)
@@ -313,14 +337,25 @@ def player_stack(stack, counts, registered, icons=None):
             stack.update(id=n.String(target), Damage=n.Short(0))
             counts['plainMaterialStacks'] += 1
             return True
-        if spec.get('recovery') == 'carrier':
+        if spec.get('recovery') in ('carrier', 'tinker'):
             # Deliberately keep names, effects and nested storage out of the active tag.
             recovered = n.Compound(dict(Slot=stack['Slot'], Count=stack['Count'], Damage=n.Short(0),
                 id=n.String('forge_unification:'+spec['id']),
                 tag=n.Compound({'ContentForgeArchive': deepcopy(stack)})))
-            counts['archiveCarrierStacks'] += 1
-            if equipped:
-                counts['equippedArchiveCarriers'] += 1
+            if spec['recovery'] == 'tinker':
+                wear = tinker_wear(stack)
+                if wear is None:
+                    counts['quarantinedStacks'] += 1
+                    return False
+                recovered['tag']['ContentForgeWear'] = n.Int(wear)
+                broken = wear == stack['tag']['Stats']['Durability']
+                counts['brokenTinkerStacks' if broken else 'activeTinkerStacks'] += 1
+                if equipped:
+                    counts['equippedStacks'] += 1
+            else:
+                counts['archiveCarrierStacks'] += 1
+                if equipped:
+                    counts['equippedArchiveCarriers'] += 1
         else:
             wear = 0 if '@' in spec['source'] else meta
             recovered = translated_stack(stack, 'forge_unification:'+spec['id'], wear, counts)
