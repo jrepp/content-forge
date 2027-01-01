@@ -1,0 +1,171 @@
+// Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {conveyor} from './acceptance/conveyor.mjs';
+import {spawn} from 'node:child_process';
+import {randomBytes} from 'node:crypto';
+import {createServer} from 'node:net';
+import {closeSync,constants,copyFileSync,cpSync,existsSync,mkdirSync,mkdtempSync,openSync,rmSync,writeFileSync} from 'node:fs';
+import {homedir} from 'node:os';
+import {join} from 'node:path';
+import {setTimeout as sleep} from 'node:timers/promises';
+import {loadConfig} from './config.mjs';
+import {checkMaterialPack,clientRegistry,storedItemSources} from './e2-rehearsal.mjs';
+import {discoverJavaToolchains,sendRconCommands} from './workspace/runtimes.mjs';
+import {labRoot,loadInventory,plan,read} from './workspace/mod-lab.mjs';
+
+const config=loadConfig(),java=discoverJavaToolchains(config);
+const [action='list',selection='',page='0']=process.argv.slice(2);
+let stopping=false,server,client,work;
+const stop=()=>{stopping=true;};
+for(const event of ['disconnect','SIGTERM','SIGINT'])process.on(event,stop);
+function report(phase,info={}){
+    const msg={phase,...info};
+    if(process.connected)process.send(msg);
+    else console.log(JSON.stringify(msg));
+}
+async function port(){
+    const socket=createServer();
+    await new Promise((resolve,reject)=>socket.once('error',reject).listen(0,'127.0.0.1',resolve));
+    const n=socket.address().port;
+    await new Promise(resolve=>socket.close(resolve));
+    return n;
+}
+function start(name,bin,args,env){
+    const fd=openSync(join(work,name+'.log'),'w',0o600);
+    const child=spawn(bin,args,{cwd:work,stdio:['ignore',fd,fd],env:{...process.env,...env}});
+    closeSync(fd);
+    child.done=new Promise(resolve=>child.once('close',resolve));
+    child.on('error',()=>{child.failed=true;});
+    return child;
+}
+const alive=c=>c&&!c.failed&&c.exitCode===null&&!c.signalCode;
+async function end(c){
+    if(!alive(c))return;
+    c.kill();
+    const timer=setTimeout(()=>c.kill('SIGKILL'),12000);
+    await c.done;
+    clearTimeout(timer);
+}
+async function main(){
+    const root=labRoot(config),home=join(root,'e2-1204-restored'),groups=loadInventory(root);
+    if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
+    const suites=action==='sweep'?[...groups.keys()].map(id=>plan(groups,[id])):[plan(groups,selection.split(','),Number(page))];
+    const [suite]=suites;
+    if(action==='preview')return report('preview',suite);
+    if(!['sweep','test','launch'].includes(action))throw Error('Use list, preview, sweep, test or launch.');
+    if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
+    report('preparing',{suites:suites.length});
+    work=mkdtempSync(join(root,'acceptance-'));
+    const source=join(home,'server'),world=join(work,'e2-lab');
+    mkdirSync(world);
+    // Never mount a world, player data or a legacy mod archive.
+    for(const name of ['fabric-server.jar','eula.txt','libraries','versions','mods','.fabric/server',
+        'e2-lab/recovered-materials.json','e2-lab/recovered-traits.json','e2-lab/recovered-items.json']){
+        cpSync(join(source,name),join(work,name),{recursive:true,mode:constants.COPYFILE_FICLONE});
+    }
+    const game=await port(),rcon=await port(),password=randomBytes(24).toString('hex');
+    if(game===rcon)throw Error('Port allocation conflict. Retry.');
+    const address='127.0.0.1:'+game,registryFile=join(work,'registry.json');
+    writeFileSync(join(work,'server.properties'),`server-ip=127.0.0.1
+server-port=${game}
+level-name=e2-lab
+level-type=minecraft:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains"}
+generate-structures=false
+spawn-protection=0
+gamemode=creative
+online-mode=false
+max-players=1
+view-distance=5
+simulation-distance=4
+enable-rcon=true
+rcon.port=${rcon}
+rcon.password=${password}
+`);
+    if(stopping)return;
+    server=start('server',java.java21Bin,['-Xmx3G','-XX:ActiveProcessorCount=4','-jar','fabric-server.jar','nogui'],{
+        CONTENT_FORGE_RECOVERY:world,CONTENT_FORGE_REGISTRY_EXPORT:registryFile,CONTENT_FORGE_PORT_TRACE:join(work,'events.log')});
+    const run=commands=>sendRconCommands({port:rcon,password,commands});
+    report('booting');
+    for(let i=0;;i++){
+        if(stopping)return;
+        if(!alive(server)||i>240)throw Error('Fabric startup failed.');
+        if(existsSync(registryFile)&&await run(['list']).catch(()=>null))break;
+        await sleep(500);
+    }
+    const registry=read(registryFile);
+    report('validating');
+    const bindings=checkMaterialPack(home,registry);
+    await run(['forceload add 0 0','gamerule doDaylightCycle false','time set noon','weather clear','gamerule doMobSpawning false']);
+    await sleep(1000);
+    await run(['fill 0 89 0 14 89 15 minecraft:smooth_stone','setworldspawn 7 90 14 180','gamerule spawnRadius 0']);
+    let placed=0;
+    const failed=[];
+    for(const suite of suites){
+        if(stopping)return;
+        if(suites.length>1)await run(['fill 0 90 0 14 94 15 minecraft:air']);
+        for(const mod of suite.mods)for(const row of groups.get(mod))
+            if(registry.blocks[row.id]?.states.length!==row.states)throw Error('Runtime state mismatch for '+row.source);
+        const cells=suite.samples.map(r=>[r.x,r.y,r.z,r.id].join(' '));
+        await run(cells.map(c=>'setblock '+c));
+        await sleep(500);
+        const replies=await run(cells.map(c=>'execute if block '+c));
+        const failures=suite.samples.filter((_,i)=>!replies[i]?.response.includes('Test passed')).map(r=>r.source);
+        failed.push(...failures);
+        placed+=cells.length-failures.length;
+        report('checked',{mods:suite.mods,bindings,placed,failures});
+    }
+    if(failed.length){report('failed',{failures:failed});throw Error('Block readback failed.');}
+    if(suites.some(s=>s.mods.includes('forge_utilities'))){
+        const cargo=suite.mods.length>1?suite.samples.find(r=>!r.id.startsWith('forge_utilities:')&&Object.hasOwn(registry.items,r.id)):null;
+        await conveyor(run,cargo?.id);
+        report('checked',{behavior:'Conveyor ramp passed · '+(cargo?.source||'stick')});
+    }
+    if(action!=='launch')return;
+    const profile=join(work,'profiles'),clientFile=join(work,'client-registry.json');
+    const view=clientRegistry(registry,read(join(home,'material-pack/materials.json')),read(join(home,'test-pairs.json')),storedItemSources(home));
+    writeFileSync(clientFile,JSON.stringify(view));
+    const res=join(profile,'minosoft/resources');
+    mkdirSync(res,{recursive:true});
+    writeFileSync(join(res,'selected'),'Default');
+    const path=join(root,'merged');
+    writeFileSync(join(res,'Default.json'),JSON.stringify({version:2,assets:{resource_packs:[{type:'DIRECTORY',path}],
+        play_managed_resource_packs:[path],disable_index_assets:true,disable_jar_assets:true,play_content_provider:'composed',data_packs:[]}}));
+    mkdirSync(join(work,'home'));
+    report('joining');
+    client=start('client',join(config.consumerRoot,'build/install/minosoft/bin/minosoft'),[
+        '--no-eros','--connect','--address='+address,'--protocol-version=1.20.4','--mod-trajectory=forge-acceptance',
+        '--hot-reload-generation=1','--fabric-pack='+join(root,'pack'),'--home='+join(work,'home'),'--profiles='+profile,
+        '--assets='+join(homedir(),'Library/Caches/Minosoft/modpacks/shared/assets')],{
+        JAVA_HOME:java.java25Home,MINOSOFT_TRAJECTORY:'forge-acceptance',MINOSOFT_LAB_REGISTRY:clientFile,MINOSOFT_LAB_ADDRESS:address});
+    for(let i=0;!stopping;i++){
+        if(!alive(client)||!alive(server)||i>120)throw Error('Minosoft did not join.');
+        if((await run(['list']))[0].response.startsWith('There are 1 ')){
+            await run(['tp @p 6.5 94 15.5 180 27']);
+            report('connected',{address});
+            while(!stopping&&alive(client)&&alive(server))await sleep(500);
+            if(!stopping&&(!alive(server)||client.exitCode!==0))throw Error('Unexpected session exit.');
+            return;
+        }
+        await sleep(1000);
+    }
+}
+try{
+    await main();
+}catch(e){
+    if(!stopping){
+        console.error(e);
+        report('failed',{error:e.message.includes('/')?'Check private staging and launcher configuration.':e.message});
+        process.exitCode=1;
+    }
+}finally{
+    if(work){
+        await end(client);
+        await end(server);
+        if(process.exitCode)for(const file of ['client.log','server.log']){
+            if(existsSync(join(work,file)))copyFileSync(join(work,file),join(labRoot(config),'acceptance-last-'+file));
+        }
+        rmSync(work,{recursive:true,force:true});
+        if(!process.exitCode)report(stopping||action==='launch'?'stopped':'passed');
+    }
+    if(process.connected)process.disconnect();
+}

@@ -8,6 +8,7 @@ import {multiModOverview,buildDirectiveBrief} from './multi-mod.mjs';
 import {analyzeModpackWorldEcology,syncModpackPbrShaders,authorModpackTransitionVariants} from './world-ecology.mjs';
 import {queryEnigmaticaMods,getEnigmaticaModDetail,readEnigmaticaJarAsset,syncEnigmaticaIndex} from './enigmatica.mjs';
 import {RuntimeController} from './runtimes.mjs';
+import {ModLab,texture,labRoot} from './mod-lab.mjs';
 import {forgeMark} from './journey-navigation.js';
 import {writingScript, writingStyles} from './writing-page.mjs';
 import {palette} from './design-tokens.mjs';
@@ -100,7 +101,7 @@ const staticFiles = new Map();
 const scripts=[
     'shell','app','registry','audit','enigmatica-tool','cohort-tool','cohort-live','interaction-bar','worldgen','library','family-tool','construction',
     'paint','jelli-paint','paint-project','studio','overview','world-studio','review-studio',
-    'motion-studies','art-studio','build-studio','stack-studio','vista-gallery','palette-dock','review-board'
+    'motion-studies','art-studio','build-studio','mod-lab','stack-studio','vista-gallery','palette-dock','review-board'
 ];
 const styles=['style','shell','paint','review-board','art-studio','motion-studies','workbenches','stack-studio','vista-gallery','cohort-live'];
 for(const [path,file,type] of [
@@ -148,6 +149,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
     const runtimeConfig={...loadConfig(),repoRoot:store.repoRoot,outDir:assetOutDir};
     const events = new WorkspaceEventHub();
     const jobRunner = new WorkspaceJobRunner(store, events);
+    const lab=new ModLab(runtimeConfig);
     let audit, registry, clips, runtimes;
     let activeCapture = null, captureController = null;
     const enqueueStandardJob = (kind, body = {}, actor) => {
@@ -741,6 +743,23 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     events.emit('directive:updated',{action:'updated',directive});
                     return send(200,directive);
                 }
+            }
+            if(path==='/api/mod-lab'){
+                if(identity().role!=='author')return send(403,{error:'Author access is required'});
+                if(req.method==='POST')return send(200,await lab.control(await readJSON()));
+                if(req.method!=='GET')return send(405,{error:'Unsupported method'});
+                const q=url.searchParams;
+                if(q.has('status'))return send(200,lab.status);
+                if(q.has('texture')){
+                    const id=q.get('texture');
+                    if(!lab.groups||![...lab.groups.values()].some(rows=>rows.some(r=>r.id===id)))
+                        return send(404,{error:'Unknown fixture'});
+                    const file=texture(labRoot(runtimeConfig),id);
+                    if(!file)return send(404,{error:'No preview texture'});
+                    return sendBinary(readFileSync(file),'image/png');
+                }
+                if(q.has('mods'))return send(200,lab.preview(q.get('mods').split(','),Number(q.get('page'))));
+                return send(200,{mods:lab.catalog(),status:lab.status});
             }
             if(['/api/runtimes','/api/runtimes/logs','/api/runtimes/control','/api/runtimes/rcon'].includes(path)){
                 const actor=identity();
@@ -1500,6 +1519,6 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
         } catch (error) { send(error.code === 'FORBIDDEN' ? 403 : 400, {error: error.message}); }
     });
     server.on('close', () => {events.closeAll();characters.close();registry?.close();audit?.close();for(const catalog of packCatalogs.values())catalog.close();});
-    server.shutdown = async () => { events.closeAll(); captureController?.abort(); await activeCapture; await jobRunner.shutdown(); await runtimes?.close(); };
+    server.shutdown = async () => { events.closeAll(); captureController?.abort(); await activeCapture; await jobRunner.shutdown(); await lab.close(); await runtimes?.close(); };
     return server;
 }

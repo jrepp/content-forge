@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 const stackSubViews={
     parity:'Target stack & E2 parity',
+    lab:'Mod acceptance lab',
     corners:'Asset corners & polish',
     trajectory:'Trajectory & drift',
     ecology:'World ecology, palettes & shaders',
@@ -892,12 +893,12 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     const groups=[
         ['Plan',['parity','trajectory','e2index']],
         ['Build',['packages','deps','worldgen','ecology']],
-        ['Review',['corners','vistas','directives','runtimes']]
+        ['Review',['lab','corners','vistas','directives','runtimes']]
     ];
-    const names={parity:'Stack parity',trajectory:'Trajectory',e2index:'E2 reference',packages:'Packages & builds',
+    const names={lab:'Mod lab',parity:'Stack parity',trajectory:'Trajectory',e2index:'E2 reference',packages:'Packages & builds',
         deps:'Dependencies',worldgen:'World generation',ecology:'Ecology & shaders',corners:'Asset corners',
         vistas:'Biome vistas ↗',directives:'Agent tasks',runtimes:'Runtimes'};
-    const kinds={parity:'stack-slot',trajectory:'job',e2index:'reference',packages:'pack',deps:'stack-slot',
+    const kinds={lab:'runtime',parity:'stack-slot',trajectory:'job',e2index:'reference',packages:'pack',deps:'stack-slot',
         worldgen:'world-scene',ecology:'world-biome',corners:'corner',vistas:'world-scene',directives:'directive',runtimes:'runtime'};
     function changeView(id){
         if(id==='vistas')return api.navigate('/#area=stack&sub=vistas');
@@ -954,9 +955,10 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         </div>
 `}
         ${renderComposer()}
-        <div id="stackStage" class="${sub==='corners'?'corner-studio':''}">${sub==='parity'?renderParity():sub==='corners'?renderCorners():sub==='trajectory'?renderTrajectory():sub==='ecology'?renderEcology():sub==='e2index'?'<div id="e2IndexMount"></div>':sub==='packages'?renderPackages():sub==='deps'?renderDeps():sub==='worldgen'?renderWorldgen():sub==='runtimes'?renderRuntimes():renderDirectives()}</div>
+        <div id="stackStage" class="${sub==='corners'?'corner-studio':''}">${sub==='lab'?'<div id="modLabMount"></div>':sub==='parity'?renderParity():sub==='corners'?renderCorners():sub==='trajectory'?renderTrajectory():sub==='ecology'?renderEcology():sub==='e2index'?'<div id="e2IndexMount"></div>':sub==='packages'?renderPackages():sub==='deps'?renderDeps():sub==='worldgen'?renderWorldgen():sub==='runtimes'?renderRuntimes():renderDirectives()}</div>
         ${state.issues.map(i=>`<p class="warm">${esc(i)}</p>`).join('')}`;
 
+        if(sub==='lab')void api.mount('mod-lab',$('#modLabMount'),{author});
         if(sub==='e2index'&&$('#e2IndexMount')){
             void api.mount('enigmatica-explorer',$('#e2IndexMount'),{
                 embedded:true,
