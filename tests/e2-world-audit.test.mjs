@@ -725,6 +725,59 @@ assert counts['indexedChiselStacks']==2 and counts['simplifiedChiselStacks']==2
         {id:'chisel:cobblestone1',name:'Cobblestone · Mosaic'});
 });
 
+test('Cyclic machines keep their direction, settings and goods',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+from collections import Counter
+import nbtlib as n
+d=runpy.run_path('scripts/e2-convert.py')
+def convert(kind,meta,**tile):
+    counts=Counter()
+    row=d['machine_data'](n.Compound(tile),'forge_utilities:'+kind,meta,counts)
+    return row.get('facing'),n.parse_nbt(row['data']) if 'data' in row else None,counts
+def stack(slot,key,count,damage=0):
+    return n.Compound(Slot=n.Byte(slot),id=n.String(key),Count=n.Byte(count),Damage=n.Short(damage))
+fluid=lambda name,amount: n.Compound(FluidName=n.String(name),Amount=n.Int(amount))
+
+facing,fan,_=convert('fan',5,range=n.Int(18),speed=n.Int(10),pushpull=n.Int(1),redstone=n.Int(0))
+assert (facing,fan['Range'],fan['Speed'],fan['Pull'],fan['Redstone'])==('west',18,10,1,0)
+assert [convert('fan',m,redstone=n.Int(1))[0] for m in range(6)]==['down','up','south','north','east','west']
+assert [convert('harvester',m,size=n.Int(7))[0] for m in range(4)]==['north','east','south','west']
+# Unlike the machines, a shelf is stored by the side that carries its panel.
+assert [convert('ender_bookshelf',m,t=n.Int(0))[0] for m in range(4)]==['south','west','north','east']
+
+_,harvester,counts=convert('harvester',0,size=n.Int(7),HM=n.Int(0),ENERGY=n.Int(48),
+    Inventory=n.List[n.Compound]([stack(3,'harvestcraft:mangoitem',64),stack(4,'minecraft:log',5,2),stack(5,'absent:thing',1)]))
+assert harvester['Size']==7 and harvester['Energy']==48
+assert [(int(s['Slot']),str(s['id']),int(s['Count']),int(s['Damage'])) for s in harvester['Items']]==[
+    (3,'forge_unification:produce_mango',64,0),(4,'minecraft:log',5,2)]
+assert counts['machineStacks']==2 and counts['quarantinedStacks']==1
+
+facing,tank,counts=convert('fluid_storage_tank',0,tankwater=fluid('milk_holstein',33000))
+assert facing is None and tank['Medium']=='milk_holstein' and tank['Volume']==33000
+assert counts['machineMillibuckets:milk_holstein']==33000
+assert 'Volume' not in convert('fluid_storage_tank',0,tankwater=n.Compound(Empty=n.String('')))[1]
+try:
+    convert('fluid_storage_tank',0,tankwater=fluid('oil',64001))
+    raise SystemExit('Excess fluid must not be clipped')
+except ValueError:
+    pass
+
+_,shelf,counts=convert('ender_bookshelf',0,TL=n.Compound(ench=n.String('cofhcore:vorpal'),level=n.Int(3),eCount=n.Int(7)),
+    TR=n.Compound(ench=n.String(''),level=n.Int(0),eCount=n.Int(0)))
+assert shelf['TL']['ench']=='cofhcore:vorpal' and shelf['TL']['eCount']==7 and 'TR' not in shelf
+assert counts['shelvedEnchantments']==7
+# A clock that ran far below zero in the old world starts again.
+assert convert('melter',0,Timer=n.Int(-27955608),rlock=n.Int(1))[1]['Timer']==160
+assert convert('dice',2)[1] is None and convert('dice',2)[0]=='north'
+
+names=runpy.run_path('scripts/e2-save-demand.py')['tile_namespace']
+assert [names(k) for k in (b'minecraft:harveseter_te',b'minecraft:cyclicmagicfan_te',b'minecraft:chest',b'mekanism:crusher')]==[
+    'cyclicmagic','cyclicmagic','minecraft','mekanism']
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
 test('mod audit distinguishes shared assets, nested owners and legacy tile aliases',()=>{
     const result=spawnSync(uvCommand,[...uvPython,'-c',`
 import runpy

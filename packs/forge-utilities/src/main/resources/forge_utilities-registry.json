@@ -10,10 +10,31 @@
       "material": "metal_stone"
     },
     {
+      "id": "auto_crafter",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "block_placer",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "diamond_crystal_chest",
       "kind": "facing",
       "baseBlock": null,
       "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "dice",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
       "material": "metal_stone"
     },
     {
@@ -24,6 +45,55 @@
       "material": "metal_stone"
     },
     {
+      "id": "ender_bookshelf",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "ender_library",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fan",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fluid_storage_tank",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "harvester",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "hydrator",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "imbue_station",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "iron_storage_chest",
       "kind": "facing",
       "baseBlock": null,
@@ -31,8 +101,36 @@
       "material": "metal_stone"
     },
     {
+      "id": "melter",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
       "id": "obsidian_blast_chest",
       "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "powered_diamond_anvil",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "stone_workbench",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "trash_void",
+      "kind": "cube",
       "baseBlock": null,
       "luminous": false,
       "material": "metal_stone"

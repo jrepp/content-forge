@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PCP",
+    "Y X",
+    "PKP"
+  ],
+  "key": {
+    "K": {
+      "item": "minecraft:bone_block"
+    },
+    "X": {
+      "item": "minecraft:observer"
+    },
+    "Y": {
+      "item": "minecraft:piston"
+    },
+    "C": {
+      "item": "minecraft:crafting_table"
+    },
+    "P": {
+      "item": "minecraft:purple_dye"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:auto_crafter",
+    "count": 1
+  }
+}

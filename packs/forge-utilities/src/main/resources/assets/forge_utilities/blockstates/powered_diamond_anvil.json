@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_utilities:block/powered_diamond_anvil"
+    },
+    "facing=east": {
+      "model": "forge_utilities:block/powered_diamond_anvil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_utilities:block/powered_diamond_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_utilities:block/powered_diamond_anvil",
+      "y": 270
+    }
+  }
+}

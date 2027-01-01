@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "STS",
+    "TIT",
+    "STS"
+  ],
+  "key": {
+    "T": {
+      "item": "minecraft:cobblestone"
+    },
+    "I": {
+      "item": "minecraft:black_dye"
+    },
+    "S": {
+      "item": "minecraft:bone"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:dice",
+    "count": 1
+  }
+}

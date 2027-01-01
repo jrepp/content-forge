@@ -1,0 +1,25 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_utilities:block/block_placer"
+    },
+    "facing=east": {
+      "model": "forge_utilities:block/block_placer",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_utilities:block/block_placer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_utilities:block/block_placer",
+      "y": 270
+    },
+    "facing=up": {
+      "model": "forge_utilities:block/block_placer_up"
+    },
+    "facing=down": {
+      "model": "forge_utilities:block/block_placer_down"
+    }
+  }
+}

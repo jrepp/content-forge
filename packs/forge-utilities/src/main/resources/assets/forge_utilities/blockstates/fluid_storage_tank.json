@@ -1,0 +1,328 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "above": "false",
+        "below": "false"
+      },
+      "apply": {
+        "model": "forge_utilities:block/fluid_storage_tank"
+      }
+    },
+    {
+      "when": {
+        "above": "true",
+        "below": "false"
+      },
+      "apply": {
+        "model": "forge_utilities:block/fluid_storage_tank_above"
+      }
+    },
+    {
+      "when": {
+        "above": "false",
+        "below": "true"
+      },
+      "apply": {
+        "model": "forge_utilities:block/fluid_storage_tank_below"
+      }
+    },
+    {
+      "when": {
+        "above": "true",
+        "below": "true"
+      },
+      "apply": {
+        "model": "forge_utilities:block/fluid_storage_tank_middle"
+      }
+    },
+    {
+      "when": {
+        "contents": "water",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_water_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "water",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_water_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "water",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_water_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "water",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_water_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "lava",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_lava_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "lava",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_lava_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "lava",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_lava_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "lava",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_lava_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "milk",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_milk_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "milk",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_milk_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "milk",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_milk_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "milk",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_milk_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "fuel",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_fuel_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "fuel",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_fuel_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "fuel",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_fuel_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "fuel",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_fuel_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "oil",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_oil_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "oil",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_oil_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "oil",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_oil_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "oil",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_oil_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "biomass",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_biomass_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "biomass",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_biomass_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "biomass",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_biomass_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "biomass",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_biomass_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "meat",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_meat_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "meat",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_meat_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "meat",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_meat_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "meat",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_meat_4"
+      }
+    },
+    {
+      "when": {
+        "contents": "other",
+        "level": "1"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_other_1"
+      }
+    },
+    {
+      "when": {
+        "contents": "other",
+        "level": "2"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_other_2"
+      }
+    },
+    {
+      "when": {
+        "contents": "other",
+        "level": "3"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_other_3"
+      }
+    },
+    {
+      "when": {
+        "contents": "other",
+        "level": "4"
+      },
+      "apply": {
+        "model": "forge_utilities:block/tank_other_4"
+      }
+    }
+  ]
+}

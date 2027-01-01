@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 package forge.unification;
 
+import net.minecraft.loot.context.LootContextParameterSet;
+import java.util.List;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.IOException;
@@ -215,9 +217,9 @@ final class RecoveredMaterials {
                 player.getInventory().offerOrDrop(new ItemStack(produce));
             return ActionResult.SUCCESS;
         }
-        @Override public void onStacksDropped(BlockState state, ServerWorld world, BlockPos pos, ItemStack tool, boolean dropExperience) {
-            if (state.get(AGE) == 7) dropStack(world, pos, new ItemStack(produce));
-            dropStack(world, pos, new ItemStack(this));
+        // Listed as ordinary drops, so that a machine can collect them too.
+        @Override public List<ItemStack> getDroppedStacks(BlockState state, LootContextParameterSet.Builder context) {
+            return state.get(AGE) == 7 ? List.of(new ItemStack(produce), new ItemStack(this)) : List.of(new ItemStack(this));
         }
     }
 

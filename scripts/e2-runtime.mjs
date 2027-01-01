@@ -423,6 +423,12 @@ async function checkRestored(){
                 const props=new Set(actual?.split(/[\[\],]/));
                 const side=half==='top'?'upper':'lower';
                 if(!props.has('facing='+facing)||(!props.has('half='+half)&&!props.has('half='+side)))clientMismatch++;
+            }else if(id.startsWith('forge_utilities:')){
+                if(tank?.facing!==undefined){
+                    if(!['east','west','south','north','up','down'].includes(tank.facing))throw Error('Invalid machine plan');
+                    // A die may have been rolled since.
+                    if(id!=='forge_utilities:dice')predicate+='[facing='+tank.facing+']';
+                }
             }else if(tank){
                 const {Medium,Volume,Capacity}=tank;
                 if(typeof Medium!=='string'||!/^[a-z_]{1,40}$/.test(Medium)||

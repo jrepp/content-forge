@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "forge_utilities_gametest",
+  "version": "1.0.0",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["forge.utilities.cyclic.MachineTests"] },
+  "depends": { "forge_utilities": "*" }
+}

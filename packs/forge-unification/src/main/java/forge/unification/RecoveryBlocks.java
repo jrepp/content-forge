@@ -136,20 +136,23 @@ final class RecoveryBlocks {
                 var id = new Identifier(row.get(3).getAsString());
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255
                         || !(materials.contains(id) || Set.of("minecraft:light", "minecraft:bee_nest").contains(id.toString()) || Set.of("forge_smeltery",
-                            "forge_agrarian", "forge_machinery", "forge_logistics").contains(id.getNamespace())))
+                            "forge_agrarian", "forge_machinery", "forge_logistics", "forge_utilities").contains(id.getNamespace())))
                     throw new IllegalArgumentException("Invalid recovery entry");
                 // Keep the plan through restarts. Never overwrite a revised or mined block.
                 if (!world.getBlockState(pos).isOf(Blocks.STRUCTURE_VOID)) continue;
                 var block = Registries.BLOCK.getOrEmpty(id).orElseThrow();
                 boolean slope = materials.contains(id) && block instanceof StairsBlock;
-                var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject()) : block.getDefaultState();
+                boolean machine = id.getNamespace().equals("forge_utilities");
+                var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject())
+                    : machine ? RecoveredMachines.state(block, row) : block.getDefaultState();
                 // Recompute corners from adjacent stairs and allow existing slopes to update.
                 boolean connected = slope || id.toString().equals("forge_logistics:fluix_glass_cable");
                 if (connected) state = Block.postProcessState(state, world, pos);
                 int flags = connected ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
                 if (!world.setBlockState(pos, state, flags))
                     throw new IllegalStateException("Could not restore " + id);
-                if (!slope && row.size() == 5) {
+                if (machine) RecoveredMachines.fill(world, pos, row);
+                else if (!slope && row.size() == 5) {
                     if (!Set.of("forge_machinery:liquid_tank", "forge_machinery:gas_tank").contains(id.toString()))
                         throw new IllegalArgumentException("Unexpected tank data");
                     var tank = world.getBlockEntity(pos);

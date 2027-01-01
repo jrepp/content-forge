@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "RSR",
+    "LGL",
+    "OOO"
+  ],
+  "key": {
+    "L": {
+      "item": "minecraft:clay"
+    },
+    "O": {
+      "item": "minecraft:terracotta"
+    },
+    "G": {
+      "item": "minecraft:iron_block"
+    },
+    "S": {
+      "item": "minecraft:dropper"
+    },
+    "R": {
+      "item": "minecraft:water_bucket"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:hydrator",
+    "count": 1
+  }
+}
