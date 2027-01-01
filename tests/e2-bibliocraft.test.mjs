@@ -56,3 +56,55 @@ with tempfile.TemporaryDirectory() as tmp:
 `],{encoding:'utf8'});
     assert.equal(check.status,0,check.stderr);
 });
+
+test('BiblioCraft seats, connected tables and lights use bounded saved parts without inventory data',()=>{
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+m=runpy.run_path('scripts/e2-bibliocraft.py')
+saved,selected=m['saved'],m['selected']
+for turn in range(4):
+    for back in range(6):
+        assert saved(dict(id='minecraft:seat',angle=turn,hasBack=back,Inventory=[{}]))==(back*4+turn,'biblio_seat')
+    for mount in range(3):
+        assert saved(dict(id='minecraft:bibliolight',angle=turn,position=mount))==(mount*4+turn,'biblio_light')
+assert 'fancyBackWood' in selected('seat',5)
+assert 'backWood2Top' in selected('seat',3)
+assert 'monoleg' in selected('table',0)
+for mask in range(16):
+    part,kind=saved(dict(id='minecraft:table',angle=0,monoleg=False,**{'leg'+str(i+1):mask>>i&1 for i in range(4)}))
+    assert part==mask+1 and kind=='biblio_table'
+    groups=selected('table',part)
+    assert len(groups)==4+mask.bit_count() and 'monoleg' not in groups
+    for i in range(4):
+        assert (f'leg0{i+1}' in groups)==bool(mask>>i&1)
+assert saved(dict(id='other:table',angle=0)) is None
+for invalid in [dict(id='minecraft:seat',angle=0,hasBack=6),dict(id='minecraft:case',angle=-1,position=1)]:
+    try: saved(invalid)
+    except ValueError: continue
+    raise AssertionError('invalid furniture passed')
+`],{encoding:'utf8'});
+    assert.equal(check.status,0,check.stderr);
+});
+
+test('BiblioCraft retains the plate UVs, winding and original placement above the surface',()=>{
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+mesh=runpy.run_path('scripts/e2-bibliocraft.py')['furniture_mesh']
+emit=runpy.run_path('scripts/e2-device-parts.py')['quads']
+obj=b"""o plate
+v -1 0 -1
+v -1 0 0
+v 0 0 0
+vt 0 0
+vt 1 0
+vt 1 1
+usemtl plate
+f 1/1 2/2 3/3
+"""
+q,=mesh(obj,'dinnerplate',emit)[0]
+assert q['direction']=='up' and q['texture']=='#plate'
+assert q['vertices'][3][:5]==[0,0,1,0,1]
+assert q['vertices'][0]==q['vertices'][1]
+`],{encoding:'utf8'});
+    assert.equal(check.status,0,check.stderr);
+});

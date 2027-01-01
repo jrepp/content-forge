@@ -166,7 +166,9 @@ def quads(slot,poly):
     vertices = [[round(n,7) for n in p]+normal for p in poly]
     for i in range(1,len(vertices)-1,2):
         corners = [vertices[0],vertices[i],vertices[i+1],vertices[min(i+2,len(vertices)-1)]]
-        yield dict(texture='#'+slot,direction=direction,vertices=corners)
+        # Minosoft's native quad order is the reverse of the outward OBJ
+        # winding (NeoForgeObjGeometry). Keep UVs paired and normals outward.
+        yield dict(texture='#'+slot,direction=direction,vertices=corners[::-1])
 
 
 def emit(device, target, read, texture, assets, write):

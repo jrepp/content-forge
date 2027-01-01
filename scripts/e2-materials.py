@@ -294,10 +294,11 @@ def build(home, archives, originals=False):
         mekanism = any(entry.get('mekanismStates') for entry in palette.values())
         botania = any(entry.get('botaniaFlower') for entry in palette.values())
         ducts = any(entry.get('ductStates') for entry in palette.values())
-        devices = any(e.get('partStates') and not e.get('quark') for e in palette.values())
+        furniture = any(e.get('partStates') and e.get('furnitureMesh') for e in palette.values())
+        devices = any(e.get('partStates') and not e.get('quark') and not e.get('furnitureMesh') for e in palette.values())
         chests = any(e.get('partStates') and e.get('quark') for e in palette.values())
-        if devices or chests or ducts or shape_links or ae2 or tanks or kitchen or mekanism or botania or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
-            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism, botania=botania, shape_links=shape_links, ducts=ducts, devices=devices, chests=chests)
+        if furniture or devices or chests or ducts or shape_links or ae2 or tanks or kitchen or mekanism or botania or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
+            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen, mekanism=mekanism, botania=botania, shape_links=shape_links, ducts=ducts, devices=devices, chests=chests, furniture=furniture)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)

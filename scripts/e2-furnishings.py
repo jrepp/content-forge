@@ -126,7 +126,7 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False, shape_links=None, ducts=False, devices=False, chests=False):
+def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False, botania=False, shape_links=None, ducts=False, devices=False, chests=False, furniture=False):
     # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
     from pathlib import Path
@@ -143,6 +143,8 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
         pipes = runpy.run_path(str(Path(__file__).with_name('e2-ducts.py')))['SavedVisuals']()
     if botania:
         flower = runpy.run_path(str(Path(__file__).with_name('e2-botania.py')))['saved_flower']
+    if furniture:
+        furnishing_part = runpy.run_path(str(Path(__file__).with_name('e2-bibliocraft.py')))['saved']
     if devices:
         device_part = runpy.run_path(str(Path(__file__).with_name('e2-device-parts.py')))['saved']
     if chests:
@@ -150,7 +152,10 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
     by_chunk=defaultdict(list, shape_links or {})
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
-            if devices and (part := device_part(tag)) is not None:
+            part = furnishing_part(tag) if furniture else None
+            if part is None and devices:
+                part = device_part(tag)
+            if part is not None:
                 x,y,z = (int(tag[k]) for k in 'xyz')
                 if not 0 <= y <= 255:
                     raise ValueError('Invalid device position')

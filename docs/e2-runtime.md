@@ -417,3 +417,14 @@ The Minosoft renderer reads `minosoft:quads` for native angles and atlas UVs.
 The multipart Immersive Engineering models require this extension. Generator
 models also include a bounded vanilla element fallback. A geometry check cannot
 establish working generation, rotation or transport.
+
+### BiblioCraft furniture checks
+
+Rebuild the paired registry and material pack together. The source OBJ converter
+uses Minosoft native faces for the furniture meshes. Inspect chair backs, connected
+table legs, light mounts and display case orientation in a disposable world.
+Plate, label, tool rack and disc rack geometry uses the original turn property.
+Case and light mounts use three mounting positions and four turns. A custom wood
+case without a verified texture keeps its fallback and saved turn. Chairs use the
+seat wood on their backs. Upholstery and lining are fixed colors. Connected
+benches, custom textures, inventory display, sitting and opening are separate work.
