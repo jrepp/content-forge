@@ -143,6 +143,18 @@ node scripts/forge.mjs act corner.compose --ref corner:corner-cyclic-conveyor
 gradle -p packs/forge-utilities build runGametest
 ```
 
+The Logistics suite also runs two functional corners. The item-routing fixture checks that
+redstone pauses the controller before it moves three ingots around a cable turn. The ore-processing
+fixture routes obsidian into Mekanism's enrichment chamber, confirms it waits for power, and checks
+that a hopper collects four dust. Build the neighboring mod before running the Logistics suite.
+
+```sh
+gradle -p packs/forge-machinery remapJar
+gradle -p packs/forge-logistics build runGametest
+node scripts/forge.mjs act corner.compose --ref corner:corner-logistics-item-routing
+node scripts/forge.mjs act corner.compose --ref corner:corner-logistics-ore-processing
+```
+
 Open `/reviews/corner-cyclic-conveyor.html` on the workspace server. Review the assembled,
 cutaway and exploded views. Assign the same `materialFamily` only to adjacent pieces of a continuous
 surface such as the straight and curved sections of one belt. Those pieces share a color value
