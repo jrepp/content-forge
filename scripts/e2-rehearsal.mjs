@@ -41,6 +41,11 @@ export function checkMaterialPack(home,registry){
     const pack=join(home,'material-pack'),assets=join(pack,'assets/forge_unification');
     const audit=read(join(pack,'materials.json'));
     const adapters=read(new URL('./e2-adapters.json',import.meta.url));
+    const goods=join(home,'server/e2-lab/recovered-items.json');
+    for(const name of existsSync(goods)?Object.keys(read(goods)):[]){
+        if(!/^(produce|stored)_[a-z0-9_]+$/.test(name)||!Object.hasOwn(registry.items,'forge_unification:'+name)||
+            !existsSync(join(assets,'models/item',name+'.json')))throw Error('Missing stored item '+name);
+    }
     for(const id of ids){
         if(!/^forge_unification:recovered_[a-z0-9_]+$/.test(id)||!audit.blocks[id]||!Object.hasOwn(registry.items,id))
             throw Error('Missing recovered material '+id);
