@@ -60,3 +60,26 @@ The report groups source stacks by original item ID without printing coordinates
 missing from the server registry. `registered` confirms the target ID exists. `vanillaPendingUpgrade`
 requires a server check because Minecraft can rename those items during the upgrade.
 Compare the planned slots with live block entity data before claiming inventory fidelity.
+
+### Functional corners
+
+Use one placement list for both a studio review and a server GameTest. Content Forge discovers
+JSON files under each mod's `src/gametest/resources/corners/` directory. Pick a unique corner ID,
+set the suite to `asset-corners-functional`, and include the fixed size, packs and placements.
+Store the motion start and expected destination in the same file. Keep the GameTest resource
+out of the production JAR. For example, the [conveyor corner](../packs/forge-utilities/src/gametest/resources/corners/conveyor.json)
+uses the 2x camera preset. Its GameTest translates the studio floor to template height 1 and
+requires a stick to reach the elevated belt after turning the corner.
+
+```sh
+node scripts/forge.mjs act corner.compose --ref corner:corner-cyclic-conveyor
+gradle -p packs/forge-utilities build runGametest
+```
+
+Open `/reviews/corner-cyclic-conveyor.html` on the workspace server. Review the assembled,
+cutaway and exploded views. Assign the same `materialFamily` only to adjacent pieces of a continuous
+surface such as the straight and curved sections of one belt. Those pieces share a color value
+by design. Texture density, support, collision and other checks remain independent.
+
+The rendered corner is studio evidence. The GameTest verifies movement on the server. Both still
+need a Minosoft review to assess animation, player movement and client rendering.

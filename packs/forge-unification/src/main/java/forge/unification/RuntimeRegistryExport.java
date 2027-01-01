@@ -62,6 +62,8 @@ public final class RuntimeRegistryExport {
                     : block instanceof RecoveredDoors.Door door ? (door.sliding ? "sliding" : "door")
                     : block instanceof net.minecraft.block.TrapdoorBlock ? "hatch"
                     : block instanceof RecoveredMaterials.GlowPanel ? "glow_panel"
+                    : id.getNamespace().equals("forge_utilities") && id.getPath().startsWith("plate_")
+                        ? (id.getPath().endsWith("_angle") ? "passable" : "carpet")
                     : block instanceof RecoveredMaterials.Carpet ? "carpet"
                     : id.toString().equals("forge_logistics:fluix_glass_cable") ? "passable"
                     : block instanceof RecoveredMaterials.Cable ? "passable"

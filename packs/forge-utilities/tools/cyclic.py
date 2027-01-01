@@ -44,7 +44,6 @@ PLATES = {
        for part, name in (("", ""), ("_corner", " Corner"), ("_angle" if speed else "_med_angle", " Ramp"))},
     "plate_vector": "Aerial Faith Plate",
 }
-TEST_DATA = RES.parent.parent / "gametest/resources/data" / NS
 # What a tank holds. Lava, milk and biomass have their original art. The others are flat stand-ins: water
 # is grey until a client tints it, and the rest belonged to other mods. "other" is every medium not in Vat.
 CONTENTS = {
@@ -237,9 +236,15 @@ def stage_plates(art: Art) -> None:
                              for f, m in (("false", belt(plain)), ("true", belt(flipped))) for d, y in turns.items()}
     if set(states) != set(PLATES):
         raise ValueError("Every plate needs a block state")
+    registry = RES / f"{NS}-registry.json"
+    spec = json.loads(registry.read_text())
+    spec["blocks"] = [b for b in spec["blocks"] if b["id"] not in PLATES]
     for name, variants in states.items():
+        spec["blocks"].append({"id": name, "kind": "facing" if name.startswith("plate_push") else "cube",
+                               "baseBlock": None, "luminous": False, "material": "metal_stone"})
         write(ASSETS / "blockstates" / (name + ".json"), {"variants": variants})
         write(ASSETS / "models/item" / (name + ".json"), {"parent": next(iter(variants.values()))["model"]})
+    write(registry, spec)
     lang = ASSETS / "lang/en_us.json"
     text = json.loads(lang.read_text())
     text.update({f"block.{NS}.{k}": v for k, v in PLATES.items()})
@@ -259,8 +264,8 @@ def stage_plates(art: Art) -> None:
             recipes["plate_push" + speed + part] = (["cc", "uu"], {"c": f"{NS}:plate_push{speed}", "u": base}, 2)
     kept = {"plate_vector": {k: k for k in ("vectorAngle", "vectorYaw", "vectorPower", "sound", "redst")}}
     for name in PLATES:
-        write_recipe(TEST_DATA, name, *recipes[name])
-        write_drop(TEST_DATA, name, kept.get(name))
+        write_recipe(DATA, name, *recipes[name])
+        write_drop(DATA, name, kept.get(name))
 
 
 def write_recipe(data: Path, name: str, pattern: list, key: dict, count: int = 1) -> None:

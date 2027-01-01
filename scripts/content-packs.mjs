@@ -53,8 +53,10 @@ export function catalogOptions(config,id='core') {
     return packCatalogOptions(config,selectContentPack(config,id));
 }
 export function packCatalogOptions(config,contentPack) {
-    return contentPack.kind==='core'?{...config,contentPack}:{repoRoot:config.repoRoot,outDir:contentPack.resources,contentPack,
-        path:join(config.repoRoot,'.forge-workspace/packs',contentPack.id,'catalog.sqlite'),indexPath:join(config.repoRoot,'.forge-workspace/packs',contentPack.id,'asset-index.db')};
+    if(contentPack.kind==='core')return {...config,contentPack};
+    const dir=join(config.packCatalogRoot??join(config.repoRoot,'.forge-workspace/packs'),contentPack.id);
+    return {repoRoot:config.repoRoot,outDir:contentPack.resources,contentPack,
+        path:join(dir,'catalog.sqlite'),indexPath:join(dir,'asset-index.db')};
 }
 export function scanModAssets(pack,{measure=true}={}) {
     check(pack.kind==='mod','Expected a mod content pack');const rows=[],stamps=[],sourceModels={};let visited=0;
