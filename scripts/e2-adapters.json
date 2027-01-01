@@ -28,6 +28,73 @@
         {"prefix":"big_door_", "texturePrefix":"big_door_", "movement":"door", "anchor":true},
         {"blocks":{"trapdoor_birch":"trapdoor_birch","trapdoor_acacia":"trapdoor_acacia","sliding_trapdoor":"sliding_trapdoor"}, "movement":"hatch"}
       ]
+    },
+    {
+      "namespace": "appliedenergistics2", "kind": "cable",
+      "archive": "appliedenergistics2-rv6-stable-7.jar",
+      "sha256": "e7f7fbf6caaf6206dbd958fb8f9185f874a405289e62ae3e97209b455a89fb1a",
+      "gaps": ["Mounted parts", "Channel indicators and limits", "Powered access and crafting"]
+    },
+    {
+      "namespace": "bibliocraft",
+      "kind": "bibliocraft",
+      "archive": "BiblioCraft[v2.4.5][MC1.12.2].jar",
+      "sha256": "b3aab967cf9a2fcaf1330b5a5997f8d31e7a73884eac7451f1f31b2fa1394add",
+      "gaps": [
+        "Dynamic contents and interactions"
+      ]
+    },
+    {
+      "namespace": "enderio",
+      "kind": "surface",
+      "archive": "EnderIO-1.12.2-5.3.70.jar",
+      "sha256": "e32e12f066a4e18fee15bde717d02cbf46b21406c1ba7bc16e64f3df50a5c847",
+      "gaps": [
+        "Connected glass edges",
+        "Powered lights and conduits"
+      ]
+    },
+    {
+      "namespace": "thaumcraft",
+      "kind": "surface",
+      "archive": "Thaumcraft-1.12.2-6.1.BETA26.jar",
+      "sha256": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
+      "gaps": [
+        "Biome-dependent tint",
+        "Crystal geometry and growth"
+      ]
+    },
+    {
+      "namespace": "extrautils2",
+      "kind": "surface",
+      "archive": "extrautils2-1.12-1.9.9.jar",
+      "sha256": "6c1809eb2222604ebf3c051e1c7834b84049013b537633c2e5a1b0077ef9a940",
+      "gaps": [
+        "Connected glass",
+        "Plant growth and harvesting"
+      ]
+    },
+    {
+      "namespace": "ic2",
+      "kind": "surface",
+      "archive": "industrialcraft-2-2.8.164-ex112.jar",
+      "sha256": "942453356baf02b37376158b1784f5104c123c4a6118548e586b425d173a90c9",
+      "gaps": [
+        "Rubber tapping",
+        "Machine tile data"
+      ]
+    },
+    {
+      "namespace": "openblocks", "kind": "openblocks",
+      "archive": "OpenBlocks-1.12.2-1.8.1.jar",
+      "sha256": "fbf81a96f87c609feb0d03933398fdf4bd8b24bc18119f4642e42b30580950fc",
+      "gaps": ["Tank transfer and connected faces", "Machine behavior", "Trophy entities", "Projector maps", "Donation station OBJ", "Rotating elevator dye changes"]
+    },
+    {
+      "namespace": "industrialforegoing", "kind": "surface",
+      "archive": "industrialforegoing-1.12.2-1.12.13-237.jar",
+      "sha256": "8b6e1aa820d7d02571aeae818b4ab9aa2d78e0d3b277d7be6df53e3153ae9ea7",
+      "gaps": ["Machine processing and saved energy", "Sewage flow simulation"]
     }
   ]
 }

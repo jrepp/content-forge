@@ -39,6 +39,24 @@
         "model": "forge_machinery:block/copper_flux_cable_arm",
         "y": 270
       }
+    },
+    {
+      "when": {
+        "up": "true"
+      },
+      "apply": {
+        "model": "forge_machinery:block/copper_flux_cable_arm",
+        "x": 270
+      }
+    },
+    {
+      "when": {
+        "down": "true"
+      },
+      "apply": {
+        "model": "forge_machinery:block/copper_flux_cable_arm",
+        "x": 90
+      }
     }
   ]
 }

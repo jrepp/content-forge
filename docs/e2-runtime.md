@@ -243,7 +243,7 @@ Names alone never grant access. The converter stages original authenticated UUID
 
 The machinery module now runs the flux cell and crusher on the server. These are original starter machines. They do not read legacy machine inventories or implement a general energy API.
 
-1. Place a **flux cell** beside a **crusher**, or link them with one to eight copper flux cables in a straight line. Power stays within loaded chunks. Each crusher checks the six cardinal directions, including up and down.
+1. Place a **flux cell** beside a **crusher**, or link them with one to eight copper flux cables. The grid follows corners, branches and vertical runs through loaded chunks and draws from the nearest available cell.
 2. Use coal or charcoal on the cell and raw iron or raw copper on the crusher. One click inserts one item. A hopper can feed either block from above.
 3. Each ore takes 80 powered server ticks and makes two matching dust. One fuel item supplies 320 ticks. These are provisional balance values. Output that cannot fit two matching dust pauses the cycle without consuming energy.
 4. Use an empty hand to collect dust, or put a hopper directly underneath the crusher. Sneak with an empty hand to retrieve unprocessed ore. Using an empty hand on the cell retrieves unused fuel. Breaking a machine drops its inventory and discards its remaining charge or progress.
@@ -358,3 +358,28 @@ For a stopped private server, use `prepare --restored --jei` with the supported 
 The private Chisel adapter resolves the registered page, metadata and named texture for the indexed 1.12.2 build. Static appearances still need neighbor-aware CTM and animation review. Full player conversions retain plain Chisel block stacks when the exact target already exists in the recovered registry. Previously staged profiles keep their original conversion until rebuilt.
 
 See the [source fidelity plan and parallel work queue](e2-port-plan.md) for adapter ownership, evidence and handoff requirements.
+
+### Private block adapters
+
+The restored stack targets Fabric 1.20.4. Place the original archives listed in
+`scripts/e2-adapters.json` in the private rehearsal's `jars` directory. The compiler
+checks their hashes before it reads them. Run the full conversion, then
+`uv run --locked python scripts/e2-materials.py build --originals` before upgrading
+the unplayed copy. Keep the generated material pack and archive files outside Git.
+
+Read the private `material-pack/ports.json` alongside `materials.json`. A matched
+archive identifies a version. Family counts measure adapted IDs and placements.
+Neither establishes gameplay parity. Missing archives leave the existing fallback
+in place. Rehearse using a fresh disposable copy after changing the registry.
+
+| System | Check in the game | Remaining limitations |
+| --- | --- | --- |
+| AE2 | Follow all six cable arms over a chunk edge and check colour boundaries | Mounted devices, channel indicators and powered crafting |
+| Forge Machinery | Check copper elbows and branches, then liquid and gas connections separately | The power search is limited to eight cables |
+| OpenBlocks | Check XP tank levels after reload and try elevator travel | Read-only fluid volumes, connected faces and donation station art |
+| BiblioCraft | Compare filled and empty bookcases and shelf boards | Per-slot contents and custom wood |
+| Ender IO | Inspect fused glass and powered lamp lenses | Connected edges, mounting directions and live power |
+| Thaumcraft | Compare log axes, ores and crystal sizes | Approximated shard shapes and tint, no growth simulation |
+| Extra Utilities 2 | Compare plant stages and both glass borders | Static glass perimeters and crop visuals |
+| IC2 | Compare wet resin holes on all four sides | Tapping and machine internals |
+| Industrial Foregoing | Check machine faces, solid extractors and tinted sewage | Active processing and fluid flow |

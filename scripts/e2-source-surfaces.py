@@ -1,0 +1,172 @@
+# Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+"""Resolve saved metadata into local, content-addressed models from pinned archives."""
+import hashlib
+import io
+import json
+import zipfile
+from pathlib import Path
+
+from PIL import Image, ImageChops
+
+
+def cube(texture):
+    return dict(parent='minecraft:block/cube_all', textures={'all': texture})
+
+
+def cross(texture):
+    return dict(parent='minecraft:block/cross', textures={'cross': texture})
+
+
+def column(side, end, axis, rotation):
+    if axis != 'y':
+        rotation['x'] = 90
+        if axis == 'x':
+            rotation['y'] = 90
+    return dict(parent='minecraft:block/cube_column', textures=dict(side=side, end=end))
+
+
+ASPECTS = dict(aer='ffff7e', terra='56c000', ignis='ff5a01', aqua='3cd4fc', ordo='d5d4ec', perditio='404040')
+
+
+def cluster(raw, size, texture):
+    # Eight nine-vertex shards in the pinned OBJ. Approximate each shaft and
+    # point with two cuboids for the vanilla model loader.
+    vertices = [[16*float(v) for v in line.split()[1:]] for line in raw.decode().splitlines() if line.startswith('v ')]
+    if len(vertices) != 72:
+        raise ValueError('Unexpected Thaumcraft crystal geometry')
+    faces = {face: dict(texture='#crystal') for face in ('up','down','north','south','east','west')}
+    elements = []
+    for i in range(72 - (size+1)*18, 72, 9):
+        x, y, z = zip(*vertices[i:i+9])
+        height = sorted(y)[-2]
+        low, high = [min(x), 0, min(z)], [max(x), height, max(z)]
+        elements.append({'from': low, 'to': high, 'faces': faces})
+        elements.append({'from': [min(x)+0.6,height,min(z)+0.6],
+                         'to': [max(x)-0.6,max(y),max(z)-0.6], 'faces': faces})
+    return dict(textures=dict(crystal=texture, particle=texture), elements=elements)
+
+
+def resolve(key, meta, texture, model, rotation):
+    ns, name = key.split(':')
+    if ns == 'industrialforegoing':
+        if name == 'sewage':
+            # IF's FluidsRegistry tints its shared base animation with 0x993300.
+            return cube(texture('blocks/fluids/base_still', tint=(153, 51, 0)))
+        if meta not in range(2, 6):
+            return None
+        machine = model(name)
+        if not machine or machine.get('parent') != 'industrialforegoing:block/base_block':
+            return None
+        faces = {**model('base_block')['textures'], **machine['textures']}
+        rotation['y'] = (0, 180, 270, 90)[meta-2]
+        return dict(parent='minecraft:block/cube', textures={
+            side: texture(value.removeprefix('industrialforegoing:')) for side, value in faces.items()})
+    if ns == 'thaumcraft':
+        if name in ('ore_cinnabar', 'ore_amber', 'ore_quartz', 'plank_greatwood', 'plank_silverwood'):
+            return cube(texture('blocks/'+name))
+        if name in ('log_greatwood', 'log_silverwood'):
+            # BlockLogsTC stores Axis.ordinal(), unlike vanilla log metadata.
+            return column(texture('blocks/'+name), texture('blocks/'+name+'_top'), 'xyz'[meta % 3], rotation)
+        if name in ('leaves_greatwood', 'leaves_silverwood'):
+            tint = (104, 170, 76) if name == 'leaves_greatwood' else None
+            return cube(texture('blocks/'+name, tint=tint))
+        if name in ('sapling_greatwood', 'sapling_silverwood'):
+            return cross(texture('blocks/'+name))
+    if ns == 'enderio':
+        if name in ('block_fused_glass', 'block_fused_quartz', 'block_enlightened_fused_quartz'):
+            # Uncoloured, blue and black are the variants present in this pack.
+            colors = {0: None, 10: (137, 50, 184), 11: (60, 68, 170), 15: (48, 48, 48)}
+            if meta in colors:
+                return cube(texture('blocks/'+name.replace('enlightened_', ''), tint=colors[meta]))
+        if name == 'block_electric_light':
+            face = 'blocks/block_electric_light_face'+('' if meta & 8 else '_off')
+            trim = texture('blocks/conduit_connector')
+            return dict(textures=dict(particle=trim, side=trim, face=texture(face)),
+                        elements=model('light')['elements'])
+    if ns == 'extrautils2':
+        if name == 'decorativeglass' and meta in (0, 1):
+            return cube(texture('connected/'+('glass', 'glass_border')[meta], first=True))
+        if name == 'moonstone':
+            return cube(texture('moon_stone_cutout', under='minecraft:block/stone'))
+        if name == 'enderlilly' and 0 <= meta <= 7:
+            return cross(texture('plants/ender_lilly_stage_'+str(meta)))
+        if name == 'redorchid' and 0 <= meta <= 6:
+            return cross(texture('plants/redorchid_'+str(meta), under='plants/redorchid_base_'+str(meta)))
+    if ns == 'ic2':
+        if name == 'leaves':
+            # IC2's rubber leaves blockstate points to the vanilla birch leaves model.
+            return cube(texture('minecraft:block/birch_leaves', tint=(100, 170, 70)))
+        if name == 'sapling':
+            return cross(texture('blocks/resource/rubber_sapling'))
+        if name == 'rubber_wood' and 0 <= meta <= 10:
+            base = 'blocks/resource/rubber_wood'
+            if meta < 3:
+                return column(texture(base+'_sides'), texture(base+'_bottomtop'), 'yxz'[meta], rotation)
+            base += '_wet' if meta >= 7 else '_dry'
+            end = texture(base+'_bottomtop')
+            side = texture(base+'_leftrightback')
+            # RubberWoodState orders both dry and wet holes north, south, west, east.
+            rotation['y'] = (0, 180, 270, 90)[(meta-3) % 4]
+            return dict(parent='minecraft:block/orientable_with_bottom', textures=dict(
+                top=end, bottom=end, side=side, front=texture(base+'_front')))
+
+
+def adapt(path, rows, traits, assets, write, spec):
+    ns = spec['namespace']
+    with zipfile.ZipFile(path) as archive:
+        files = set(archive.namelist())
+        def source(stem):
+            used.add(stem)
+            if stem in ('minecraft:block/birch_leaves', 'minecraft:block/stone'):
+                return (Path(__file__).resolve().parents[1]/'out/assets/minecraft/textures'/
+                        (stem.split(':')[1]+'.png')).read_bytes()
+            return archive.read('assets/'+ns+'/textures/'+stem+'.png')
+
+        def texture(stem, tint=None, under=None, first=False):
+            raw = source(stem)
+            if tint or under or first:
+                image = Image.open(io.BytesIO(raw)).convert('RGBA')
+                if first:
+                    # The first CTM tile is the unconnected perimeter.
+                    image = image.crop((0, 0, image.width, image.width))
+                if under:
+                    background = Image.open(io.BytesIO(source(under))).convert('RGBA')
+                    image = Image.alpha_composite(background, image)
+                if tint:
+                    image = ImageChops.multiply(image, Image.new('RGBA', image.size, (*tint, 255)))
+                buffer = io.BytesIO()
+                image.save(buffer, format='PNG')
+                raw = buffer.getvalue()
+            name = 'source_'+hashlib.sha256(raw).hexdigest()
+            (assets/'textures/block'/(name+'.png')).write_bytes(raw)
+            meta = 'assets/'+ns+'/textures/'+stem+'.png.mcmeta'
+            if not first and meta in files:
+                write(assets/'textures/block'/(name+'.png.mcmeta'), json.loads(archive.read(meta)))
+            return 'forge_unification:block/'+name
+
+        def model(stem):
+            file = 'assets/'+ns+'/models/block/'+stem+'.json'
+            if file in files:
+                return json.loads(archive.read(file))
+
+        for full, row in rows.items():
+            if row.get('shape') != 'cube' or row.get('original'):
+                continue
+            name = full.split(':')[1]
+            used = set()
+            state = dict(model='forge_unification:block/'+name)
+            aspect = row['legacy'].removeprefix('thaumcraft:crystal_')
+            if aspect in ASPECTS:
+                crystal = texture('blocks/crystal', tint=tuple(bytes.fromhex(ASPECTS[aspect])))
+                body = cluster(archive.read('assets/thaumcraft/models/obj/crystal.obj'), row['variant'] & 3, crystal)
+                row['family'] = traits[full]['surface'] = 'crystal'
+            else:
+                body = resolve(row['legacy'], row['variant'], texture, model, state)
+            if row['legacy'] == 'enderio:block_electric_light' and body:
+                row['family'] = traits[full]['surface'] = 'fixture_light'
+                row['light'] = traits[full]['light'] = 15 if row['variant'] & 8 else 0
+            if not body:
+                continue
+            write(assets/'models/block'/(name+'.json'), body)
+            write(assets/'blockstates'/(name+'.json'), dict(variants={'': state}))
+            row.update(surfacePort=True, original=dict(archiveSha256=spec['sha256'], textures=sorted(used)))

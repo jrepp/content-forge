@@ -24,6 +24,7 @@ import net.minecraft.state.property.Property;
 public final class RuntimeRegistryExport {
     private static final Set<String> PASSABLE = Set.of(
         "forge_logistics:fluix_glass_cable",
+        "forge_machinery:copper_flux_cable", "forge_machinery:mechanical_pipe", "forge_machinery:pressurized_tube",
         "forge_utilities:fire_dark", "forge_utilities:fire_frost", "forge_utilities:apple", "forge_utilities:sprout",
         "forge_utilities:spikes_iron", "forge_utilities:spikes_diamond", "forge_utilities:button_large",
         "forge_utilities:doorbell_simple");

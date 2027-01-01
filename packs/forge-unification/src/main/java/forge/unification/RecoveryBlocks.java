@@ -17,6 +17,7 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.Blocks;
+import net.minecraft.block.BlockState;
 import net.minecraft.block.StairsBlock;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.Registries;
@@ -38,6 +39,35 @@ final class RecoveryBlocks {
         }
     }
 
+    private static final Set<Identifier> CONDUITS = Set.of(
+        new Identifier("forge_logistics:fluix_glass_cable"),
+        new Identifier("forge_machinery:copper_flux_cable"),
+        new Identifier("forge_machinery:mechanical_pipe"),
+        new Identifier("forge_machinery:pressurized_tube"));
+
+    private static boolean connects(BlockState state) {
+        return state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable
+            || CONDUITS.contains(Registries.BLOCK.getId(state.getBlock()));
+    }
+
+    // Flattened saves have no connection properties. Revisit adjacent edges when
+    // another chunk arrives without requesting missing chunks from the generator.
+    private static void reconnect(ServerWorld world, BlockPos pos) {
+        var manager = world.getChunkManager();
+        var current = manager.getWorldChunk(pos.getX() >> 4, pos.getZ() >> 4);
+        if (current == null) return;
+        var state = current.getBlockState(pos);
+        if (!connects(state)) return;
+        var result = state;
+        for (var side : Direction.values()) {
+            var other = pos.offset(side);
+            var adjacent = manager.getWorldChunk(other.getX() >> 4, other.getZ() >> 4);
+            if (adjacent != null)
+                result = result.getStateForNeighborUpdate(side, adjacent.getBlockState(other), world, pos, other);
+        }
+        if (result != state) world.setBlockState(pos, result, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+    }
+
     static void configure() {
         String root = System.getenv("CONTENT_FORGE_RECOVERY");
         if (root == null || root.isBlank()) return;
@@ -46,19 +76,19 @@ final class RecoveryBlocks {
         RecoveredClaims.configure(Path.of(root));
         RecoveredDrives.configure();
         var plans = new HashMap<Path, Set<String>>();
-        var screens = new HashMap<ServerWorld, Map<ChunkPos, List<BlockPos>>>();
+        var connections = new HashMap<ServerWorld, Map<ChunkPos, List<BlockPos>>>();
         var pending = new HashMap<ServerWorld, Set<ChunkPos>>();
         ServerChunkEvents.CHUNK_LOAD.register((world, chunk) -> {
             RecoveredDoors.restore(chunk);
             var positions = new ArrayList<BlockPos>();
-            chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof RecoveredMaterials.Screen || state.getBlock() instanceof RecoveredMaterials.Cable,
+            chunk.forEachBlockMatchingPredicate(RecoveryBlocks::connects,
                 (pos, state) -> positions.add(pos.toImmutable()));
             if (!positions.isEmpty())
-                screens.computeIfAbsent(world, ignored -> new HashMap<>()).put(chunk.getPos(), positions);
+                connections.computeIfAbsent(world, ignored -> new HashMap<>()).put(chunk.getPos(), positions);
             pending.computeIfAbsent(world, ignored -> new HashSet<>()).add(chunk.getPos());
         });
         ServerChunkEvents.CHUNK_UNLOAD.register((world, chunk) -> {
-            var index = screens.get(world);
+            var index = connections.get(world);
             if (index != null) index.remove(chunk.getPos());
             var chunks = pending.get(world);
             if (chunks != null) chunks.remove(chunk.getPos());
@@ -77,7 +107,7 @@ final class RecoveryBlocks {
             Path folder = Path.of(root, dimension, "replacements");
             var replacements = plans.computeIfAbsent(folder, RecoveryBlocks::plans);
             var furnishings = plans.computeIfAbsent(folder.resolveSibling("furnishings"), RecoveryBlocks::plans);
-            var index = screens.getOrDefault(world, Map.of());
+            var index = connections.computeIfAbsent(world, ignored -> new HashMap<>());
             var refresh = new HashSet<BlockPos>();
             for (var chunk : chunks) {
 
@@ -88,7 +118,7 @@ final class RecoveryBlocks {
                     continue;
                 }
                 String name = chunk.x + "." + chunk.z + ".json";
-                if (replacements.contains(name)) restore(world, chunk, folder.resolve(name), materials);
+                if (replacements.contains(name)) restore(world, chunk, folder.resolve(name), materials, index);
                 if (furnishings.contains(name)) orient(world, chunk, folder.resolveSibling("furnishings").resolve(name));
                 if (index.isEmpty()) continue;
                 refresh.addAll(index.getOrDefault(chunk, List.of()));
@@ -98,7 +128,7 @@ final class RecoveryBlocks {
                         if (chunk.equals(new ChunkPos(pos.offset(side.getOpposite())))) refresh.add(pos);
                 }
             }
-            for (var pos : refresh) RecoveredMaterials.Screen.reconnect(world, pos);
+            for (var pos : refresh) reconnect(world, pos);
         });
     }
 
@@ -110,10 +140,24 @@ final class RecoveryBlocks {
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
                     throw new IllegalArgumentException("Invalid furniture position");
                 var state = world.getBlockState(pos);
+                if ("open_tank".equals(row.get(4).getAsString())) {
+                    if (state.getBlock() instanceof RecoveredOpenBlocks.Tank
+                            && world.getBlockEntity(pos) instanceof RecoveredOpenBlocks.Contents contents)
+                        contents.restore(row.get(3).getAsInt());
+                    continue;
+                }
                 if (row.get(4).getAsJsonPrimitive().isString() && row.get(4).getAsString().equals("panel")) {
                     if (state.getBlock() instanceof RecoveredMaterials.GlowPanel) {
                         var panel = state.with(RecoveredMaterials.GlowPanel.PANEL, row.get(3).getAsInt());
                         if (panel != state) world.setBlockState(pos, panel, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    }
+                    continue;
+                }
+                if (row.get(4).getAsJsonPrimitive().isString() && row.get(4).getAsString().equals("ae2_cable")) {
+                    if (state.getBlock() instanceof Ae2Cable) {
+                        var wire = Ae2Cable.WIRE.parse(row.get(3).getAsString()).orElseThrow();
+                        var cable = state.with(Ae2Cable.WIRE, wire);
+                        if (cable != state) world.setBlockState(pos, cable, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
                     }
                     continue;
                 }
@@ -129,7 +173,8 @@ final class RecoveryBlocks {
         }
     }
 
-    private static void restore(ServerWorld world, ChunkPos chunk, Path file, Set<Identifier> materials) {
+    private static void restore(ServerWorld world, ChunkPos chunk, Path file, Set<Identifier> materials,
+            Map<ChunkPos, List<BlockPos>> index) {
         try (var reader = Files.newBufferedReader(file)) {
             for (var element : JsonParser.parseReader(reader).getAsJsonArray()) {
                 var row = element.getAsJsonArray();
@@ -147,9 +192,11 @@ final class RecoveryBlocks {
                 var state = slope ? RecoveredMaterials.shingle(block, row.get(4).getAsJsonObject())
                     : machine ? RecoveredMachines.state(block, row) : block.getDefaultState();
                 // Recompute corners from adjacent stairs and allow existing slopes to update.
-                boolean connected = slope || id.toString().equals("forge_logistics:fluix_glass_cable");
-                if (connected) state = Block.postProcessState(state, world, pos);
-                int flags = connected ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
+                // Reserved cells were invisible to the load-time section scan.
+                // Refresh after all replacements, including late machines across borders.
+                if (connects(state)) index.computeIfAbsent(chunk, ignored -> new ArrayList<>()).add(pos);
+                if (slope) state = Block.postProcessState(state, world, pos);
+                int flags = slope ? Block.NOTIFY_LISTENERS : Block.NOTIFY_LISTENERS | Block.FORCE_STATE;
                 if (!world.setBlockState(pos, state, flags))
                     throw new IllegalStateException("Could not restore " + id);
                 if (machine) RecoveredMachines.fill(world, pos, row);
