@@ -32,3 +32,19 @@ node scripts/mod-lab.mjs sweep
 ```
 
 The CLI writes JSON progress lines and exits nonzero on failed verification. Preview swatches and automated fixtures are diagnostic. A connected client alone supplies neither visual acceptance nor release approval.
+
+## Functional stations
+
+Choose **All stations** for the five checks below or **Processing** for machinery, logistics and the smeltery. Individual module selections include the corresponding stations automatically. The original namespace filters still test restored block placement. Selecting a source namespace alone does not imply the replacement module implements its gameplay.
+
+| Station | Module | Automated evidence |
+| --- | --- | --- |
+| Cyclic conveyor | Forge Utilities | Tagged cargo reaches the raised belt. The all-stations preset supplies a Chisel item. |
+| Fluids and gases | Forge Machinery | Water moves through two mechanical pipes. Hydrogen fills a partially filled gas tank to 16,000 mB, leaving 200 mB at the source. |
+| Powered crusher | Forge Machinery | A disconnected machine holds its input. A connected machine consumes 80 charge and delivers two copper dust to the hopper. |
+| Item routing | Forge Logistics | A controller fills the nearest barrel, routes overflow into another barrel, pauses on redstone and resumes delivery. |
+| Smeltery | Forge Smeltery | The foundry template has the required base, walls, interior, tanks, drains and casting stations. The tank and controller retain injected lava and iron data. |
+
+Each station runs in its own part of the same temporary world. The lab shows a result per station and finishes independent checks after a failure. A failed check blocks launch. After connecting, choose **Visit** on a station to inspect the completed setup, then **Return to samples** to review the block lineup. To repeat a test from its initial state, stop and relaunch. The smeltery probe seeds contents directly. Player fueling, smelting, pouring and save persistence remain separate checks.
+
+For the same combined run from the CLI, use `node scripts/mod-lab.mjs test forge_utilities,chisel,forge_logistics,forge_machinery,forge_smeltery`.
