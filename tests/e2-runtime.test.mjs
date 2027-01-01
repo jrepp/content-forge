@@ -120,3 +120,14 @@ test('machine bench releases its own chunks on failure and preserves preexisting
     assert.deepEqual(sent.filter(cmd=>cmd.startsWith('forceload remove')),['forceload remove 48 69']);
     assert.ok(!sent.some(cmd=>cmd.startsWith('fill ')||cmd.startsWith('setblock ')));
 });
+
+test('Cyclic fire models bind both vanilla and managed template texture names',()=>{
+    const root=mods.find(m=>m.id==='forge_utilities').resources;
+    for(const type of ['dark','frost'])for(const part of ['floor','side','side_alt','up','up_alt'])for(const layer of [0,1]){
+        const name='fire_'+type+'_'+part+layer;
+        const model=read(join(root,'assets/forge_utilities/models/block',name+'.json'));
+        assert.equal(model.parent,'minecraft:block/template_fire_'+part);
+        assert.match(model.textures.fire,/^forge_utilities:block\//);
+        assert.equal(model.textures.texture,model.textures.fire);
+    }
+});

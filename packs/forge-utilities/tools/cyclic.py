@@ -129,6 +129,9 @@ class Art:
             parent = parent.replace("fire_", "template_fire_", 1)
         body = {"parent": BLOCK_DISPLAY if elements else "minecraft:" + parent}
         body["textures"] = {k: self.texture(v) for k, v in raw["textures"].items()}
+        if parent.startswith("block/template_fire_"):
+            # Managed core templates use #texture, vanilla uses #fire.
+            body["textures"]["texture"] = body["textures"]["fire"]
         if elements:
             for part in elements:
                 part.pop("name", None)
