@@ -73,7 +73,7 @@ function transformVertex(point, rotation, pitch, apply = {}, blockPos = [0, 0, 0
     return {world: [wx, wy, wz], screen: [sx, sy, sz]};
 }
 
-function buildBlissFaces(instances, pitch) {
+export function buildBlissFaces(instances, pitch) {
     const out = [];
     for (const {elements, pos} of instances) {
         for (const element of elements) {
@@ -96,13 +96,20 @@ function buildBlissFaces(instances, pitch) {
                 // Edge vectors along u (0->1) and v (0->3)
                 const eu = [w1[0] - w0[0], w1[1] - w0[1], w1[2] - w0[2]];
                 const ev = [w3[0] - w0[0], w3[1] - w0[1], w3[2] - w0[2]];
-                // Outward geometric normal: cross(ev, eu) for Minecraft corner winding
-                const nx = ev[1] * eu[2] - ev[2] * eu[1];
-                const ny = ev[2] * eu[0] - ev[0] * eu[2];
-                const nz = ev[0] * eu[1] - ev[1] * eu[0];
-                const N = normalize3([nx, ny, nz]);
-                const T = normalize3(ev);
-                const B = normalize3(eu);
+                // Vertex order is outward. UV flips must never reverse the surface.
+                const N = normalize3([
+                    eu[1] * ev[2] - eu[2] * ev[1],
+                    eu[2] * ev[0] - eu[0] * ev[2],
+                    eu[0] * ev[1] - eu[1] * ev[0]
+                ]);
+                const uv = lockedFaceUV({from, to}, dir, face, element.apply?.uvlock ? element.apply : {});
+                // UV locking and quarter turns can swap or mirror either axis.
+                // The generated normal maps encode +V down the texture.
+                const axis = i => {
+                    const du = uv[1][i] - uv[0][i], dv = uv[3][i] - uv[0][i];
+                    return normalize3(eu.map((coord, j) => coord * du + ev[j] * dv));
+                };
+                const T = axis(0), B = axis(1);
 
                 out.push({
                     points: verts.map(v => [v.screen[0], v.screen[1], v.screen[2]]),
@@ -110,7 +117,7 @@ function buildBlissFaces(instances, pitch) {
                     N,
                     T,
                     B,
-                    uv: lockedFaceUV({from, to}, dir, face, element.apply?.uvlock ? element.apply : {}),
+                    uv,
                     texture: face.texture,
                     unshaded: element.shade === false
                 });

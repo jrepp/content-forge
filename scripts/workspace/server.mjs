@@ -22,7 +22,7 @@ import {CharacterDrafts,DRAFT_PACK} from './character-drafts.mjs';
 import {AssetCatalog} from './asset-catalog.mjs';
 import {loadConfig} from '../config.mjs';
 import {createServer} from 'node:http';
-import {readFileSync,existsSync,mkdirSync,writeFileSync} from 'node:fs';
+import {readFileSync,existsSync,mkdirSync,writeFileSync,statSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {MAX_SOURCE_BYTES} from './store.mjs';
 import {WorkspaceSessions, requirePerson} from './sessions.mjs';
@@ -95,6 +95,14 @@ async function platformScript(){
 async function designSystemStyles(){
     designSystemBundle??=compileWorkspaceDesignSystem();
     return designSystemBundle;
+}
+
+// Old Bliss proofs can outlive a renderer upgrade in an existing workspace.
+// Resolve the renderer timestamp once, without re-auditing cached scenes.
+const blissRendererTime = statSync(new URL('../review/bliss-raster.mjs', import.meta.url)).mtimeMs;
+function needsCornerRender(path, bliss) {
+    const file = statSync(path, {throwIfNoEntry: false});
+    return !file || (bliss && file.mtimeMs < blissRendererTime);
 }
 
 const staticFiles = new Map();
@@ -667,7 +675,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     if(view==='contact'){
                         const sTag=reqSize?`-${reqSize}`:'';
                         pngFile=join(store.repoRoot,'work/corners',`${cId||'asset-corners-001'}${sTag}${suffix}-contact.png`);
-                        if(!existsSync(pngFile)&&cId){
+                        if(cId&&needsCornerRender(pngFile,isBliss)){
                             inspectAssetCornersSync(cornerCtx,{suiteFilter:cId,sizeOverride:reqSize,renderPngs:true});
                         }
                     }else{
@@ -676,7 +684,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                         const nativeSz=definition?.nativeSize||definition?.size||'1x';
                         const fTag=(reqSize&&reqSize!==nativeSz)?`-${reqSize}`:'';
                         pngFile=join(store.repoRoot,'work/corners',cId,`${view}${fTag}${suffix}.png`);
-                        if(!existsSync(pngFile)&&cId){
+                        if(cId&&needsCornerRender(pngFile,isBliss)){
                             inspectAssetCornersSync(cornerCtx,{cornerIds:[cId],sizeOverride:reqSize,renderPngs:true,suiteId:cId});
                         }
                     }
