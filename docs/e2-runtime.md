@@ -340,3 +340,5 @@ Keep the generated JSON and CSV files outside the checkout. The audit lists each
 For a stopped private server, use `prepare --restored --jei` with the supported Fabric JEI 17.3.1.5 artifact installed in the consumer server mods folder. Run `pair` and `resolve` with `--restored` before starting both processes. Verify the recipe viewer hook and exercise search and usage in the inventory. The legacy JEI plugin set needs separate testing.
 
 The private Chisel adapter resolves the registered page, metadata and named texture for the indexed 1.12.2 build. Static appearances still need neighbor-aware CTM and animation review. Full player conversions retain plain Chisel block stacks when the exact target already exists in the recovered registry. Previously staged profiles keep their original conversion until rebuilt.
+
+See the [source fidelity plan and parallel work queue](e2-port-plan.md) for adapter ownership, evidence and handoff requirements.

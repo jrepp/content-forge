@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -294,6 +295,7 @@ final class RecoveredMaterials {
             var traits = Files.exists(traitsFile)
                 ? JsonParser.parseString(Files.readString(traitsFile)).getAsJsonObject() : new JsonObject();
             var ids = new HashSet<Identifier>();
+            var aliases = new ArrayList<RecoveredDoors.Alias>();
             for (var value : JsonParser.parseReader(reader).getAsJsonArray()) {
                 String name = value.getAsString();
                 if (!NAME.matcher(name).matches()) throw new IllegalArgumentException("Unknown recovered material");
@@ -302,6 +304,23 @@ final class RecoveredMaterials {
                 Block block = surface(name, traits);
                 Registry.register(Registries.BLOCK, id, block);
                 Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+                if (block instanceof RecoveredDoors.Alias alias) aliases.add(alias);
+            }
+            // Resolve after every recovered ID has been registered. Aliases may only
+            // point directly to native blocks in the same door family and geometry.
+            for (var alias : aliases) {
+                var id = new Identifier(alias.canonical);
+                Block target = Registries.BLOCK.getOrEmpty(id)
+                    .orElseThrow(() -> new IllegalArgumentException("Missing canonical door " + alias.canonical));
+                if (target instanceof RecoveredDoors.Alias)
+                    throw new IllegalArgumentException("Canonical door aliases cannot chain");
+                boolean sameKind = alias.hatch ? target instanceof RecoveredDoors.Hatch
+                    : target instanceof RecoveredDoors.Door;
+                String family = target instanceof RecoveredDoors.Door door ? door.family
+                    : target instanceof RecoveredDoors.Hatch hatch ? hatch.family : null;
+                if (!sameKind || !alias.family.equals(family))
+                    throw new IllegalArgumentException("Canonical door family or kind mismatch: " + alias.canonical);
+                alias.target = target;
             }
             return Set.copyOf(ids);
         } catch (IOException ex) {

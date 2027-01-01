@@ -29,14 +29,57 @@ final class RecoveredDoors {
         int meta = spec.get("meta").getAsInt();
         if (meta < 0 || meta > 15) throw new IllegalArgumentException("Invalid door metadata");
         String family = spec.get("door").getAsString();
-        if (spec.get("surface").getAsString().equals("hatch")) return new Hatch(meta);
-        if ((meta & 8) != 0) return new Upper(family, meta);
-        return new Door(family, meta, spec.get("anchor").getAsBoolean());
+        String surface = spec.get("surface").getAsString();
+        boolean hatch = surface.equals("hatch");
+        String movement = spec.has("movement") ? spec.get("movement").getAsString() : null;
+        if (movement != null && (hatch ? !movement.equals("hatch")
+                : !movement.equals("door") && !movement.equals("sliding")))
+            throw new IllegalArgumentException("Invalid door movement");
+        if (!hatch && (meta & 8) != 0) {
+            if (spec.has("canonical")) throw new IllegalArgumentException("Upper marker cannot be an alias");
+            return new Upper(family, meta);
+        }
+        if (spec.has("canonical")) return new Alias(spec.get("canonical").getAsString(), family, meta, hatch);
+        return hatch ? new Hatch(family, meta) : new Door(family, meta, spec.get("anchor").getAsBoolean(), movement);
     }
 
-    private static final class Hatch extends TrapdoorBlock {
-        Hatch(int meta) {
+    /** A stable legacy ID that places as, and is migrated to, its canonical block. */
+    static final class Alias extends Block {
+        final String canonical;
+        final String family;
+        final int meta;
+        final boolean hatch;
+        Block target;
+
+        Alias(String canonical, String family, int meta, boolean hatch) {
+            super(AbstractBlock.Settings.copy(Blocks.STONE));
+            this.canonical = canonical;
+            this.family = family;
+            this.meta = meta;
+            this.hatch = hatch;
+        }
+
+        @Override public BlockState getPlacementState(net.minecraft.item.ItemPlacementContext context) {
+            return target == null ? null : target.getPlacementState(context);
+        }
+
+        BlockState recoveredState() {
+            if (target instanceof Door door && !hatch)
+                return door.getDefaultState().with(DoorBlock.FACING, RecoveredDoors.FACING[meta & 3])
+                    .with(DoorBlock.OPEN, (meta & 4) != 0);
+            if (target instanceof Hatch hatchBlock && hatch)
+                return hatchBlock.getDefaultState().with(TrapdoorBlock.FACING, HATCH[meta & 3])
+                    .with(TrapdoorBlock.OPEN, (meta & 4) != 0)
+                    .with(TrapdoorBlock.HALF, (meta & 8) == 0 ? BlockHalf.BOTTOM : BlockHalf.TOP);
+            throw new IllegalStateException("Unresolved recovered door alias " + canonical);
+        }
+    }
+
+    static final class Hatch extends TrapdoorBlock {
+        final String family;
+        Hatch(String family, int meta) {
             super(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_TRAPDOOR));
+            this.family = family;
             setDefaultState(getDefaultState().with(FACING, HATCH[meta & 3]).with(OPEN, (meta & 4) != 0)
                 .with(HALF, (meta & 8) == 0 ? BlockHalf.BOTTOM : BlockHalf.TOP));
         }
@@ -67,23 +110,33 @@ final class RecoveredDoors {
 
         final String family;
         final boolean anchor;
-        Door(String family, int meta, boolean anchor) {
+        Door(String family, int meta, boolean anchor, String movement) {
             super(BlockSetType.OAK, AbstractBlock.Settings.copy(Blocks.OAK_DOOR));
             this.family = family;
             this.anchor = anchor;
-            sliding = family.endsWith("_sliding_door") || family.equals("malisisdoors:shoji_door")
+            sliding = movement == null ? legacySliding(family) : movement.equals("sliding");
+            setDefaultState(getDefaultState().with(FACING, RecoveredDoors.FACING[meta & 3]).with(OPEN, (meta & 4) != 0));
+        }
+
+        private static boolean legacySliding(String family) {
+            return family.endsWith("_sliding_door") || family.equals("malisisdoors:shoji_door")
                 || family.startsWith("malisisdoors:curtain_") || family.equals("malisisdoors:hitechdoor")
                 || family.equals("malisisdoors:forcefielddoor");
-            setDefaultState(getDefaultState().with(FACING, RecoveredDoors.FACING[meta & 3]).with(OPEN, (meta & 4) != 0));
         }
     }
 
     static void restore(WorldChunk chunk) {
         var positions = new ArrayList<BlockPos>();
-        chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof Door
-            && state.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER, (pos, state) -> positions.add(pos.toImmutable()));
+        chunk.forEachBlockMatchingPredicate(state -> state.getBlock() instanceof Alias
+            || (state.getBlock() instanceof Door && state.get(DoorBlock.HALF) == DoubleBlockHalf.LOWER),
+            (pos, state) -> positions.add(pos.toImmutable()));
         for (var pos : positions) {
             BlockState lower = chunk.getBlockState(pos);
+            if (lower.getBlock() instanceof Alias alias) {
+                lower = alias.recoveredState();
+                chunk.setBlockState(pos, lower, false);
+                if (alias.hatch) continue;
+            }
             Door door = (Door) lower.getBlock();
             var above = chunk.getBlockState(pos.up());
             if (above.getBlock() instanceof Upper top && top.family.equals(door.family)) {

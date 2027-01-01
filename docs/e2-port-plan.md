@@ -1,0 +1,36 @@
+# Enigmatica 2 source fidelity plan
+
+Our target is a playable migration on the Artemis backend with the 1.20.4 client protocol and Minosoft. Preserve the source mod's identity, art, behavior and player capabilities independently. A loaded registry entry proves only that an ID exists.
+
+## Working agreement
+
+1. Start with a specific source build and a saved example. Record the source namespace, registry path, metadata, tile or stack fields, dependencies, expected interactions and side effects. Use permitted local archives, source and observed behavior as references. Check licensing before importing code or distributing assets. Keep archives, server data, personal paths and player records out of Git.
+2. Prefer an existing compatible implementation when it preserves the contract. Otherwise translate source data through a small adapter and implement the reusable mechanic in the backend. Keep version-specific tables in the adapter. Never load the legacy Forge runtime. Add Forge or NeoForge event bridges only for a demonstrated consumer with ordering and cancellation tests.
+3. Reuse a runtime state only within one visual and behavioral family. Keep every source key resolvable. Reject ambiguous ownership, mismatched source versions and invalid redirects. Preserve unknown data privately and report gaps. Do not drop unsupported inventories or replace unknown blocks with air.
+4. Track identity, art, behavior, persistent data and client interaction separately. Each dimension needs an expected outcome, observed result, evidence and remaining differences. Use **unknown**, **missing**, **approximate** or **verified for the tested cases**. An image cannot verify an interaction. A synthetic test is T1, a Minosoft capture is T6 and only human approval is T7.
+
+## Parallel work queue
+
+Each row can be handed to one agent. Use separate branches or worktrees and a unique private scratch directory per agent. The integration owner alone edits the shared dispatcher, registry exporter and launch scripts. Other owners submit proposed registrations with their isolated fixtures. Run independent discovery now, then integrate in dependency order.
+
+| Slice | Owned surface | First deliverable and acceptance check | Depends on |
+| --- | --- | --- | --- |
+| A · Integration | Material build, adapter manifest, rehearsal checks | Versioned rules, archive fingerprints, per-family counts and gaps. Reject conflicting rules and cap total states at 16,384. | None |
+| B · Indexed art | Chisel resolver and model fixtures | Trace cobblestone pages and green carpet to selectors, compare all faces and animation timing, then test connected textures across chunks. | A for registration |
+| C · Joinery | Door models, recovered door classes and fixtures | Forestry and MalisisDoors pairs, hatches and single anchors. Verify facing, hinge, power, placement, drops, obstruction and reload. Track movement animation and sensors separately. | A for registration |
+| D · Field art | Field models and crop adapters | Compare rice, HarvestCraft stages, Animania and biome trees to source. Test seed, harvest, regrowth and item icons. | A for registration |
+| E · Equipment | Travel runtime and Minosoft equipment UI | Compare equipped jetpack fuel, hover toggling, wand targeting and HUD. Verify reconnect and denial paths without fuel loss. | Inventory contract from G |
+| F · Networks | Logistics, energy and fluid runtime | Test AE2 cable adjacency, item routing, fluid and gas capacity, filters and unloaded endpoints. Assert conservation across reload. | Container contract from G |
+| G · Saved capabilities | Conversion readers and private audit | Inventory unknown tags, Baubles slots, machine contents and quest ownership. Round-trip synthetic stacks and reconcile private totals by type. | None |
+| H · Player journeys | Minosoft recipe, map and quest screens | Verify search by source name, recipes and uses, waypoint persistence in scratch, quest progress and rewards without duplication. | G for progress, B–F for entries |
+| I · Rendering | Minosoft visibility, lighting and capture tests | Revisit missing geometry, glow panels and candles at chunk boundaries, near and far, by day and night. Compare matched viewpoints and check GL errors. | None for baseline |
+
+## Merge sequence and handoff
+
+- **Wave 1** lands A with B and C as the first consumers. G and I can gather baselines concurrently. Pin one source version per adapter. Compare old and new texture digests, state counts and private placement totals before accepting consolidation.
+- **Wave 2** lands G, then D, E and F independently. Agree on stack identity, quantity, typed capability payloads and unknown-field preservation before writing shared interfaces. Integrate H and I against the merged registry.
+- **Wave 3** repeats the per-mod audit. Rank remaining work by data loss, blocked progression, frequency in the restored world and visible differences. Record uncovered source mods even if no saved placement exists.
+
+Each handoff includes the source version, owned files, newly claimed IDs, dependencies, fixture command, before/after counts, state budget delta, evidence level, gaps and rollback instructions. A reviewer should be able to reproduce the result from a fresh checkout and authorized private inputs.
+
+Run synthetic checks first, then build a fresh conversion or clone an unplayed converted baseline into isolated scratch storage. Give every test its own loopback ports. Exercise login, interactions and reload on the disposable copy, inspect logs and discard the copy. Never launch the original snapshot or reuse a played world as a baseline. Leave the active player session alone. Roll back by reverting the adapter change and regenerating the pack and registry together.

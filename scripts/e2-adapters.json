@@ -1,0 +1,33 @@
+{
+  "schema": 1,
+  "adapters": [
+    {
+      "namespace": "chisel", "kind": "indexed",
+      "archive": "Chisel-MC1.12.2-1.0.2.45.jar",
+      "sha256": "64c62f20a89939db2c03d47737c7bd371d8bd8c10ae42e2e8c63432ae89db2c7",
+      "gaps": ["Connected textures", "Chisel tool interactions"]
+    },
+    {
+      "namespace": "forestry", "kind": "door",
+      "archive": "forestry_1.12.2-5.8.2.422.jar",
+      "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
+      "gaps": ["Species-specific drops and recipes"],
+      "rules": [
+        {"prefix":"doors.", "texturePrefix":"doors/", "movement":"door", "split":true}
+      ]
+    },
+    {
+      "namespace": "malisisdoors", "kind": "door",
+      "archive": "malisisdoors-1.12.2-7.3.0.jar",
+      "sha256": "d2f453fde73d40cfcde685f5c87c0d11dcc8e8ef31f38439e76a3e7c53809e99",
+      "gaps": ["Animated movement", "Proximity sensors", "Wide doors", "Sliding hatch motion"],
+      "rules": [
+        {"blocks":{"shoji_door":"shoji_door","iron_sliding_door":"sliding_door_iron","wood_sliding_door":"sliding_door_wood","curtain_blue":"curtains/curtain_blue"}, "movement":"sliding", "split":true},
+        {"blocks":{"factory_door":"door_factory","verticalhatch":"vertical_hatch","saloon":"saloon_door"}, "movement":"door"},
+        {"blocks":{"forcefielddoor":"forcefield/forcefield00","hitechdoor":"hitechdoor"}, "movement":"sliding", "anchor":true},
+        {"prefix":"big_door_", "texturePrefix":"big_door_", "movement":"door", "anchor":true},
+        {"blocks":{"trapdoor_birch":"trapdoor_birch","trapdoor_acacia":"trapdoor_acacia","sliding_trapdoor":"sliding_trapdoor"}, "movement":"hatch"}
+      ]
+    }
+  ]
+}

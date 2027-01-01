@@ -274,8 +274,8 @@ def build(home, archives, originals=False):
         if originals:
             fields=runpy.run_path(str(repo/'scripts/e2-field-models.py'))
             fields['adapt'](home,palette,traits,assets,write,labels)
-            runpy.run_path(str(repo/'scripts/e2-chisel.py'))['adapt'](home,palette,assets,write)
-            runpy.run_path(str(repo/'scripts/e2-doors.py'))['adapt'](home,palette,traits,assets,write)
+            adapters = runpy.run_path(str(repo/'scripts/e2-adapters.py'))
+            write(stage/'ports.json', adapters['adapt'](home,palette,traits,assets,write))
         (assets/'lang').mkdir()
         write(assets/'lang/en_us.json',labels)
         write(stage/'pack.mcmeta',dict(pack=dict(pack_format=22,description='Recovered masonry preview')))
