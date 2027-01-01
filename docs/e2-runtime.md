@@ -428,3 +428,5 @@ Case and light mounts use three mounting positions and four turns. A custom wood
 case without a verified texture keeps its fallback and saved turn. Chairs use the
 seat wood on their backs. Upholstery and lining are fixed colors. Connected
 benches, custom textures, inventory display, sitting and opening are separate work.
+
+For disposable per-mod fixtures, combination tests and Minosoft launch, see the [mod acceptance lab](mod-acceptance.md).
