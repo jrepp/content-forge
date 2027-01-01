@@ -131,3 +131,8 @@
 .lab-station [data-result=passed]{color:var(--mint)}
 .lab-station [data-result=failed]{color:var(--gold)}
 @media(max-width:900px){.lab-station{grid-template-columns:minmax(0,1fr)}.lab-station [data-result]{text-align:left}}
+.lab-coverage{padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--edge)}
+.lab-coverage progress{width:100%;height:.75rem;accent-color:var(--mint)}
+.lab-coverage details{margin-top:.75rem;color:var(--muted);font-size:14px}
+.lab-coverage summary{cursor:pointer}
+.lab-coverage .between{flex-wrap:wrap;gap:.5rem}

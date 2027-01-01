@@ -2,9 +2,11 @@
 import {conveyor} from './acceptance/conveyor.mjs';
 import {fluids} from './acceptance/fluids.mjs';
 import {routing} from './acceptance/routing.mjs';
+import {foundryPlayer,hasFoundryPlayer} from './acceptance/foundry-player.mjs';
 import {smeltery} from './acceptance/smeltery.mjs';
 import {crusher} from './acceptance/crusher.mjs';
 import {visitStation,runStations} from './acceptance/stations.mjs';
+import {lanes,verifyPages} from './acceptance/sweep.mjs';
 import {spawn} from 'node:child_process';
 import {randomBytes} from 'node:crypto';
 import {createServer} from 'node:net';
@@ -15,7 +17,7 @@ import {setTimeout as sleep} from 'node:timers/promises';
 import {loadConfig} from './config.mjs';
 import {checkMaterialPack,clientRegistry,storedItemSources} from './e2-rehearsal.mjs';
 import {discoverJavaToolchains,sendRconCommands} from './workspace/runtimes.mjs';
-import {labRoot,loadInventory,plan,read} from './workspace/mod-lab.mjs';
+import {labRoot,loadLab,plan,read,sweepPlan} from './workspace/mod-lab.mjs';
 
 const config=loadConfig(),java=discoverJavaToolchains(config);
 const [action='list',selection='',page='0']=process.argv.slice(2);
@@ -51,12 +53,15 @@ async function end(c){
     clearTimeout(timer);
 }
 async function main(){
-    const root=labRoot(config),home=join(root,'e2-1204-restored'),groups=loadInventory(root);
+    const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage}=loadLab(root);
+    if(action==='coverage')return report('coverage',coverage.summary());
     if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
-    const suites=action==='sweep'?[...groups.keys()].map(id=>plan(groups,[id])):[plan(groups,selection.split(','),Number(page))];
+    const sweeping=['full','sweep','resume'].includes(action);
+    const suites=sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
+    if(!suites.length)return report('complete',{checked:0,remaining:0});
     const [suite]=suites;
     if(action==='preview')return report('preview',suite);
-    if(!['sweep','test','launch'].includes(action))throw Error('Use list, preview, sweep, test or launch.');
+    if(!sweeping&&!['test','launch'].includes(action))throw Error('Use list, coverage, preview, sweep, full, resume, test or launch.');
     if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
     report('preparing',{suites:suites.length});
     work=mkdtempSync(join(root,'acceptance-'));
@@ -103,29 +108,49 @@ rcon.password=${password}
     await run(['forceload add 0 0','gamerule doDaylightCycle false','time set noon','weather clear','gamerule doMobSpawning false']);
     await sleep(1000);
     await run(['fill 0 89 0 14 89 15 minecraft:smooth_stone','setworldspawn 7 90 14 180','gamerule spawnRadius 0']);
-    let placed=0;
+    const total=suites.reduce((n,s)=>n+s.samples.length,0);
+    const mods=[...new Set(suites.flatMap(s=>s.mods))];
+    for(const mod of mods)for(const row of groups.get(mod))
+        if(registry.blocks[row.id]?.states.length!==row.states)throw Error('Runtime state mismatch for '+row.source);
+    let placed=0,checked=0;
     const failed=[];
-    for(const suite of suites){
+    for(let i=0;i<suites.length;i+=lanes){
         if(stopping)return;
-        if(suites.length>1)await run(['fill 0 90 0 14 94 15 minecraft:air']);
-        for(const mod of suite.mods)for(const row of groups.get(mod))
-            if(registry.blocks[row.id]?.states.length!==row.states)throw Error('Runtime state mismatch for '+row.source);
-        const cells=suite.samples.map(r=>[r.x,r.y,r.z,r.id].join(' '));
-        await run(cells.map(c=>'setblock '+c));
-        await sleep(500);
-        const replies=await run(cells.map(c=>'execute if block '+c));
-        const failures=suite.samples.filter((_,i)=>!replies[i]?.response.includes('Test passed')).map(r=>r.source);
-        failed.push(...failures);
-        placed+=cells.length-failures.length;
-        report('checked',{mods:suite.mods,bindings,placed,failures});
+        const pages=suites.slice(i,i+lanes);
+        const passes=await verifyPages(run,pages);
+        coverage.record(pages.flatMap(p=>p.samples),passes.flat());
+        for(const [j,page] of pages.entries()){
+            const failures=page.samples.filter((_,k)=>!passes[j][k]).map(r=>r.source);
+            failed.push(...failures);
+            checked+=page.samples.length;
+            placed+=page.samples.length-failures.length;
+            report('checked',{mods:page.mods,checkedPage:page.page,bindings,placed,checked,total,failures,failedCount:failed.length});
+        }
     }
     if(failed.length){report('failed',{failures:failed});throw Error('Block readback failed.');}
     const cargo=suite.mods.length>1?suite.samples.find(r=>!r.id.startsWith('forge_utilities:')&&Object.hasOwn(registry.items,r.id)):null;
     const results=await runStations({
-        mods:suites.flatMap(s=>s.mods),run,cargo,cancelled:()=>stopping,
+        mods,run,cargo,cancelled:()=>stopping,
         probes:{conveyor,fluids,routing,smeltery,crusher},
         progress:stations=>report('testing',{stations})
     });
+    const foundry=results.find(r=>r.id==='smeltery'&&r.state==='passed');
+    if(foundry&&!stopping){
+        if(hasFoundryPlayer()){
+            foundry.state='running';
+            foundry.goal='Testing fuel loading, smelting and two pours with a temporary player.';
+            report('testing',{stations:results});
+            try{
+                await foundryPlayer({port:game,run});
+                foundry.state='passed';
+                foundry.goal='Verified kiln structure, lava fueling, iron smelting and two ingot pours.';
+            }catch(error){
+                foundry.state='failed';
+                foundry.error=error.message.includes('/')?'Player fixture failed.':error.message;
+            }
+        }else foundry.goal='Structure and stored contents only. Install the optional protocol fixture to test casting.';
+        report('testing',{stations:results});
+    }
     if(results.some(r=>r.state==='failed'))throw Error('Station checks failed.');
     if(stopping||action!=='launch')return;
     const profile=join(work,'profiles'),clientFile=join(work,'client-registry.json');

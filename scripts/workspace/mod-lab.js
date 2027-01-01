@@ -8,9 +8,11 @@ ContentForge.register('mod-lab',async (api,{author})=>{
     try{catalog=await api.request(url);}
     catch(e){root.textContent='Lab unavailable. '+e.message;return;}
     const known=new Set(catalog.mods.map(m=>m.id));
+    const bulk=action=>['sweep','full','resume'].includes(action);
+    let coverage=catalog.coverage;
     let status=catalog.status,page=0,revision=0,ready=false;
-    let mods=status.busy&&status.action!=='sweep'?status.mods:known.has('chisel')?['chisel']:[...known].slice(0,1);
-    if(status.busy)page=status.page;
+    let mods=status.busy&&!bulk(status.action)?status.mods:known.has('chisel')?['chisel']:[...known].slice(0,1);
+    if(status.busy)page=status.page??0;
     const presets=[
         ['All stations','forge_utilities','chisel','forge_logistics','forge_machinery','forge_smeltery'],
         ['Processing','forge_machinery','forge_logistics','forge_smeltery'],
@@ -23,27 +25,56 @@ ContentForge.register('mod-lab',async (api,{author})=>{
         <section><h3>Blocks by mod · ${known.size}</h3>
         <div class="stack-filters"><input type="search" aria-label="Filter mods" placeholder="Find a namespace"></div>
         <div class="lab-mods" aria-label="Select up to six mods"></div></section>
-        <section><div class="stack-chips lab-presets"></div>
+        <section>
+        <div class="lab-coverage">
+          <div class="between"><h3>Placement coverage</h3><strong id="labRatio"></strong></div>
+          <progress id="labProgress" aria-label="Verified block entries"></progress>
+          <div class="between"><span id="labCounts"></span><div class="stack-chips">
+            <button id="labNextGap">Review next gap</button>
+            <button id="labResume" data-domain="job">Test remaining</button>
+          </div></div>
+          <details><summary>Inventory runs</summary>
+            <a href="/api/mod-lab?export" download>Download coverage CSV</a>
+            <div class="stack-filters"><button id="labSweep">Quick sweep</button> First page per mod
+            <button id="labFull">Retest all</button> Every page</div>
+            <p>Results track block placement. Changing the staged registry, materials or server mods starts a new record.</p>
+          </details>
+        </div>
+        <div class="stack-chips lab-presets"></div>
         <div class="stack-filters"><strong id="labTitle"></strong><button id="labReset">Clear</button></div>
         <p id="labSummary"></p>
         <div class="stack-chips">
           <button id="labTest" data-domain="job">Run tests</button>
           <button id="labLaunch" class="primary" data-domain="runtime">Launch in Minosoft</button>
-          <button id="labSweep">Sweep all mods</button>
           <button id="labStop" hidden>Stop &amp; discard</button>
         </div>
         <p role="status" aria-live="polite"></p>
         <div class="lab-stations"></div>
         <div class="between"><h3>Texture preview</h3><div class="stack-chips"><button id="labPrev" aria-label="Previous page">←</button><span id="labPage"></span><button id="labNext" aria-label="Next page">→</button></div></div>
         <div class="lab-fixtures"></div>
-        <p class="muted">Fabric 1.20.4 · Full stack loaded. Tests check registry bindings and place this page in a disposable world. Sweep checks page one of each mod. Station checks run before Minosoft joins. Preview swatches show one material per block. Acceptance requires in-game review.</p>
+        <p class="muted">Fabric 1.20.4 · Full stack loaded. Tests check registry bindings and place this page in a disposable world. Quick sweep checks page one of each mod. Station checks run before Minosoft joins. Preview swatches show one material per block. Acceptance requires in-game review.</p>
         </section></div>`;
     const text=(sel,value)=>{$(sel).textContent=value;};
     const message=value=>text('[role=status]',value);
+    function drawCoverage(){
+        const {passed,total,failed,untested}=coverage;
+        const meter=$('#labProgress');
+        meter.max=total||1;
+        meter.value=passed;
+        text('#labRatio',passed.toLocaleString()+' / '+total.toLocaleString()+' passed');
+        text('#labCounts',failed+' failed · '+untested.toLocaleString()+' untested');
+        const stats=new Map(coverage.mods.map(m=>[m.id,m]));
+        for(const button of root.querySelectorAll('.lab-mods button')){
+            const info=stats.get(button.dataset.mod);
+            if(!info)continue;
+            button.textContent=info.id+' · '+info.passed+'/'+info.total+(info.failed?' · '+info.failed+' failed':'');
+        }
+    }
     function controls(){
         const busy=Boolean(status.busy);
         $('#labStop').hidden=!busy;
-        $('#labSweep').disabled=busy;
+        $('#labFull').disabled=$('#labSweep').disabled=busy;
+        $('#labResume').disabled=$('#labNextGap').disabled=busy||coverage.total===coverage.passed;
         $('#labLaunch').disabled=$('#labTest').disabled=busy||!ready;
         for(const b of root.querySelectorAll('.lab-mods button,.lab-presets button,#labReset'))
             b.disabled=busy||(b.dataset.mod&&mods.length>=6&&!mods.includes(b.dataset.mod));
@@ -106,7 +137,7 @@ ContentForge.register('mod-lab',async (api,{author})=>{
                     const img=document.createElement('img');
                     img.src=url+'?texture='+encodeURIComponent(r.id);img.alt='';fig.append(img);
                 }else fig.append('No swatch');
-                caption.textContent=r.source+' · '+r.art;fig.append(caption);
+                caption.textContent=r.source+' · '+r.art+' · '+r.result;fig.append(caption);
                 $('.lab-fixtures').append(fig);
             }
             ready=data.checks.every(c=>!c.missing);
@@ -127,6 +158,14 @@ ContentForge.register('mod-lab',async (api,{author})=>{
     $('#labReset').onclick=()=>{mods=[];page=0;void refresh();};
     $('#labPrev').onclick=()=>{page--;void refresh();};
     $('#labNext').onclick=()=>{page++;void refresh();};
+    $('#labNextGap').onclick=()=>{
+        const next=coverage.mods.find(m=>m.failed)||coverage.mods.find(m=>m.untested);
+        if(!next)return;
+        mods=[next.id];page=next.firstFailedPage??next.firstUntestedPage;
+        $('input').value='';
+        for(const b of root.querySelectorAll('[data-mod]'))b.hidden=false;
+        void refresh();
+    };
     let timer;
     async function update(action,station){
         clearTimeout(timer);
@@ -134,14 +173,23 @@ ContentForge.register('mod-lab',async (api,{author})=>{
         if(action){status.busy=true;controls();message(action==='visit'?'Moving to station…':action==='stop'?'Discarding world…':'Starting…');}
         try{
             status=await api.request(action?url:url+'?status',action?{action,mods,page,station}:undefined);
-            showStations(status.stations||(status.action==='sweep'?[]:planned),status.phase==='connected',status.station);
+            if(!status.busy){
+                coverage=(await api.request(url)).coverage;
+                drawCoverage();
+                await refresh();
+            }
+            showStations(status.stations||(bulk(status.action)?[]:planned),status.phase==='connected',status.station);
             message([status.mods?.join(' + '),status.phase,status.error,status.address,
-                status.placed!=null?status.placed+' blocks verified':'',status.failures?.join(', ')].filter(Boolean).join(' · '));
+                status.total?status.checked+'/'+status.total+' checked · '+status.placed+' passed':'',
+                status.failedCount?status.failedCount+' failed':'',status.failures?.slice(0,3).join(', ')].filter(Boolean).join(' · '));
             controls();
             if(status.busy)timer=setTimeout(()=>update(),1200);
         }catch(e){message(e.message);timer=setTimeout(()=>update(),3000);}
     }
     signal.addEventListener('abort',()=>clearTimeout(timer),{once:true});
+    drawCoverage();
+    $('#labFull').onclick=()=>update('full');
+    $('#labResume').onclick=()=>update('resume');
     $('#labSweep').onclick=()=>update('sweep');
     $('#labTest').onclick=()=>update('test');
     $('#labLaunch').onclick=()=>update('launch');

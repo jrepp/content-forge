@@ -4,10 +4,14 @@ Open **Stack → Review → Mod lab** as a local author. Select up to six namesp
 
 - **Run tests** starts Fabric on loopback, validates material bindings and the selected registry counts, places the displayed samples, and reads each block back after a short delay.
 - **Launch in Minosoft** runs the same checks before joining the disposable world. Check faces, light, sound, interaction, movement and drops. **Stop & discard** ends both processes and removes the world. Disconnecting the client can leave its window open. Use Stop to end that session.
-- **Sweep all mods** checks the first page of each block namespace sequentially in one fresh lab, clearing the display between pages. It is a smoke test. It does not exercise every state or every pair.
+- **Inventory runs → Quick sweep** checks the first page of each namespace. **Retest all** goes through every single-mod page. Both use one temporary world, with up to twelve separate floors sharing the same settling period. The runner serializes RCON batches to avoid cross-talk between console responses.
+- **Review next gap** opens the first failed single-mod page, then the first untested page if no failures remain. **Test remaining** checks only failed and untested placements. Successful entries survive a stop and restart. A fully covered inventory exits without starting Fabric. Use the station presets to rerun gameplay independently of coverage.
+- **Download coverage CSV** exports each source identity, runtime block ID, one-based single-mod page and placement result. The CLI uses zero-based page numbers. Entries sharing a runtime ID retain separate results.
 - **Chisel cargo** uses the Forge Utilities Cyclic GameTest corner. A tagged item must travel around a bend onto the raised belt. With another module selected the first available non-utilities sample item is used. Otherwise the probe uses a stick.
 
 Selection controls the fixtures. All staged Fabric dependencies remain loaded. The lab covers registered blocks and recovered source namespaces. Item-only, client-only and absent mods need separate probes. The fixture uses the default runtime state for each block ID. A source metadata label does not guarantee that saved block entity properties or multiblock structures are reproduced.
+
+Placement results are saved after each batch in `acceptance-coverage.json` under the private staging root. A different registry, material manifest, staged server mod archive or fixture version invalidates previous results. This file stores placement evidence only. The runner still discards the world. Use one writer per private staging root, including CLI sessions.
 
 ## Private staging
 
@@ -29,6 +33,9 @@ node scripts/mod-lab.mjs preview chisel,ic2 1
 node scripts/mod-lab.mjs test forge_utilities,chisel
 node scripts/mod-lab.mjs launch ic2,mekanism,enderio
 node scripts/mod-lab.mjs sweep
+node scripts/mod-lab.mjs full
+node scripts/mod-lab.mjs coverage
+node scripts/mod-lab.mjs resume
 ```
 
 The CLI writes JSON progress lines and exits nonzero on failed verification. Preview swatches and automated fixtures are diagnostic. A connected client alone supplies neither visual acceptance nor release approval.
@@ -45,6 +52,8 @@ Choose **All stations** for the five checks below or **Processing** for machiner
 | Item routing | Forge Logistics | A controller fills the nearest barrel, routes overflow into another barrel, pauses on redstone and resumes delivery. |
 | Smeltery | Forge Smeltery | The foundry template has the required base, walls, interior, tanks, drains and casting stations. The tank and controller retain injected lava and iron data. |
 
-Each station runs in its own part of the same temporary world. The lab shows a result per station and finishes independent checks after a failure. A failed check blocks launch. After connecting, choose **Visit** on a station to inspect the completed setup, then **Return to samples** to review the block lineup. To repeat a test from its initial state, stop and relaunch. The smeltery probe seeds contents directly. Player fueling, smelting, pouring and save persistence remain separate checks.
+Each station runs in its own part of the same temporary world. The lab shows a result per station and finishes independent checks after a failure. A failed check blocks launch. After connecting, choose **Visit** on a station to inspect the completed setup, then **Return to samples** to review the block lineup. To repeat a test from its initial state, stop and relaunch. The structure check seeds contents directly. With the optional protocol fixture installed, a temporary survival player clears that seed, loads a lava bucket, smelts one raw iron and casts two ingots before disconnecting. The lab verifies the tank, molten volume and inventory at each step. Without the fixture, the lab explicitly reports structure and stored contents only. Neither path tests save persistence.
+
+Install the optional client in the existing travel-test directory using `npm install --prefix work/e2-1204-tech/travel-check --ignore-scripts --no-audit --no-fund minecraft-protocol@1.68.0`.
 
 For the same combined run from the CLI, use `node scripts/mod-lab.mjs test forge_utilities,chisel,forge_logistics,forge_machinery,forge_smeltery`.
