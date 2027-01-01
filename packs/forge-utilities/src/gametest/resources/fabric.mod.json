@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "environment": "*",
   "entrypoints": {
-    "fabric-gametest": ["forge.utilities.cyclic.MachineTests", "forge.utilities.cyclic.ItemTests",
+    "fabric-gametest": ["forge.utilities.JetpackTests", "forge.utilities.cyclic.MachineTests", "forge.utilities.cyclic.ItemTests",
       "forge.utilities.cyclic.PlateTests", "forge.utilities.cyclic.SimpleBlockTests"]
   },
   "depends": { "forge_utilities": "*" }

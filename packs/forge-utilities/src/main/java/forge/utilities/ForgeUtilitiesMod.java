@@ -127,6 +127,15 @@ public final class ForgeUtilitiesMod implements ModInitializer {
                 .executes(context -> Jetpack.toggleHover(context.getSource().getPlayerOrException()))));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
             (handler, server) -> Jetpack.clearGauge(handler.player));
+        net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents.AFTER_RESPAWN.register(
+            (oldPlayer, newPlayer, alive) -> Jetpack.clearGauge(oldPlayer));
+        net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.registerGlobalReceiver(Jetpack.HOVER_CHANNEL,
+            (server, player, handler, buf, responseSender) -> {
+                if (buf.isReadable()) return;
+                server.execute(() -> {
+                    if (!handler.player.hasDisconnected()) Jetpack.requestHover(handler.player, server.getTickCount());
+                });
+            });
         net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents.END_SERVER_TICK.register(server -> {
             for (var player : server.getPlayerList().getPlayers()) Jetpack.tick(player);
         });
