@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "ADA",
+    " G "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "A": {
+      "item": "forge_machinery:enriched_alloy"
+    },
+    "D": {
+      "item": "forge_machinery:osmium_dust"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:speed_upgrade",
+    "count": 1
+  }
+}

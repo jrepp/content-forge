@@ -37,21 +37,22 @@ rewards, which can open more recipes and quests, until nothing changes.
 - **Quests it would open** is how many more quests could be finished if every item of that mod could be obtained and
   nothing else changed. Use it to choose what to port next.
 
-It does not know what machines make, what the world generates, mobs drop or traders sell. "No known recipe or reward" can
+It knows what machines make only where a pack lists it in `<pack>-machines.json`. It does not know what the world
+generates, mobs drop or traders sell. "No known recipe or reward" can
 therefore be wrong. It also takes for granted that vanilla items exist, that checkbox, hunt and location tasks can be
 done, and it does not compare item data or amounts.
 
 ## Enigmatica 2
 
-With the registry of the combined build on 2027-01-01 and the 84 names found for the book and its loot:
+"Before" uses the registry of the combined build on 2027-01-01. "After" adds the Mekanism alloys, circuits, upgrades and
+dusts, and the two machines that make them, to that registry. That build has not been made yet.
 
-| | Count |
-| --- | --- |
-| Quests | 863 |
-| Can be finished | 38 |
-| All rewards exist | 726 |
-| Both | 22 |
-| Loot items that exist | 65 of 355 |
+| | Before | After |
+| --- | --- | --- |
+| Can be finished, of 863 | 38 | 50 |
+| All rewards exist, of 863 | 726 | 762 |
+| Both | 22 | 32 |
+| Loot items that exist, of 355 | 65 | 66 |
 
-The book has no errors. Mekanism would open the most quests, 71, followed by Botania with 55, Draconic Evolution with 52,
+The book has no errors. What is left of Mekanism would still open the most quests, 59, followed by Botania with 55, Draconic Evolution with 52,
 and Applied Energistics 2 and Blood Magic with 51 each.

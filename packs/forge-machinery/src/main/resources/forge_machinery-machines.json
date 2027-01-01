@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "recipes": [
+    {"machine": "crusher", "input": "minecraft:raw_iron", "result": "forge_machinery:crushed_iron_dust", "count": 2},
+    {"machine": "crusher", "input": "minecraft:raw_copper", "result": "forge_machinery:crushed_copper_dust", "count": 2},
+    {"machine": "crusher", "input": "minecraft:iron_ingot", "result": "forge_machinery:crushed_iron_dust", "count": 1},
+    {"machine": "crusher", "input": "minecraft:copper_ingot", "result": "forge_machinery:crushed_copper_dust", "count": 1},
+    {"machine": "crusher", "input": "minecraft:gold_ingot", "result": "forge_machinery:gold_dust", "count": 1},
+    {"machine": "crusher", "input": "forge_machinery:osmium_ingot", "result": "forge_machinery:osmium_dust", "count": 1},
+    {"machine": "crusher", "input": "minecraft:diamond", "result": "forge_machinery:diamond_dust", "count": 1},
+    {"machine": "enrichment_chamber", "input": "minecraft:obsidian", "result": "forge_machinery:obsidian_dust", "count": 4},
+    {"machine": "enrichment_chamber", "input": "forge_machinery:diamond_dust", "result": "minecraft:diamond", "count": 1},
+    {"machine": "enrichment_chamber", "input": "minecraft:iron_ore", "result": "forge_machinery:crushed_iron_dust", "count": 2},
+    {"machine": "enrichment_chamber", "input": "minecraft:copper_ore", "result": "forge_machinery:crushed_copper_dust", "count": 2},
+    {"machine": "enrichment_chamber", "input": "minecraft:gold_ore", "result": "forge_machinery:gold_dust", "count": 2},
+    {"machine": "metallurgic_infuser", "input": "minecraft:iron_ingot", "infusion": "minecraft:redstone", "result": "forge_machinery:enriched_alloy", "count": 1},
+    {"machine": "metallurgic_infuser", "input": "forge_machinery:enriched_alloy", "infusion": "forge_machinery:diamond_dust", "result": "forge_machinery:reinforced_alloy", "count": 1},
+    {"machine": "metallurgic_infuser", "input": "forge_machinery:reinforced_alloy", "infusion": "forge_machinery:refined_obsidian_dust", "result": "forge_machinery:atomic_alloy", "count": 1},
+    {"machine": "metallurgic_infuser", "input": "forge_machinery:obsidian_dust", "infusion": "forge_machinery:diamond_dust", "result": "forge_machinery:refined_obsidian_dust", "count": 1},
+    {"machine": "metallurgic_infuser", "input": "forge_machinery:osmium_ingot", "infusion": "minecraft:redstone", "result": "forge_machinery:basic_control_circuit", "count": 1}
+  ]
+}

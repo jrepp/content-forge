@@ -200,7 +200,9 @@ function inventory(config,pack) {
             if(!entry.isFile())continue;
             const kind=target.endsWith('.bbmodel')?'blockbench':target.endsWith('.png')?'image':extname(target).slice(1)||'file';
             const r=track(scope,root,target,kind);
-            if(scope==='resource'&&!byTarget.has(target)&&target.includes('/'))r.issues.push('Unindexed resource');
+            // Notices of imported art and code ship inside the JAR.
+            const notice=/^META-INF\/LICENSE[^/]*$/.test(target);
+            if(scope==='resource'&&!byTarget.has(target)&&target.includes('/')&&!notice)r.issues.push('Unindexed resource');
         }
     };
     walk(pack.resources,'resource');walk(pack.sources,'source');

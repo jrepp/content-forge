@@ -32,7 +32,9 @@ on 1 January 2027, for 22 mods related to the pack:
 
 - **Cyclic:** branches `trunk/1.20.1` and `trunk/1.21.1` are MIT. Prefer the first, which is closest to our server.
 - **Natura:** the last release is for 1.12.2. Branch `1.18` is unreleased. Code is CC0 and art is CC BY 3.0.
-- **Mekanism:** MIT, with a NeoForge 1.20.4 branch. It is the best candidate for a closer port.
+- **Mekanism:** MIT, with a NeoForge 1.20.4 branch. It is the best candidate for a closer port. Its crusher, Enrichment Chamber and Metallurgic Infuser
+  work in `forge_machinery` and read their recipes from `forge_machinery-machines.json`. They take one item at a time, 80 ticks
+  each, and have no window, upgrades or compressed infusion materials yet.
 
 See [the quest book](e2-quest-book.md) for quests.
 

@@ -97,8 +97,8 @@ public final class ForgeMachineryMod implements ModInitializer {
                     BlockBehaviour.Properties settings = BlockBehaviour.Properties.ofFullCopy(wood ? Blocks.OAK_PLANKS : Blocks.DEEPSLATE_BRICKS)
                         .lightLevel(state -> b.luminous ? 12 : 0);
                     Block block;
-                    if ("crusher".equals(b.id) || "flux_cell".equals(b.id)) {
-                        block = new ProcessingBlock("flux_cell".equals(b.id));
+                    if (ProcessingEntity.MACHINES.contains(b.id)) {
+                        block = new ProcessingBlock(b.id);
                     } else if ("liquid_tank".equals(b.id) || "gas_tank".equals(b.id)) {
                         block = new TankBlock("gas_tank".equals(b.id));
                     } else if ("copper_flux_cable".equals(b.id)) {
@@ -136,8 +136,7 @@ public final class ForgeMachineryMod implements ModInitializer {
         }
 
         TankEntity.register(registeredBlocks);
-        ProcessingEntity.register(registeredBlocks.get("crusher"), registeredBlocks.get("flux_cell"),
-            registeredBlocks.get("copper_flux_cable"));
+        ProcessingEntity.register(registeredBlocks);
         // Other modules may draw a charge from the grid without depending on this one.
         BiPredicate<Level, BlockPos> grid = ProcessingEntity::drawPower;
         FabricLoader.getInstance().getObjectShare().put("forge_machinery:draw_power", grid);

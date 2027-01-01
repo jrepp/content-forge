@@ -116,6 +116,20 @@
     "crushed_copper_dust",
     "crushed_iron_dust",
     "osmium_ingot",
-    "steel_ingot"
+    "steel_ingot",
+    "gold_dust",
+    "osmium_dust",
+    "diamond_dust",
+    "obsidian_dust",
+    "refined_obsidian_dust",
+    "enriched_alloy",
+    "reinforced_alloy",
+    "atomic_alloy",
+    "advanced_control_circuit",
+    "elite_control_circuit",
+    "ultimate_control_circuit",
+    "speed_upgrade",
+    "energy_upgrade",
+    "gas_upgrade"
   ]
 }
