@@ -112,3 +112,23 @@ by design. Texture density, support, collision and other checks remain independe
 
 The rendered corner is studio evidence. The GameTest verifies movement on the server. Both still
 need a Minosoft review to assess animation, player movement and client rendering.
+
+## Paired client validation on Fabric 1.20.4
+
+The launcher verifies the prepared server and cache jars and publishes only module IDs,
+versions and SHA-256 digests in the private client registry. The Minosoft adapter accepts
+the known project modules for this loopback rehearsal. Fabric runs their game rules.
+Minosoft binds the content catalogs, assets and native renderers. The server export owns
+numeric block, state, item and entity IDs. A second client registry must never allocate them.
+
+For each build, run the registry tests, rebuild the private material pack from the pinned
+archives, compose, prepare and verify the pair. Boot only a disposable copy. Check the
+runtime probe, then launch the paired client. With JEI enabled, require 15 active modules
+and an empty blocked list in FABRIC_PACK_ACTIVE. Check login, render readiness and the
+restored block comparison separately. A successful activation alone cannot grade a scene.
+
+The kitchen pass restores orientation and dye. Stacked fridges, oven power and milk levels
+still need tile data. The biome pass uses static tint and neighbor approximations. The
+Mekanism pass leaves tier-dependent machines and transmitters unresolved. Keep those
+cases in the visual audit. For entity review, compare court actions and glow, traveller
+facing, and winter combat poses in addition to idle and walking.

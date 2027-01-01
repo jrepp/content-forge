@@ -287,8 +287,9 @@ def build(home, archives, originals=False):
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
         ae2 = any(entry.get('ae2') for entry in palette.values())
         tanks = any(entry.get('openblocks') == 'tank' for entry in palette.values())
-        if ae2 or tanks or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
-            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks)
+        kitchen = any(entry.get('dyed') for entry in palette.values())
+        if ae2 or tanks or kitchen or any(entry.get('rotates') or entry.get('fixture')=='glow_panel' for entry in palette.values()):
+            furnishing['orientations'](legacy.parent, ae2=ae2, tanks=tanks, kitchen=kitchen)
         if traits:
             write(legacy.with_name('recovered-traits.json'), traits)
         stage.rename(target)

@@ -589,13 +589,12 @@ switch(action){
     }
     case 'client':{
         const registry=await probe();
-        env.MINOSOFT_LAB_REGISTRY=join(home,'registry.json');
-        if(restored&&existsSync(join(server,'e2-lab/recovered-materials.json'))){
-            const manifest=json(join(home,'material-pack/materials.json'));
-            const view=clientRegistry(registry,manifest);
-            env.MINOSOFT_LAB_REGISTRY=join(home,'client-registry.json');
-            writeFileSync(env.MINOSOFT_LAB_REGISTRY,JSON.stringify(view),{mode:0o600});
-        }
+        const manifest=restored&&existsSync(join(server,'e2-lab/recovered-materials.json'))
+            ?json(join(home,'material-pack/materials.json')):{blocks:{}};
+        const modules=json(join(home,'artifacts.json')).filter(j=>mods.some(p=>p.id===j.id));
+        const view=clientRegistry(registry,manifest,modules);
+        env.MINOSOFT_LAB_REGISTRY=join(home,'client-registry.json');
+        writeFileSync(env.MINOSOFT_LAB_REGISTRY,JSON.stringify(view),{mode:0o600});
         env.MINOSOFT_LAB_ADDRESS=env.MINECRAFT_SERVER_ADDRESS;
         const content=json(join(home,'compose.json')).composition.path;
         const sources=['--content-source','directory='+content];

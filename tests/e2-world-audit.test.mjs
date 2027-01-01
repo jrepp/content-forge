@@ -904,3 +904,12 @@ assert not {'minecraft','examplemod','common'}.intersection(sum(owners.values(),
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });
+
+test('client pairing exports only verified module digests and requires an exported namespace',()=>{
+    const artifact={id:'forge_utilities',version:'0.1.0',hash:'a'.repeat(64),file:'private'};
+    const pair=modules=>clientRegistry({blocks:{},items:{'forge_utilities:torch':8}},{blocks:{}},modules);
+    const result=pair([artifact]);
+    assert.deepEqual(result.pairedModules.forge_utilities,{version:'0.1.0',sha256:artifact.hash});
+    for(const bad of [[artifact,artifact],[{...artifact,hash:'invalid'}],[{...artifact,id:'unknown'}]])
+        assert.throws(()=>pair(bad),/Invalid paired/);
+});

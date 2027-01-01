@@ -15,6 +15,9 @@ HANDLERS = {
     'cable': ('e2-ae2.py', 'ae2'),
     'openblocks': ('e2-openblocks.py', 'openblocks'),
     'bibliocraft': ('e2-bibliocraft.py', 'bibliocraft'),
+    'kitchen': ('e2-kitchen.py', 'kitchen'),
+    'bop': ('e2-bop.py', 'bop'),
+    'mekanism': ('e2-mekanism.py', 'mekanism'),
     'surface': ('e2-source-surfaces.py', 'surfacePort'),
 }
 

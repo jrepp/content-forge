@@ -62,6 +62,19 @@ final class RecoveredMaterials {
         }
     }
 
+    static final class Kitchen extends Block {
+        static final IntProperty DYE = IntProperty.of("dye", 0, 15);
+
+        Kitchen(AbstractBlock.Settings settings) {
+            super(settings.nonOpaque());
+            setDefaultState(getDefaultState().with(DYE, 0));
+        }
+
+        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+            builder.add(DYE);
+        }
+    }
+
     static final class Bookcase extends Furniture {
         static final BooleanProperty FILLED = BooleanProperty.of("filled");
 
@@ -269,10 +282,11 @@ final class RecoveredMaterials {
             case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
+            case "kitchen" -> new Kitchen(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);
             case "water", "liquid", "plant", "crystal", "fixture_light" -> new Passable(settings);
-            case "glass", "canopy", "joinery" -> new Block(settings.nonOpaque());
+            case "glass", "canopy", "joinery", "kitchen_static" -> new Block(settings.nonOpaque());
             default -> new Block(settings);
         };
     }

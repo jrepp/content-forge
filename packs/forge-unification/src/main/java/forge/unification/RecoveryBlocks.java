@@ -140,6 +140,13 @@ final class RecoveryBlocks {
                 if (!chunk.equals(new ChunkPos(pos)) || pos.getY() < 0 || pos.getY() > 255)
                     throw new IllegalArgumentException("Invalid furniture position");
                 var state = world.getBlockState(pos);
+                if ("kitchen".equals(row.get(4).getAsString())) {
+                    if (state.getBlock() instanceof RecoveredMaterials.Kitchen) {
+                        var kitchen = state.with(RecoveredMaterials.Kitchen.DYE, row.get(3).getAsInt());
+                        if (kitchen != state) world.setBlockState(pos, kitchen, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
+                    }
+                    continue;
+                }
                 if ("open_tank".equals(row.get(4).getAsString())) {
                     if (state.getBlock() instanceof RecoveredOpenBlocks.Tank
                             && world.getBlockEntity(pos) instanceof RecoveredOpenBlocks.Contents contents)
