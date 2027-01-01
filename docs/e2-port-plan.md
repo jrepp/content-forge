@@ -28,9 +28,7 @@ on 1 January 2027, for 22 mods related to the pack:
 | Fabric 1.21.1 | 6 |
 | NeoForge 1.21.1 | 17 |
 
-Moving the server to NeoForge 1.21.1 would open the most mods. It would also need a new Minosoft protocol, ports of
-our Fabric packs and a new conversion. Many of those mods also need client code that Minosoft does not run. Treat
-it as a separate decision and try it on a disposable copy first.
+**Decision:** we stay on Fabric 1.20.4 for now. NeoForge is a [planned later step](#planned-later).
 
 - **Cyclic:** branches `trunk/1.20.1` and `trunk/1.21.1` are MIT. Prefer the first, which is closest to our server.
 - **Natura:** the last release is for 1.12.2. Branch `1.18` is unreleased. Code is CC0 and art is CC BY 3.0.
@@ -63,12 +61,23 @@ Each row can be handed to one agent. Use separate branches or worktrees and a un
 | H · Player journeys | Minosoft recipe, map and quest screens | Verify search by source name, recipes and uses, waypoint persistence in scratch, quest progress and rewards without duplication. | G for progress, B–F for entries |
 | I · Rendering | Minosoft visibility, lighting and capture tests | Revisit missing geometry, glow panels and candles at chunk boundaries, near and far, by day and night. Compare matched viewpoints and check GL errors. | None for baseline |
 | J · Machines | Per-mod machine logic, menus, recipes and machine tests | Start with Cyclic. Verify tick behavior, energy use, sided transfers, redstone, settings and break/reload. Inventory remaining blocks by source ID before claiming coverage. | A for registrations, F for network interfaces, G for storage |
+| K · Quests | Quest engine, its file format, importer and tests | Load "Vanilla & Info" from our own file, complete it on the server and claim each reward once across a restart. See [the quest book](e2-quest-book.md). The owner of J builds it. | A for registration, G for saved progress, H for the Minosoft screen |
 
 ### Cyclic handoff
 
 J also owns the first behavior tests for the seven missing item stacks covering warp tools, charms, the sleeping mat, ender sack and auto torch. Use synthetic stacks until G can supply the saved item payloads. E owns travel and equipment integration. Route converter, registry and shared runtime edits through A with proposed mappings and fixtures. Keep the machine logic independent of the save reader and client screens.
 
 For the initial fourteen machines, validate the combined registry and run the machine GameTests. Separately verify restored inventory, fluids and settings on a freshly converted disposable save. A passing test with new machines leaves saved-state fidelity open.
+
+## Planned later
+
+- [ ] **Port the server to NeoForge 1.21.1.** It has builds of 17 of the 22 mods we checked, against 4 on Fabric 1.20.4.
+  Nobody owns this yet. Do these in order, on disposable copies, and stop if one fails:
+  1. Start a bare NeoForge 1.21.1 server and connect Minosoft. This shows what the protocol change costs.
+  2. Add Mekanism and Applied Energistics 2. Check which blocks, screens and machines work without their client code.
+  3. Move one small Fabric pack across and compare its game tests on both servers.
+  4. Convert a copy of the world. Compare block, machine and inventory totals with the Fabric conversion.
+  5. Decide with those results. Until then, keep game rules apart from Fabric calls where that costs nothing.
 
 ## Merge sequence and handoff
 
@@ -89,3 +98,26 @@ The report groups source stacks by original item ID without printing coordinates
 missing from the server registry. `registered` confirms the target ID exists. `vanillaPendingUpgrade`
 requires a server check because Minecraft can rename those items during the upgrade.
 Compare the planned slots with live block entity data before claiming inventory fidelity.
+
+### Functional corners
+
+Use one placement list for both a studio review and a server GameTest. Content Forge discovers
+JSON files under each mod's `src/gametest/resources/corners/` directory. Pick a unique corner ID,
+set the suite to `asset-corners-functional`, and include the fixed size, packs and placements.
+Store the motion start and expected destination in the same file. Keep the GameTest resource
+out of the production JAR. For example, the [conveyor corner](../packs/forge-utilities/src/gametest/resources/corners/conveyor.json)
+uses the 2x camera preset. Its GameTest translates the studio floor to template height 1 and
+requires a stick to reach the elevated belt after turning the corner.
+
+```sh
+node scripts/forge.mjs act corner.compose --ref corner:corner-cyclic-conveyor
+gradle -p packs/forge-utilities build runGametest
+```
+
+Open `/reviews/corner-cyclic-conveyor.html` on the workspace server. Review the assembled,
+cutaway and exploded views. Assign the same `materialFamily` only to adjacent pieces of a continuous
+surface such as the straight and curved sections of one belt. Those pieces share a color value
+by design. Texture density, support, collision and other checks remain independent.
+
+The rendered corner is studio evidence. The GameTest verifies movement on the server. Both still
+need a Minosoft review to assess animation, player movement and client rendering.

@@ -2,6 +2,14 @@
 package forge.utilities.cyclic;
 
 import java.util.function.Consumer;
+import com.google.gson.Gson;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.Map;
+import java.util.Objects;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Identifier;
+import net.minecraft.state.property.Property;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -107,23 +115,38 @@ public final class PlateTests implements FabricGameTest {
         });
     }
 
+    private record Placement(int[] pos, String id, Map<String, String> properties) {}
+    private record Motion(double[] start, int[] finish) {}
+    private record Corner(Placement[] placements, Motion motion) {}
+
+    private static <T extends Comparable<T>> BlockState with(BlockState state, Property<T> property, String value) {
+        return state.with(property, property.parse(value).orElseThrow());
+    }
+
     @GameTest(templateName = EMPTY_STRUCTURE)
-    public void beltsCarryItemsRoundACornerAndUpARamp(TestContext test) {
-        // East along z=1, right at the corner, then south and up onto a higher belt.
-        for (BlockPos pos : BlockPos.iterate(0, 1, 0, 7, 1, 7)) test.setBlockState(pos, Blocks.STONE);
-        for (int x = 1; x < 4; x++) test.setBlockState(new BlockPos(x, 2, 1), belt("plate_push", Direction.EAST));
-        test.setBlockState(new BlockPos(4, 2, 1), belt("plate_push_corner", Direction.EAST, false));
-        test.setBlockState(new BlockPos(4, 2, 2), belt("plate_push", Direction.SOUTH));
-        test.setBlockState(new BlockPos(4, 2, 3), belt("plate_push_med_angle", Direction.SOUTH, false));
-        for (int z = 4; z < 7; z++) {
-            test.setBlockState(new BlockPos(4, 2, z), Blocks.STONE);
-            test.setBlockState(new BlockPos(4, 3, z), belt("plate_push", Direction.SOUTH));
+    public void beltsCarryItemsRoundACornerAndUpARamp(TestContext test) throws java.io.IOException {
+        Corner corner;
+        try (var stream = Objects.requireNonNull(PlateTests.class.getResourceAsStream("/corners/conveyor.json"))) {
+            corner = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), Corner.class);
         }
-        var item = test.spawnItem(Items.STICK, 1.5f, 2.3f, 1.2f);
+        // The template floor is one block above the studio origin.
+        for (var row : corner.placements) {
+            var block = Registries.BLOCK.getOrEmpty(new Identifier(row.id)).orElseThrow();
+            var state = block.getDefaultState();
+            if (row.properties != null) for (var entry : row.properties.entrySet()) {
+                var prop = Objects.requireNonNull(block.getStateManager().getProperty(entry.getKey()));
+                state = with(state, prop, entry.getValue());
+            }
+            test.setBlockState(new BlockPos(row.pos[0], row.pos[1] + 1, row.pos[2]), state);
+        }
+        var start = corner.motion.start;
+        var finish = corner.motion.finish;
+        var item = test.spawnItem(Items.STICK, (float) start[0], (float) start[1] + 1, (float) start[2]);
         item.setVelocity(Vec3d.ZERO);
         test.addInstantFinalTask(() -> {
             Vec3d at = test.getRelative(item.getPos());
-            test.assertTrue(at.y > 2.9 && at.z > 4.5, "The item must reach the upper belt, but is at " + at);
+            test.assertTrue(at.x >= finish[0] && at.x < finish[0] + 1 && at.y > finish[1] + 0.9
+                && at.z > finish[2] + 0.5 && at.z < finish[2] + 3, "The item must reach the upper belt, but is at " + at);
         });
     }
 
@@ -232,7 +255,10 @@ public final class PlateTests implements FabricGameTest {
 
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void everyPlateDropsItselfAndHasARecipe(TestContext test) {
-        for (String id : PlateFixture.IDS) {
+        for (String id : java.util.List.of("plate_launch_small", "plate_launch_med", "plate_launch_large", "plate_launch_extra",
+        "plate_push", "plate_push_corner", "plate_push_med_angle", "plate_push_fast", "plate_push_fast_corner", "plate_push_fast_angle",
+        "plate_push_slow", "plate_push_slow_corner", "plate_push_slow_angle", "plate_push_slowest", "plate_push_slowest_corner",
+        "plate_push_slowest_angle", "plate_vector")) {
             Block block = CyclicMachines.block(id);
             test.setBlockState(AT, block);
             var drops = Block.getDroppedStacks(test.getBlockState(AT), test.getWorld(), test.getAbsolutePos(AT), test.getWorld().getBlockEntity(test.getAbsolutePos(AT)));

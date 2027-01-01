@@ -64,9 +64,9 @@ Cyclic and Natura have no chapter. New quests could cover them.
 No maintained Better Questing was found for Minecraft 1.20.4. About half of its 1.12 classes are client screens,
 and Minosoft cannot run those. FTB Quests has the same problem, because its book is a client screen too.
 
-## Recommendation
+## Plan
 
-Fork the MIT rules, not the screens:
+We build our own engine, as slice K of the [port plan](e2-port-plan.md). Fork the MIT rules, not the screens:
 
 1. **Engine.** Add a server module with the quest graph, four tasks, four rewards, the loot table and atomic
    claims. Leave out the other task types until a quest needs one.
@@ -79,4 +79,4 @@ Fork the MIT rules, not the screens:
 6. **Content.** Start with Vanilla & Info, then one mod chapter whose port works. Write our own text, and drop or
    replace quests for mods that we do not port.
 
-Slice H owns the journeys, G owns progress, and A owns registrations.
+Slice K owns steps 1 to 3 and 6. G supplies the saved progress, H draws the Minosoft screen and A owns registrations.

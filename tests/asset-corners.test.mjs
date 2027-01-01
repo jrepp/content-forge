@@ -101,6 +101,11 @@ test('corner domain queries, inspection, custom selection synthesis, and campfir
         const list = queryDomainEntities('corners', {}, ctx);
         assert.ok(list.total >= 30, `Expected at least 30 corners across 5 suites, got ${list.total}`);
 
+        const conveyor = list.items.find(c => c.id === 'corner-cyclic-conveyor');
+        assert.equal(conveyor.suiteId, 'asset-corners-functional');
+        assert.equal(conveyor.size, '2x');
+        assert.deepEqual(conveyor.diagnostics.findings, []);
+
         // Verify 1x, 2x, 3x, 4x size presets & multi-size placement generators
         assert.deepEqual(Object.keys(CORNER_SIZE_PRESETS), ['1x', '2x', '3x', '4x']);
         const p1 = assembleCornerPlacements({size: '1x'});
