@@ -126,7 +126,7 @@ def style(entry):
             entry['light']=14
 
 
-def orientations(world, *, ae2=False, tanks=False, kitchen=False):
+def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False):
     # Store only display properties and approved XP volumes. Keep ownership and inventory private.
     import nbtlib as n
     from pathlib import Path
@@ -137,9 +137,13 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False):
         saved_volume = runpy.run_path(str(Path(__file__).with_name('e2-openblocks.py')))['saved_volume']
     if kitchen:
         dye = runpy.run_path(str(Path(__file__).with_name('e2-kitchen.py')))['saved_dye']
+    if mekanism:
+        visuals = runpy.run_path(str(Path(__file__).with_name('e2-mekanism.py')))['SavedVisuals']()
     by_chunk=defaultdict(list)
     for file in sorted(world.glob('**/recovery/*.nbt')):
         for tag in n.load(file)['BlockEntities']:
+            if mekanism:
+                visuals.add(file.parent.parent, tag)
             if kitchen and (color := dye(tag)) is not None:
                 x,y,z = (int(tag[k]) for k in 'xyz')
                 if not 0 <= y <= 255:
@@ -177,6 +181,9 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False):
                 continue
             folder=file.parent.parent/'furnishings'
             by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,turn,int(tag.get('filledSlots',0))>0])
+    if mekanism:
+        for folder,row in visuals.rows():
+            by_chunk[folder/f'{row[0]//16}.{row[2]//16}.json'].append(row)
     for file,rows in by_chunk.items():
         file.parent.mkdir(exist_ok=True)
         file.write_text(json.dumps(rows))

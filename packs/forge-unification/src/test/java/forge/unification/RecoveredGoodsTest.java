@@ -22,8 +22,12 @@ final class RecoveredGoodsTest {
         assertEquals(Map.of(), RecoveredGoods.read(world));
         Path file = world.resolve("recovered-items.json");
         Files.writeString(file, "{\"produce_soymilk\":{\"source\":\"a\"},\"stored_tool\":{\"maxDamage\":5056}}");
-        assertEquals(Map.of("produce_soymilk", 0, "stored_tool", 5056), RecoveredGoods.read(world));
-        for (String bad : new String[] {"{\"recovered_x\":{}}", "{\"stored_tool\":{\"maxDamage\":40000}}"}) {
+        assertEquals(Map.of("produce_soymilk", new RecoveredGoods.Spec(0, false),
+            "stored_tool", new RecoveredGoods.Spec(5056, false)), RecoveredGoods.read(world));
+        Files.writeString(file, "{\"stored_tool\":{\"single\":true}}");
+        assertEquals(new RecoveredGoods.Spec(0, true), RecoveredGoods.read(world).get("stored_tool"));
+        for (String bad : new String[] {"{\"recovered_x\":{}}", "{\"stored_tool\":{\"maxDamage\":40000}}",
+            "{\"stored_tool\":{\"single\":\"false\"}}"}) {
             Files.writeString(file, bad);
             assertThrows(IllegalArgumentException.class, () -> RecoveredGoods.read(world));
         }

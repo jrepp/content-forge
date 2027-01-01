@@ -54,7 +54,7 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',mekanism:'mekanism'}[spec?.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',twilight:'twilight',mekanism:'mekanism'}[spec?.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
                 entry.port.kind!==spec.kind||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
@@ -72,7 +72,7 @@ export function checkMaterialPack(home,registry){
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.mekanismStates|| (entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -105,6 +105,11 @@ export function checkMaterialPack(home,registry){
                 if(!['glass','covered','smart','dense_smart','dense_covered','blue_glass','blue_covered'].includes(wire)||
                     selector!=='wire='+wire+',links='+mask||!Number.isInteger(mask)||mask<0||mask>63||
                     result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
+            }else if(entry.mekanismStates){
+                const part=Number(parts[0]?.[1]);
+                if(!entry.mekanism||![64,256].includes(entry.mekanismStates)||selector!=='part='+part||
+                    !Number.isInteger(part)||part<0||part>=entry.mekanismStates||![0,90,180,270].includes(result.y??0)||
+                    result.model!==(part?model+'_part_'+part:model))throw Error('Invalid Mekanism state for '+id);
             }else if(entry.fixture||entry.crop){
                 const index=Number(parts[0]?.[1]),key=entry.crop?'age':entry.fixture==='cable'?'links':'panel';
                 const suffix=entry.crop?'_age_':'_part_';

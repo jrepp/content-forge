@@ -247,7 +247,7 @@ PLAIN_MATERIALS = {
 }
 
 
-def player_stack(stack, counts, registered):
+def player_stack(stack, counts, registered, icons=None):
     """Recover only player items with known identities and storage rules."""
     key = str(stack.get('id', ''))
     meta = int(stack.get('Damage', 0))
@@ -264,6 +264,19 @@ def player_stack(stack, counts, registered):
             return False
         recovered = translated_stack(stack, 'forge_utilities:'+name, meta, counts)
         counts['cyclicItemStacks'] += 1
+    elif registered and icons and (spec := icons.get(f'{key}@{meta}') or icons.get(key)):
+        # Storage only. Equipped armor needs a real armor implementation.
+        slot = int(stack.get('Slot', -1))
+        if (not (0 <= slot < 36 or slot == -106)
+                or not 0 < int(stack.get('Count', 0)) <= (1 if spec['single'] else 64)
+                or not 0 <= meta <= 32767
+                or set(stack)-{'Slot', 'Count', 'id', 'Damage', 'tag', 'ForgeData', 'ForgeCaps'}):
+            counts['quarantinedStacks'] += 1
+            return False
+        wear = 0 if '@' in spec['source'] else meta
+        recovered = translated_stack(stack, 'forge_unification:'+spec['id'], wear, counts)
+        counts['stored:'+json.dumps(spec, sort_keys=True)] += 1
+        counts['playerIconStacks'] += 1
     else:
         recovered = stored_good(stack, counts) if registered else None
         if recovered is None:
@@ -774,7 +787,8 @@ def main():
     claims = {}
     if not args.spawn_only:
         migration['import_drives'](trees, counts)
-        players = migration['migrate_profiles'](source, stage, lambda stack, totals: player_stack(stack, totals, registered))
+        icons = runpy.run_path(str(Path(__file__).with_name('e2-player-items.py')))['available'](root) if registered else {}
+        players = migration['migrate_profiles'](source, stage, lambda stack, totals: player_stack(stack, totals, registered, icons))
         claims = migration['migrate_claims'](source, stage)
     goods = stored_items(counts.keys() | players.keys())
     if goods:

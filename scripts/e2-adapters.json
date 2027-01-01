@@ -117,6 +117,13 @@
       ]
     },
     {
+      "namespace": "twilightforest",
+      "kind": "twilight",
+      "archive": "twilightforest-1.12.2-3.11.1021-universal.jar",
+      "sha256": "e1cee0a1e8f4aaedbd4381308fe6f32a6f69935e7bfb0df0748c2b292fb821ce",
+      "gaps": ["Tile-specific trophies", "Dynamic biome tint and connected models"]
+    },
+    {
       "namespace": "mekanism",
       "kind": "mekanism",
       "archive": "Mekanism-1.12.2-9.8.3.390.jar",

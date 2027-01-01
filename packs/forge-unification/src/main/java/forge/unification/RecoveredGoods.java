@@ -14,14 +14,16 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 
 /**
- * Items that restored machines hold but that no restored block brings along. They keep their identity and data.
+ * Items from restored machines and player inventories. They keep their identity and data.
  * They do nothing yet.
  */
 final class RecoveredGoods {
-    /** Reads the durability of each item by name. Zero means that it does not wear. */
-    static Map<String, Integer> read(Path world) {
+    /** Do not invent a durability limit for a non-stackable, charge-powered tool. */
+    record Spec(int wear, boolean single) {}
+
+    static Map<String, Spec> read(Path world) {
         var file = world.resolve("recovered-items.json");
-        var result = new TreeMap<String, Integer>();
+        var result = new TreeMap<String, Spec>();
         if (!Files.exists(file)) return result;
         try (var reader = Files.newBufferedReader(file)) {
             for (var entry : JsonParser.parseReader(reader).getAsJsonObject().entrySet()) {
@@ -29,7 +31,10 @@ final class RecoveredGoods {
                 var wear = entry.getValue().getAsJsonObject().get("maxDamage");
                 int limit = wear == null ? 0 : wear.getAsInt();
                 if (limit < 0 || limit > Short.MAX_VALUE) throw new IllegalArgumentException("Invalid durability");
-                result.put(entry.getKey(), limit);
+                var single = entry.getValue().getAsJsonObject().get("single");
+                if (single != null && (!single.isJsonPrimitive() || !single.getAsJsonPrimitive().isBoolean()))
+                    throw new IllegalArgumentException("Invalid stack policy");
+                result.put(entry.getKey(), new Spec(limit, single != null && single.getAsBoolean()));
             }
             return result;
         } catch (IOException ex) {
@@ -39,11 +44,13 @@ final class RecoveredGoods {
 
     /** Call this after the blocks. A restored field may have registered its produce already. */
     static void register(Path world) {
-        read(world).forEach((name, wear) -> {
+        read(world).forEach((name, spec) -> {
             var id = new ResourceLocation("forge_unification", name);
             if (name.startsWith("produce_") && BuiltInRegistries.ITEM.containsKey(id)) return;
             var settings = new Item.Properties();
-            Registry.register(BuiltInRegistries.ITEM, id, new Item(wear > 0 ? settings.durability(wear) : settings));
+            if (spec.wear() > 0) settings.durability(spec.wear());
+            else if (spec.single()) settings.stacksTo(1);
+            Registry.register(BuiltInRegistries.ITEM, id, new Item(settings));
         });
     }
 
