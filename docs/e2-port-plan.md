@@ -51,6 +51,28 @@ Each handoff includes the source version, owned files, newly claimed IDs, depend
 
 Run synthetic checks first, then build a fresh conversion or clone an unplayed converted baseline into isolated scratch storage. Give every test its own loopback ports. Exercise login, interactions and reload on the disposable copy, inspect logs and discard the copy. Never launch the original snapshot or reuse a played world as a baseline. Leave the active player session alone. Roll back by reverting the adapter change and regenerating the pack and registry together.
 
+### Goods held by machines
+
+Restored fields register their own produce. Anything else that a machine held is listed by the converter in
+`recovered-items.json` beside the world, and the server registers those items at startup. `GOODS` in
+`scripts/e2-convert.py` names the sources other than HarvestCraft. An unlisted item still stays in the archive.
+
+A stored stack keeps its count, its `tag` and any Forge capability data, which moves to `tag.ForgeCaps` and
+`tag.ForgeData`. Nested stacks keep their 1.12 IDs and metadata. Translate them when a mechanic needs them.
+
+| Stored item | Source | Missing behavior |
+| --- | --- | --- |
+| Soy milk, plain yogurt | HarvestCraft | Eating, nutrition and recipes |
+| Mustard and spice leaf seeds | HarvestCraft | Planting and recipes |
+| Juicer, pot | HarvestCraft | Recipes, including the tool's return after crafting |
+| Wheat flour | `natura:materials` metadata 2 | Smelting into bread and recipes |
+| Diamond chisel | Chisel | Chiseling, its screen and modes, attack damage. The saved target and mode are kept. |
+| Capability data | Astral Sorcery amulet holder | No amulet effects |
+
+Each item has a durability or stack limit only where the table in the converter sets one. The chisel uses
+Chisel's default of 5056 because the pack's configuration is unavailable. Original art comes from the
+private archives. Without a `natura-1.12.2-*.jar` there, wheat flour uses the vanilla sugar icon.
+
 ### Machine inventory evidence
 
 After the first disposable launch exports the matching registry, run

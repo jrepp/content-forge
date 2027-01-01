@@ -753,6 +753,27 @@ assert [(int(s['Slot']),str(s['id']),int(s['Count']),int(s['Damage'])) for s in 
     (3,'forge_unification:produce_mango',64,0),(4,'minecraft:log',5,2)]
 assert counts['machineStacks']==2 and counts['quarantinedStacks']==1
 
+# Goods that no restored block brings along keep their identity and the data of their old mods.
+chisel=stack(0,'chisel:chisel_diamond',1,7)
+chisel['tag']=n.parse_nbt('{chiseldata:{mode:"single",target:{id:"chisel:marble",Count:1b,Damage:3s}}}')
+chisel['ForgeCaps']=n.parse_nbt('{"mod:holder":{Most:1L,Least:2L}}')
+pot=stack(1,'harvestcraft:potitem',1)
+pot['ForgeCaps']=n.parse_nbt('{"mod:holder":{}}')
+before=n.List[n.Compound]([chisel,pot,stack(2,'natura:materials',9,2),stack(3,'natura:materials',9,3),
+    stack(4,'harvestcraft:soymilkitem',5),stack(5,'harvestcraft:soymilkitem',6),stack(6,'chisel:chisel_iron',1)])
+kept=before.snbt()
+_,anvil,counts=convert('powered_diamond_anvil',0,Inventory=before)
+assert before.snbt()==kept
+assert [(int(s['Slot']),str(s['id']).removeprefix('forge_unification:'),int(s['Count'])) for s in anvil['Items']]==[
+    (0,'stored_chisel_diamond',1),(1,'produce_pot',1),(2,'stored_natura_wheat_flour',9),(4,'produce_soymilk',5),(5,'produce_soymilk',6)]
+tool,pan,flour,*_=anvil['Items']
+assert tool['tag']['chiseldata']==chisel['tag']['chiseldata'] and tool['tag']['ForgeCaps']==chisel['ForgeCaps'] and tool['tag']['Damage']==7
+assert pan['tag']=={'ForgeCaps':pot['ForgeCaps']} and 'tag' not in flour
+assert counts['machineStacks']==5 and counts['quarantinedStacks']==2 and counts['storedPayloads']==2
+assert d['stored_items'](counts+counts)=={'produce_pot':{'source':'harvestcraft:potitem@0'},
+    'produce_soymilk':{'source':'harvestcraft:soymilkitem@0'},'stored_natura_wheat_flour':{'source':'natura:materials@2'},
+    'stored_chisel_diamond':{'maxDamage':5056,'source':'chisel:chisel_diamond'}}
+
 facing,tank,counts=convert('fluid_storage_tank',0,tankwater=fluid('milk_holstein',33000))
 assert facing is None and tank['Medium']=='milk_holstein' and tank['Volume']==33000
 assert counts['machineMillibuckets:milk_holstein']==33000
@@ -774,6 +795,43 @@ assert convert('dice',2)[1] is None and convert('dice',2)[0]=='north'
 names=runpy.run_path('scripts/e2-save-demand.py')['tile_namespace']
 assert [names(k) for k in (b'minecraft:harveseter_te',b'minecraft:cyclicmagicfan_te',b'minecraft:chest',b'mekanism:crusher')]==[
     'cyclicmagic','cyclicmagic','minecraft','mekanism']
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});
+
+test('stored goods take their original art and names, and report what is missing',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+import io,json,pathlib,runpy,tempfile,zipfile
+from PIL import Image
+draw=runpy.run_path('scripts/e2-field-models.py')['goods']
+def write(path,value): path.write_text(json.dumps(value))
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp).resolve()
+    world,jars,assets=root/'home/server/e2-lab',root/'jars',root/'assets'
+    for folder in (world,jars,assets/'models/item',assets/'textures/block'): folder.mkdir(parents=True)
+    assert draw(root/'home',jars,assets,write,{})==[]
+    (world/'recovered-items.json').write_text(json.dumps({'produce_pot':{'source':'harvestcraft:potitem@0'},
+        'produce_mango':{'source':'harvestcraft:mangoitem@0'},'produce_juicer':{'source':'harvestcraft:juiceritem@0'},
+        'stored_natura_wheat_flour':{'source':'natura:materials@2'},
+        'stored_chisel_diamond':{'maxDamage':5056,'source':'chisel:chisel_diamond'}}))
+    write(assets/'models/item/produce_mango.json',{'drawn':'by its field'})
+    png=io.BytesIO()
+    Image.new('RGBA',(16,16),'#456789').save(png,'PNG')
+    for name,ns,image,lang in (('Harvest-zg.jar','harvestcraft','potitem','item.potitem.name=Cooking Pot'),
+                               ('natura-1.12.2-9.jar','natura','materials/wheat_flour','item.natura.materials.wheat_flour.name=Fine Flour'),
+                               ('Chisel-MC1.12.2-1.0.2.45.jar','chisel','chisel_diamond','item.chisel.chisel_diamond.name=Fine Chisel')):
+        with zipfile.ZipFile(jars/name,'w') as jar:
+            jar.writestr(f'assets/{ns}/textures/items/{image}.png',png.getvalue())
+            jar.writestr(f'assets/{ns}/lang/'+('en_US' if ns=='natura' else 'en_us')+'.lang',lang)
+    labels={}
+    gaps=draw(root/'home',jars,assets,write,labels)
+    assert [gap.split(':')[0] for gap in gaps]==['produce_juicer'],gaps
+    model=lambda name: json.loads((assets/f'models/item/{name}.json').read_text())
+    texture=model('produce_pot')['textures']['layer0']
+    assert (assets/'textures/block'/(texture.split('/')[1]+'.png')).read_bytes()==png.getvalue()
+    assert model('stored_chisel_diamond')['parent'].endswith('handheld') and model('produce_mango')=={'drawn':'by its field'}
+    assert labels['item.forge_unification.produce_pot']=='Cooking Pot' and labels['item.forge_unification.stored_chisel_diamond']=='Fine Chisel'
+    assert labels['item.forge_unification.stored_natura_wheat_flour']=='Fine Flour' and labels['item.forge_unification.produce_juicer']=='Juicer'
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });

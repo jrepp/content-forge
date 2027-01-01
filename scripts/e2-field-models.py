@@ -70,6 +70,58 @@ def fixtures(key, entry, spec, assets, write):
     write(assets/'blockstates'/(name+'.json'),dict(variants=variants))
 
 
+# Original archive, texture and name of a stored good, by the namespace of its source.
+GOODS = {'harvestcraft': 'Harvest-zg.jar', 'chisel': 'Chisel-MC1.12.2-1.0.2.45.jar', 'natura': 'natura-1.12.2-*.jar'}
+
+
+def goods(home, folder, assets, write, labels):
+    """Draw the items that only machines hold. Return the gaps, for which a plain stand-in is used."""
+    manifest=home/'server/e2-lab/recovered-items.json'
+    gaps=[]
+    for item,spec in sorted(json.loads(manifest.read_text()).items()) if manifest.is_file() else ():
+        if not re.fullmatch('(produce|stored)_[a-z0-9_]+',item):
+            raise ValueError('Unknown stored item')
+        target=assets/'models/item'/(item+'.json')
+        if target.exists():
+            continue
+        ns,name=spec['source'].split('@')[0].split(':')
+        path,title,key={'harvestcraft':(name,item.removeprefix('produce_'),name),'chisel':(name,'diamond_chisel','chisel.'+name),
+                        'natura':('materials/wheat_flour','wheat_flour','natura.materials.wheat_flour')}[ns]
+        label=title.replace('_',' ').title()
+        image='minecraft:item/sugar' if ns=='natura' else 'minecraft:item/paper'
+        files=sorted(folder.glob(GOODS[ns])) if folder else []
+        if len(files)>1:
+            raise ValueError('Ambiguous private archive')
+        try:
+            if not files:
+                raise LookupError('archive')
+            if files[0].resolve()!=files[0] or files[0].stat().st_size>64<<20:
+                raise ValueError('Invalid private archive')
+            with zipfile.ZipFile(files[0]) as jar:
+                info=jar.getinfo(f'assets/{ns}/textures/items/{path}.png')
+                if info.file_size>2<<20:
+                    raise ValueError('Oversized resource')
+                data=jar.read(info)
+                with Image.open(io.BytesIO(data)) as img:
+                    if img.format!='PNG' or img.width!=img.height or img.width>512:
+                        raise LookupError('Unsupported texture dimensions')
+                    img.verify()
+                file='source_'+hashlib.sha256(data).hexdigest()
+                (assets/'textures/block'/(file+'.png')).write_bytes(data)
+                image='forge_unification:block/'+file
+                # Natura spells it en_US.
+                lang=jar.getinfo(next((x for x in jar.namelist() if x.lower()==f'assets/{ns}/lang/en_us.lang'),'lang'))
+                if lang.file_size>2<<20:
+                    raise ValueError('Oversized resource')
+                names=dict(line.split('=',1) for line in jar.read(lang).decode().splitlines() if '=' in line)
+                label=names.get(f'item.{key}.name',label).strip()
+        except LookupError as gap:
+            gaps.append(f'{item}: {gap}')
+        labels['item.forge_unification.'+item]=label
+        write(target,dict(parent='minecraft:item/'+('handheld' if 'maxDamage' in spec else 'generated'),textures=dict(layer0=image)))
+    return gaps
+
+
 def adapt(home, palette, traits, assets, write, labels):
     folder=home.parent/'jars'
     for key,entry in palette.items():

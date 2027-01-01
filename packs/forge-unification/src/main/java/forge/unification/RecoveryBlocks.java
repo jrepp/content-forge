@@ -42,6 +42,7 @@ final class RecoveryBlocks {
         String root = System.getenv("CONTENT_FORGE_RECOVERY");
         if (root == null || root.isBlank()) return;
         var materials = RecoveredMaterials.register(Path.of(root));
+        RecoveredGoods.register(Path.of(root));
         RecoveredClaims.configure(Path.of(root));
         RecoveredDrives.configure();
         var plans = new HashMap<Path, Set<String>>();

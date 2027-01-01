@@ -5,6 +5,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.serialization.Dynamic;
+import java.util.function.Predicate;
 import net.minecraft.SharedConstants;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -66,13 +67,17 @@ final class RecoveredMachines {
 
     // The game upgrades stacks in its own containers. These were saved by a mod it does not know.
     private static NbtList upgrade(NbtList goods) {
+        return upgrade(goods, id -> Registries.ITEM.containsId(id));
+    }
+
+    static NbtList upgrade(NbtList goods, Predicate<Identifier> known) {
         var result = new NbtList();
         int now = SharedConstants.getGameVersion().getSaveVersion().getId(), skipped = 0;
         for (int i = 0; i < goods.size(); i++) {
             var old = goods.getCompound(i);
             var stack = (NbtCompound) Schemas.getFixer().update(TypeReferences.ITEM_STACK,
                 new Dynamic<NbtElement>(NbtOps.INSTANCE, old.copy()), LEGACY, now).getValue();
-            if (!Registries.ITEM.containsId(new Identifier(stack.getString("id")))) {
+            if (!known.test(new Identifier(stack.getString("id")))) {
                 skipped++;
                 continue;
             }

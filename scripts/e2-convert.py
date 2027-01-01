@@ -225,6 +225,52 @@ def clean_stack(stack, counts, registered=None):
     return True
 
 
+# Goods found inside machines. No restored block brings these items along, so the world lists them for the server.
+GOODS = {
+    ('natura:materials', 2): dict(id='stored_natura_wheat_flour'),
+    ('chisel:chisel_diamond', None): dict(id='stored_chisel_diamond', maxDamage=5056),
+}
+
+
+def stored_good(original, counts):
+    """Rename a stack to an item registered for it. Its data keeps the form that the old mod gave it."""
+    key, meta = str(original['id']), int(original.get('Damage', 0))
+    food = re.fullmatch('harvestcraft:([a-z0-9_]+)item', key)
+    spec = GOODS.get((key, meta)) or GOODS.get((key, None))
+    if food and not meta:
+        # Restored fields use the same names for their produce.
+        spec = dict(id='produce_'+food[1])
+    if not spec or meta and not 0 < meta <= spec.get('maxDamage', meta):
+        return None
+    tag = deepcopy(original.get('tag', n.Compound()))
+    for field in ('ForgeCaps', 'ForgeData'):
+        if original.get(field):
+            if field in tag:
+                raise ValueError('Ambiguous stack data')
+            tag[field] = deepcopy(original[field])
+    if meta and 'maxDamage' in spec:
+        tag['Damage'] = n.Int(meta)
+    stack = n.Compound({k: original[k] for k in ('Slot', 'Count') if k in original})
+    stack.update(id=n.String('forge_unification:'+spec['id']), Damage=n.Short(0))
+    if tag:
+        stack['tag'] = tag
+        counts['storedPayloads'] += 1
+    source = key if 'maxDamage' in spec else f'{key}@{meta}'
+    counts['stored:'+json.dumps(dict(spec, source=source), sort_keys=True)] += 1
+    return stack
+
+
+def stored_items(counts):
+    """List each stored good once, from the totals of every region."""
+    result = {}
+    for label in sorted(counts):
+        if label.startswith('stored:'):
+            spec = json.loads(label.removeprefix('stored:'))
+            if result.setdefault(spec.pop('id'), spec) != spec:
+                raise ValueError('Conflicting stored goods')
+    return result
+
+
 def tank_data(tile, target, counts):
     """Import only known media in the correct phase. Never clip excess or convert liquid hydrogen to gas."""
     gas = target == 'forge_machinery:gas_tank'
@@ -304,15 +350,11 @@ def machine_data(tile, target, meta, counts):
         counts['machineMillibuckets:'+medium] += amount
     goods = n.List[n.Compound]()
     for original in tile.get('Inventory', []):
-        stack = deepcopy(original)
-        crop = re.fullmatch('harvestcraft:([a-z0-9_]+)item', str(stack['id']))
-        if crop:
-            # The restored fields register their produce. The server skips a name that none of them has.
-            stack['id'] = n.String('forge_unification:produce_'+crop[1])
-            for tag in ('ForgeCaps', 'ForgeData', 'tag'):
-                stack.pop(tag, None)
-        elif not clean_stack(stack, counts):
-            continue
+        stack = stored_good(original, counts)
+        if stack is None:
+            stack = deepcopy(original)
+            if not clean_stack(stack, counts):
+                continue
         goods.append(stack)
         counts['machineStacks'] += 1
     if goods:
@@ -678,6 +720,9 @@ def main():
             raise ValueError('No supported building materials in selection')
         (stage/'recovered-materials.json').write_text(json.dumps(ids))
         registered.update(ids)
+    goods = stored_items(counts)
+    if goods:
+        (stage/'recovered-items.json').write_text(json.dumps(goods, sort_keys=True))
     players = {}
     claims = {}
     if not args.spawn_only:
