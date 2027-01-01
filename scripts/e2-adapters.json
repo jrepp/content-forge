@@ -164,6 +164,13 @@
       ]
     },
     {
+      "namespace": "pneumaticcraft",
+      "kind": "surface",
+      "archive": "pneumaticcraft-repressurized-1.12.2-0.11.15-398.jar",
+      "sha256": "60f89392326325db7228dc96c3ef6285bcd475f7a067755488be2bf6acbdb78a",
+      "gaps": ["Connected glass, pressure simulation, tubes and chamber control"]
+    },
+    {
       "namespace": "nuclearcraft",
       "kind": "surface",
       "archive": "NuclearCraft-2.18z-1.12.2.jar",

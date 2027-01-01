@@ -94,3 +94,33 @@ for bad in [dict(parent='test:block/root'),dict(parent='block/cube',textures=dic
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });
+
+test('pressure walls follow saved enum order and graphite uses the original storage model',()=>{
+    const check=spawnSync(uvCommand,[...uvPython,'-c',`
+import runpy
+api=runpy.run_path('scripts/e2-source-surfaces.py')
+wall=api['chamber_wall']
+variants={}
+for name in ('none','center','xedge','yedge','zedge','xmin_ymin_zmin','xmin_ymin_zmax','xmin_ymax_zmax','xmin_ymax_zmin'):
+    ref='pneumaticcraft:blocks/'+name
+    variants[name]=(dict(model='cube_all',textures=dict(all=ref)) if name in ('none','center')
+                    else dict(textures={d:ref+'_'+d for d in 'up down north south east west'.split()}))
+doc=dict(defaults=dict(model='cube',textures=dict(particle='pneumaticcraft:blocks/particle')),
+         variants=dict(wall_state=variants))
+for i,name in enumerate(('none','center','xedge','zedge','yedge','xmin_ymin_zmin','xmin_ymin_zmax','xmin_ymax_zmin','xmin_ymax_zmax')):
+    model=wall(i,doc,str)
+    assert model['textures']['particle']=='blocks/particle'
+    if i<2: assert model['textures']['all']=='blocks/'+name
+    else: assert model['textures']['east']=='blocks/'+name+'_east'
+assert wall(-1,doc,str) is None and wall(9,doc,str) is None
+del variants['zedge']['textures']['east']
+try: wall(3,doc,str)
+except ValueError: pass
+else: raise AssertionError('Missing chamber face')
+def resolve(meta):
+    return api['resolve']('nuclearcraft:ingot_block',meta,str,lambda name:dict(parent='block/cube_all',textures=dict(all='nuclearcraft:blocks/'+name)),{})
+assert resolve(8)['textures']['all']=='blocks/ingot_block_graphite'
+assert resolve(7) is None
+`],{encoding:'utf8'});
+    assert.equal(check.status,0,check.stderr);
+});
