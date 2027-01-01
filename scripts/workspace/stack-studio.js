@@ -393,7 +393,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 return badge(total+' '+label,total?'warn':'');
             }).join('')}
         </div>
-        ${list.some(c=>c.suiteId==='asset-corners-005')?`<small>Studio findings apply to source packs. The Stage 8 review uses separate materials and layouts. ${galleryLink()}</small>`:''}
+        ${list.some(c=>c.suiteId==='asset-corners-005')?`<small>${s.materialPack?'These findings include the E2 material pack.':'Studio findings apply to source packs.'} The Stage 8 review uses separate materials and layouts. ${galleryLink()}</small>`:''}
         ${renderFocusedCompare()}
         ${cornerViewMode==='sheets'?renderContactSheetsView():`<div class="stack-grid corner-cards">${list.map(c=>{
             const d=c.diagnostics;

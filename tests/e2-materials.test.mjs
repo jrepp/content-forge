@@ -51,3 +51,37 @@ test('portable corner sheets share matching geometry while retaining UV, transfo
     assert.deepEqual(restoreCornerGeometry(JSON.parse(JSON.stringify(packed))), cohort);
     assert.equal(restoreCornerGeometry(cohort), cohort);
 });
+
+test('corner batches retain rotation, scale, UVs and full index range across repeated placements', async t => {
+    const {loadConfig} = await import('../scripts/config.mjs');
+    const {existsSync} = await import('node:fs');
+    const {createRequire} = await import('node:module');
+    const path = join(loadConfig().producerRoot, 'node_modules/three');
+    if (!existsSync(path)) return t.skip('Requires the Blockbench review renderer');
+    const THREE = createRequire(import.meta.url)(path);
+    const {buildCornerBatches} = await import('../scripts/review/corner-batches.mjs');
+    const elements = [], material = new THREE.MeshBasicMaterial();
+    const models = Array.from({length: 16385}, (_, i) => ({elements, offset: [i, 0, 1]}));
+    let builds = 0;
+    const scene = buildCornerBatches(THREE, models, model => {
+        builds++;
+        assert.deepEqual(model.offset, [0, 0, 0]);
+        const face = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), material);
+        face.rotation.y = Math.PI / 2;
+        face.scale.setScalar(2);
+        face.castShadow = true;
+        return face;
+    });
+    assert.equal(builds, 1);
+    assert.equal(scene.children.length, 1);
+    const [mesh] = scene.children;
+    assert.equal(mesh.material, material);
+    assert.ok(mesh.castShadow);
+    const {index, attributes: a} = mesh.geometry;
+    assert.equal(Math.max(...index.array.slice(-6)), 65539);
+    assert.equal(a.position.getX(65536), 16384 * 16);
+    assert.equal(a.position.getZ(65536), 18);
+    assert.equal(a.normal.getX(65536), 1);
+    assert.equal(a.uv.getY(65536), 1);
+    assert.equal(a.uv2.getY(65536), 1);
+});

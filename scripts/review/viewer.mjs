@@ -1,6 +1,7 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
 import * as THREE from 'three';
+import {buildCornerBatches} from './corner-batches.mjs';
 import {restoreCornerGeometry} from './corner-geometry.mjs';
 const cohort=restoreCornerGeometry(JSON.parse(document.querySelector('#cohort-data').textContent));
 const $=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
@@ -308,7 +309,15 @@ async function card(entry,index) {
         const rebuild=()=>{
             transformNotice.textContent=display!=='studio' && entry.views[stateIndex].models.some(m=>!m.display?.[display])?'This display transform is absent from the source; preview uses identity.':'';
             if(object){scene.remove(object);object.traverse(n=>{if(n.isMesh)n.geometry.dispose();});for(const m of activeMatPool.values())m.dispose();activeMatPool.clear();}
-            object=new THREE.Group();for(const model of entry.views[stateIndex].models)object.add(modelGroup(model,maps,pbrByTarget,activeMatPool));scene.add(object);draw();
+            const models = entry.views[stateIndex].models;
+            const build = model => modelGroup(model, maps, pbrByTarget, activeMatPool);
+            if (entry.kind === 'corner') object = buildCornerBatches(THREE, models, build);
+            else {
+                object = new THREE.Group();
+                for (const model of models) object.add(build(model));
+            }
+            scene.add(object);
+            draw();
         };
         rebuildState=rebuild;
         let pointer;
