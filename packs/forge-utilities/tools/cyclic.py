@@ -14,8 +14,6 @@ from pathlib import Path
 NS = "forge_utilities"
 RES = Path(__file__).resolve().parent.parent / "src" / "main" / "resources"
 ASSETS, DATA = RES / "assets" / NS, RES / "data" / NS
-# Recipes and drops of blocks that the module does not register yet. They would fail to load without the blocks.
-TEST_DATA = RES.parent.parent / "gametest/resources/data" / NS
 
 NAMES = {
     "fan": "Fan", "harvester": "Harvester", "auto_crafter": "Auto Crafter",
@@ -351,9 +349,9 @@ def stage_simple(art: Art) -> None:
                                                 "E": "emerald", "c": "pumpkin_seeds", "d": "nether_wart"}, 2),
     }
     for name, recipe in recipes.items():
-        write_recipe(TEST_DATA, name, *recipe)
+        write_recipe(DATA, name, *recipe)
         if name not in ("apple", "sprout_seed"):
-            write_drop(TEST_DATA, name)
+            write_drop(DATA, name)
 
     def item(name: str, *functions) -> dict:
         entry = {"type": "minecraft:item", "name": name if ":" in name else "minecraft:" + name}
@@ -362,7 +360,7 @@ def stage_simple(art: Art) -> None:
     def crop(name: str, young: str, pools: list) -> None:
         ripe = {"condition": "minecraft:block_state_property", "block": f"{NS}:{name}", "properties": {"age": "7"}}
         unripe = {"rolls": 1, "entries": [item(f"{NS}:{young}")], "conditions": [{"condition": "minecraft:inverted", "term": ripe}]}
-        write(TEST_DATA / "loot_tables/blocks" / (name + ".json"), {
+        write(DATA / "loot_tables/blocks" / (name + ".json"), {
             "type": "minecraft:block", "functions": [{"function": "minecraft:explosion_decay"}],
             "pools": [{**pool, "conditions": [ripe]} for pool in pools] + [unripe]})
 

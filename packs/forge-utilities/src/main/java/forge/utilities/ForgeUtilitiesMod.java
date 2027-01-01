@@ -22,7 +22,6 @@ import net.minecraft.block.Blocks;
 import net.minecraft.block.HorizontalFacingBlock;
 import net.minecraft.block.SlabBlock;
 import net.minecraft.block.StairsBlock;
-import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemGroup;
 import net.minecraft.item.ItemPlacementContext;
@@ -101,7 +100,7 @@ public final class ForgeUtilitiesMod implements ModInitializer {
                     Identifier id = new Identifier("forge_utilities", b.id);
                     Registry.register(Registries.BLOCK, id, block);
                     registeredBlocks.put(b.id, block);
-                    Item blockItem = Registry.register(Registries.ITEM, id, new BlockItem(block, new Item.Settings()));
+                    Item blockItem = Registry.register(Registries.ITEM, id, CyclicMachines.item(block, new Item.Settings()));
                     creativeEntries.add(blockItem);
                 }
             }

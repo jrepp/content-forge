@@ -316,7 +316,9 @@ public final class SimpleBlockTests implements FabricGameTest {
     @GameTest(templateName = EMPTY_STRUCTURE)
     public void simpleBlocksDropThemselvesAndHaveRecipes(TestContext test) {
         int states = 0;
-        for (String id : SimpleFixture.IDS) {
+        for (String id : List.of("block_fragile", "block_fragile_auto", "block_fragile_weak", "spikes_iron",
+                "spikes_diamond", "block_shears", "fire_dark", "fire_frost", "apple", "sprout", "glass_strong", "button_large",
+                "doorbell_simple", "block_soundproofing")) {
             Block block = block(id);
             states += block.getStateManager().getStates().size();
             if (id.startsWith("fire_") || id.equals("sprout")) continue;

@@ -18,6 +18,7 @@ public final class CyclicItems {
             case "tool_auto_torch" -> new Charm.Torch(256);
             case "sleeping_mat" -> new SleepingMat();
             case "sack_ender" -> new EnderSack();
+            case "sprout_seed" -> Sprouts.seed();
             default -> null;
         };
     }
