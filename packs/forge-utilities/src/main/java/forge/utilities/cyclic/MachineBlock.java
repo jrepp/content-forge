@@ -2,106 +2,104 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.AbstractBlock;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockEntityProvider;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.entity.BlockEntity;
-import net.minecraft.block.entity.BlockEntityTicker;
-import net.minecraft.block.entity.BlockEntityType;
-import net.minecraft.block.piston.PistonBehavior;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemPlacementContext;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.StateManager;
-import net.minecraft.state.property.BooleanProperty;
-import net.minecraft.state.property.DirectionProperty;
-import net.minecraft.state.property.EnumProperty;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.state.property.Properties;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.ItemScatterer;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** One block per machine. The nested classes only add the state a machine shows or works towards. */
-class MachineBlock extends Block implements BlockEntityProvider {
+class MachineBlock extends Block implements EntityBlock {
     final CyclicMachines.Factory factory;
 
     MachineBlock(CyclicMachines.Factory factory) {
-        super(AbstractBlock.Settings.copy(Blocks.IRON_BLOCK).strength(3, 5).nonOpaque().pistonBehavior(PistonBehavior.BLOCK));
+        super(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).strength(3, 5).noOcclusion().pushReaction(PushReaction.BLOCK));
         this.factory = factory;
     }
 
-    @Override public BlockEntity createBlockEntity(BlockPos pos, BlockState state) { return factory.apply(pos, state); }
+    @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return factory.apply(pos, state); }
 
-    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-        if (world.isClient || type != Machine.TYPE) return null;
-        return (w, pos, s, entity) -> ((Machine) entity).tick((ServerWorld) w);
+    @Override public <T extends BlockEntity> BlockEntityTicker<T> getTicker(net.minecraft.world.level.Level world, BlockState state, BlockEntityType<T> type) {
+        if (world.isClientSide || type != Machine.TYPE) return null;
+        return (w, pos, s, entity) -> ((Machine) entity).tick((ServerLevel) w);
     }
 
-    @Override public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (!(world.getBlockEntity(pos) instanceof Machine machine)) return ActionResult.PASS;
+    @Override public InteractionResult use(BlockState state, net.minecraft.world.level.Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
+        if (!(world.getBlockEntity(pos) instanceof Machine machine)) return InteractionResult.PASS;
         return machine.use(player, hand, hit);
     }
 
-    @Override public void onStateReplaced(BlockState state, World world, BlockPos pos, BlockState next, boolean moved) {
-        if (!state.isOf(next.getBlock()) && world.getBlockEntity(pos) instanceof Machine machine) {
-            ItemScatterer.spawn(world, pos, machine);
-            world.updateComparators(pos, this);
+    @Override public void onRemove(BlockState state, net.minecraft.world.level.Level world, BlockPos pos, BlockState next, boolean moved) {
+        if (!state.is(next.getBlock()) && world.getBlockEntity(pos) instanceof Machine machine) {
+            Containers.dropContents(world, pos, machine);
+            world.updateNeighbourForOutputSignal(pos, this);
         }
-        super.onStateReplaced(state, world, pos, next, moved);
+        super.onRemove(state, world, pos, next, moved);
     }
 
-    @Override public boolean hasComparatorOutput(BlockState state) { return true; }
-    @Override public int getComparatorOutput(BlockState state, World world, BlockPos pos) {
+    @Override public boolean hasAnalogOutputSignal(BlockState state) { return true; }
+    @Override public int getAnalogOutputSignal(BlockState state, net.minecraft.world.level.Level world, BlockPos pos) {
         return world.getBlockEntity(pos) instanceof Machine machine ? machine.comparator() : 0;
     }
 
     static class Level extends MachineBlock {
-        static final DirectionProperty FACING = Properties.HORIZONTAL_FACING;
+        static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
         Level(CyclicMachines.Factory factory) { super(factory); }
-        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(FACING); }
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
         // Works towards, or shows its front to, the player who places it.
-        @Override public BlockState getPlacementState(ItemPlacementContext context) {
-            return getDefaultState().with(FACING, context.getHorizontalPlayerFacing().getOpposite());
+        @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
     }
 
     static class Omni extends MachineBlock {
-        static final DirectionProperty FACING = Properties.FACING;
+        static final DirectionProperty FACING = BlockStateProperties.FACING;
         Omni(CyclicMachines.Factory factory) { super(factory); }
-        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) { builder.add(FACING); }
-        @Override public BlockState getPlacementState(ItemPlacementContext context) {
-            return getDefaultState().with(FACING, context.getPlayerLookDirection().getOpposite());
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) { builder.add(FACING); }
+        @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
+            return defaultBlockState().setValue(FACING, context.getNearestLookingDirection().getOpposite());
         }
     }
 
     static final class Lit extends Omni {
-        static final BooleanProperty LIT = Properties.LIT;
+        static final BooleanProperty LIT = BlockStateProperties.LIT;
         Lit(CyclicMachines.Factory factory) {
             super(factory);
-            setDefaultState(getDefaultState().with(LIT, false));
+            registerDefaultState(defaultBlockState().setValue(LIT, false));
         }
-        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
-            super.appendProperties(builder);
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            super.createBlockStateDefinition(builder);
             builder.add(LIT);
         }
     }
 
     static final class Glass extends MachineBlock {
-        static final BooleanProperty ABOVE = BooleanProperty.of("above"), BELOW = BooleanProperty.of("below");
-        static final EnumProperty<Vat.Look> CONTENTS = EnumProperty.of("contents", Vat.Look.class);
-        static final IntProperty LEVEL = IntProperty.of("level", 1, 4);
+        static final BooleanProperty ABOVE = BooleanProperty.create("above"), BELOW = BooleanProperty.create("below");
+        static final EnumProperty<Vat.Look> CONTENTS = EnumProperty.create("contents", Vat.Look.class);
+        static final IntegerProperty LEVEL = IntegerProperty.create("level", 1, 4);
         Glass(CyclicMachines.Factory factory) {
             super(factory);
-            setDefaultState(getDefaultState().with(ABOVE, false).with(BELOW, false).with(CONTENTS, Vat.Look.EMPTY).with(LEVEL, 1));
+            registerDefaultState(defaultBlockState().setValue(ABOVE, false).setValue(BELOW, false).setValue(CONTENTS, Vat.Look.EMPTY).setValue(LEVEL, 1));
         }
-        @Override protected void appendProperties(StateManager.Builder<Block, BlockState> builder) {
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
             builder.add(ABOVE, BELOW, CONTENTS, LEVEL);
         }
     }

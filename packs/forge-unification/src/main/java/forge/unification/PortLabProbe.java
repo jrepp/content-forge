@@ -6,10 +6,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.Registries;
-import net.minecraft.block.BlockState;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.world.BlockEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -35,15 +35,15 @@ public final class PortLabProbe {
         neo.addListener(net.neoforged.bus.api.EventPriority.HIGH, true,
             net.neoforged.neoforge.event.level.BlockEvent.BreakEvent.class, event -> {
                 if (!fixture(event.getPlayer(), event.getPos(), event.getState())) return;
-                if (event.getPlayer().getCommandTags().contains("cf_probe_neo")) event.setCanceled(true);
+                if (event.getPlayer().getTags().contains("cf_probe_neo")) event.setCanceled(true);
                 probe.record(event.isCanceled() ? "neo.veto" : "neo.allow");
             });
         probe.record("ready");
     }
 
-    private static boolean fixture(PlayerEntity player, BlockPos pos, BlockState state) {
-        return pos.equals(new BlockPos(0, 261, 7)) && player.getCommandTags().contains("cf_probe_active")
-            && Registries.BLOCK.getId(state.getBlock()).toString().equals("forge_smeltery:seared_bricks");
+    private static boolean fixture(Player player, BlockPos pos, BlockState state) {
+        return pos.equals(new BlockPos(0, 261, 7)) && player.getTags().contains("cf_probe_active")
+            && BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString().equals("forge_smeltery:seared_bricks");
     }
 
     @SubscribeEvent public void joined(PlayerEvent.PlayerLoggedInEvent event) { record("forge.join"); }
@@ -52,7 +52,7 @@ public final class PortLabProbe {
     @SubscribeEvent
     public void beforeBreak(BlockEvent.BreakEvent event) {
         if (!fixture(event.getPlayer(), event.getPos(), event.getState())) return;
-        if (event.getPlayer().getCommandTags().contains("cf_probe_forge")) event.setCanceled(true);
+        if (event.getPlayer().getTags().contains("cf_probe_forge")) event.setCanceled(true);
         record(event.isCanceled() ? "forge.veto" : "forge.allow");
     }
 

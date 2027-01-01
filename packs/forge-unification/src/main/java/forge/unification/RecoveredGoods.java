@@ -8,10 +8,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.TreeMap;
-import net.minecraft.item.Item;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 
 /**
  * Items that restored machines hold but that no restored block brings along. They keep their identity and data.
@@ -40,10 +40,10 @@ final class RecoveredGoods {
     /** Call this after the blocks. A restored field may have registered its produce already. */
     static void register(Path world) {
         read(world).forEach((name, wear) -> {
-            var id = new Identifier("forge_unification", name);
-            if (name.startsWith("produce_") && Registries.ITEM.containsId(id)) return;
-            var settings = new Item.Settings();
-            Registry.register(Registries.ITEM, id, new Item(wear > 0 ? settings.maxDamage(wear) : settings));
+            var id = new ResourceLocation("forge_unification", name);
+            if (name.startsWith("produce_") && BuiltInRegistries.ITEM.containsKey(id)) return;
+            var settings = new Item.Properties();
+            Registry.register(BuiltInRegistries.ITEM, id, new Item(wear > 0 ? settings.durability(wear) : settings));
         });
     }
 

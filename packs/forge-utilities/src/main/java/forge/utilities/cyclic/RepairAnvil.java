@@ -2,10 +2,10 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 
 /** Repairs one point of wear per tick for energy, and hands on what needs no repair. */
 final class RepairAnvil extends Machine {
@@ -13,13 +13,13 @@ final class RepairAnvil extends Machine {
 
     RepairAnvil(BlockPos pos, BlockState state) { super(pos, state, 2); }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         ItemStack tool = stacks.get(IN);
         if (tool.isEmpty() || !running()) return;
         if (tool.isDamaged()) {
-            if (pay(COST)) tool.setDamage(tool.getDamage() - 1);
+            if (pay(COST)) tool.setDamageValue(tool.getDamageValue() - 1);
         } else if (stacks.get(OUT).isEmpty()) {
-            setStack(OUT, removeStack(IN));
+            setItem(OUT, removeItemNoUpdate(IN));
         }
     }
 

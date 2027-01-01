@@ -4,23 +4,23 @@ package forge.utilities.cyclic;
 
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.block.Block;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.block.CocoaBlock;
-import net.minecraft.block.CropBlock;
-import net.minecraft.block.NetherWartBlock;
-import net.minecraft.block.SweetBerryBushBlock;
-import net.minecraft.block.TorchflowerBlock;
-import net.minecraft.enchantment.Enchantments;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.state.property.IntProperty;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.CocoaBlock;
+import net.minecraft.world.level.block.CropBlock;
+import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.TorchflowerCropBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 /** Picks ripe plants in a square in front of it and replants them. */
 final class Harvester extends Machine {
@@ -35,73 +35,73 @@ final class Harvester extends Machine {
 
     private boolean full() { return stacks.stream().noneMatch(ItemStack::isEmpty); }
 
-    @Override void tick(ServerWorld world) {
+    @Override void tick(ServerLevel world) {
         if (!running() || full() || !pay(COST) || --timer > 0) return;
         timer = PERIOD;
-        BlockPos center = pos.offset(getCachedState().get(MachineBlock.Level.FACING), size + 1);
+        BlockPos center = worldPosition.relative(getBlockState().getValue(MachineBlock.Level.FACING), size + 1);
         if (area) {
-            for (BlockPos target : BlockPos.iterate(center.add(-size, 0, -size), center.add(size, 0, size))) {
+            for (BlockPos target : BlockPos.betweenClosed(center.offset(-size, 0, -size), center.offset(size, 0, size))) {
                 if (full()) return;
-                collect(world, target.toImmutable());
+                collect(world, target.immutable());
             }
-        } else if (!collect(world, center.add(world.random.nextBetween(-size, size), 0, world.random.nextBetween(-size, size)))) {
+        } else if (!collect(world, center.offset(world.random.nextIntBetweenInclusive(-size, size), 0, world.random.nextIntBetweenInclusive(-size, size)))) {
             // Nothing ripe there. Look at another plant on the next tick.
             timer = 1;
         }
     }
 
-    private boolean collect(ServerWorld world, BlockPos target) {
-        if (!world.isChunkLoaded(target)) return false;
+    private boolean collect(ServerLevel world, BlockPos target) {
+        if (!world.hasChunkAt(target)) return false;
         var drops = harvest(world, target);
         for (ItemStack stack : drops)
-            if (!store(List.of(stack), 0, STORE)) Block.dropStack(world, pos.up(), stack);
+            if (!store(List.of(stack), 0, STORE)) Block.popResource(world, worldPosition.above(), stack);
         return !drops.isEmpty();
     }
 
     private static ItemStack hoe() {
         ItemStack tool = new ItemStack(Items.DIAMOND_HOE);
-        tool.addEnchantment(Enchantments.FORTUNE, FORTUNE);
+        tool.enchant(Enchantments.BLOCK_FORTUNE, FORTUNE);
         return tool;
     }
 
-    private static List<ItemStack> drops(ServerWorld world, BlockPos pos, BlockState state) {
-        return new ArrayList<>(Block.getDroppedStacks(state, world, pos, null, null, hoe()));
+    private static List<ItemStack> drops(ServerLevel world, BlockPos pos, BlockState state) {
+        return new ArrayList<>(Block.getDrops(state, world, pos, null, null, hoe()));
     }
 
-    static List<ItemStack> harvest(ServerWorld world, BlockPos pos) {
+    static List<ItemStack> harvest(ServerLevel world, BlockPos pos) {
         BlockState state = world.getBlockState(pos);
         Block block = state.getBlock();
-        if (state.isOf(Blocks.MELON) || state.isOf(Blocks.PUMPKIN)) {
+        if (state.is(Blocks.MELON) || state.is(Blocks.PUMPKIN)) {
             world.removeBlock(pos, false);
             return List.of(new ItemStack(block));
         }
-        if (state.isOf(Blocks.SUGAR_CANE) || state.isOf(Blocks.CACTUS)) {
+        if (state.is(Blocks.SUGAR_CANE) || state.is(Blocks.CACTUS)) {
             var result = new ArrayList<ItemStack>();
             // Top first, so that nothing breaks for want of support. The root stays.
             for (int i = 2; i > 0; i--) {
-                if (!world.getBlockState(pos.up(i)).isOf(block)) continue;
-                result.addAll(drops(world, pos.up(i), world.getBlockState(pos.up(i))));
-                world.breakBlock(pos.up(i), false);
+                if (!world.getBlockState(pos.above(i)).is(block)) continue;
+                result.addAll(drops(world, pos.above(i), world.getBlockState(pos.above(i))));
+                world.destroyBlock(pos.above(i), false);
             }
             return result;
         }
-        boolean vanilla = block instanceof CropBlock && !(block instanceof TorchflowerBlock) || block instanceof NetherWartBlock
+        boolean vanilla = block instanceof CropBlock && !(block instanceof TorchflowerCropBlock) || block instanceof NetherWartBlock
             || block instanceof CocoaBlock || block instanceof SweetBerryBushBlock;
         // Other plants use an age too, but in vanilla it does not always mean ripeness.
-        if (!vanilla && Registries.BLOCK.getId(block).getNamespace().equals("minecraft")) return List.of();
+        if (!vanilla && BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals("minecraft")) return List.of();
         for (var property : state.getProperties()) {
-            if (!(property instanceof IntProperty age) || !age.getName().equals("age")) continue;
-            int ripe = age.getValues().stream().mapToInt(Integer::intValue).max().orElse(0);
-            if (ripe == 0 || state.get(age) < ripe) return List.of();
+            if (!(property instanceof IntegerProperty age) || !age.getName().equals("age")) continue;
+            int ripe = age.getPossibleValues().stream().mapToInt(Integer::intValue).max().orElse(0);
+            if (ripe == 0 || state.getValue(age) < ripe) return List.of();
             var result = drops(world, pos, state);
             boolean bush = block instanceof SweetBerryBushBlock;
-            world.setBlockState(pos, state.with(age, bush ? 1 : 0), Block.NOTIFY_LISTENERS);
+            world.setBlock(pos, state.setValue(age, bush ? 1 : 0), Block.UPDATE_CLIENTS);
             // One seed goes back into the ground. A crop that dropped nothing else keeps it.
             if (!bush && result.stream().mapToInt(ItemStack::getCount).sum() > 1) {
-                var seed = block instanceof CropBlock crop ? crop.getPickStack(world, pos, state).getItem() : block.asItem();
+                var seed = block instanceof CropBlock crop ? crop.getCloneItemStack(world, pos, state).getItem() : block.asItem();
                 for (ItemStack stack : result) {
-                    if (!stack.isOf(seed)) continue;
-                    stack.decrement(1);
+                    if (!stack.is(seed)) continue;
+                    stack.shrink(1);
                     break;
                 }
                 result.removeIf(ItemStack::isEmpty);
@@ -122,14 +122,14 @@ final class Harvester extends Machine {
     }
     private String width() { return (2 * size + 1) + "×" + (2 * size + 1); }
 
-    @Override public void writeNbt(NbtCompound tag) {
-        super.writeNbt(tag);
+    @Override public void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
         tag.putInt("Size", size);
         tag.putBoolean("Area", area);
     }
-    @Override public void readNbt(NbtCompound tag) {
-        super.readNbt(tag);
-        if (tag.contains("Size")) size = MathHelper.clamp(tag.getInt("Size"), 0, MAX_SIZE);
+    @Override public void load(CompoundTag tag) {
+        super.load(tag);
+        if (tag.contains("Size")) size = Mth.clamp(tag.getInt("Size"), 0, MAX_SIZE);
         area = tag.getBoolean("Area");
     }
 }

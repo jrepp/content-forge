@@ -2,18 +2,18 @@ package forge.sevenkettles.mixin;
 
 import com.mojang.datafixers.util.Pair;
 import java.util.ArrayList;
-import net.minecraft.registry.RegistryEntryLookup;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.registry.RegistryKeys;
-import net.minecraft.registry.entry.RegistryEntry;
-import net.minecraft.util.Identifier;
-import net.minecraft.world.biome.Biome;
-import net.minecraft.world.biome.BiomeKeys;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList;
-import net.minecraft.world.biome.source.MultiNoiseBiomeSourceParameterList.Preset;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil.Entries;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil.NoiseHypercube;
-import net.minecraft.world.biome.source.util.MultiNoiseUtil.ParameterRange;
+import net.minecraft.core.Holder;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.biome.Climate.Parameter;
+import net.minecraft.world.level.biome.Climate.ParameterList;
+import net.minecraft.world.level.biome.Climate.ParameterPoint;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList;
+import net.minecraft.world.level.biome.MultiNoiseBiomeSourceParameterList.Preset;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Mutable;
@@ -26,27 +26,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(MultiNoiseBiomeSourceParameterList.class)
 abstract class OverworldHabitatsMixin {
     @Shadow @Final @Mutable
-    private Entries<RegistryEntry<Biome>> entries;
+    private ParameterList<Holder<Biome>> parameters;
 
     @Inject(method = "<init>", at = @At("RETURN"))
-    private void sevenKettlesHabitats(Preset preset, RegistryEntryLookup<Biome> biomes, CallbackInfo callback) {
+    private void sevenKettlesHabitats(Preset preset, HolderGetter<Biome> biomes, CallbackInfo callback) {
         if (!Preset.OVERWORLD.equals(preset)) return;
-        var swamp = biomes.getOptional(sevenKettlesBiome("desecrated_swamp"));
-        var mountain = biomes.getOptional(sevenKettlesBiome("lonely_mountain"));
-        var farm = biomes.getOptional(sevenKettlesBiome("goat_farm"));
+        var swamp = biomes.get(sevenKettlesBiome("desecrated_swamp"));
+        var mountain = biomes.get(sevenKettlesBiome("lonely_mountain"));
+        var farm = biomes.get(sevenKettlesBiome("goat_farm"));
         // Built-in registry bootstrap can run before the pack's data registries exist.
         if (swamp.isEmpty() || mountain.isEmpty() || farm.isEmpty()) return;
 
-        var habitats = new ArrayList<Pair<NoiseHypercube, RegistryEntry<Biome>>>();
-        for (var entry : entries.getEntries()) {
+        var habitats = new ArrayList<Pair<ParameterPoint, Holder<Biome>>>();
+        for (var entry : parameters.values()) {
             var original = entry.getSecond();
             var climate = entry.getFirst();
-            RegistryEntry<Biome> replacement;
-            if (original.matchesKey(BiomeKeys.SWAMP)) {
+            Holder<Biome> replacement;
+            if (original.is(Biomes.SWAMP)) {
                 replacement = swamp.get();
-            } else if (original.matchesKey(BiomeKeys.JAGGED_PEAKS)) {
+            } else if (original.is(Biomes.JAGGED_PEAKS)) {
                 replacement = mountain.get();
-            } else if (original.matchesKey(BiomeKeys.MEADOW)) {
+            } else if (original.is(Biomes.MEADOW)) {
                 replacement = farm.get();
             } else {
                 habitats.add(entry);
@@ -60,20 +60,20 @@ abstract class OverworldHabitatsMixin {
                 habitats.add(entry);
                 continue;
             }
-            habitats.add(Pair.of(sevenKettlesTemperature(climate, new ParameterRange(temperature.min(), split)), original));
-            habitats.add(Pair.of(sevenKettlesTemperature(climate, new ParameterRange(split + 1, temperature.max())), replacement));
+            habitats.add(Pair.of(sevenKettlesTemperature(climate, new Parameter(temperature.min(), split)), original));
+            habitats.add(Pair.of(sevenKettlesTemperature(climate, new Parameter(split + 1, temperature.max())), replacement));
         }
-        entries = new Entries<>(habitats);
+        parameters = new ParameterList<>(habitats);
     }
 
     @Unique
-    private static RegistryKey<Biome> sevenKettlesBiome(String path) {
-        return RegistryKey.of(RegistryKeys.BIOME, new Identifier("seven_kettles", path));
+    private static ResourceKey<Biome> sevenKettlesBiome(String path) {
+        return ResourceKey.create(Registries.BIOME, new ResourceLocation("seven_kettles", path));
     }
 
     @Unique
-    private static NoiseHypercube sevenKettlesTemperature(NoiseHypercube climate, ParameterRange temperature) {
-        return new NoiseHypercube(temperature, climate.humidity(), climate.continentalness(), climate.erosion(),
+    private static ParameterPoint sevenKettlesTemperature(ParameterPoint climate, Parameter temperature) {
+        return new ParameterPoint(temperature, climate.humidity(), climate.continentalness(), climate.erosion(),
                 climate.depth(), climate.weirdness(), climate.offset());
     }
 }

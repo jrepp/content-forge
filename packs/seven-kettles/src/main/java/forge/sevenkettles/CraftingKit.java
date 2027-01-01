@@ -1,14 +1,14 @@
 package forge.sevenkettles;
 
 import java.util.List;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 final class CraftingKit {
-    static void give(ServerPlayerEntity player, Tier tier) {
-        player.giveItemStack(new ItemStack(SevenKettles.ITEMS.get(Tier.values()[tier.ordinal() - 1].harvest)));
+    static void give(ServerPlayer player, Tier tier) {
+        player.addItem(new ItemStack(SevenKettles.ITEMS.get(Tier.values()[tier.ordinal() - 1].harvest)));
         List<Item> materials = switch (tier) {
             case TALLOW -> List.of(Items.IRON_INGOT, Items.STICK);
             case BRIAR -> List.of(Items.IRON_INGOT, Items.STRING);
@@ -18,6 +18,6 @@ final class CraftingKit {
             case MIDNIGHT -> List.of(Items.GOLD_INGOT, Items.REDSTONE, Items.AMETHYST_SHARD);
             default -> List.of();
         };
-        materials.forEach(item -> player.giveItemStack(new ItemStack(item)));
+        materials.forEach(item -> player.addItem(new ItemStack(item)));
     }
 }

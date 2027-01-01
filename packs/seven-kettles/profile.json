@@ -3,7 +3,7 @@
   "name": "Seven Kettles Dojo",
   "minecraft": "1.20.4",
   "fabricLoader": "0.15.11",
-  "yarn": "1.20.4+build.3",
+  "mappings": "mojang",
   "fabricLoom": "1.17.17",
   "artifacts": {
     "fabric_api": {

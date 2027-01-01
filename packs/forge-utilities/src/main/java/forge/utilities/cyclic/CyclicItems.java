@@ -3,8 +3,8 @@
 package forge.utilities.cyclic;
 
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.minecraft.item.Item;
-import net.minecraft.item.Items;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 
 /** The carried items ported from Cyclic. Nothing here knows how they were saved or where they can be worn. */
 public final class CyclicItems {
@@ -27,7 +27,7 @@ public final class CyclicItems {
     public static void register() {
         SleepingMat.watchSleepers();
         ServerTickEvents.END_SERVER_TICK.register(server -> {
-            for (var player : server.getPlayerManager().getPlayerList()) Charm.tick(player);
+            for (var player : server.getPlayerList().getPlayers()) Charm.tick(player);
         });
     }
 

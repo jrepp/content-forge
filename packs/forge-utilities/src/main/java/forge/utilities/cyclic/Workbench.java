@@ -2,97 +2,97 @@
 // Machine rules adapted from Cyclic by Samson Bassett (Lothrazar), MIT. See META-INF/LICENSE-cyclic.txt.
 package forge.utilities.cyclic;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.inventory.CraftingInventory;
-import net.minecraft.inventory.CraftingResultInventory;
-import net.minecraft.inventory.Inventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.recipe.RecipeType;
-import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerType;
-import net.minecraft.screen.SimpleNamedScreenHandlerFactory;
-import net.minecraft.screen.slot.CraftingResultSlot;
-import net.minecraft.screen.slot.Slot;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.inventory.TransientCraftingContainer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 
 /** A crafting table that keeps what is laid on it. One player at a time. */
 final class Workbench extends Machine {
-    private PlayerEntity user;
+    private Player user;
 
     Workbench(BlockPos pos, BlockState state) { super(pos, state, 9); }
 
-    @Override ActionResult use(PlayerEntity player, Hand hand, BlockHitResult hit) {
-        if (player.getWorld().isClient) return ActionResult.SUCCESS;
+    @Override InteractionResult use(Player player, InteractionHand hand, BlockHitResult hit) {
+        if (player.level().isClientSide) return InteractionResult.SUCCESS;
         // Two open grids over the same items could each hand out a result.
-        if (user != null && user != player && user.currentScreenHandler instanceof Grid grid && grid.bench == this) {
-            player.sendMessage(Text.literal("Someone is using this workbench"), true);
-            return ActionResult.CONSUME;
+        if (user != null && user != player && user.containerMenu instanceof Grid grid && grid.bench == this) {
+            player.displayClientMessage(Component.literal("Someone is using this workbench"), true);
+            return InteractionResult.CONSUME;
         }
-        player.openHandledScreen(new SimpleNamedScreenHandlerFactory(
-            (id, inventory, viewer) -> new Grid(id, inventory, this), getCachedState().getBlock().getName()));
+        player.openMenu(new SimpleMenuProvider(
+            (id, inventory, viewer) -> new Grid(id, inventory, this), getBlockState().getBlock().getName()));
         user = player;
-        return ActionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
-    static final class Grid extends ScreenHandler {
+    static final class Grid extends AbstractContainerMenu {
         final Workbench bench;
-        private final CraftingInventory input;
-        private final CraftingResultInventory result = new CraftingResultInventory();
-        private final PlayerEntity player;
+        private final TransientCraftingContainer input;
+        private final ResultContainer result = new ResultContainer();
+        private final Player player;
 
-        Grid(int id, PlayerInventory inventory, Workbench bench) {
-            super(ScreenHandlerType.CRAFTING, id);
+        Grid(int id, Inventory inventory, Workbench bench) {
+            super(MenuType.CRAFTING, id);
             this.bench = bench;
             player = inventory.player;
-            input = new CraftingInventory(this, 3, 3, bench.stacks);
-            addSlot(new CraftingResultSlot(player, input, result, 0, 0, 0));
+            input = new TransientCraftingContainer(this, 3, 3, bench.stacks);
+            addSlot(new ResultSlot(player, input, result, 0, 0, 0));
             for (int i = 0; i < 9; i++) addSlot(new Slot(input, i, 0, 0));
             for (int i = 0; i < 27; i++) addSlot(new Slot(inventory, i + 9, 0, 0));
             for (int i = 0; i < 9; i++) addSlot(new Slot(inventory, i, 0, 0));
-            onContentChanged(input);
+            slotsChanged(input);
         }
 
-        @Override public void onContentChanged(Inventory changed) {
-            var world = player.getWorld();
-            if (world.isClient) return;
-            bench.markDirty();
-            var recipe = world.getRecipeManager().getFirstMatch(RecipeType.CRAFTING, input, world).orElse(null);
-            if (recipe != null) result.setLastRecipe(recipe);
-            result.setStack(0, recipe == null ? ItemStack.EMPTY : recipe.value().craft(input, world.getRegistryManager()));
+        @Override public void slotsChanged(Container changed) {
+            var world = player.level();
+            if (world.isClientSide) return;
+            bench.setChanged();
+            var recipe = world.getRecipeManager().getRecipeFor(RecipeType.CRAFTING, input, world).orElse(null);
+            if (recipe != null) result.setRecipeUsed(recipe);
+            result.setItem(0, recipe == null ? ItemStack.EMPTY : recipe.value().assemble(input, world.registryAccess()));
         }
 
         // A hopper can change the grid while it is open.
-        @Override public void sendContentUpdates() {
-            onContentChanged(input);
-            super.sendContentUpdates();
+        @Override public void broadcastChanges() {
+            slotsChanged(input);
+            super.broadcastChanges();
         }
 
-        @Override public ItemStack quickMove(PlayerEntity who, int index) {
+        @Override public ItemStack quickMoveStack(Player who, int index) {
             Slot slot = slots.get(index);
-            if (!slot.hasStack()) return ItemStack.EMPTY;
-            ItemStack stack = slot.getStack(), before = stack.copy();
+            if (!slot.hasItem()) return ItemStack.EMPTY;
+            ItemStack stack = slot.getItem(), before = stack.copy();
             if (index == 0) {
-                if (!insertItem(stack, 10, 46, true)) return ItemStack.EMPTY;
-                slot.onQuickTransfer(stack, before);
-            } else if (index < 10 ? !insertItem(stack, 10, 46, false) : !insertItem(stack, 1, 10, false)) return ItemStack.EMPTY;
-            if (stack.isEmpty()) slot.setStack(ItemStack.EMPTY);
-            else slot.markDirty();
+                if (!moveItemStackTo(stack, 10, 46, true)) return ItemStack.EMPTY;
+                slot.onQuickCraft(stack, before);
+            } else if (index < 10 ? !moveItemStackTo(stack, 10, 46, false) : !moveItemStackTo(stack, 1, 10, false)) return ItemStack.EMPTY;
+            if (stack.isEmpty()) slot.setByPlayer(ItemStack.EMPTY);
+            else slot.setChanged();
             if (stack.getCount() == before.getCount()) return ItemStack.EMPTY;
-            slot.onTakeItem(who, stack);
-            if (index == 0) who.dropItem(stack, false);
+            slot.onTake(who, stack);
+            if (index == 0) who.drop(stack, false);
             return before;
         }
 
-        @Override public boolean canInsertIntoSlot(ItemStack stack, Slot slot) {
-            return slot.inventory != result && super.canInsertIntoSlot(stack, slot);
+        @Override public boolean canTakeItemForPickAll(ItemStack stack, Slot slot) {
+            return slot.container != result && super.canTakeItemForPickAll(stack, slot);
         }
-        @Override public boolean canUse(PlayerEntity who) { return bench.canPlayerUse(who); }
+        @Override public boolean stillValid(Player who) { return bench.stillValid(who); }
     }
 
     // It is a table, not a store for pipes.
