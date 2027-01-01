@@ -29,10 +29,18 @@ RENAMED = {
     "stonebrick": "stone_bricks", "stone_slab_top": "smooth_stone",
     "stone_slab_side": "smooth_stone_slab_side", "cauldron_inner": "cauldron_inner",
 }
-# What a tank holds, as a flat vanilla texture. "other" stands for every medium not listed in Vat.
+ITEMS = {
+    "tool_warp_spawn": "Ender Wing", "tool_warp_home": "Ender Wing Prime", "charm_speed": "Speed Charm",
+    "charm_fire": "Fire Charm", "tool_auto_torch": "Automatic Torch", "sleeping_mat": "Sleeping Mat",
+    "sack_ender": "Ender Sack",
+}
+# What a tank holds. Lava, milk and biomass have their original art. The others are flat stand-ins: water
+# is grey until a client tints it, and the rest belonged to other mods. "other" is every medium not in Vat.
 CONTENTS = {
-    "water": "blue_concrete", "lava": "magma", "milk": "white_concrete", "fuel": "orange_concrete",
-    "oil": "black_concrete", "biomass": "green_concrete", "meat": "pink_concrete", "other": "purple_concrete",
+    "water": "blocks/blue_concrete", "lava": "blocks/lava_still", "milk": "cyclicmagic:blocks/fluid/milk_base",
+    "fuel": "blocks/orange_concrete", "oil": "blocks/black_concrete",
+    "biomass": "cyclicmagic:blocks/fluid/biomass_base", "meat": "blocks/pink_concrete",
+    "other": "blocks/purple_concrete",
 }
 BLOCK_DISPLAY = "minecraft:block/block"
 
@@ -62,6 +70,27 @@ class Art:
             return f"{NS}:block/{name}"
         name = path.removeprefix("blocks/")
         return "minecraft:block/" + RENAMED.get(name, name)
+
+    def item(self, name: str) -> None:
+        raw = self.load("item/" + name)
+        textures = {}
+        for layer, ref in raw["textures"].items():
+            source = self.root / "textures" / (ref.removeprefix("cyclicmagic:") + ".png")
+            target = ASSETS / "textures/item" / ("cyclic_" + source.name)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+            meta = Path(str(source) + ".mcmeta")
+            if meta.exists():
+                shutil.copyfile(meta, str(target) + ".mcmeta")
+            textures[layer] = f"{NS}:item/{target.stem}"
+        if "elements" in raw:
+            # A solid model, such as the lantern of the automatic torch.
+            body = {"textures": textures, "elements": raw["elements"], "display": raw["display"]}
+            for part in body["elements"]:
+                part.pop("name", None)
+        else:
+            body = {"parent": "minecraft:item/generated", "textures": textures}
+        write(ASSETS / "models/item" / (name + ".json"), body)
 
     def load(self, ref: str) -> dict:
         """Resolve parents inside the old mod, stopping at the vanilla ones."""
@@ -141,13 +170,14 @@ def stage_assets(art: Art) -> None:
         ("fluid_tank_below", "fluid_storage_tank_below", "false", "true"),
         ("fluid_tank_middle", "fluid_storage_tank_middle", "true", "true"))]
     parts = [{"when": {"above": a, "below": b}, "apply": {"model": m}} for _, m, a, b in shells]
-    for medium, texture in CONTENTS.items():
+    for medium, source in CONTENTS.items():
+        texture = art.texture(source)
         for level in range(1, 5):
             name = f"tank_{medium}_{level}"
             top = 4 * level - (0.05 if level == 4 else 0)
             write(ASSETS / "models/block" / (name + ".json"), {
                 "parent": BLOCK_DISPLAY,
-                "textures": {"all": "minecraft:block/" + texture, "particle": "minecraft:block/" + texture},
+                "textures": {"all": texture, "particle": texture},
                 "elements": [{"from": [0.05, 0.05, 0.05], "to": [15.95, top, 15.95], "faces": {
                     side: {"uv": [0, 0, 16, 16] if side in ("up", "down") else [0, 16 - 4 * level, 16, 16],
                            "texture": "#all"} for side in ("north", "east", "south", "west", "up", "down")}}],
@@ -161,9 +191,13 @@ def stage_assets(art: Art) -> None:
         write(ASSETS / "blockstates" / (name + ".json"), state)
         write(ASSETS / "models/item" / (name + ".json"), {"parent": f"{NS}:block/{name}"})
 
+    for name in ITEMS:
+        art.item(name)
+
     lang = ASSETS / "lang/en_us.json"
     text = json.loads(lang.read_text())
     text.update({f"block.{NS}.{k}": v for k, v in NAMES.items()})
+    text.update({f"item.{NS}.{k}": v for k, v in ITEMS.items()})
     write(lang, text)
 
     registry = RES / f"{NS}-registry.json"
