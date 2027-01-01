@@ -126,15 +126,18 @@ export function auditItems(mods,{runtimeRegistry,pack}={}){
             const translation=kind+'.'+id.replace(':','.');
             const recipe=available.has(id);
             const runtime=!runtimeIds?'unverified':runtimeIds.has(id)?'present':'absent';
-            if(!recipe)gaps.push('Recipe unreachable from vanilla ingredients');
+            // World effects and planted crops are never themselves crafting ingredients.
+            const createdBy=kind==='block'&&entry.createdBy?ref(entry.createdBy,mod.id):null;
+            const reachable=recipe||Boolean(createdBy&&available.has(createdBy)&&(!runtimeIds||runtimeIds.has(createdBy)));
+            if(!reachable)gaps.push(createdBy?'Missing reachable producer '+createdBy:'Recipe unreachable from vanilla ingredients');
             if(!lang[translation]?.trim())gaps.push('Missing translation '+translation);
             if(runtime==='absent')gaps.push('Missing from supplied runtime export');
-            details.set(id,{id,pack:mod.id,kind,recipe,runtime,vanillaTextures,gaps});
+            details.set(id,{id,pack:mod.id,kind,recipe,createdBy,reachable,runtime,vanillaTextures,gaps});
         }
     }
     const required=[...details.keys()].sort();
     const items=required.map(id=>details.get(id));
-    const unreachable=required.filter(id=>!available.has(id));
+    const unreachable=required.filter(id=>!details.get(id).reachable);
     return {schema:1,required,unreachable,items,summary:{
         required:required.length,reachable:required.length-unreachable.length,unreachable:unreachable.length,
         recipeCount:recipes.filter(r=>details.has(r.result)).length,withGaps:items.filter(row=>row.gaps.length).length,

@@ -5,8 +5,7 @@ This is the source ID list for slice J of the E2 port plan. It covers every bloc
 | Count | Blocks |
 | ---: | --- |
 | 93 | registered in the saved pack |
-| 31 | ported. The 14 machines cover all 140 placements in the restored world |
-| 14 | built and tested, waiting for registration |
+| 45 | ported. The 14 machines cover all 140 placements in the restored world |
 | 48 | remaining, with no saved placement |
 
 The IDs come from the block registry in the saved `level.dat`, and the placements from the private block count of the whole save. The pack used Cyclic 1.20.8. Behavior was read from branch `trunk/1.12` at `6f43f36`, which is MIT licensed.
@@ -36,10 +35,10 @@ The 17 plates keep their source IDs:
 - Conveyor belts: `plate_push`, `plate_push_corner`, `plate_push_med_angle`, `plate_push_slow`, `plate_push_slow_corner`, `plate_push_slow_angle`, `plate_push_slowest`, `plate_push_slowest_corner`, `plate_push_slowest_angle`, `plate_push_fast`, `plate_push_fast_corner`, `plate_push_fast_angle`
 - Aerial Faith Plate, with saved settings: `plate_vector`
 
-## Waiting for registration
+### Simple blocks
 
-The 14 simple blocks have their behavior, art, recipes, drops and tests. The module does not register them yet.
-They keep their source IDs. The magic bean item is `sprout_seed`.
+The module registers the 14 simple blocks. Dark and frost fire can spread, but survival ignition still needs the Fire Starter machine.
+They keep their source IDs. Planting `sprout_seed` creates the magic bean sprout.
 
 - Scaffolding: `block_fragile`, `block_fragile_auto`, `block_fragile_weak`
 - Contact damage and shearing: `spikes_iron`, `spikes_diamond`, `block_shears`

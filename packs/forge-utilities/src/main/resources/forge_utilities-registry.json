@@ -274,6 +274,107 @@
       "baseBlock": null,
       "luminous": false,
       "material": "metal_stone"
+    },
+    {
+      "id": "block_fragile",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "block_fragile_auto",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "block_fragile_weak",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "spikes_iron",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "spikes_diamond",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "block_shears",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fire_dark",
+      "createdBy": "forge_utilities:fire_starter",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "fire_frost",
+      "createdBy": "forge_utilities:fire_starter",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": true,
+      "material": "metal_stone"
+    },
+    {
+      "id": "apple",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "sprout",
+      "createdBy": "forge_utilities:sprout_seed",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "glass_strong",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "button_large",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "doorbell_simple",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
+    },
+    {
+      "id": "block_soundproofing",
+      "kind": "cube",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
     }
   ],
   "items": [
@@ -293,6 +394,7 @@
     "charm_fire",
     "tool_auto_torch",
     "sleeping_mat",
-    "sack_ender"
+    "sack_ender",
+    "sprout_seed"
   ]
 }

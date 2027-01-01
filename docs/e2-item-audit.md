@@ -29,3 +29,8 @@ IDs, unreachable IDs and per-item findings. The library entry point is
 For a new adapter, add a fixture that would fail without it, run the CLI with and without the
 matching export, and compare results before and after the change. Record any ore dictionary
 substitutions and outstanding behavior or visual work in the handoff.
+
+A block with `createdBy` depends on a craftable producer. The audit checks that producer against
+the supplied runtime item registry when available. It reports direct crafting separately from
+indirect reachability. Planting and machine behavior still require GameTests. Dark and frost
+fire stay flagged until Cyclic’s Fire Starter is available.

@@ -10,6 +10,7 @@ import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
@@ -21,6 +22,12 @@ import net.minecraft.state.property.Property;
 
 // Local lab diagnostic only. The server never sends this file over the network.
 public final class RuntimeRegistryExport {
+    private static final Set<String> PASSABLE = Set.of(
+        "forge_logistics:fluix_glass_cable",
+        "forge_utilities:fire_dark", "forge_utilities:fire_frost", "forge_utilities:apple", "forge_utilities:sprout",
+        "forge_utilities:spikes_iron", "forge_utilities:spikes_diamond", "forge_utilities:button_large",
+        "forge_utilities:doorbell_simple");
+
     private final Path destination;
     private RuntimeRegistryExport(Path destination) { this.destination = destination; }
 
@@ -65,7 +72,7 @@ public final class RuntimeRegistryExport {
                     : id.getNamespace().equals("forge_utilities") && id.getPath().startsWith("plate_")
                         ? (id.getPath().endsWith("_angle") ? "passable" : "carpet")
                     : block instanceof RecoveredMaterials.Carpet ? "carpet"
-                    : id.toString().equals("forge_logistics:fluix_glass_cable") ? "passable"
+                    : PASSABLE.contains(id.toString()) ? "passable"
                     : block instanceof RecoveredMaterials.Cable ? "passable"
                     : block instanceof RecoveredMaterials.Screen ? "screen"
                     : block instanceof RecoveredMaterials.Passable ? "passable"
