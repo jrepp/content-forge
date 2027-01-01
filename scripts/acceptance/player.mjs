@@ -61,9 +61,51 @@ export async function withPlayer({port,run},NAME,exercise){
         await sleep(250);
         if(error)throw error;
     };
+    const dig=async(x,y,z,{face=3,waitMs=120,timeoutMs=5000}={})=>{
+        if(error)throw error;
+        if(![x,y,z].every(Number.isInteger)||!Number.isInteger(face)||face<0||face>5)
+            throw Error('Player dig needs an integer block position and face.');
+        if(!Number.isFinite(waitMs)||waitMs<0||waitMs>2000||!Number.isFinite(timeoutMs)||timeoutMs<100||timeoutMs>15000)
+            throw Error('Player dig timing is outside the supported range.');
+        const deadline=Date.now()+timeoutMs;
+        let aimed=false;
+        while(Date.now()<deadline){
+            if(error)throw error;
+            const current=position;
+            if(current&&Number.isFinite(current.yaw)&&Number.isFinite(current.pitch)){
+                const target=[x+0.5-current.x,y+0.5-(current.y+1.62),z+0.5-current.z];
+                const distance=Math.hypot(...target);
+                if(distance<1e-6)throw Error('Player dig position overlaps the block center.');
+                if(distance>4.5)throw Error('Player dig is outside block reach.');
+                const wanted=target.map(n=>n/distance);
+                const yaw=current.yaw*Math.PI/180,pitch=current.pitch*Math.PI/180;
+                const look=[-Math.sin(yaw)*Math.cos(pitch),-Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];
+                const dot=look.reduce((sum,n,i)=>sum+n*wanted[i],0);
+                if(dot>=Math.cos(12*Math.PI/180)){aimed=true;break;}
+            }
+            await sleep(50);
+        }
+        if(!aimed)throw Error('Player is not facing the block within reach.');
+        const packet={location:{x,y,z},face,sequence:++sequence};
+        client.write('block_dig',{...packet,status:0});
+        await sleep(waitMs);
+        client.write('block_dig',{...packet,sequence:++sequence,status:2});
+        await sleep(150);
+        if(error)throw error;
+    };
+    const move=async(x,y,z,yaw,pitch)=>{
+        const previous=position;
+        await commands(`tp @p ${x} ${y} ${z} ${yaw} ${pitch}`);
+        for(let retry=0;retry<100;retry++){
+            if(error)throw error;
+            if(position!==previous&&Math.hypot(position.x-x,position.y-y,position.z-z)<0.01)return;
+            await sleep(50);
+        }
+        throw Error('Player did not reach the test platform.');
+    };
     try{
         await waitForPosition();
-        return await exercise({commands,expect,click});
+        return await exercise({commands,expect,click,dig,move});
     }finally{
         client.end();
         await sleep(250);

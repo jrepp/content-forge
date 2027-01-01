@@ -1,4 +1,6 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {installLightPredicates,measureLight} from './acceptance/light.mjs';
+import {runRecoveryUse} from './acceptance/recovery-use.mjs';
 import {withPlayer,hasPlayer} from './acceptance/player.mjs';
 import {doorCycles,runBehavior} from './acceptance/behavior.mjs';
 import {agentBrief} from './acceptance/brief.mjs';
@@ -66,19 +68,26 @@ async function main(){
     }
     if(action==='coverage')return report('coverage',coverage.summary());
     if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
+    const lighting=action==='light',exact=lighting||action==='place';
+    const entries=exact?selection.split(',').map(source=>{
+        const entry=groups.get(source.split(':')[0])?.find(row=>row.source===source);
+        if(!entry||!entry.states)throw Error('Expected an exact registered block source for '+source);
+        if(!lighting&&!Object.hasOwn(staged.items,entry.id))throw Error('No matching block item for '+source);
+        return entry;
+    }):[];
     const player=action==='interact';
     const behavior=action==='behavior'||player;
-    if(player&&!hasPlayer())throw Error('Install the Mod Lab protocol player before running interaction tests.');
+    if((player||action==='place')&&!hasPlayer())throw Error('Install the Mod Lab protocol player before running interaction tests.');
     const selected=behavior&&(!selection||selection==='all')?[...groups.keys()]:selection.split(',');
     if(behavior&&process.argv.length>4)throw Error('Behavior tests use whole namespaces.');
     if(behavior&&!doorCycles(groups,staged,selected,{player}).length)
         throw Error('No supported door or hatch cases for this selection.');
     const sweeping=['full','sweep','resume'].includes(action);
-    const suites=behavior?[{mods:selected,checks:[]}]:sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
+    const suites=behavior||exact?[{mods:selected,checks:[]}]:sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
     if(!suites.length)return report('complete',{checked:0,remaining:0});
     const [suite]=suites;
     if(action==='preview')return report('preview',suite);
-    if(!behavior&&!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, behavior, interact, coverage, preview, sweep, full, resume, test or launch.');
+    if(!exact&&!behavior&&!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, place, light, behavior, interact, coverage, preview, sweep, full, resume, test or launch.');
     if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
     report('preparing',{suites:suites.length});
     const java=discoverJavaToolchains(config);
@@ -90,6 +99,7 @@ async function main(){
         'e2-lab/recovered-materials.json','e2-lab/recovered-traits.json','e2-lab/recovered-items.json']){
         cpSync(join(source,name),join(work,name),{recursive:true,mode:constants.COPYFILE_FICLONE});
     }
+    if(lighting)installLightPredicates(world);
     const game=await port(),rcon=await port(),password=randomBytes(24).toString('hex');
     if(game===rcon)throw Error('Port allocation conflict. Retry.');
     const address='127.0.0.1:'+game,registryFile=join(work,'registry.json');
@@ -126,6 +136,16 @@ rcon.password=${password}
     await run(['forceload add 0 0','gamerule doDaylightCycle false','time set noon','weather clear','gamerule doMobSpawning false']);
     await sleep(1000);
     await run(['fill 0 89 0 14 89 15 minecraft:smooth_stone','setworldspawn 7 90 14 180','gamerule spawnRadius 0']);
+    if(exact){
+        const {total,passed,failed}=lighting?
+            await measureLight(entries,registry,run,row=>report('light-case',row),()=>stopping):
+            await runRecoveryUse(entries,{port:game,run,cancelled:()=>stopping,
+            report:row=>report('place-case',row)});
+        if(stopping)return;
+        report(action+'-result',{total,passed,failed});
+        if(failed||passed!==total)throw Error(lighting?'Light check failed.':'Player placement or removal failed.');
+        return;
+    }
     if(behavior){
         const cases=doorCycles(groups,registry,selected,{player});
         const covered=new Set(cases.map(c=>c.mod));

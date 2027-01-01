@@ -96,9 +96,16 @@ From the checkout, use `./forge` or `node scripts/forge.mjs`. The original stand
 ./forge lab textures forestry bibliocraft --limit 10
 ./forge lab preview forestry --page 13
 ./forge lab behavior forestry malisisdoors
+./forge lab place ic2:scaffold@0 extrautils2:drum@3
+./forge lab light thaumcraft:effect_glimmer@0 mekanism:glowpanel@0
 ./forge lab test forge_utilities chisel --events
 ```
 
 Lab commands use the local private staging directory. The default `./forge lab` action is a read-only suggestion. It makes no claim on the assignment. Pages start at zero, matching the CLI commands printed in results. The browser displays the same pages starting at one. Use `--events` for JSON lines during execution. Launch always streams. Otherwise lab runs produce one JSON result. Check exit status and unsupported namespaces before treating a run as complete.
 
 `textures` checks one representative model texture per source entry. The totals separate mod, vanilla, generated recovery and unresolved faces. Only affected namespaces appear in the breakdown. The sample list is sorted by saved placement count and includes a preview command. Use `--limit 0` for totals and the breakdown alone. A vanilla face may be intentional, and a model without a visible face may be a light effect. Confirm the result in the client before judging the block. The preview and audit leave staged resources and placement evidence unchanged.
+
+
+Use the exact source IDs from the texture audit for targeted checks. `place` equips the corresponding registered item on a temporary creative player, places it on stone, verifies the resulting block ID, breaks it through the player protocol and checks for air. Blocks requiring a different support or a separate item need their own fixture. This checks basic use only. Machine processing, inventory preservation and survival drops require separate evidence.
+
+`light` creates a sealed stone chamber and installs temporary vanilla light predicates inside the disposable world. It checks darkness, the registered emission at the source, attenuation one and two blocks away and darkness after removal. Use `--events` to retain each source result. An invisible light source can pass this check even when the texture inventory has no representative face.
