@@ -2,6 +2,8 @@
 import {parseArgs} from 'node:util';
 import {userInfo} from 'node:os';
 import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {loadConfig} from './config.mjs';
 import {catalogOptions} from './content-packs.mjs';
 import {
@@ -21,13 +23,21 @@ import {
 
 const HELP = `Content Forge · Unified Domain & Composable Interaction CLI
 Usage:
-  npm run forge -- schema
-  npm run forge -- parse <ref...>
-  npm run forge -- inspect <ref> [--remote URL] [--token cf_...]
-  npm run forge -- commands [--ref <ref>...] [--stdin] [--role author|reviewer]
-  npm run forge -- query <assets|cohorts|cohort-entries|directives|families|packs|actors|clips|world-biomes|world-scenes|world-gaps|corners|documents|trajectory|enigmatica|jobs> [filters]
-  npm run forge -- act <command-id> [--ref <ref>...] [--stdin] [--param key=value...] [--remote URL] [--token cf_...]
-  npm run forge -- batch [--file playbook.json | --stdin] [--continue-on-error] [--remote URL] [--token cf_...]
+  ./forge schema
+  ./forge parse <ref...>
+  ./forge inspect <ref> [--remote URL] [--token cf_...]
+  ./forge commands [--ref <ref>...] [--stdin] [--role author|reviewer]
+  ./forge query <assets|cohorts|cohort-entries|directives|families|packs|actors|clips|world-biomes|world-scenes|world-gaps|corners|documents|trajectory|enigmatica|jobs> [filters]
+  ./forge act <command-id> [--ref <ref>...] [--stdin] [--param key=value...] [--remote URL] [--token cf_...]
+  ./forge batch [--file playbook.json | --stdin] [--continue-on-error] [--remote URL] [--token cf_...]
+  ./forge check [plan|lab|e2|full]
+  ./forge lab next [mods] [--shard 1/3]
+  ./forge lab textures [mods] [--limit 12]
+  ./forge lab --help
+  ./forge find <term>
+
+Use --compact for single-line domain JSON or --refs-only for one URI per line
+with parse, commands and query. Pass these lines directly to --stdin.
 
 Composable UNIX pipe examples:
   node scripts/forge.mjs act corner.compose
@@ -57,13 +67,13 @@ Accepted ForgeRef shorthands & canonical URIs:
   forge:family/ingots                                   | ingots | family:ingots
   forge:reference/enigmatica2/thermalexpansion          | e2:thermalexpansion`;
 
-const {values, positionals} = parseArgs({
-    allowPositionals: true,
-    options: {
+const OPTIONS = {
         help: {type: 'boolean'},
         stdin: {type: 'boolean'},
         file: {type: 'string'},
         'continue-on-error': {type: 'boolean'},
+        compact: {type: 'boolean'},
+        'refs-only': {type: 'boolean'},
         remote: {type: 'string'},
         token: {type: 'string'},
         by: {type: 'string'},
@@ -91,8 +101,7 @@ const {values, positionals} = parseArgs({
         paired: {type: 'string'},
         limit: {type: 'string'},
         offset: {type: 'string'}
-    }
-});
+    };
 
 function readStdinRefs() {
     const raw = readFileSync(0, 'utf8').trim();
@@ -135,21 +144,65 @@ async function remoteFetch(baseUrl, path, {token, body} = {}) {
     return payload;
 }
 
-async function main() {
-    if (values.help || !positionals.length) {
+function printResult(result, compact, refsOnly = false) {
+    if (refsOnly) {
+        const selection = result?.selection || result?.refs?.map(ref => typeof ref === 'string' ? ref : ref.uri) || [];
+        process.stdout.write(selection.join('\n') + (selection.length ? '\n' : ''));
+        return;
+    }
+    console.log(JSON.stringify(result, null, compact ? 0 : 2));
+}
+
+export async function runForgeCli(argv = process.argv.slice(2)) {
+    if (argv[0] === 'check') {
+        const {runCheck} = await import('./agent-check.mjs');
+        const [mode = 'plan', ...extra] = argv.slice(1);
+        if(mode==='--help'||mode==='help')return console.log('./forge check [plan|lab|e2|full]\nInspect prerequisites, run lab tests, run E2 and lab tests, or require the full suite. Skips fail the check.');
+        printResult(runCheck(mode, extra), true);
+        return;
+    }
+    if (argv[0] === 'lab') {
+        const {runLabCli} = await import('./lab-cli.mjs');
+        await runLabCli(argv.slice(1));
+        return;
+    }
+    let values, positionals;
+    try {
+        ({values, positionals} = parseArgs({args: argv, allowPositionals: true, options: OPTIONS}));
+    } catch (error) {
+        throw new Error(`Invalid arguments: ${error.message}. Run ./forge --help for usage.`);
+    }
+    if (values.help || !positionals.length || positionals[0]==='help') {
         console.log(HELP);
         return;
     }
 
     const [subcommand, ...rest] = positionals;
+    if (values['refs-only'] && ['act', 'batch'].includes(subcommand)) throw new Error('--refs-only is read-only and cannot be used with act or batch');
     const remote = values.remote || process.env.FORGE_REMOTE || '';
     const token = values.token || process.env.FORGE_TOKEN || '';
     const actorRole = ['author', 'reviewer'].includes(values.role) ? values.role : 'author';
     const actorName = values.by || process.env.FORGE_AUTHOR || userInfo().username || 'cli-operator';
+    if (values['refs-only'] && !['parse', 'commands', 'query'].includes(subcommand)) throw new Error('--refs-only is available with parse, commands, and query');
 
     if (subcommand === 'schema') {
         const out = remote ? await remoteFetch(remote, '/api/domain', {token}) : domainSchema();
-        console.log(JSON.stringify(out, null, 2));
+        printResult(out, values.compact);
+        return;
+    }
+
+    if (subcommand === 'find') {
+        const term = rest.join(' ').trim().toLowerCase();
+        if (!term) throw new Error('find requires a search term');
+        const schema = domainSchema();
+        const entities = Object.entries(schema.entities || {}).flatMap(([id, entity]) =>
+            [id, entity.label, entity.description, entity.uriExample].some(value => String(value || '').toLowerCase().includes(term))
+                ? [{type: 'entity', id, ...entity}] : []);
+        const commands = (schema.commands || []).filter(command =>
+            [command.id, command.title, command.shortLabel, command.category, command.description,
+                ...(command.params || []).flatMap(param => [param.name, param.label, param.type])]
+                .some(value => String(value || '').toLowerCase().includes(term)));
+        printResult({schema: 1, term, entities, commands}, values.compact);
         return;
     }
 
@@ -163,12 +216,12 @@ async function main() {
         const inputs = [...rest, ...collectRefs()];
         if (!inputs.length) throw new Error('Pass one or more refs to parse');
         const refs = normalizeSelection(inputs, {defaultPack: values.pack || 'core'});
-        console.log(JSON.stringify({
+        printResult({
             schema: 1,
             selection: refs.map(r => r.uri),
             refs,
             applicableCommands: applicableCommands(refs, {role: actorRole}).map(c => c.id)
-        }, null, 2));
+        }, values.compact, values['refs-only']);
         return;
     }
 
@@ -176,12 +229,12 @@ async function main() {
         const inputs = [...rest, ...collectRefs()];
         const refs = normalizeSelection(inputs, {defaultPack: values.pack || 'core'});
         const cmds = applicableCommands(refs, {role: actorRole, includeGlobal: refs.length === 0});
-        console.log(JSON.stringify({
+        printResult({
             schema: 1,
             selection: refs.map(r => r.uri),
             role: actorRole,
             commands: cmds
-        }, null, 2));
+        }, values.compact, values['refs-only']);
         return;
     }
 
@@ -190,7 +243,7 @@ async function main() {
             const target = rest[0] || collectRefs()[0];
             if (!target) throw new Error('inspect requires a target ref');
             const out = await remoteFetch(remote, `/api/domain/inspect?ref=${encodeURIComponent(target)}`, {token});
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact);
             return;
         }
         if (subcommand === 'query') {
@@ -200,7 +253,7 @@ async function main() {
                 if (values[key] !== undefined) params.set(key, values[key]);
             }
             const out = await remoteFetch(remote, `/api/domain/query?${params}`, {token});
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact, values['refs-only']);
             return;
         }
         if (subcommand === 'batch') {
@@ -209,7 +262,7 @@ async function main() {
             const payload = parsed?.batchSpec ? parsed.batchSpec : (Array.isArray(parsed) ? {steps: parsed} : parsed);
             if (values['continue-on-error']) payload.stopOnError = false;
             const out = await remoteFetch(remote, '/api/domain/batch', {token, body: payload});
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact);
             if (!out.ok) process.exitCode = 1;
             return;
         }
@@ -222,7 +275,7 @@ async function main() {
                 token,
                 body: {command: commandId, selection: refs.map(r => r.uri), params}
             });
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact);
             return;
         }
         throw new Error(`Unknown subcommand: ${subcommand}`);
@@ -253,7 +306,7 @@ async function main() {
         if (subcommand === 'inspect') {
             const target = rest[0] || collectRefs()[0];
             if (!target) throw new Error('inspect requires a target ref');
-            console.log(JSON.stringify(await inspectDomainEntity(target, ctx), null, 2));
+            printResult(await inspectDomainEntity(target, ctx), values.compact);
             return;
         }
         if (subcommand === 'query') {
@@ -262,7 +315,7 @@ async function main() {
             for (const key of ['pack', 'stack', 'stage', 'role', 'cohort', 'decision', 'liveStatus', 'q', 'kind', 'status', 'category', 'family', 'producer', 'grade', 'group', 'priority', 'suite', 'size', 'issues', 'paired', 'limit', 'offset']) {
                 if (values[key] !== undefined) filters[key] = values[key];
             }
-            console.log(JSON.stringify(queryDomainEntities(domain, filters, ctx), null, 2));
+            printResult(queryDomainEntities(domain, filters, ctx), values.compact, values['refs-only']);
             return;
         }
         if (subcommand === 'batch') {
@@ -271,7 +324,7 @@ async function main() {
             const payload = parsed?.batchSpec ? parsed.batchSpec : (Array.isArray(parsed) ? {steps: parsed} : parsed);
             if (values['continue-on-error']) payload.stopOnError = false;
             const out = await executeDomainBatch(payload, ctx);
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact);
             if (!out.ok) process.exitCode = 1;
             return;
         }
@@ -281,7 +334,7 @@ async function main() {
             const refs = normalizeSelection([...rest.slice(1), ...collectRefs()], {defaultPack: values.pack || 'core'});
             const params = parseParamPairs(values.param || []);
             const out = await executeDomainCommand({command: commandId, selection: refs, params}, ctx);
-            console.log(JSON.stringify(out, null, 2));
+            printResult(out, values.compact);
             return;
         }
         throw new Error(`Unknown subcommand: ${subcommand}; pass --help for usage`);
@@ -291,7 +344,9 @@ async function main() {
     }
 }
 
-main().catch(err => {
-    console.error(err.message);
-    process.exitCode = 1;
-});
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    runForgeCli().catch(err => {
+        console.error(err.message);
+        process.exitCode = 1;
+    });
+}

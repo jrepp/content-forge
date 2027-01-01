@@ -38,7 +38,7 @@ export function agentBrief(lab,{parts=1,part=1,mods=[]}={}){
         const action=failed||untested?'test':'preview';
         const doors=cycles.filter(c=>c.mod===mod).length;
         const probes=doors?{doors,power:`node scripts/mod-lab.mjs behavior ${mod}`,player:`node scripts/mod-lab.mjs interact ${mod}`}:null;
-        return {mod,pages,passed,failed,untested,review,probes,next:`node scripts/mod-lab.mjs ${action} ${mod} ${next}`,
+        return {mod,pages,passed,failed,untested,review,probes,nextPage:next,next:`node scripts/mod-lab.mjs ${action} ${mod} ${next}`,
             launch:`node scripts/mod-lab.mjs launch ${mod} ${next}`};
     }).sort((a,b)=>b.failed-a.failed||b.untested-a.untested||b.review-a.review||compare(a.mod,b.mod));
     const countArt={Source:0,'Server match':0,Module:0,Adapter:0,Review:0};

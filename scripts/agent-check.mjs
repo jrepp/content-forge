@@ -30,8 +30,7 @@ export function summarize(result){
     return {counts,passed};
 }
 
-function main(){
-    const [mode='plan',...extra]=process.argv.slice(2);
+export function runCheck(mode='plan',extra=[]){
     if(extra.length||!['plan','lab','e2','full'].includes(mode))throw Error('Use plan, lab, e2 or full.');
     const state=inputs(repoRoot,loadConfig().outDir);
     const files=readdirSync(join(repoRoot,'tests')).filter(f=>f.endsWith('.test.mjs')).sort();
@@ -55,5 +54,9 @@ function main(){
         console.error(result.stdout||'');
     }
     return {...report,...summary,phase:summary.passed?'passed':'incomplete'};
+}
+function main(){
+    const [mode='plan',...extra]=process.argv.slice(2);
+    return runCheck(mode,extra);
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url))console.log(JSON.stringify(main()));

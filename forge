@@ -1,0 +1,3 @@
+#!/bin/sh
+# Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+exec node "$(dirname "$0")/scripts/forge.mjs" "$@"

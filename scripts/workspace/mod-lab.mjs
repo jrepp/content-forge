@@ -1,6 +1,7 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {existsSync,readFileSync,readdirSync,realpathSync,statSync} from 'node:fs';
 import {isAbsolute,join,relative,sep} from 'node:path';
+import {swatch} from '../acceptance/swatch.mjs';
 import {stations,destination} from '../acceptance/stations.mjs';
 import {createHash} from 'node:crypto';
 import {Coverage,fingerprint} from '../acceptance/coverage.mjs';
@@ -75,29 +76,19 @@ export function loadLab(root){
     return {groups,registry,coverage:new Coverage(root,digest,groups)};
 }
 export function texture(root,id){
-    if(!identifier.test(id)||id.includes('..'))throw Error('Invalid block');
-    const [ns,key]=id.split(':');
-    const asset=(type,path)=>join(root,'merged/assets',ns,type,path);
-    const model=asset('models/block',key+'.json');
-    const state=asset('blockstates',key+'.json');
-    let refs={};
-    if(existsSync(model))refs=read(model).textures||{};
-    else if(existsSync(state)){
-        const {variants,multipart}=read(state);
-        const first=Object.values(variants||{})[0]||multipart?.[0]?.apply;
-        const ref=(Array.isArray(first)?first[0]:first)?.model;
-        if(ref&&identifier.test(ref)&&!ref.includes('..')){
-            const [domain,path]=ref.split(':');
-            const file=join(root,'merged/assets',domain,'models',path+'.json');
-            if(existsSync(file))refs=read(file).textures||{};
-        }
+    return swatch(root,id).file;
+}
+
+export function previewPlan(root,{groups,coverage},mods,page){
+    const result=plan(groups,mods,page);
+    for(const row of result.samples){
+        const sample=swatch(root,row.id);
+        row.preview=Boolean(sample.file);
+        row.swatch=sample.kind;
+        row.texture=sample.ref;
+        row.result=coverage.state(row);
     }
-    for(const name of [refs.front,refs.all,refs.top,refs.side,...Object.values(refs),ns+':block/'+key]){
-        if(typeof name!=='string'||!identifier.test(name)||name.includes('..'))continue;
-        const [domain,path]=name.split(':');
-        const file=join(root,'merged/assets',domain,'textures',path+'.png');
-        if(existsSync(file)&&realpathSync(file)===file)return file;
-    }
+    return result;
 }
 
 export class ModLab {
@@ -111,13 +102,7 @@ export class ModLab {
     }
     preview(mods,page){
         if(!this.groups)this.catalog();
-        const result=plan(this.groups,mods,page);
-        const root=labRoot(this.config);
-        for(const row of result.samples){
-            row.preview=Boolean(texture(root,row.id));
-            row.result=this.coverage.state(row);
-        }
-        return result;
+        return previewPlan(labRoot(this.config),this,mods,page);
     }
     async close(){
         if(!this.child)return;
