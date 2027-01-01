@@ -8,7 +8,6 @@ import zipfile
 from PIL import Image
 
 # Registration order is version-specific. Empty slots pad the second page.
-VERSION = '64c62f20a89939db2c03d47737c7bd371d8bd8c10ae42e2e8c63432ae89db2c7'
 COMMON = ('cracked bricks-soft bricks-cracked bricks-triple bricks-encased braid array '
           'tiles-large tiles-small chaotic-medium chaotic-small dent french-1 french-2 jellybean '
           'layers mosaic ornate panel road slanted zag circularct weaver').split()
@@ -39,10 +38,7 @@ def resolve(state):
     return (family,names[index]) if names[index] else None
 
 
-def adapt(home, palette, assets, write):
-    jar = home.parent/'jars/Chisel-MC1.12.2-1.0.2.45.jar'
-    if not jar.is_file() or jar.is_symlink() or hashlib.sha256(jar.read_bytes()).hexdigest()!=VERSION:
-        return
+def adapt(jar, palette, assets, write, spec):
     with zipfile.ZipFile(jar) as z:
         def texture(token):
             if token in ('blocks/stone_slab_side','blocks/stone_slab_top'):
@@ -77,5 +73,5 @@ def adapt(home, palette, assets, write):
                 model = dict(parent='minecraft:block/cube_column',textures=dict(side=texture(tex['side']),end=texture(tex['end'])))
             else:
                 raise ValueError((identity,tex))
-            entry.update(chisel=selector,original=dict(blockstate=path,archiveSha256=VERSION,selector=selector))
+            entry.update(chisel=selector,original=dict(blockstate=path,archiveSha256=spec['sha256'],selector=selector))
             write(assets/'models/block'/(key.split(':')[1]+'.json'),model)

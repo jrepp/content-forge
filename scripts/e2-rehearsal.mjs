@@ -40,17 +40,33 @@ export function checkMaterialPack(home,registry){
     if(!ids.length||JSON.stringify(ids)!==JSON.stringify(actual))throw Error('Recovered registry differs from the preview');
     const pack=join(home,'material-pack'),assets=join(pack,'assets/forge_unification');
     const audit=read(join(pack,'materials.json'));
+    const adapters=read(new URL('./e2-adapters.json',import.meta.url));
     for(const id of ids){
         if(!/^forge_unification:recovered_[a-z0-9_]+$/.test(id)||!audit.blocks[id]||!Object.hasOwn(registry.items,id))
             throw Error('Missing recovered material '+id);
         const name=id.split(':')[1],model='forge_unification:block/'+name;
         const entry=audit.blocks[id];
+        if(entry.port){
+            const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
+            const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
+            if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
+                entry.port.kind!==spec.kind||entry.original?.archiveSha256!==spec.sha256||
+                entry.port.kind!==(entry.chisel?'indexed':'door')||(!entry.chisel&&!entry.door))
+                throw Error('Invalid source adapter for '+id);
+        }
+        if(entry.door==='alias'){
+            const target=audit.blocks[entry.port?.canonical];
+            if(!target||!['door','sliding','hatch'].includes(target.door)||target.legacy!==entry.legacy||
+                target.original?.texture!==entry.original?.texture||target.original?.archiveSha256!==entry.original?.archiveSha256)
+                throw Error('Invalid door alias for '+id);
+        }
         if(id.startsWith('forge_unification:recovered_legacy_')){
+            const marker=entry.door==='upper_marker'||entry.door==='alias';
             const block=registry.blocks[id];
-            const geometry=entry.door?(entry.door==='upper_marker'?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
+            const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.door?(entry.door==='upper_marker'?1:64):entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?64:96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
