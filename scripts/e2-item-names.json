@@ -42,6 +42,7 @@
       "otherdust@6": "forge_machinery:obsidian_dust",
       "reinforcedalloy": "forge_machinery:reinforced_alloy",
       "speedupgrade": "forge_machinery:speed_upgrade",
+      "transmitter@0": "forge_machinery:copper_flux_cable",
       "transmitter@1": "forge_machinery:mechanical_pipe",
       "transmitter@2": "forge_machinery:pressurized_tube"
     },

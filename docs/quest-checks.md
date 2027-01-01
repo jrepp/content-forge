@@ -45,14 +45,17 @@ done, and it does not compare item data or amounts.
 ## Enigmatica 2
 
 "Before" uses the registry of the combined build on 2027-01-01. "After" adds the Mekanism alloys, circuits, upgrades and
-dusts, and the two machines that make them, to that registry. That build has not been made yet.
+dusts, the two machines that make them and the Universal Cable. That build has not been made yet.
+
+The prediction was compared with a server that runs Better Questing and the eight tech packs. Of the book's items it
+reported 1,155 as missing and the check 1,156. The difference is one Draconic Evolution item.
 
 | | Before | After |
 | --- | --- | --- |
-| Can be finished, of 863 | 38 | 50 |
-| All rewards exist, of 863 | 726 | 762 |
-| Both | 22 | 32 |
+| Can be finished, of 863 | 38 | 53 |
+| All rewards exist, of 863 | 726 | 766 |
+| Both | 22 | 35 |
 | Loot items that exist, of 355 | 65 | 66 |
 
-The book has no errors. What is left of Mekanism would still open the most quests, 59, followed by Botania with 55, Draconic Evolution with 52,
+The book has no errors. What is left of Mekanism would still open the most quests, 56, followed by Botania with 55, Draconic Evolution with 52,
 and Applied Energistics 2 and Blood Magic with 51 each.
