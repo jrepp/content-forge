@@ -7,12 +7,18 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import tempfile
 import zipfile
 
-from PIL import Image
+from PIL import Image, ImageChops
 
 MAX_ICON = 2 << 20
+EQUIPMENT = ('feet', 'legs', 'chest', 'head')
+MODELS = {
+    'mekanism:freerunners@0': ('ModelFreeRunners', 6, (0, 4, -1), [20, -27, 0], 1.35),
+    'mekanism:atomicdisassembler@0': ('ModelAtomicDisassembler', 16, (0.5, -10.5, 1), [0, 90, -35], 0.65),
+}
 
 
 def definitions():
@@ -33,22 +39,59 @@ def definitions():
                     or not re.fullmatch('[a-z0-9_]+(/[a-z0-9_]+)*', sprite)
                     or not re.fullmatch('[a-f0-9]{64}', item['sha256'])
                     or not variant and not item.get('single')
+                    or 'equipment' in item and (item['equipment'] not in EQUIPMENT or not item.get('single'))
+                    or 'tint' in item and not re.fullmatch('[a-f0-9]{6}', item['tint'])
                     or target in targets):
                 raise ValueError('Invalid or duplicate player item '+source)
             targets.add(target)
             result[source] = dict(id=target, source=source, sprite=sprite,
                                   archive=group['archive'], archiveSha256=group['sha256'],
                                   iconSha256=item['sha256'], label=item['label'], single=item.get('single', False))
+            if 'equipment' in item:
+                result[source]['equipment'] = item['equipment']
+            if 'tint' in item:
+                result[source]['tint'] = item['tint']
+            if source in MODELS:
+                if not re.fullmatch('[a-f0-9]{64}', item['modelSha256']):
+                    raise ValueError('Invalid equipment model digest')
+                result[source]['modelSha256'] = item['modelSha256']
     return result
 
 
-def validate(data, digest):
+def validate(data, digest, atlas=False):
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError('Player sprite digest mismatch')
     with Image.open(io.BytesIO(data)) as image:
-        if image.format != 'PNG' or image.width != image.height or image.width > 512:
+        valid = image.size == (64, 32) if atlas else image.width == image.height <= 512
+        if image.format != 'PNG' or not valid:
             raise ValueError('Unsupported player sprite')
         image.verify()
+
+
+def geometry(jar, source):
+    # Preserve private renderer geometry while fitting the original model into the inventory view.
+    model, count, offset, angles, zoom = MODELS[source]
+    extract = runpy.run_path(str(Path(__file__).with_name('e2-mekanism.py')))['renderer_boxes']
+    elements = extract(jar, model, expected=count, scale=1/4)
+    for part in elements:
+        for point in (part['from'], part['to'], part.get('rotation', {}).get('origin', [])):
+            point[:] = [round(v+delta, 4) for v,delta in zip(point, offset)]
+    body = dict(parent='minecraft:block/block', elements=elements,
+                display=dict(gui=dict(rotation=angles, scale=[zoom]*3)))
+    return json.dumps(body, sort_keys=True, separators=(',', ':')).encode()
+
+
+def model(root, spec):
+    digest = spec['modelSha256']
+    if not re.fullmatch('[a-f0-9]{64}', digest):
+        raise ValueError('Invalid equipment model reference')
+    path = root/'player-icons'/(digest+'.json')
+    if path.resolve() != path or not path.is_file() or path.stat().st_size > MAX_ICON:
+        raise ValueError('Missing or invalid staged equipment model')
+    data = path.read_bytes()
+    if hashlib.sha256(data).hexdigest() != digest:
+        raise ValueError('Equipment model digest mismatch')
+    return json.loads(data)
 
 
 def stage(root, mods):
@@ -78,25 +121,32 @@ def stage(root, mods):
                 with zipfile.ZipFile(stream) as source:
                     for spec in group:
                         namespace = spec['source'].split(':')[0]
-                        entry = source.getinfo('assets/'+namespace+'/textures/items/'+spec['sprite']+'.png')
+                        atlas = 'modelSha256' in spec
+                        prefix = '/render/' if atlas else '/textures/items/'
+                        entry = source.getinfo('assets/'+namespace+prefix+spec['sprite']+'.png')
                         if entry.file_size > MAX_ICON:
                             raise ValueError('Oversized player sprite')
                         data = source.read(entry)
-                        validate(data, spec['iconSha256'])
+                        validate(data, spec['iconSha256'], atlas)
+                        if atlas:
+                            body = geometry(jar, spec['source'])
+                            if hashlib.sha256(body).hexdigest() != spec['modelSha256']:
+                                raise ValueError('Unexpected equipment geometry')
+                            (folder/(spec['modelSha256']+'.json')).write_bytes(body)
                         (folder/(spec['iconSha256']+'.png')).write_bytes(data)
         count = len(list(folder.glob('*.png')))
         folder.rename(output)
     return dict(sprites=count, missingArchives=missing)
 
 
-def icon(root, digest):
+def icon(root, digest, atlas=False):
     if not re.fullmatch('[a-f0-9]{64}', digest):
         raise ValueError('Invalid player sprite reference')
     path = root/'player-icons'/(digest+'.png')
     if path.resolve() != path or not path.is_file() or path.stat().st_size > MAX_ICON:
         raise ValueError('Missing or invalid staged player sprite')
     data = path.read_bytes()
-    validate(data, digest)
+    validate(data, digest, atlas)
     return data
 
 
@@ -107,9 +157,31 @@ def available(root):
     ready = {}
     for key, spec in definitions().items():
         if (folder/(spec['iconSha256']+'.png')).exists():
-            icon(root, spec['iconSha256'])
+            icon(root, spec['iconSha256'], 'modelSha256' in spec)
+            if 'modelSha256' in spec:
+                model(root, spec)
             ready[key] = spec
     return ready
+
+
+def sprite(root, spec):
+    if 'modelSha256' in spec:
+        data = icon(root, spec['iconSha256'], True)
+        with Image.open(io.BytesIO(data)) as original:
+            padded = Image.new('RGBA', (64, 64))
+            padded.paste(original, (0, 0))
+            result = io.BytesIO()
+            padded.save(result, 'PNG')
+            return result.getvalue()
+    data = icon(root, spec['iconSha256'])
+    if 'tint' not in spec:
+        return data
+    # TConstruct ItemSlimeBoots uses SlimeType.getBallColor(), including the hidden pink variant.
+    with Image.open(io.BytesIO(data)) as original:
+        color = Image.new('RGBA', original.size, '#'+spec['tint'])
+        result = io.BytesIO()
+        ImageChops.multiply(original.convert('RGBA'), color).save(result, 'PNG')
+        return result.getvalue()
 
 
 if __name__ == '__main__':

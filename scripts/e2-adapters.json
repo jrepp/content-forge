@@ -8,7 +8,7 @@
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door",
+      "namespace": "forestry", "kind": "door", "additional": ["surface"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
       "gaps": ["Species-specific drops and recipes"],
@@ -30,7 +30,7 @@
       ]
     },
     {
-      "namespace": "appliedenergistics2", "kind": "cable",
+      "namespace": "appliedenergistics2", "kind": "cable", "additional": ["ae2_surface"],
       "archive": "appliedenergistics2-rv6-stable-7.jar",
       "sha256": "e7f7fbf6caaf6206dbd958fb8f9185f874a405289e62ae3e97209b455a89fb1a",
       "gaps": ["Mounted parts", "Channel indicators and limits", "Powered access and crafting"]
@@ -131,6 +131,105 @@
       "gaps": [
         "Tile-dependent factory state and machine operation",
         "Transmitters, induction tiers and custom machine renderers"
+      ]
+    },
+    {
+      "namespace": "quark",
+      "kind": "quark",
+      "archive": "Quark-r1.6-179.jar",
+      "sha256": "b72490ac2de814df2fd764afd6071e4e8731281ef68b3862f282c5233224259d",
+      "gaps": [
+        "Dynamic neighbor and biome variation"
+      ]
+    },
+    {
+      "namespace": "thermalfoundation",
+      "kind": "thermal",
+      "archive": "ThermalFoundation-1.12.2-2.6.7.1-universal.jar",
+      "sha256": "5052f3e308b3ecb6620d26c5ab0cc15c0373732086337483a19fd4447e540ab0",
+      "gaps": [
+        "Fluid simulation"
+      ]
+    },
+    {
+      "namespace": "immersiveengineering",
+      "kind": "surface",
+      "archive": "ImmersiveEngineering-0.12-98.jar",
+      "sha256": "1dceb974d037dae7161f9a8e9f78cb33dfaad9e3adf02d14d52a3024eb961e58",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "nuclearcraft",
+      "kind": "surface",
+      "archive": "NuclearCraft-2.18z-1.12.2.jar",
+      "sha256": "2761c38fb434f9baa2a32a7bf7292624116c92a3874d535745a3d0c4230ad9f4",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "advancedrocketry",
+      "kind": "surface",
+      "archive": "AdvancedRocketry-1.12.2-2.0.0-250-universal.jar",
+      "sha256": "b0c5cd43e68328dde024ae58786592e01c06a10f1e50933346d3a64a5f510207",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "mysticalworld",
+      "kind": "surface",
+      "archive": "mysticalworld-1.12.2-1.9.8.jar",
+      "sha256": "4aeb1fc2f9d3080f787ec46a845955a2e8b9090f460599256bb6897bb32209e9",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "draconicevolution",
+      "kind": "surface",
+      "archive": "Draconic-Evolution-1.12.2-2.3.27.353-universal.jar",
+      "sha256": "493e9a8c357096fe79a52c434cf35ef68572531de3ae8b8d8b70bcaf2ee146dd",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "libvulpes",
+      "kind": "surface",
+      "archive": "LibVulpes-1.12.2-0.4.2-83-universal.jar",
+      "sha256": "fe1f015c1de1eb82f9a84c617af14cb21842ad149102535dbb0edf9b97a63d28",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "actuallyadditions",
+      "kind": "surface",
+      "archive": "ActuallyAdditions-1.12.2-r152.jar",
+      "sha256": "21311e401f36a58222a50b6f0d66ac29614d7ab039c961dcc307fe499da030b6",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "tconstruct",
+      "kind": "surface",
+      "archive": "TConstruct-1.12.2-2.13.0.183.jar",
+      "sha256": "707107f746ffc9d2bf35912953ae1ce780f7b7c4b7cf86b4821a1a151bcf9f6f",
+      "gaps": [
+        "Only verified terrain and ore variants"
+      ]
+    },
+    {
+      "namespace": "wizardry",
+      "kind": "wizardry",
+      "archive": "wizardry-0.11.1.jar",
+      "sha256": "b6422fde5d040d67587f7e90e14a38cf40a5ed210c2c2b0f1d9fe738f94cdc57",
+      "gaps": [
+        "Spell logic, growth and dynamic fluid simulation"
       ]
     }
   ]

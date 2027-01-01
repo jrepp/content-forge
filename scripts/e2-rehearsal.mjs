@@ -54,9 +54,9 @@ export function checkMaterialPack(home,registry){
         if(entry.port){
             const source=entry.legacy??Object.keys(entry.placements)[0].split('@')[0];
             const spec=adapters.adapters.find(a=>a.namespace===source.split(':')[0]);
-            const marker={indexed:'chisel',door:'door',cable:'ae2',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',twilight:'twilight',mekanism:'mekanism'}[spec?.kind];
+            const marker={indexed:'chisel',door:'door',cable:'ae2',ae2_surface:'ae2_surface',bibliocraft:'bibliocraft',openblocks:'openblocks',surface:'surfacePort',kitchen:'kitchen',bop:'bop',wizardry:'wizardry',thermal:'thermal',quark:'quark',twilight:'twilight',mekanism:'mekanism'}[entry.port.kind];
             if(!spec||entry.port.schema!==adapters.schema||entry.port.source!==source||
-                entry.port.kind!==spec.kind||entry.original?.archiveSha256!==spec.sha256||
+                ![spec.kind,...(spec.additional||[])].includes(entry.port.kind)||entry.original?.archiveSha256!==spec.sha256||
                 !marker||!entry[marker])
                 throw Error('Invalid source adapter for '+id);
         }

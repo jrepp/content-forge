@@ -8,6 +8,7 @@ import net.minecraft.SharedConstants;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.TagParser;
+import net.minecraft.world.entity.EquipmentSlot;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -22,11 +23,16 @@ final class RecoveredGoodsTest {
         assertEquals(Map.of(), RecoveredGoods.read(world));
         Path file = world.resolve("recovered-items.json");
         Files.writeString(file, "{\"produce_soymilk\":{\"source\":\"a\"},\"stored_tool\":{\"maxDamage\":5056}}");
-        assertEquals(Map.of("produce_soymilk", new RecoveredGoods.Spec(0, false),
-            "stored_tool", new RecoveredGoods.Spec(5056, false)), RecoveredGoods.read(world));
+        assertEquals(Map.of("produce_soymilk", new RecoveredGoods.Spec(0, false, null),
+            "stored_tool", new RecoveredGoods.Spec(5056, false, null)), RecoveredGoods.read(world));
         Files.writeString(file, "{\"stored_tool\":{\"single\":true}}");
-        assertEquals(new RecoveredGoods.Spec(0, true), RecoveredGoods.read(world).get("stored_tool"));
+        assertEquals(new RecoveredGoods.Spec(0, true, null), RecoveredGoods.read(world).get("stored_tool"));
+        for (var slot : new EquipmentSlot[]{EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD}) {
+            Files.writeString(file, "{\"stored_worn\":{\"single\":true,\"equipment\":\"" + slot.getName() + "\"}}");
+            assertEquals(new RecoveredGoods.Spec(0, true, slot), RecoveredGoods.read(world).get("stored_worn"));
+        }
         for (String bad : new String[] {"{\"recovered_x\":{}}", "{\"stored_tool\":{\"maxDamage\":40000}}",
+            "{\"stored_worn\":{\"equipment\":\"feet\"}}", "{\"stored_worn\":{\"single\":true,\"equipment\":\"mainhand\"}}",
             "{\"stored_tool\":{\"single\":\"false\"}}"}) {
             Files.writeString(file, bad);
             assertThrows(IllegalArgumentException.class, () -> RecoveredGoods.read(world));
@@ -46,5 +52,22 @@ final class RecoveredGoodsTest {
         assertEquals(1, stack.getByte("Count"));
         assertEquals(4, stack.getByte("Slot"));
         assertTrue(RecoveredMachines.upgrade(goods, id -> false).isEmpty());
+    }
+
+    @Test void upgradePreservesEquipmentSlotsChargeAndNestedInventories() throws Exception {
+        var data = TagParser.parseTag("{Damage:31,mekData:{energy:1400.0d},ForgeCaps:{storage:{items:[{Slot:2b,Count:3b}]}}}");
+        var worn = new ListTag();
+        for (int i = 100; i < 104; i++) {
+            var entry = TagParser.parseTag("{id:\"forge_unification:stored_gear\",Count:1b,Damage:0s}");
+            entry.putByte("Slot", (byte) i);
+            entry.put("tag", data.copy());
+            worn.add(entry);
+        }
+        var upgraded = RecoveredMachines.upgrade(worn, id -> true);
+        assertEquals(4, upgraded.size());
+        for (int i = 0; i < 4; i++) {
+            assertEquals(i + 100, upgraded.getCompound(i).getByte("Slot"));
+            assertEquals(data, upgraded.getCompound(i).getCompound("tag"));
+        }
     }
 }

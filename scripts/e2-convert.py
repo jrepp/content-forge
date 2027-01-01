@@ -265,9 +265,9 @@ def player_stack(stack, counts, registered, icons=None):
         recovered = translated_stack(stack, 'forge_utilities:'+name, meta, counts)
         counts['cyclicItemStacks'] += 1
     elif registered and icons and (spec := icons.get(f'{key}@{meta}') or icons.get(key)):
-        # Storage only. Equipped armor needs a real armor implementation.
         slot = int(stack.get('Slot', -1))
-        if (not (0 <= slot < 36 or slot == -106)
+        equipped = 100 <= slot <= 103 and spec.get('equipment') == ('feet', 'legs', 'chest', 'head')[slot-100]
+        if (not (0 <= slot < 36 or slot == -106 or equipped)
                 or not 0 < int(stack.get('Count', 0)) <= (1 if spec['single'] else 64)
                 or not 0 <= meta <= 32767
                 or set(stack)-{'Slot', 'Count', 'id', 'Damage', 'tag', 'ForgeData', 'ForgeCaps'}):
@@ -277,6 +277,8 @@ def player_stack(stack, counts, registered, icons=None):
         recovered = translated_stack(stack, 'forge_unification:'+spec['id'], wear, counts)
         counts['stored:'+json.dumps(spec, sort_keys=True)] += 1
         counts['playerIconStacks'] += 1
+        if equipped:
+            counts['equippedStacks'] += 1
     else:
         recovered = stored_good(stack, counts) if registered else None
         if recovered is None:

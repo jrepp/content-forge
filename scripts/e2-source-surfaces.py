@@ -46,7 +46,30 @@ def cluster(raw, size, texture):
     return dict(textures=dict(crystal=texture, particle=texture), elements=elements)
 
 
+# Explicit 1.12 metadata order, independent of JSON object or zip entry ordering.
+TERRAIN = {
+    'immersiveengineering:ore': ('ore_copper', 'ore_aluminum', 'ore_lead', 'ore_silver', 'ore_nickel', 'ore_uranium'),
+    'nuclearcraft:ore': ('ore_copper', 'ore_tin', 'ore_lead', 'ore_thorium', 'ore_uranium', 'ore_boron', 'ore_lithium', 'ore_magnesium'),
+    'nuclearcraft:dry_earth': ('dry_earth',),
+    'forestry:resources': ('ores/apatite', 'ores/copper', 'ores/tin'),
+    'actuallyadditions:block_misc': (None, None, None, 'block_misc_ore_black_quartz', 'block_misc_wood_casing'),
+    'advancedrocketry:moonturf': ('moon_turf',),
+    'advancedrocketry:moonturf_dark': ('moon_turf_dark',),
+    'mysticalworld:amethyst_ore': ('amethyst_ore',),
+    'mysticalworld:granite_quartz_ore': ('granite_quartz_ore',),
+    'draconicevolution:draconium_ore': ('animated/draconium_ore', 'animated/draconium_ore_nether', 'animated/draconium_ore_end'),
+    'libvulpes:ore0': ('oredilithium',) + (None,)*7 + ('orerutile',),
+    'tconstruct:ore': ('ore_cobalt', 'ore_ardite'),
+}
+
+
 def resolve(key, meta, texture, model, rotation):
+    if key in TERRAIN:
+        variants = TERRAIN[key]
+        if not 0 <= meta < len(variants) or not variants[meta]:
+            return None
+        under = 'minecraft:block/netherrack' if key == 'tconstruct:ore' else None
+        return cube(texture('blocks/'+variants[meta], under=under))
     ns, name = key.split(':')
     if ns == 'industrialforegoing':
         if name == 'sewage':
@@ -117,7 +140,7 @@ def adapt(path, rows, traits, assets, write, spec):
         files = set(archive.namelist())
         def source(stem):
             used.add(stem)
-            if stem in ('minecraft:block/birch_leaves', 'minecraft:block/stone'):
+            if stem in ('minecraft:block/birch_leaves', 'minecraft:block/stone', 'minecraft:block/netherrack'):
                 return (Path(__file__).resolve().parents[1]/'out/assets/minecraft/textures'/
                         (stem.split(':')[1]+'.png')).read_bytes()
             return archive.read('assets/'+ns+'/textures/'+stem+'.png')
@@ -150,7 +173,7 @@ def adapt(path, rows, traits, assets, write, spec):
                 return json.loads(archive.read(file))
 
         for full, row in rows.items():
-            if row.get('shape') != 'cube' or row.get('original'):
+            if row.get('shape') != 'cube' or row.get('original') or not row.get('legacy'):
                 continue
             name = full.split(':')[1]
             used = set()

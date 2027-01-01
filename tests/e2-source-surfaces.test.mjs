@@ -39,6 +39,13 @@ for i,turn in enumerate((0,180,270,90)):
     assert describe(key,i+2)['family']=='panel'
     assert state==dict(y=turn) and body['textures']['up']=='blocks/base/top'
     assert body['textures']['south']=='blocks/tree_fluid_extractor_back'
+assert material('forestry:resources',0)[0]['textures']['all']=='blocks/ores/apatite'
+assert material('nuclearcraft:ore',7)[0]['textures']['all']=='blocks/ore_magnesium'
+assert material('immersiveengineering:ore',5)[0]['textures']['all']=='blocks/ore_uranium'
+assert material('tconstruct:ore',1)[0]['textures']['all']=='blocks/ore_ardite'
+assert material('libvulpes:ore0',1)[0] is None
+assert material('libvulpes:ore0',8)[0]['textures']['all']=='blocks/orerutile'
+assert material('advancedrocketry:moonturf',-1)[0] is None
 assert material('ic2:te',0)[0] is None
 assert material('industrialforegoing:unknown',2)[0] is None
 `],{encoding:'utf8'});

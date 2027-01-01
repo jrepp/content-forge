@@ -143,7 +143,7 @@ def model_box(low, high, uv, scale):
     return {'from':low,'to':high,'faces':faces}
 
 
-def renderer_boxes(path, model):
+def renderer_boxes(path, model, *, expected=None, scale=1/8):
     # javap only disassembles the pinned model class. No mod class is loaded into a JVM.
     output = subprocess.run(['javap','-classpath',str(path.resolve()),'-c','-p','mekanism.client.model.'+model],
                             capture_output=True, check=True, text=True, timeout=20).stdout
@@ -161,7 +161,7 @@ def renderer_boxes(path, model):
         elif 'Method setRotation:' in line:
             lo = [round(origin[i]-offset[i]-size[i] if i<2 else origin[i]+offset[i],4) for i in range(3)]
             hi = [round(lo[i]+size[i],4) for i in range(3)]
-            part = model_box(lo,hi,uv,1/8)
+            part = model_box(lo,hi,uv,scale)
             # Vanilla block models allow one rotation axis, in 22.5 degree increments.
             angles = [-values[-3],-values[-2],values[-1]]
             axis = max(range(3),key=lambda i:abs(angles[i]))
@@ -169,7 +169,9 @@ def renderer_boxes(path, model):
             if angle:
                 part['rotation'] = dict(axis='xyz'[axis],angle=angle,origin=origin)
             parts.append(part)
-    if len(parts) != (20 if model=='ModelResistiveHeater' else 47):
+    if expected is None:
+        expected = 20 if model=='ModelResistiveHeater' else 47
+    if len(parts) != expected:
         raise ValueError('Unexpected Mekanism model layout')
     return parts
 

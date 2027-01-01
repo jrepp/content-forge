@@ -9,6 +9,7 @@
       "item_crystal@1": {"label": "Palis Crystal", "sha256": "b9a73afbdbb8a972f492fdd269d87e3067ceba18b4361b58b873d49b37a9e1aa", "sprite": "item_crystal_blue"},
       "item_crystal@5": {"label": "Enori Crystal", "sha256": "6aa3d9975a1f80f4d70dfda2f4eb445d79e9f149730080c6d3f3e70ce84099d4", "sprite": "item_crystal_white"},
       "item_food@16": {"label": "Rice", "sha256": "fcc0d366df763b590a4b3555955ba42c107a0a93c6e9db00a8528312cf68c8a4", "sprite": "item_food_rice"},
+      "item_pants_quartz": {"label": "Black Quartz Pants", "sha256": "653a70d8259bdba902311066da393b9421e4cbad22e5c77ee254644aec764ba7", "single": true, "equipment": "legs"},
       "item_pickaxe_crystal_green": {"label": "Emeradic Crystal Pickaxe", "sha256": "edddb72efc51a6ae273bc7b89cff4ff0e5f3d4771f1905107f282534c0d1e740", "single": true},
       "item_solidified_experience@0": {"label": "Solidified Experience", "sha256": "a2ef4ad67f9d33bd5623064c9c98437e5e71f14811df4a5ea927e5355b8c7eb9"}
     }
@@ -71,6 +72,18 @@
     }
   },
   {
+    "namespace": "draconicevolution",
+    "archive": "Draconic-Evolution-1.12.2-2.3.27.353-universal.jar",
+    "sha256": "493e9a8c357096fe79a52c434cf35ef68572531de3ae8b8d8b70bcaf2ee146dd",
+    "items": {
+      "draconium_capacitor@0": {"label": "Wyvern Flux Capacitor", "sha256": "0e4e3cf1cfb88c01dad15221579dab0e93935ec6c665f50cbb0642525560f8fa", "single": true, "sprite": "capacitors/wyvern_capacitor"},
+      "draconium_capacitor@1": {"label": "Draconic Flux Capacitor", "sha256": "798bca76455f35ccc6ab4c13ba3284d5e752b299d8be8dc8851f9be87d0b34cd", "single": true, "sprite": "capacitors/draconic_capacitor"},
+      "wyvern_boots": {"label": "Wyvern Boots", "sha256": "2ac7635416e3cc9fbe8bb034c271f2396fe84070f11be1ae9c1e8fe39c2a5d51", "single": true, "sprite": "armor/wyvern_boots", "equipment": "feet"},
+      "wyvern_helm": {"label": "Wyvern Helm", "sha256": "c6e180a0aeca4534fe918f5cb110c3b7f19a4d3c7b4d39ab1d7a34ecd8a1d6c9", "single": true, "sprite": "armor/wyvern_helmet", "equipment": "head"},
+      "wyvern_legs": {"label": "Wyvern Leggings", "sha256": "8ce8277cc295da4d6eb52bd3dbe6776f550323a34805ad19421336d1ed4cbb66", "single": true, "sprite": "armor/wyvern_leggings", "equipment": "legs"}
+    }
+  },
+  {
     "namespace": "embers",
     "archive": "EmbersRekindled-1.18.jar",
     "sha256": "22d636b947c663fde2ee24f68f19eb88e3a4ce7d2228eaad46194fa57a05bffe",
@@ -84,8 +97,14 @@
     "sha256": "e32e12f066a4e18fee15bde717d02cbf46b21406c1ba7bc16e64f3df50a5c847",
     "items": {
       "item_dark_steel_bow": {"label": "Dark Bow", "sha256": "9419b9000084420fa589d9328d34e181cd40dbd7034346ef01519dbfe52d2658", "sprite": "item_dark_steel_bow_standby", "single": true},
+      "item_dark_steel_helmet": {"label": "Dark Helm", "sha256": "0ed07e2053eeddae775fa2633dc3683b2a70b8304fa5a32ea65774d4ebc45b60", "single": true, "equipment": "head"},
+      "item_dark_steel_leggings": {"label": "Dark Leggings", "sha256": "7bb725e78bf9618bdf70b5684a945044edb45cab52358135ec04323119df81aa", "single": true, "equipment": "legs"},
       "item_dark_steel_pickaxe": {"label": "Dark Pick", "sha256": "98172d0fa0e5d12e4f931321539ae98981808b7fc14bf7e1323525cfe6929466", "single": true},
       "item_dark_steel_sword": {"label": "The Ender", "sha256": "48b909ff71710da7cefdb215b076698ff36022cfa2deb97026dd75a2b878f8e8", "single": true},
+      "item_end_steel_boots": {"label": "Ender Boots", "sha256": "e1523971429d4e6e456031a2dc647f050f52eb2d58caba117a842c093cbd4e86", "single": true, "equipment": "feet"},
+      "item_end_steel_chestplate": {"label": "Ender Plate", "sha256": "9be8698b35fcf1d0b3a9333303073d84d05ad477844decabf80e1fdf1e2bcd63", "single": true, "equipment": "chest"},
+      "item_end_steel_helmet": {"label": "Ender Helm", "sha256": "3c7ff853c808af2195696cba592bc085173818093d18d32f2c82f638161d418d", "single": true, "equipment": "head"},
+      "item_end_steel_leggings": {"label": "Ender Leggings", "sha256": "94b5533d9a3b086a7ed01667190cf99e2e3b0964befb9097b92ccc209b853ffd", "single": true, "equipment": "legs"},
       "item_inventory_charger_basic@0": {"label": "Basic Inventory Charger", "sha256": "0b585f382eb125e7f1a1b3b6d1d6c87e1f5579ff832278c1aa31476f81d99e0d", "single": true},
       "item_soul_vial@0": {"label": "Soul Vial", "sha256": "ba99fe25eef5d77b3e4760f9e0a84e32158536691f8f69ef1409ffa462e5e943", "sprite": "item_soul_vial_empty"}
     }
@@ -130,7 +149,9 @@
     "archive": "Mekanism-1.12.2-9.8.3.390.jar",
     "sha256": "17573e0c3b2ff9d071a719a06a84c8cd89ca26d1ea3bd7f6e9f3842c4df88ea1",
     "items": {
+      "atomicdisassembler@0": {"label": "Atomic Disassembler", "sha256": "dec5e6ac2298527cfdbad2a09805a32c3fb597a2b1dd47871ea93076fa848511", "single": true, "modelSha256": "449080bbdb26717445fa80f16e981904422206698f90f0970ea5b94499d1d09d"},
       "configurator@0": {"label": "Configurator", "sha256": "4dbe83b855d1e48b3d67d1731e5ccb335eb1b0e218e9342a2f1d3060a4c04fa6", "single": true},
+      "freerunners@0": {"label": "Free Runners", "sha256": "28cbf7d665dad88fd8105ea5ca9573074b2f7f054d37f3928e74c7c9568ce8d8", "single": true, "modelSha256": "6324a7f0c046db04fb6213ecffaa29feb281f484a32d8a4cc61086f02e652939", "equipment": "feet"},
       "portableteleporter@0": {"label": "Portable Teleporter", "sha256": "fb93fff0d40cdf0b9b990453b718c7cecb30ac281b725e94a590192117ee79be", "single": true}
     }
   },
@@ -140,7 +161,11 @@
     "sha256": "bbfbe3b0e5237b068e296f6503472252ce36463b67191bc6eb267b68e74adda3",
     "items": {
       "diamondpaxel": {"label": "Diamond Paxel", "sha256": "790d07b0abe675fe0fe9e628b1ebdae40a568ffeea858d7ed089902368e07444", "single": true},
+      "osmiumboots": {"label": "Osmium Boots", "sha256": "1ab246a15766831ec3634039168c0f7d9b96e3190ca2bb5769ea80c965dc2ba1", "single": true, "equipment": "feet"},
+      "osmiumchestplate": {"label": "Osmium Chestplate", "sha256": "851defab7818f77af625ad22bee789f4a698438c0255558f8cfb58ef42ad9854", "single": true, "equipment": "chest"},
+      "osmiumhelmet": {"label": "Osmium Helmet", "sha256": "0a128fd57edcd069b6574f1416aac7c06af10e3ac8777364fa69143f3f717fcf", "single": true, "equipment": "head"},
       "osmiumhoe": {"label": "Osmium Hoe", "sha256": "0e4edc0f508b967b0569a3208c896f0656f7ca5bd4c4763a6384c3deb50b132d", "single": true},
+      "osmiumleggings": {"label": "Osmium Leggings", "sha256": "c8b65d9db08b11dcc1a9c93af8b43a48914e39929df59fb545aafaac0a3269aa", "single": true, "equipment": "legs"},
       "osmiumpickaxe": {"label": "Osmium Pickaxe", "sha256": "221f1ed52f9e0bda176582c23cadc4cc7b7ee491596b11ef8e3317d7f3e5b061", "single": true},
       "osmiumsword": {"label": "Osmium Sword", "sha256": "a727720b4d94fb38e1636dfb339cf8a59a48a3a35aa6fee8b17ccb91381cce2c", "single": true}
     }
@@ -171,7 +196,8 @@
     "sha256": "fbf81a96f87c609feb0d03933398fdf4bd8b24bc18119f4642e42b30580950fc",
     "items": {
       "hang_glider@0": {"label": "Hang Glider", "sha256": "4e56b55978e33a7448f97aeebacb94c761f94038c2e08167ad7371e328641de3", "single": true},
-      "luggage@0": {"label": "Luggage", "sha256": "5495cfef6d16526ccd63ecc92b8ab6f23875e4e945b055a10b6fef19791facf0", "single": true}
+      "luggage@0": {"label": "Luggage", "sha256": "5495cfef6d16526ccd63ecc92b8ab6f23875e4e945b055a10b6fef19791facf0", "single": true},
+      "technicolor_glasses": {"label": "Technicolor Glasses", "sha256": "f6edf2796aa33c3dff862fa2069fc88afe7c93d57d7e8108d9ba6538530ea872", "single": true, "sprite": "glasses_technicolor", "equipment": "head"}
     }
   },
   {
@@ -179,7 +205,8 @@
     "archive": "Quark-r1.6-179.jar",
     "sha256": "b72490ac2de814df2fd764afd6071e4e8731281ef68b3862f282c5233224259d",
     "items": {
-      "ancient_tome@0": {"label": "Ancient Tome", "sha256": "7522baa5464d107b30a07fb2c82112f6f6c99748dd229430ecc1363e2585a25e", "single": true}
+      "ancient_tome@0": {"label": "Ancient Tome", "sha256": "7522baa5464d107b30a07fb2c82112f6f6c99748dd229430ecc1363e2585a25e", "single": true},
+      "witch_hat@0": {"label": "Witch Hat", "sha256": "8be26ee656311a0abdc7b90965b9b19c50a145fbd9e385be20f3f6ad404c56ef", "single": true, "equipment": "head"}
     }
   },
   {
@@ -208,7 +235,13 @@
     "sha256": "707107f746ffc9d2bf35912953ae1ce780f7b7c4b7cf86b4821a1a151bcf9f6f",
     "items": {
       "edible@1": {"label": "Slimeball", "sha256": "fe2000a0975f2939fe770f96d043b7853907358aca9f42dd4d8413ff6dec5e9b", "sprite": "food/slimedrop_blue"},
-      "ingots@0": {"label": "Cobalt Ingot", "sha256": "3a56ff7604ed161ece587ab9a3bbdf14ef6450dd492d059ac80a6e23752c0b23", "sprite": "materials/ingot_cobalt"}
+      "ingots@0": {"label": "Cobalt Ingot", "sha256": "3a56ff7604ed161ece587ab9a3bbdf14ef6450dd492d059ac80a6e23752c0b23", "sprite": "materials/ingot_cobalt"},
+      "slime_boots@0": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "69bc5e"},
+      "slime_boots@1": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "74c5c8"},
+      "slime_boots@2": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "cc68ff"},
+      "slime_boots@3": {"label": "Congealed Blood Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "b80000"},
+      "slime_boots@4": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "ffab49"},
+      "slime_boots@5": {"label": "Slime Boots", "sha256": "59ebc1e6bf4a0094fd72cadd449fb17799ad7f001c1e8750fdbef6adc2cdfea1", "single": true, "sprite": "armor/slime_boots", "equipment": "feet", "tint": "bc9eb4"}
     }
   },
   {
@@ -217,6 +250,7 @@
     "sha256": "9425f8643581b27ff8845b087c8bc6fc10425a32942f1a3f0e265ce6b38f7b5f",
     "items": {
       "amber@0": {"label": "Amber", "sha256": "3b4c53adfba8273d7360c9cdc4ee4d06a80337f2628b71424c0dbcaaa9c4e311"},
+      "goggles": {"label": "Goggles of Revealing", "sha256": "9b5c293aad93efa2a41a53ef87fc5c1eb5f6f84db55f8082a84a5db4530a3ae6", "single": true, "equipment": "head"},
       "sanity_checker@0": {"label": "Sanity Checker", "sha256": "6c429f568bca86524cde7977b352dbc380f3096bbb04b4f0eb55ac55ab348a6d", "single": true},
       "thaumonomicon@0": {"label": "Thaumonomicon", "sha256": "31231734fee929ee7e29998cd0ced59135aedfd72830bf1d5b4122145367cf3d", "single": true}
     }
@@ -234,6 +268,8 @@
     "archive": "ThermalFoundation-1.12.2-2.6.7.1-universal.jar",
     "sha256": "5052f3e308b3ecb6620d26c5ab0cc15c0373732086337483a19fd4447e540ab0",
     "items": {
+      "armor.helmet_copper": {"label": "Copper Helmet", "sha256": "782b16f1ca1dc5483e924b1f4d2aff8a376fe74fe212df25dfd09c6ada58da9e", "single": true, "sprite": "armor/helmet_copper", "equipment": "head"},
+      "armor.legs_copper": {"label": "Copper Leggings", "sha256": "1c62cee7f3c1339d9eef0ec851f29bda8f216c45aa7dbd34e15c419dd1050932", "single": true, "sprite": "armor/leggings_copper", "equipment": "legs"},
       "material@160": {"label": "Steel Ingot", "sha256": "36ce7828aaf0ce95d7e504b5feb333c0ac573a0eda1b8279b098abd6c0cf8436", "sprite": "material/ingot_steel"},
       "material@800": {"label": "Pulverized Wood", "sha256": "f6e1fc71de71ad47f9b0f4a68f94180aa18b883dd92e7c79f4ae70431c00614b", "sprite": "material/dust_wood"},
       "tool.axe_aluminum": {"label": "Aluminum Axe", "sha256": "0d5306210933685af0316d9647dd11e524223b94b8fec0c27adc4ce1472fdef0", "sprite": "tool/axe_aluminum", "single": true},
