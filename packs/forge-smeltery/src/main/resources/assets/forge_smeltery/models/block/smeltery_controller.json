@@ -2,7 +2,7 @@
   "textures": {
     "particle": "forge_smeltery:block/smeltery_controller_front",
     "top": "forge_smeltery:block/seared_cap",
-    "side": "forge_smeltery:block/seared_bricks",
+    "side": "forge_smeltery:block/seared_cap",
     "front": "forge_smeltery:block/smeltery_controller_front"
   },
   "display": {

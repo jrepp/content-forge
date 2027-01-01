@@ -1773,6 +1773,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
 
     const profileModelsFaceUv = pModels => {
         let baseTex = null;
+        let singleUntintedTile = true;
         const sampledRgba = [];
         let uvTexelRatioSum = 0;
         let uvFaceCount = 0;
@@ -1784,6 +1785,8 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 const sz = Math.abs(el.to[2] - el.from[2]);
                 for (const [dir, face] of Object.entries(el.faces || {})) {
                     const tp = texProfiles.get(face.texture);
+                    if (!tp?.decoded || face.tintindex !== undefined || (baseTex && baseTex !== tp))
+                        singleUntintedTile = false;
                     if (!tp?.decoded) continue;
                     if (!baseTex) baseTex = tp;
                     const defUv = dir === 'up' || dir === 'down'
@@ -1836,6 +1839,7 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
         const effDensity = uvFaceCount ? Math.round(uvTexelRatioSum / uvFaceCount) : baseTex.width;
         return {
             ...baseTex,
+            singleUntintedTile: singleUntintedTile && pModels.length === 1 && !pModels[0].layers?.length,
             oklch: uvOklch,
             effectiveTexelsPerBlock: effDensity
         };
@@ -2068,6 +2072,20 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
         }
     }
 
+    // A brick block and its matching stair share a continuous surface. Keep
+    // the full material name so plural bricks and singular brick_stairs match.
+    const shapeBase = id => id.replace(/_(stairs|slab|wall)$/, '').replace(/_(brick|tile)s$/, '_$1');
+    const sameSurface = (a, b) => {
+        if (!a.tex.singleUntintedTile || !b.tex.singleUntintedTile
+            || shapeBase(a.placement.id) !== shapeBase(b.placement.id)) return false;
+        if (a.tex.target === b.tex.target) return true;
+        // Core shape exports may duplicate a static tile under a shape-specific
+        // filename. Compare every RGBA pixel, never just the mean colour.
+        const left = a.tex.decoded, right = b.tex.decoded;
+        return left.width === right.width && left.height === right.height
+            && a.tex.height === left.height && b.tex.height === right.height
+            && left.data.every((value, index) => value === right.data[index]);
+    };
     const seenPairs = new Set();
     const dirs6 = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
     for (const [, nodeA] of blockAtPos.entries()) {
@@ -2087,8 +2105,8 @@ export function evaluateCornerDiagnostics(cornerDef, resolvedEntry, {repoRoot, o
                 const hexB = nodeB.tex.oklch.meanHex || nodeB.tex.oklch.dominantHex;
                 const harmony = evaluatePairHarmony(hexA, hexB);
                 // Contiguous pieces of one material should match in value across a bend.
-                const continuous = nodeA.placement.materialFamily
-                    && nodeA.placement.materialFamily === nodeB.placement.materialFamily;
+                const continuous = sameSurface(nodeA, nodeB) || (nodeA.placement.materialFamily
+                    && nodeA.placement.materialFamily === nodeB.placement.materialFamily);
                 if (!continuous && harmony.relation === 'value-collapse') {
                     const targetPack = nodeA.pack !== 'core' ? nodeA.pack : nodeB.pack;
                     const targetTex = nodeA.pack !== 'core' ? nodeA.tex.target : nodeB.tex.target;

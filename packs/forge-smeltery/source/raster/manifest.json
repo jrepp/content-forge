@@ -1,8 +1,122 @@
 {
   "schema": 1,
   "pack": "forge_smeltery",
-  "updatedAt": "2026-12-27T23:26:25.272Z",
+  "updatedAt": "2027-01-01T16:19:54.171Z",
   "targets": {
+    "assets/forge_smeltery/textures/block/casting_basin_inner.png": {
+      "target": "assets/forge_smeltery/textures/block/casting_basin_inner.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/casting_basin_inner.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "d1f58ca284887114833272b9fda033ac2fb186696139a7194e2b622ac1660ebd",
+      "outputSha256": "d1f58ca284887114833272b9fda033ac2fb186696139a7194e2b622ac1660ebd",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:19:54.145Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:19:54.145Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "d1f58ca284887114833272b9fda033ac2fb186696139a7194e2b622ac1660ebd",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "d1f58ca284887114833272b9fda033ac2fb186696139a7194e2b622ac1660ebd",
+          "previousOutputSha256": "5d18ceed4f5da95b10d30d134adc308f74534df3c50b18e1025a2754649b00e4",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness -0.115",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/casting_basin_inner_n.png",
+              "sha256": "c5b3420cd5ba704153ca3d99c56125e41e7565bdefe2fb1e4264cf412ae81603"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/casting_basin_inner_s.png",
+              "sha256": "6b84275232f7959921bd01dc7ce1c9d9346b71fff647248c3969d5c1b77dc265"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_smeltery/textures/block/casting_table_top.png": {
+      "target": "assets/forge_smeltery/textures/block/casting_table_top.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/casting_table_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "87ee9b361488fcc96bbd132cd2d4f1690d696e13a8d4a472eebd0733bacf37e0",
+      "outputSha256": "87ee9b361488fcc96bbd132cd2d4f1690d696e13a8d4a472eebd0733bacf37e0",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:19:54.135Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:19:54.135Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "87ee9b361488fcc96bbd132cd2d4f1690d696e13a8d4a472eebd0733bacf37e0",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "87ee9b361488fcc96bbd132cd2d4f1690d696e13a8d4a472eebd0733bacf37e0",
+          "previousOutputSha256": "7e96281a91ea92fd594c0b1f38158c4d7879db60d35d14f41ff20b465a685302",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness 0.04",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/casting_table_top_n.png",
+              "sha256": "5232ade85db499cdce408d3ffeb6258a0f3e5bc4f614a80757e052f75f6500f7"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/casting_table_top_s.png",
+              "sha256": "7cee128f4621f3f56cbec22bad6c04b5aa960138bf34d876e344d65da6fb21d5"
+            }
+          ]
+        }
+      ]
+    },
     "assets/forge_smeltery/textures/block/seared_bricks.png": {
       "target": "assets/forge_smeltery/textures/block/seared_bricks.png",
       "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/seared_bricks.png",
@@ -11,13 +125,13 @@
       "size": 16,
       "margin": 1,
       "prompt": "",
-      "sourceSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
-      "outputSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+      "sourceSha256": "4d823271c74e3615b4a462a853c1c63ef95a98918e3466a38c47ce180319b836",
+      "outputSha256": "4d823271c74e3615b4a462a853c1c63ef95a98918e3466a38c47ce180319b836",
       "dimensions": [
         16,
         16
       ],
-      "updatedAt": "2026-12-27T23:26:25.270Z",
+      "updatedAt": "2027-01-01T16:19:54.110Z",
       "revisions": [
         {
           "revision": 1,
@@ -55,6 +169,216 @@
               "channel": "specular",
               "target": "assets/forge_smeltery/textures/block/seared_bricks_s.png",
               "sha256": "cbd778ba3f0e2b239bb54b670418fd975fbf07b302b7ad76f5e49800180e1969"
+            }
+          ]
+        },
+        {
+          "revision": 2,
+          "at": "2027-01-01T16:19:54.110Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "4d823271c74e3615b4a462a853c1c63ef95a98918e3466a38c47ce180319b836",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "4d823271c74e3615b4a462a853c1c63ef95a98918e3466a38c47ce180319b836",
+          "previousOutputSha256": "8f14e2e501e5c18704e6670fde71c3ba09d3e67c75c5c7eb4a724d2603e66dda",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness 0.135",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/seared_bricks_n.png",
+              "sha256": "de230d4a5f5f9642c2a78cd8ac215a4c0a55fbe09b502b847a70243bb3cbf27a"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/seared_bricks_s.png",
+              "sha256": "c0c53c862f9d2b814daec2c9876962233c729b28bd7aa6d05a908d358835cd27"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_smeltery/textures/block/seared_faucet.png": {
+      "target": "assets/forge_smeltery/textures/block/seared_faucet.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/seared_faucet.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "ab39a8577ab7dacf7fa19c2990b8e5c8a90f115ad63b2c88dfa1334d888bfc20",
+      "outputSha256": "ab39a8577ab7dacf7fa19c2990b8e5c8a90f115ad63b2c88dfa1334d888bfc20",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:19:54.170Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:19:54.170Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "ab39a8577ab7dacf7fa19c2990b8e5c8a90f115ad63b2c88dfa1334d888bfc20",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "ab39a8577ab7dacf7fa19c2990b8e5c8a90f115ad63b2c88dfa1334d888bfc20",
+          "previousOutputSha256": "4683594ece6767fa854e48891715584b379939189bf7b40fa80990f6e8977c0c",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness -0.065",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/seared_faucet_n.png",
+              "sha256": "88cfccacd6e9ee373becfff2a51fdf17d9dc57dd474a635a2fdfffee1b527eb0"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/seared_faucet_s.png",
+              "sha256": "d3fbed92259d9fb3fc90631321a677a95e9428bde42799a40faac526bf97cedb"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_smeltery/textures/block/tool_forge_side.png": {
+      "target": "assets/forge_smeltery/textures/block/tool_forge_side.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/tool_forge_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "267110eb3878589697c3ed9273f79de5dd9959683302c7386190e7555fbe18e2",
+      "outputSha256": "267110eb3878589697c3ed9273f79de5dd9959683302c7386190e7555fbe18e2",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:19:54.123Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:19:54.123Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "267110eb3878589697c3ed9273f79de5dd9959683302c7386190e7555fbe18e2",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "267110eb3878589697c3ed9273f79de5dd9959683302c7386190e7555fbe18e2",
+          "previousOutputSha256": "e011af9f5074048d629279cfbcbd9e9d98a2c4c273d3e0b3bec6c3a9cbf6963e",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness 0.13",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/tool_forge_side_n.png",
+              "sha256": "f4e177a486eb1ec5c2977866d3511e26da0645b23a695de73472189a7183b61b"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/tool_forge_side_s.png",
+              "sha256": "d7dc0fc5772b86977fae9687601e9175fa91f1bbc55393d7a7711f7e76a87069"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_smeltery/textures/block/tool_forge_top.png": {
+      "target": "assets/forge_smeltery/textures/block/tool_forge_top.png",
+      "original": "packs/forge-smeltery/source/raster/originals/assets/forge_smeltery/textures/block/tool_forge_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "9977c5551a20b5f91dda0b6daa79eb4efc8aa7115188425dd641d32d6fcf5a59",
+      "outputSha256": "9977c5551a20b5f91dda0b6daa79eb4efc8aa7115188425dd641d32d6fcf5a59",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T16:19:54.155Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T16:19:54.155Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "9977c5551a20b5f91dda0b6daa79eb4efc8aa7115188425dd641d32d6fcf5a59",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "9977c5551a20b5f91dda0b6daa79eb4efc8aa7115188425dd641d32d6fcf5a59",
+          "previousOutputSha256": "21490dbf33763aa6828e34f38a45ca5663763ec4d73db71b5d606901cdb87646",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate dark cast metal, ash brick and work surfaces in the foundry and casting bay. OKLCH lightness 0.13",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_smeltery/textures/block/tool_forge_top_n.png",
+              "sha256": "34f9bf0fd9c42cfe74e9521469803d88b6c52012435302ee36fb31fc4a862d1a"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_smeltery/textures/block/tool_forge_top_s.png",
+              "sha256": "38a66fff6ca1e6f0d30f631e194d752b4c08e3a3afab8284c3d904e9b81fbd84"
             }
           ]
         }

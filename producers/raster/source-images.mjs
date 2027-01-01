@@ -4,6 +4,7 @@
 import {existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
 import {basename, dirname, extname, join, relative, resolve} from 'node:path';
 import {decodePNG, encodePNG, readPngSize} from './png.mjs';
+import {buildModBlockPbr} from './mod-block-pbr.mjs';
 import {buildPbrCompanions} from './core-pbr-and-lang.mjs';
 import {containedPath, sha256} from '../../scripts/asset-files.mjs';
 import {loadConfig, repoRoot} from '../../scripts/config.mjs';
@@ -486,7 +487,9 @@ export function updateSourceImage({
     const companionWrites = [];
     let pbrMaterial = null;
     if (resolvedPbr === 'labpbr') {
-        const built = buildPbrCompanions(baseName, outImage);
+        const modBlock = pack !== 'core' && /^assets\/([^/]+)\/textures\/block\/[^/]+\.png$/.exec(cleanTarget);
+        const built = modBlock ? buildModBlockPbr(modBlock[1], baseName, outImage)
+            : buildPbrCompanions(baseName, outImage);
         pbrMaterial = built.material;
         companionWrites.push(
             {channel: 'normal', target: cleanTarget.replace(/\.png$/, '_n.png'), bytes: built.normalBytes, recipe: `retained-source:labpbr-normal-${built.material}-v1`},
