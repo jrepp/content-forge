@@ -1,5 +1,6 @@
 """Stage the cabin kit in an empty directory. Run from packs/seven-kettles."""
 from pathlib import Path
+import subprocess
 import json,sys,shutil,hashlib,io,gzip
 import nbtlib as nb
 from PIL import Image
@@ -24,7 +25,8 @@ atlas=assets/'textures/block/hearth.png'
 atlas.parent.mkdir(parents=True)
 pixels={}
 for texture in ('hearth.png','garnet.png'):
-    shutil.copy(seed/texture,atlas.parent)
+    subprocess.run(['node', Path(__file__).resolve().parents[3]/'producers/raster/publish-atlas.mjs',
+                    'seven_kettles:'+Path(texture).stem, seed/texture, atlas.parent], check=True)
     pixels[texture]=hashlib.sha256(Image.open(seed/texture).convert('RGBA').tobytes()).hexdigest()
 assert list(catalog)==[p['name'] for p in receipt['projects']]
 shutil.copy(raw/'editor.json',src)

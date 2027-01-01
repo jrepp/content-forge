@@ -6,7 +6,9 @@ import numpy as np
 
 root=Path('src/main/resources')
 assets=root/'assets/veilstone'
-atlas=Image.open(assets/'textures/block/strata.png')
+# The proof uses the original 32-step relief grid. Sample each runtime
+# texel on that grid so half-unit faces still receive a complete patch.
+atlas=Image.open(assets/'textures/block/strata.png').convert('RGB').resize((128,128), Image.Resampling.NEAREST)
 canvas=Image.new('RGB',(1224,820),'#11121a')
 pen=ImageDraw.Draw(canvas)
 font='/System/Library/Fonts/Menlo.ttc'

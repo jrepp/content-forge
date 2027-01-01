@@ -12,3 +12,12 @@ export manifests and captures belong in a new `work/` staging directory. Source,
 export, reference-client evidence, Minosoft evidence and approval remain separate.
 The first authoring revision and its visible apron defect are retained under
 `work/seven-kettles-art-baseline/` in the repository workspace.
+
+## Cabin materials
+
+Keep the 128×128 Hearth and Garnet masters embedded in the editable projects.
+Run `tools/stage-cabin.py` from the pack directory with Node available. It checks
+the editor export against each master, then runs `producers/raster/publish-atlas.mjs`
+to produce the 64×64 game sheets and their LabPBR maps. The Hearth recipe
+separates oak posts from cedar decking and tones down the copper on the still.
+The cabin and provenance manifests record all six published files.

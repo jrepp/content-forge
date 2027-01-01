@@ -415,8 +415,12 @@
     "assets/seven_kettles/models/item/ward_bundle.json": "102a50bfcf387646d11398306b21022794d4c2b4b3c75eec393c3c2b655273ff",
     "assets/seven_kettles/models/item/widows_mirror.json": "2d25d20f773f329e803d9b3887f83d5cca92c5fb4f71642a91828af08c6f8411",
     "assets/seven_kettles/models/item/woven_rush.json": "70daec138a4247f92d0bd8324d2710f0ea3b85a689b00c1822ba5e9e9a3d70ae",
-    "assets/seven_kettles/textures/block/garnet.png": "07895ce96b37e4aecef9baf0a57c7510c5aaa5c4c39b3292c3d49e3ab458d6db",
-    "assets/seven_kettles/textures/block/hearth.png": "8cc8df9575d912b9f482c3aab2001b8ea0dfa6d16d96945b83a215ff52e611f8",
+    "assets/seven_kettles/textures/block/garnet.png": "8aa1a3566924ad461c3fe036a44a9b0aaec7fa55f50cead04a961a9f39066971",
+    "assets/seven_kettles/textures/block/garnet_n.png": "6a48b85a16077426ef48a202ec3c530d251e0969bf8d1cd558534cc256a5e92c",
+    "assets/seven_kettles/textures/block/garnet_s.png": "370c90e00730511ddc936927b3a19d63f46115b3009eac17aa47b6bafbe95ee1",
+    "assets/seven_kettles/textures/block/hearth.png": "b280e03ad6c1beb724cfe78bea666591f744caca87373c9976f97c36ed474c54",
+    "assets/seven_kettles/textures/block/hearth_n.png": "e8392fe2fa38dbe176900d8cca10c46e049742f1d063563e4b9bed741d425ed9",
+    "assets/seven_kettles/textures/block/hearth_s.png": "e45dc820d162384d4b599fff7908fbc767a468da2ac9079e93e40ea0c63dfb79",
     "assets/seven_kettles/textures/entity/bellweather.png": "0f41894f0016551f42b3706a1d99d231393e1d8448b0e5e3b6baeb69beb6fb96",
     "assets/seven_kettles/textures/entity/briar_midwife.png": "43b206dd9088670bc753e76daf702b9c1c11136ab068a235c6f7ebea9848c96a",
     "assets/seven_kettles/textures/entity/glass_widow.png": "7c5ffcf1b96538ba2fbe492183358f66ff3c1b57bcc15b77661784c3fbbf9a0e",
@@ -601,6 +605,6 @@
     "data/seven_kettles/worldgen/template_pool/tallow_aunt_hut.json": "b0353ac435cb5e0bffba564bc233a20ca45ec250322e7af3760cc2dfd88d2a60",
     "data/seven_kettles/worldgen/template_pool/witch_hut.json": "e6d5eaabf067c235eecf2793300183f673d00b1008b3df914ebc308a66185f68",
     "pack.mcmeta": "30a5c9d3309d8f759d1dce7c9f31396787b1484371b27aa63ce8c00642762fce",
-    "seven-kettles-cabin.json": "b1bc6052991589a8f885b95f3633b8b520f364b12225fd21918ceb7185d43e03"
+    "seven-kettles-cabin.json": "4831f8bec4e150458ac57f1ec53c34e884836f5ee591fbe27ab7db77382869fb"
   }
 }
