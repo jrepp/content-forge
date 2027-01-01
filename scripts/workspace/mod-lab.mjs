@@ -1,7 +1,9 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-import {existsSync,readFileSync,realpathSync,statSync} from 'node:fs';
+import {existsSync,readFileSync,readdirSync,realpathSync,statSync} from 'node:fs';
 import {isAbsolute,join,relative,sep} from 'node:path';
 import {stations,destination} from '../acceptance/stations.mjs';
+import {createHash} from 'node:crypto';
+import {Coverage,fingerprint} from '../acceptance/coverage.mjs';
 import {fork} from 'node:child_process';
 
 export const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -51,10 +53,26 @@ export function plan(groups,mods,page=0){
     }
     return {mods,page,pages,samples,checks,stations:stations(mods)};
 }
-export function loadInventory(root){
+export function sweepPlan(groups,action,state){
+    return [...groups.keys()].flatMap(mod=>{
+        const first=plan(groups,[mod]);
+        if(action==='sweep')return [first];
+        return Array.from({length:first.pages},(_,i)=>i?plan(groups,[mod],i):first).map(page=>{
+            if(action==='resume')page.samples=page.samples.filter(row=>state(row)!=='passed');
+            return page;
+        }).filter(page=>page.samples.length);
+    });
+}
+export function loadLab(root){
     const home=join(root,'e2-1204-restored'),file=join(root,'server-art.json');
     const hashes=existsSync(file)?Object.values(read(file)).map(([hash])=>hash):[];
-    return inventory(read(join(home,'registry.json')),read(join(home,'material-pack/materials.json')),hashes);
+    const registry=read(join(home,'registry.json')),materials=read(join(home,'material-pack/materials.json'));
+    const groups=inventory(registry,materials,hashes);
+    const mods=join(home,'server/mods');
+    const jars=readdirSync(mods).filter(f=>f.endsWith('.jar')).map(f=>
+        createHash('sha256').update(readFileSync(join(mods,f))).digest('hex')).sort();
+    const digest=fingerprint(groups,{registry,jars,placementVersion:1},materials);
+    return {groups,coverage:new Coverage(root,digest,groups)};
 }
 export function texture(root,id){
     if(!identifier.test(id)||id.includes('..'))throw Error('Invalid block');
@@ -86,15 +104,19 @@ export class ModLab {
     constructor(config){this.config=config;this.status={phase:'idle'};}
     catalog(){
         const root=labRoot(this.config);
-        const groups=loadInventory(root);
+        const {groups,coverage}=loadLab(root);
         this.groups=groups;
+        this.coverage=coverage;
         return [...groups].map(([id,rows])=>({id,count:rows.length})).sort((a,b)=>a.id.localeCompare(b.id));
     }
     preview(mods,page){
         if(!this.groups)this.catalog();
         const result=plan(this.groups,mods,page);
         const root=labRoot(this.config);
-        for(const row of result.samples)row.preview=Boolean(texture(root,row.id));
+        for(const row of result.samples){
+            row.preview=Boolean(texture(root,row.id));
+            row.result=this.coverage.state(row);
+        }
         return result;
     }
     async close(){
@@ -110,9 +132,9 @@ export class ModLab {
             return this.status;
         }
         if(action==='stop'){await this.close();return this.status;}
-        if(!['test','launch','sweep'].includes(action)||this.child)throw Error('Stop the current run before starting a new one.');
+        if(!['test','launch','sweep','full','resume'].includes(action)||this.child)throw Error('Stop the current run before starting a new one.');
         this.catalog();
-        if(action==='sweep'){mods=[];page=0;}
+        if(['sweep','full','resume'].includes(action)){mods=[];page=0;}
         else this.preview(mods,page);
         const child=fork(new URL('../mod-lab.mjs',import.meta.url),[action,mods.join(','),String(page??0)],{
             cwd:this.config.repoRoot,stdio:['ignore','ignore','ignore','ipc'],execArgv:[]});

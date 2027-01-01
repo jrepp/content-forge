@@ -750,6 +750,10 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 if(req.method!=='GET')return send(405,{error:'Unsupported method'});
                 const q=url.searchParams;
                 if(q.has('status'))return send(200,lab.status);
+                if(q.has('export')){
+                    lab.catalog();
+                    return send(200,lab.coverage.csv(),'text/csv',{'Content-Disposition':'attachment; filename="mod-lab-coverage.csv"'});
+                }
                 if(q.has('texture')){
                     const id=q.get('texture');
                     if(!lab.groups||![...lab.groups.values()].some(rows=>rows.some(r=>r.id===id)))
@@ -759,7 +763,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     return sendBinary(readFileSync(file),'image/png');
                 }
                 if(q.has('mods'))return send(200,lab.preview(q.get('mods').split(','),Number(q.get('page'))));
-                return send(200,{mods:lab.catalog(),status:lab.status});
+                return send(200,{mods:lab.catalog(),coverage:lab.coverage.summary(),status:lab.status});
             }
             if(['/api/runtimes','/api/runtimes/logs','/api/runtimes/control','/api/runtimes/rcon'].includes(path)){
                 const actor=identity();
