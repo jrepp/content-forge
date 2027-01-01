@@ -62,6 +62,24 @@ final class RecoveredMaterials {
         }
     }
 
+    static final class MachinePart extends Block {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 63);
+        MachinePart(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(PART);
+        }
+    }
+
+    static final class Conductor extends Block {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 255);
+        Conductor(BlockBehaviour.Properties settings) { super(settings.noOcclusion()); }
+
+        @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+            builder.add(PART);
+        }
+    }
+
     static final class Kitchen extends Block {
         static final IntegerProperty DYE = IntegerProperty.create("dye", 0, 15);
 
@@ -282,6 +300,8 @@ final class RecoveredMaterials {
             case "network_node" -> new NetworkNode(settings);
             case "screen" -> new Screen(settings);
             case "furniture" -> new Furniture(settings);
+            case "mekanism" -> new MachinePart(settings);
+            case "mekanism_conductor" -> new Conductor(settings);
             case "kitchen" -> new Kitchen(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);

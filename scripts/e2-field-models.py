@@ -5,6 +5,7 @@ import io
 import json
 from pathlib import Path
 import re
+import runpy
 import zipfile
 from PIL import Image
 
@@ -81,12 +82,26 @@ NATURA = Path(__file__).resolve().parents[1]/'packs/forge-unification/source/nat
 def goods(home, folder, assets, write, labels):
     """Draw stored goods from machines and players. Report any icons that use a stand-in."""
     manifest=home/'server/e2-lab/recovered-items.json'
+    player=runpy.run_path(str(Path(__file__).with_name('e2-player-items.py')))
     gaps=[]
     for item,spec in sorted(json.loads(manifest.read_text()).items()) if manifest.is_file() else ():
         if not re.fullmatch('(produce|stored)_[a-z0-9_]+',item):
             raise ValueError('Unknown stored item')
         target=assets/'models/item'/(item+'.json')
         if target.exists():
+            continue
+        if 'iconSha256' in spec:
+            data=player['sprite'](home.parent,spec)
+            texture='source_'+hashlib.sha256(data).hexdigest()
+            (assets/'textures/block'/(texture+'.png')).write_bytes(data)
+            labels['item.forge_unification.'+item]=spec['label']
+            if 'modelSha256' in spec:
+                model=player['model'](home.parent,spec)
+                ref='forge_unification:block/'+texture
+                write(target,dict(model,textures=dict(atlas=ref,particle=ref)))
+                continue
+            parent='minecraft:item/'+('generated' if '@' in spec['source'] or 'equipment' in spec else 'handheld')
+            write(target,dict(parent=parent,textures=dict(layer0='forge_unification:block/'+texture)))
             continue
         ns,name=spec['source'].split('@')[0].split(':')
         title={'chisel':'diamond_chisel','natura':'wheat_flour'}.get(ns,item.removeprefix('produce_'))

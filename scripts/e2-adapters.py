@@ -13,11 +13,16 @@ HANDLERS = {
     'indexed': ('e2-chisel.py', 'chisel'),
     'door': ('e2-doors.py', 'door'),
     'cable': ('e2-ae2.py', 'ae2'),
+    'ae2_surface': ('e2-ae2-surfaces.py', 'ae2_surface'),
     'openblocks': ('e2-openblocks.py', 'openblocks'),
     'bibliocraft': ('e2-bibliocraft.py', 'bibliocraft'),
     'kitchen': ('e2-kitchen.py', 'kitchen'),
+    'twilight': ('e2-twilight.py', 'twilight'),
     'bop': ('e2-bop.py', 'bop'),
     'mekanism': ('e2-mekanism.py', 'mekanism'),
+    'quark': ('e2-quark.py', 'quark'),
+    'thermal': ('e2-thermal.py', 'thermal'),
+    'wizardry': ('e2-wizardry.py', 'wizardry'),
     'surface': ('e2-source-surfaces.py', 'surfacePort'),
 }
 
@@ -34,6 +39,9 @@ def definitions():
                 or not re.fullmatch('[a-f0-9]{64}', spec['sha256'])
                 or spec['kind'] not in HANDLERS):
             raise ValueError('Invalid or conflicting adapter '+ns)
+        extra = spec.get('additional', [])
+        if not isinstance(extra, list) or any(k not in HANDLERS for k in extra) or len(set(extra+[spec['kind']])) != len(extra)+1:
+            raise ValueError('Invalid secondary adapter '+ns)
         seen.add(ns)
     return config['adapters']
 
@@ -55,19 +63,27 @@ def adapt(home, palette, traits, assets, write):
         report.update(status='matched archive', sha256=spec['sha256'])
         rows = {k:v for k,v in palette.items()
                 if (v.get('legacy') or next(iter(v['placements']))).startswith(ns+':')}
-        script, marker = HANDLERS[kind]
-        handler = runpy.run_path(str(Path(__file__).with_name(script)))['adapt']
-        if kind == 'indexed':
-            handler(path, rows, assets, write, spec)
-        else:
-            handler(path, rows, traits, assets, write, spec)
+        markers = {}
+        for handler_kind in [kind, *spec.get('additional', [])]:
+            script, marker = HANDLERS[handler_kind]
+            candidates = {key: entry for key, entry in rows.items() if key not in markers}
+            if not candidates:
+                break
+            handler = runpy.run_path(str(Path(__file__).with_name(script)))['adapt']
+            if handler_kind == 'indexed':
+                handler(path, candidates, assets, write, spec)
+            else:
+                handler(path, candidates, traits, assets, write, spec)
+            for key, entry in candidates.items():
+                if entry.get(marker):
+                    markers[key] = handler_kind
         report['unhandledIds'] = 0
         for key, entry in rows.items():
-            if not entry.get(marker):
+            if key not in markers:
                 report['unhandledIds'] += 1
                 continue
             source = entry.get('legacy') or next(iter(entry['placements'])).split('@')[0]
-            entry['port'] = dict(schema=1, kind=kind, source=source)
+            entry['port'] = dict(schema=1, kind=markers[key], source=source)
             family = report['families'].setdefault(source, dict(ids=0, placements=0, aliases=0))
             family['ids'] += 1
             family['placements'] += sum(entry['placements'].values())
