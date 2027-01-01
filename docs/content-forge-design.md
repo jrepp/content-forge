@@ -9,7 +9,7 @@ See the [visual system and enforcement guide](design-system.md) for shared navig
 
 ## Try the workspace
 
-The signed-in root opens live character previews, pack shortcuts and review filters. Use `/assets` for the catalog, `/journey` for the queue and `/journey#world` for placement. The local catalog without a login opens directly in Assets.
+The signed-in root is Home: live character previews, pack shortcuts and review filters. The header has six places, Home, the four production stages and Docs, and a second row with the views of the open place; see [workspace navigation](workspace-navigation.md). Use `/assets` for the catalog, `/journey` for the clip queue and `/#area=world` for placement. The local catalog without a login opens directly in Assets.
 
 Publish the static guide at `/docs` from `docs/animation-journey/guides.html` and `/journey.css`. Its text and links work without JavaScript. Practice and the map run separately in the interactive application. Hosted access still requires sign-in.
 
@@ -24,7 +24,7 @@ Publish the static guide at `/docs` from `docs/animation-journey/guides.html` an
 | `/journey#filter=Mine` | Open the assignments attached to your signed-in identity. |
 | `/journey#queue` | Sign in, filter by pack, actor or status and open a real review. **Copy pose link** preserves the destination through sign-in. Share access separately through the [operator invitation workflow](local-workspace.md). |
 | `/journey#pack=lantern_road&id=wizard&clip=animation.wizard.walk&pose=3` | Review the live wizard. Pose indices in links start at zero. Live decisions persist. |
-| `/journey#world` | Open placement settings, inspect exclusion reasons and eligible weights, then open the pack’s actors in a separate tab. |
+| `/#area=world` | Open placement settings, inspect exclusion reasons and eligible weights, then open the pack’s actors in a separate tab. |
 
 The practice exercises load a fixed [sample snapshot](animation-journey/sample.json) of the wizard and Glass Widow. They cannot submit live decisions. Practice import, access recovery, missing evidence and placement examples use simulated data. Live inventory reads configured packs and retained source indexes. Authors can download the exact current source and request renders. Authoring and export still use the [character workflow](character-export.md).
 

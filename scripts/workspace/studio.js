@@ -1,27 +1,11 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-const studioAreas={
-    overview:'Overview',stack:'Multi-mod author',motion:'Animator',art:'Asset artist',world:'World builder',quality:'Reviewer',build:'Pack maintainer'
-};
+const studioAreas=['overview','stack','motion','art','world','quality','build'];
 const studioURL=(studio='',area='overview',extra={})=>'/'+route({studio,area,...extra});
 const assetLink=(pack,label,params={})=>link('/assets'+route({pack,...params}),label);
-function studioNavigation(nav,packs,scope,area){
-    const tab=(href,name,current)=>`<a class="btn" href="${esc(href)}" ${current?'aria-current="page"':''}>${esc(name)}</a>`;
-    if(area==='stack'){
-        nav.innerHTML=`<div id="stackViews"></div><details class="other-areas"><summary>Workbenches</summary>
-            ${Object.entries(studioAreas).filter(([id])=>id!=='stack').map(([id,name])=>tab(studioURL(scope,id),name,false)).join('')}
-            ${tab(studioURL('','stack'),'All packs overview',false)}
-            ${tab('/paint','Pixel painter',false)}</details>`;
-        return;
-    }
-    const quickJump=packs.length>6?`<select data-domain="pack" aria-label="Jump to pack"><option value="">All packs (${packs.length})</option>${packs.map(p=>`<option value="${esc(p.id)}" ${p.id===scope?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:'';
-    nav.innerHTML=`<div class="row" role="group" aria-label="Content scope">
-        <span class="cf-nav-label">Content scope</span>
-        ${quickJump}
-        ${tab(studioURL('',area),'All packs',!scope)}
-        ${packs.slice(0,12).map(p=>tab(studioURL(p.id,area),p.name,p.id===scope)).join('')}</div>
-        <div class="row" role="group" aria-label="Design area"><span class="cf-nav-label">Workbenches</span>${Object.entries(studioAreas).map(([id,name])=>tab(studioURL(scope,id),name,id===area)).join('')}<a class="btn" href="/paint">Pixel painter ↗</a></div>`;
-    const jump=nav.querySelector('[aria-label="Jump to pack"]');
-    if(jump)jump.onchange=()=>{location.assign(studioURL(jump.value,area));};
+// The name the header gives the view that is open.
+function viewTitle(){
+    const [place,view]=ContentForge.journeyLocation(location);
+    return ContentForge.places.find(p=>p.id===place).views.find(v=>v.id===view).label;
 }
 function studioIssues(model,data){
     const issues=[...model.issues,...data.issues,...data.items.flatMap(a=>a.issues.map(i=>a.id+' · '+i))];

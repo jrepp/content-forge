@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 
-ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialMod='',initialPack='',initialPriority='',initialSlot='',onQueueDirective=null}={})=>{
+ContentForge.register('enigmatica-explorer',async (tool,{initialMod='',initialPack='',initialPriority='',initialSlot='',onQueueDirective=null}={})=>{
     const {root,ui,request}=tool;
     root.replaceChildren();
 
@@ -308,7 +308,7 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
                         priority:mod.requiredBy?.length>=3?'high':'normal',
                         finding:'missing-replacement',
                         note:summaryNote,
-                        returnUrl:'/assets#enigmatica'
+                        returnUrl:'/#area=stack&sub=e2index'
                     });
                     queueNotice.set(`Queued ${saved.id} (${saved.agentRole}) for ${mod.name}`);
                 }catch(err){
@@ -706,28 +706,6 @@ ContentForge.register('enigmatica-explorer',async (tool,{embedded=false,initialM
         );
     });
 
-    if(embedded){
-        root.append(bodyHost);
-        void fetchList();
-        return;
-    }
-
-    const detailsEl=ui.el('details',{
-        class:'rounded-lg border border-edge bg-surface p-4 mb-4',
-        open:location.hash==='#enigmatica'
-    },
-        ui.el('summary',{class:'cursor-pointer font-semibold text-mint'},'Enigmatica 2 1.79 Reference Index · 239 mods, support systems, dependencies, objects & JAR assets'),
-        ui.el('div',{class:'mt-3'},bodyHost)
-    );
-    let loadedOnce=detailsEl.open;
-    detailsEl.addEventListener('toggle',()=>{
-        if(detailsEl.open){
-            if(location.hash!=='#enigmatica')history.replaceState(null,'','#enigmatica');
-            if(!loadedOnce){loadedOnce=true;void fetchList();}
-        }else if(location.hash==='#enigmatica'){
-            history.replaceState(null,'',location.pathname);
-        }
-    });
-    root.append(detailsEl);
-    if(loadedOnce)void fetchList();
+    root.append(bodyHost);
+    void fetchList();
 });

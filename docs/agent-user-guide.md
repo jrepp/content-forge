@@ -13,11 +13,11 @@ proposals, including the `forge review ...` commands, rather than installed tool
 | --- | --- | --- |
 | Compose cross-domain queries, graph inspection, and batch actions (CLI & UI `⌘K`) | `npm run forge -- ...`; `/api/domain*`; UI Selection Tray & `⌘K` | [Domain & interaction model](domain-and-interaction-model.md) |
 | Find targets, filter properties/tags, export grading batches | `npm run catalog -- ...`; workspace asset sheet | [Browse and grade](#browse-and-grade-assets) |
-| Orchestrate target mod stacks, trace dependencies, and pull agent task queues | `npm run directives -- ...`; `npm run enigmatica -- ...`; Studio **Multi-mod author** (`/#area=stack`) | [Multi-mod author journeys](multi-mod-author-journeys.md) |
-| Manage local Minosoft, Minecraft Java, and Fabric/NeoForge servers | `npm run runtimes -- ...`; Studio **Runtimes & Servers** (`/#area=stack&sub=runtimes`) | [Multi-mod author journeys](multi-mod-author-journeys.md) |
+| Orchestrate target mod stacks, trace dependencies, and pull agent task queues | `npm run directives -- ...`; `npm run enigmatica -- ...`; **Brief → Stack parity** (`/#area=stack`), **Home → Agent tasks** | [Multi-mod author journeys](multi-mod-author-journeys.md) |
+| Manage local Minosoft, Minecraft Java, and Fabric/NeoForge servers | `npm run runtimes -- ...`; **In-game → Runtimes** (`/#area=stack&sub=runtimes`) | [Multi-mod author journeys](multi-mod-author-journeys.md) |
 | Audit mod inventories, assign work, compare builds and tune generation | [Mod audits and world generation](mod-audits.md) |
 | Edit retained families, save drafts, export candidates | `npm run workspace`; hosted Blockbench editor | [Local workspace](local-workspace.md) |
-| Inspect rendered models, states, tiling, and design briefs | `review:cohort`; workspace `/assets#cohorts` & `/reviews/ID.html` | [Cohorts and properties](#review-cohorts-and-design-properties) |
+| Inspect rendered models, states, tiling, and design briefs | `review:cohort`; **Studio → Grades & cohorts** (`/#area=quality`) & `/reviews/ID.html` | [Cohorts and properties](#review-cohorts-and-design-properties) |
 | Plan production from consumer demand | `npm run pipeline -- ...`; `npm run generate -- ...`; `pull-queue`; `triage`; construction tools | [Content generation pipeline](content-generation-pipeline.md) |
 | Track defects seen in Minosoft | `npm run feedback -- ...` | [Visual feedback contract](../contract/visual-feedback.md) |
 | Select an approved workspace pack | Workspace candidate review and pack-build actions | [Workspace editing and review](#edit-and-review-retained-families) |
@@ -364,7 +364,7 @@ The HTML and JSON sidecar retain matching sheet hashes and snapshot identities.
 Studio decisions such as `looks-good` remain portable review notes, separate
 from catalog grades and workspace approval.
 
-All 3D cohort sheets are served directly by the unified workspace server (`/#area=review`, `/assets#cohorts`, and `/reviews/ID.html`) via [`scripts/workspace/cohort-reviews.mjs`](../scripts/workspace/cohort-reviews.mjs); a separate Vite review server on `:8766` is no longer needed:
+All 3D cohort sheets are served directly by the unified workspace server (`/#area=quality` and `/reviews/ID.html`) via [`scripts/workspace/cohort-reviews.mjs`](../scripts/workspace/cohort-reviews.mjs); a separate Vite review server on `:8766` is no longer needed:
 
 | Method and route | Purpose |
 | --- | --- |

@@ -20,11 +20,14 @@ const directiveFindings=[
 ];
 const directiveStatuses=['open','claimed','candidate-ready','verified','dismissed'];
 
+// Set while the stack is open; journey.js asks it to follow a new address.
+let stackRoute=null;
+
 ContentForge.register('stack',async (api,{scope,params,person})=>{
     const {root:panel,find:$}=api;
     const author=person?.role==='author';
     panel.replaceChildren(
-        api.ui.el('p',{role:'status',class:'m-0 mb-3 font-mono text-xs text-muted'},'Loading multi-mod stack overview…'),
+        api.ui.el('p',{role:'status',class:'m-0 mb-3 font-mono text-xs text-muted'},'Loading the stack…'),
         api.ui.el('div',{class:'stack-grid','aria-hidden':'true'},...api.ui.skeletonCards(4,{lines:3}))
     );
 
@@ -37,7 +40,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if(!api.signal.aborted){
             panel.replaceChildren(api.ui.loadState({
                 state:'error',
-                title:'Multi-mod author unavailable',
+                title:'Stack data unavailable',
                 detail:error.message,
                 onRetry:()=>api.navigate(location.hash)
             }));
@@ -46,35 +49,47 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     }
     if(api.signal.aborted)return;
 
-    let sub=Object.hasOwn(stackSubViews,params.get('sub'))?params.get('sub'):'parity';
-    let focusedPkg=params.get('pkg')||scope||'core';
-    let selectedStack=params.get('stack')||state.stacks[0]?.id||'';
-    let domainFilter=params.get('domain')||'';
-    let statusFilter=params.get('status')||'';
-    let roleFilter=params.get('role')||'';
-    let queryText=params.get('q')||'';
-    let composer=params.get('compose')==='1'?{
-        pack:params.get('dpack')||scope||'core',
-        scope:params.get('dscope')||'package',
-        target:params.get('dtarget')||scope||'core',
-        agentRole:params.get('drole')||'generation',
-        priority:'normal',
-        finding:params.get('dfinding')||'missing-replacement',
-        stack:selectedStack,
-        note:''
-    }:null;
-    let notice='',runtimeState=null,runtimeLoading=false,minosoftTrajectory=params.get('trajectory')||'default';
+    let sub,focusedPkg,selectedStack,domainFilter,statusFilter,roleFilter,queryText,composer,minosoftTrajectory,ecologySection;
+    let cornerViewMode,cornerRenderer,cornerSuiteFilter,cornerSizeMode,focusedCornerId;
+    function readRoute(params){
+        sub=Object.hasOwn(stackSubViews,params.get('sub'))?params.get('sub'):'parity';
+        focusedPkg=params.get('pkg')||scope||'core';
+        selectedStack=params.get('stack')||state.stacks[0]?.id||'';
+        domainFilter=params.get('domain')||'';
+        statusFilter=params.get('status')||'';
+        roleFilter=params.get('role')||'';
+        queryText=params.get('q')||'';
+        composer=params.get('compose')==='1'?{
+            pack:params.get('dpack')||scope||'core',
+            scope:params.get('dscope')||'package',
+            target:params.get('dtarget')||scope||'core',
+            agentRole:params.get('drole')||'generation',
+            priority:'normal',
+            finding:params.get('dfinding')||'missing-replacement',
+            stack:selectedStack,
+            note:''
+        }:null;
+        minosoftTrajectory=params.get('trajectory')||'default';
+        ecologySection=params.get('esec')||'scenes';
+        cornerViewMode=['cutaway','exploded','sheets'].includes(params.get('view'))?params.get('view'):'assembled';
+        cornerRenderer=params.get('renderer')||'bliss';
+        cornerSuiteFilter=params.get('suite')||'';
+        cornerSizeMode=params.get('size')||'preset';
+        focusedCornerId=params.get('corner')||'';
+    }
+    readRoute(params);
+    let notice='',runtimeState=null,runtimeLoading=false;
     let minosoftModpack='distant-horizons-bliss',minosoftTarget='both',activeLog=null,rconReplies=new Map();
-    let resolvingDirective=null,ecologyState=null,ecologyLoading=false,ecologySection=params.get('esec')||'scenes';
+    let resolvingDirective=null,ecologyState=null,ecologyLoading=false;
     let trajectoryState=null,trajectoryLoading=false;
-    let cornersState=null,cornersLoading=false,cornerViewMode=['cutaway','exploded','sheets'].includes(params.get('view'))?params.get('view'):'assembled',cornerRenderer=params.get('renderer')||'bliss',cornerSuiteFilter=params.get('suite')||'',cornerSizeMode=params.get('size')||'preset',focusedCornerId=params.get('corner')||'';
+    let cornersState=null,cornersLoading=false;
 
     let cornerFailure=false;
     function galleryLink(corner){
         const scene=corner?.id.match(/^corner-vista-(cherry|lush|seven|lantern|crimson|ashen)-/)?.[1];
         if(corner&&!scene)return '';
         const from=new URLSearchParams({studio:scope||'',suite:cornerSuiteFilter,view:cornerViewMode,size:cornerSizeMode,renderer:cornerRenderer,corner:focusedCornerId,q:queryText,status:statusFilter});
-        return link('/'+route({area:'stack',sub:'vistas',scene:scene||'cherry',from:String(from)}),scene?'Minosoft captures →':'Biome vistas →');
+        return link('/'+route({area:'stack',sub:'vistas',scene:scene||'cherry',from:String(from)}),scene?'Minosoft captures →':'Vistas →');
     }
     async function loadCorners(){
         if(cornersLoading)return;
@@ -818,7 +833,6 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 </div>
                 <div class="stack-chips">
                     <a class="btn" href="/#area=quality">Open 3D Cohort Reviews →</a>
-                    <a class="btn" href="/assets#cohorts">Cohorts in Assets →</a>
                 </div>
             </section>
             <section class="stack-card">
@@ -879,55 +893,36 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     }
 
     const shell=panel.closest('.forge-shell');
-    const views=shell.querySelector('#stackViews');
-    const compact=shell.querySelector('#compactView');
-    const scopePicker=shell.querySelector('#stackScope');
+    const scopePicker=shell.querySelector('#packScope');
     api.listen(document,'click',event=>{
-        for(const menu of shell.querySelectorAll('.stack-layout[open],.stack-actions[open]')){
+        for(const menu of shell.querySelectorAll('.stack-actions[open]')){
             if(!menu.contains(event.target))menu.open=false;
         }
     });
     api.listen(shell,'keydown',event=>{
         if(event.key!=='Escape')return;
-        const menu=shell.querySelector('.stack-layout[open],.stack-actions[open]');
+        const menu=shell.querySelector('.stack-actions[open]');
         if(menu){menu.open=false;menu.querySelector('summary').focus();}
     });
-    const groups=[
-        ['Plan',['parity','trajectory','e2index']],
-        ['Build',['packages','deps','worldgen','ecology']],
-        ['Review',['lab','corners','vistas','directives','runtimes']]
-    ];
-    const names={lab:'Mod lab',parity:'Stack parity',trajectory:'Trajectory',e2index:'E2 reference',packages:'Packages & builds',
-        deps:'Dependencies',worldgen:'World generation',ecology:'Ecology & shaders',corners:'Asset corners',
-        vistas:'Biome vistas ↗',directives:'Agent tasks',runtimes:'Runtimes'};
-    const kinds={lab:'runtime',parity:'stack-slot',trajectory:'job',e2index:'reference',packages:'pack',deps:'stack-slot',
-        worldgen:'world-scene',ecology:'world-biome',corners:'corner',vistas:'world-scene',directives:'directive',runtimes:'runtime'};
-    function changeView(id){
-        if(id==='vistas')return api.navigate('/#area=stack&sub=vistas');
-        if(id===sub)return;
-        if(sub==='deps'&&scope&&id==='packages'&&focusedPkg!==scope){
-            const target=state.packages.find(p=>p.id===focusedPkg);
-            return api.navigate(studioURL(target?.origin==='authored'?focusedPkg:'','stack',{sub:id}));
+    // The header moves between stack views. Take the new address here, without loading the stack again.
+    stackRoute=next=>{
+        if((next.get('studio')||'')!==scope)return false;
+        const before=sub,size=cornerSizeMode;
+        readRoute(next);
+        if(sub!==before||cornerSizeMode!==size)cornersState=null;
+        notice='';
+        render();
+        if(sub!==before){
+            panel.querySelector('h2')?.focus({preventScroll:true});
+            window.scrollTo(0,0);
         }
-        sub=id;statusFilter='';queryText='';syncUrl();render();
-        panel.querySelector('h2')?.focus({preventScroll:true});
-        window.scrollTo(0,0);
-    }
-    views.innerHTML=groups.map(([group,ids])=>`<div class="view-group"><span class="cf-nav-label">${group}</span>
-        ${ids.map(id=>`<button type="button" data-domain="${kinds[id]}" data-sub="${id}">${esc(names[id])}</button>`).join('')}</div>`).join('');
-    compact.innerHTML=groups.map(([group,ids])=>`<optgroup label="${group}">${ids.map(id=>`<option data-domain="${kinds[id]}" value="${id}">${esc(names[id])}</option>`).join('')}</optgroup>`).join('');
-    compact.onchange=()=>changeView(compact.value);
-    scopePicker.onchange=()=>api.navigate(studioURL(scopePicker.value,'stack',{sub}));
-    for(const btn of views.querySelectorAll('[data-sub]'))btn.onclick=()=>changeView(btn.dataset.sub);
+        return true;
+    };
+    api.cleanup(()=>{stackRoute=null;});
 
     function render(){
-        compact.value=sub;
-        compact.dataset.domain=kinds[sub];
+        shell.querySelector('#studioTitle').textContent=viewTitle();
         scopePicker.parentNode.hidden=sub==='deps';
-        for(const btn of views.querySelectorAll('[data-sub]')){
-            if(btn.dataset.sub===sub)btn.setAttribute('aria-current','page');
-            else btn.removeAttribute('aria-current');
-        }
         const primaryStack=state.stacks[0];
         const parityReady=primaryStack?(primaryStack.counts.byStatus.integrated||0)+(primaryStack.counts.byStatus.verified||0):0;
         const parityTotal=primaryStack?primaryStack.counts.total:0;
@@ -963,7 +958,6 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if(sub==='lab')void api.mount('mod-lab',$('#modLabMount'),{author});
         if(sub==='e2index'&&$('#e2IndexMount')){
             void api.mount('enigmatica-explorer',$('#e2IndexMount'),{
-                embedded:true,
                 initialMod:params.get('e2mod')||'',
                 initialPriority:params.get('e2priority')||'',
                 initialPack:params.get('e2pack')||'',
@@ -995,7 +989,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if($('#scanRegistryBtn'))$('#scanRegistryBtn').onclick=async()=>{
             $('#scanRegistryBtn').disabled=true;notice='Queued background modpack registry scan (track live in Jobs)…';render();
             try{
-                const res=await api.request('/api/jobs',{kind:'registry-scan',label:'Multi-mod registry scan'});
+                const res=await api.request('/api/jobs',{kind:'registry-scan',label:'Registry scan'});
                 notice=`Running registry scan job ${res.job?.id?.slice(0,8)||''} in background…`;
             }catch(error){notice=error.message;}
             render();
@@ -1003,7 +997,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if($('#scanAuditBtn'))$('#scanAuditBtn').onclick=async()=>{
             $('#scanAuditBtn').disabled=true;notice='Queued background mod audit worker (track live in Jobs)…';render();
             try{
-                const res=await api.request('/api/jobs',{kind:'mod-audit-scan',label:'Multi-mod cockpit check'});
+                const res=await api.request('/api/jobs',{kind:'mod-audit-scan',label:'Mod audit check'});
                 notice=`Running mod audit job ${res.job?.id?.slice(0,8)||''} in worker process…`;
             }catch(error){notice=error.message;}
             render();

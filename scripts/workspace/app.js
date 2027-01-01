@@ -84,8 +84,6 @@ async function load(notice = '') {
         browserTool=assetShell.mount('library',document.querySelector('#asset-browser'));
         await browserTool;
         await assetShell.attach('palette-dock','right');
-        assetShell.mount('cohort-reviews',document.querySelector('#cohorts'));
-        assetShell.mount('enigmatica-explorer',document.querySelector('#enigmatica'));
         if(currentPerson)assetShell.mount('registry',document.querySelector('#registry'),{currentPerson});
         assetShell.mount('audit',document.querySelector('#mod-audit'),{currentPerson});
     }

@@ -463,7 +463,7 @@ ContentForge.register('library',async tool=>{
         }
         const actionsBar=el('div',undefined,'actions');
         if(asset.target.endsWith('.png'))actionsBar.append(paintLink(tool,ownerPack,asset.target));
-        const stackLink=el('a','Trace pack in Multi-mod author →');
+        const stackLink=el('a','Trace pack dependencies →');
         stackLink.href='/#'+new URLSearchParams({studio:ownerPack==='core'?'':ownerPack,area:'stack',sub:'deps',pkg:ownerPack});
         const flagBtn=el('button','Queue agent task');
         flagBtn.type='button';
@@ -488,7 +488,7 @@ ContentForge.register('library',async tool=>{
                         agentRole:roleSelect.value,priority:prioritySelect.value,finding:findingSelect.value,
                         note:noteField.value,returnUrl:'/assets#'+share.toString()
                     });
-                    formBox.replaceChildren(el('p',`Queued ${saved.id} (${saved.agentRole}) · View in Multi-mod author →`,'message'));
+                    formBox.replaceChildren(el('p',`Queued ${saved.id} (${saved.agentRole}) · See it in Agent tasks on Home`,'message'));
                 }catch(err){msg.textContent=err.message;submit.disabled=false;}
             };
             formBox.replaceChildren(form);
@@ -658,7 +658,7 @@ ContentForge.register('library',async tool=>{
             previous.disabled = offset === 0; next.disabled = offset + data.assets.length >= data.total;
             const share = currentFilters();
             share.delete('offset');
-            if (!document.querySelector('#mod-audit details[open],#registry details[open],#enigmatica details[open],#cohorts details[open]')) {
+            if (!document.querySelector('#mod-audit details[open],#registry details[open]')) {
                 history.replaceState(null, '', '#' + share);
                 ContentForge.syncNavigation();
             }

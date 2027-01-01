@@ -408,7 +408,7 @@ export async function inspectDomainEntity(rawRef, ctx) {
             reviewedEntries: wf.summary.reviewedEntries,
             driftedEntries: wf.summary.driftedEntries
         };
-        routes = {cohort: `/reviews/${encodeURIComponent(ref.cohortId)}.html`, assets: '/assets#cohorts'};
+        routes = {cohort: `/reviews/${encodeURIComponent(ref.cohortId)}.html`, studio: '/#area=quality'};
         ladderStates = {
             'directive-task': wf.cohortDirectives?.length
                 ? {status: 'active', detail: `${wf.cohortDirectives.length} cohort directive(s)`}
@@ -550,7 +550,6 @@ export async function inspectDomainEntity(rawRef, ctx) {
             } : mod.counts
         };
         routes = {
-            assets: '/assets#enigmatica',
             workspace: `/#area=stack&sub=e2index&e2mod=${encodeURIComponent(mod.id || ref.modId)}`
         };
         ladderStates = {
@@ -1242,7 +1241,7 @@ export async function executeDomainCommand({command, selection = [], params = {}
             } else if (ref.kind === 'reference') {
                 scope = 'stack-target';
                 target = `e2:${ref.modId}${ref.entry ? '/' + ref.entry : ''}`;
-                returnUrl = '/assets#enigmatica';
+                returnUrl = '/#area=stack&sub=e2index';
             } else if (ref.kind === 'stack-slot') {
                 const mm = multiModOverview(packConfig, {store});
                 const stack = mm.stacks.find(s => s.id === ref.stackId) || mm.stacks[0];

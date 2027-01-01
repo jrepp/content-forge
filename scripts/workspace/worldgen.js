@@ -162,7 +162,7 @@ ContentForge.register('worldgen',(tool,{detail,refresh})=>{
             const title=el('div',undefined,'actions');
             title.append(el('h3',target),button('Close',()=>{selection++;detail.replaceChildren();}));
             if(target.endsWith('.png'))title.append(paintLink(tool,owner,target));
-            const stackLink=el('a','Trace in Multi-mod author →');
+            const stackLink=el('a','Trace dependencies →');
             stackLink.href='/#'+new URLSearchParams({studio:owner,area:'stack',sub:'deps',pkg:owner});
             const taskJump=el('a','Queue agent task ↗');
             taskJump.href='/#'+new URLSearchParams({

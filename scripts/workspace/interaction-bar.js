@@ -166,7 +166,7 @@
             const journey=data.journey||domain.projectToJourney(data);
             const cliInspect=domain.formatCliCommand('entity.inspect',[data.ref]);
             const inSel=selection.has(data.ref);
-            const routeLabels={cohort:'3D Review',assets:'Assets',painter:'Pixel Painter',journey:'Animation Review',posePreview:'Pose PNG',inspectApi:'JSON Brief',workspace:'Mod Stack',origin:'Origin'};
+            const routeLabels={cohort:'3D Review',studio:'Grades & cohorts',assets:'Assets',painter:'Pixel Painter',journey:'Animation Review',posePreview:'Pose PNG',inspectApi:'JSON Brief',workspace:'Mod Stack',origin:'Origin'};
 
             const heroCard=dui.el('div',{class:'rounded-lg border border-edge bg-bg p-4 grid gap-2.5'},
                 dui.el('div',{class:'flex flex-wrap items-start justify-between gap-2'},
@@ -361,6 +361,42 @@
                 launchingJob.set('');
             }
         }
+
+        // Go to any view by name: the same list as the header, so nothing is reachable from one and not the other.
+        const goQuery=dui.signal('');
+        const goMatches=()=>{
+            const q=goQuery.get().trim().toLowerCase();
+            if(!q)return [];
+            return ContentForge.places.flatMap(place=>place.views.map(view=>({...view,place:place.label})))
+                .filter(view=>(view.place+' '+view.label).toLowerCase().includes(q)).slice(0,8);
+        };
+        const goResults=dui.el('div',{class:'flex flex-wrap items-center gap-1.5','data-cf-goto-results':'1'});
+        dui.effect(()=>{
+            goResults.replaceChildren(...goMatches().map(view=>dui.el('a',{
+                href:view.url,
+                'data-domain':view.kind,
+                class:'inline-flex items-center gap-1 rounded-sm border border-edge bg-surface px-2.5 py-1 text-xs font-semibold text-mint hover:border-mint'
+            },`${view.place} · ${view.label}`)));
+        });
+        const goBox=dui.el('form',{
+            role:'search',
+            class:'grid gap-2 m-0 max-w-none',
+            onSubmit:ev=>{
+                ev.preventDefault();
+                const first=goMatches()[0];
+                if(first)location.assign(first.url);
+            }
+        },
+            dui.input({
+                value:goQuery,
+                type:'search',
+                'aria-label':'Go to a view',
+                'data-cf-goto':'1',
+                placeholder:'Go to a view: corners, clips, packs, runtimes…',
+                className:'py-1.5 px-2.5 text-xs'
+            }),
+            goResults
+        );
 
         const contentHost=dui.el('div',{class:'grid gap-3'});
         dui.effect(()=>{
@@ -643,11 +679,13 @@
                     dui.el('h2',{class:'m-0 text-base font-semibold text-ink'},'Quick Actions'),
                     dui.button({size:'sm',label:'Close',onClick:()=>dialog.close()})
                 ),
+                goBox,
                 contentHost
             )
         );
         document.body.append(dialog);
         dialog.showModal();
+        if(!initialCommand&&tab!=='jobs')goBox.querySelector('input').focus();
         return dialog;
     }
 

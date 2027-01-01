@@ -76,4 +76,4 @@ Inspect and control local Fabric servers, Minecraft Java reference clients, and 
 npm run runtimes -- status
 ```
 
-Use Studio **Multi-mod author** (`/#area=stack`) and **World generation** (`/journey#world`) to verify cross-pack dependency closure, structure cutaway previews, and open `worldgen` / `integration` agent directives before building `.jar` artifacts.
+Use **Brief → Stack parity** (`/#area=stack`), **Author → Structures** (`/#area=world`) and **World rules** (`/#area=stack&sub=worldgen`) to verify cross-pack dependency closure, structure cutaway previews, and open `worldgen` / `integration` agent directives before building `.jar` artifacts.

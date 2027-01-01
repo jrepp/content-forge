@@ -38,20 +38,7 @@ ContentForge.register('overview',(api,{model,data,scope,person})=>{
         $('#collections').innerHTML=packShelf(model,data,scope)+studioIssues(model,data);
         return;
     }
-    const cornerSuites=[
-        ['asset-corners-005','005 · Grand Biome Vistas (3×–4× Landscapes)'],
-        ['asset-corners-001','001 · Heavy Industry, Smeltery & Power'],
-        ['asset-corners-002','002 · Cybernetics, Agrarian, Guild & Draconic'],
-        ['asset-corners-003','003 · Core Biomes, Trial Chambers & Redstone'],
-        ['asset-corners-004','004 · Seven Kettles, Lantern Road, Veilstone & Winter']
-    ];
-    $('#collections').innerHTML=`<div class="between"><h2>Asset corners &amp; biome vistas</h2><a class="btn primary" href="/#area=stack&amp;sub=vistas">Explore Minosoft captures →</a>${link(studioURL('','stack',{sub:'corners',renderer:'split'}),'Open 1×–4× Default ↔ Bliss Studio (30 corners) →')}</div>
-        <div class="cards">${cornerSuites.map(([sid,label])=>`<section class="box">
-            <h3><a href="/reviews/${sid}.html?renderer=bliss">${esc(label)} ↗</a></h3>
-            <a href="${esc(studioURL('','stack',{sub:'corners',suite:sid,renderer:'bliss'}))}"><img src="/api/corner-image.png?id=${sid}&amp;view=contact&amp;renderer=bliss" alt="${esc(label+' Bliss')}" loading="lazy"></a>
-            <div class="row">${link('/reviews/'+sid+'.html','Default 3D ↗')}${link('/reviews/'+sid+'.html?renderer=bliss','Bliss 3D ↗')}${link(studioURL('','stack',{sub:'corners',suite:sid,renderer:'split'}),'Split compare')}</div>
-        </section>`).join('')}</div>
-        <div class="between"><h2>Content packs</h2><small>${data.items.length} characters · ${clips.length} clips and turns</small></div>
+    $('#collections').innerHTML=`<div class="between"><h2>Content packs</h2><small>${data.items.length} characters · ${clips.length} clips and turns</small></div>
         <div class="cards">${data.packs.map(p=>{
             const count=clips.filter(c=>c.pack===p.id).length;
             const hasActors=data.items.some(a=>a.pack===p.id);

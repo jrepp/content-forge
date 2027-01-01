@@ -8,7 +8,7 @@ import {join} from 'node:path';
 import {syncDesign,checkPalette,checkControls,checkCompiledControls} from '../scripts/design-sync.mjs';
 import {domainVisuals,visualFor} from '../scripts/workspace/domain-visuals.js';
 import {ENTITY_TYPES,JOURNEY_STAGES} from '../scripts/domain.js';
-import {journeyLocation,navigationHtml,scopedDestination} from '../scripts/workspace/journey-navigation.js';
+import {PLACES,journeyLocation,movedRoute,navigationHtml,scopedDestination} from '../scripts/workspace/journey-navigation.js';
 import {repoRoot} from '../scripts/config.mjs';
 import {compileWorkspaceDesignSystem,OVERTRUSS_DESIGN_TOKENS} from '../scripts/workspace/design-system.mjs';
 import {signal,computed,effect,extractInviteToken,wireAssetMedia} from '../scripts/workspace/reactive-ui.js';
@@ -145,25 +145,77 @@ test('shared navigation and generated tokens stay synchronized across workspaces
     assert.throws(()=>checkPalette('.x{--accent:#aabbcc}','fixture'),/literal color/);
     assert.throws(()=>checkPalette('body{--mint:var(--gold)}','fixture'),/redefines/);
     checkPalette('body{--accent:var(--mint)}','fixture');
-    for(const page of ['/','/assets','/paint','/docs']){
+    for(const page of ['/','/assets','/paint','/writing','/docs']){
         const html=navigationHtml(page,'');
+        assert.deepEqual([...html.matchAll(/<a data-place="(.*?)"/g)].map(m=>m[1]),['home',...JOURNEY_STAGES.map(s=>s.id),'docs']);
         assert.deepEqual([...html.matchAll(/data-step="(.*?)"/g)].map(m=>m[1]),JOURNEY_STAGES.map(s=>s.id));
-        assert.equal(html.match(/aria-current="page"/g).length,1);
-        assert.equal((html.match(/aria-current="step"/g)||[]).length,page==='/docs'?0:1);
+        assert.equal(html.match(/aria-current="true"/g).length,1,'one place is open');
+        assert.equal(html.match(/aria-current="page"/g).length,1,'one view is open');
+        assert.ok(!/<(button|select)/.test(html),'the header works as plain links');
     }
 });
 
-test('stage links preserve pack scope across tools and keep capture routes independent',()=>{
+test('the workspace is six places and every view has exactly one of them',()=>{
+    const all=PLACES.flatMap(place=>place.views.map(view=>({...view,place:place.id})));
+    assert.equal(PLACES.length,6);
+    assert.equal(new Set(all.map(v=>v.url)).size,all.length,'no address is listed twice');
+    assert.equal(new Set(all.map(v=>v.label)).size,all.length,'no name is listed twice');
+    for(const place of PLACES)assert.ok(place.views.length>=2&&place.views.length<=8,place.id);
+    for(const view of all){
+        assert.ok(Object.hasOwn(domainVisuals,view.kind),view.id);
+        assert.deepEqual(journeyLocation(new URL(view.url,'http://localhost')),[view.place,view.id],view.url);
+    }
+    // Each stage says the most its evidence can show, and only the last names release.
+    const stages=PLACES.filter(place=>place.step);
+    assert.deepEqual(stages.map(s=>s.ceiling.match(/T\d/g)),[['T2'],['T3'],['T4','T5'],['T6','T7']]);
+    assert.match(stages[2].ceiling,/not in-game/);
+    assert.match(stages[3].ceiling,/release needs human approval/);
+    for(const place of PLACES.filter(place=>!place.step))assert.equal(place.ceiling,undefined);
+});
+
+test('old addresses open the view that took their place',()=>{
     const route=url=>new URL(url,'http://localhost');
-    for(const [page,tool,step] of [
-        ['/journey#world','world','author'],['/journey#queue','review','review'],
-        ['/#area=stack&sub=corners','stack','review'],['/#area=stack&sub=vistas','vistas','verify'],
-        ['/#area=stack&sub=e2index','stack','brief'],['/#area=art','workspace','author'],
-        ['/assets#pack=core','assets','review'],['/paint','paint','author']
-    ])assert.deepEqual(journeyLocation(route(page)),[tool,step]);
+    // Addresses that stay: the same view, now found in one place.
+    for(const [page,place,view] of [
+        ['/','home','overview'],['/#studio=seven_kettles','home','overview'],['/#area=overview','home','overview'],
+        ['/#area=stack&sub=directives&status=open','home','work'],
+        ['/#area=stack','brief','parity'],['/#area=stack&sub=parity&domain=tech','brief','parity'],
+        ['/#area=stack&sub=e2index&e2mod=enderio','brief','e2index'],['/#area=stack&sub=trajectory','brief','trajectory'],
+        ['/#area=stack&sub=packages','brief','packages'],['/#studio=&area=stack&sub=deps&pkg=core','brief','deps'],
+        ['/assets#pack=core','author','assets'],['/assets#registry','author','assets'],['/paint','author','paint'],
+        ['/#area=art','author','art'],['/#area=motion','author','motion'],['/journey#import','author','motion'],
+        ['/#area=world','author','world'],['/#area=stack&sub=worldgen','author','worldgen'],
+        ['/#area=stack&sub=ecology','author','ecology'],['/writing','author','writing'],
+        ['/journey','review','clips'],['/journey#queue','review','clips'],['/journey#filter=Mine','review','clips'],
+        ['/journey#pack=lantern_road&id=wizard&clip=animation.wizard.walk&pose=3','review','clips'],
+        ['/#area=quality','review','quality'],['/#area=review','review','quality'],
+        ['/#area=stack&sub=corners&suite=asset-corners-005','review','corners'],['/#area=stack&sub=lab','review','lab'],
+        ['/#area=stack&sub=vistas&scene=cherry','verify','vistas'],['/#area=stack&sub=runtimes','verify','runtimes'],
+        ['/#area=build&bundle=forge','verify','build'],
+        ['/docs','docs','guides'],['/journey#map','docs','map'],['/journey#start','docs','practice'],
+        ['/journey#sample=wizard&mode=fix','docs','practice'],['/journey#try=audit','docs','practice'],
+        ['/#area=stack&sub=unknown','brief','parity']
+    ])assert.deepEqual(journeyLocation(route(page)),[place,view],page);
+    // Addresses of views that were folded into another.
+    for(const [old,now] of [
+        ['/journey#world','/#area=world'],['/#world','/#area=world'],['/journey#packs','/'],
+        ['/assets#cohorts','/#area=quality'],['/assets#enigmatica','/#area=stack&sub=e2index']
+    ]){
+        assert.equal(movedRoute(route(old)),now,old);
+        assert.equal(movedRoute(route(now)),null,'the new address stays put');
+    }
+    for(const kept of ['/','/assets','/assets#pack=world','/journey#queue=world','/#area=world','/journey#filter=packs'])
+        assert.equal(movedRoute(route(kept)),null,kept);
+});
+
+test('links keep the chosen pack between places and leave game captures alone',()=>{
+    const route=url=>new URL(url,'http://localhost');
     const scope=route('/assets#pack=seven_kettles&target=abc');
     assert.equal(scopedDestination('/#area=art',scope),'/#area=art&studio=seven_kettles');
+    assert.equal(scopedDestination('/',scope),'/#studio=seven_kettles');
     assert.equal(scopedDestination('/assets',route('/#area=art&studio=core')),'/assets#pack=core');
+    assert.equal(scopedDestination('/assets',route('/#area=art')),'/assets');
+    assert.equal(scopedDestination('/#area=art',route('/assets#pack=<script>')),'/#area=art');
     const gallery='/#area=stack&sub=vistas';
     assert.equal(scopedDestination(gallery,scope),gallery);
 });

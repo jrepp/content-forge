@@ -6,7 +6,7 @@ ContentForge.register('registry',(tool,{currentPerson})=>{
     scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label','Modpack registry files');
     const scan=ContentForge.createPicker('job'),pack=ContentForge.createPicker('pack'),mod=ContentForge.createPicker('reference'),search=el('input'),download=el('a','Export JSON');
     const previous=el('button','Previous'),next=el('button','Next'),refresh=el('button','Scan modpacks');
-    const stackJump=el('a','Open Multi-mod dependency tracer →');stackJump.href='/#area=stack&sub=deps';
+    const stackJump=el('a','Trace dependencies →');stackJump.href='/#area=stack&sub=deps';
     tool.cleanup(()=>{clearTimeout(timer);serial++;});
     let offset=0,serial=0,timer;
     const options=(field,items,empty)=>{

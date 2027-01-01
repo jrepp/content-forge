@@ -38,29 +38,17 @@
 .corner-studio #corner-comparison{scroll-margin:100px}
 
 /* Keep pack scope and workspace layout separate from the current task. */
-.multi-workspace .scope-picker,.trace-picker{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-width:0}
-.multi-workspace .scope-picker[hidden],.multi-workspace #compactView{display:none}
-.multi-workspace .scope-picker select,.trace-picker select{min-width:0;max-width:100%;color:var(--ink)}
-.multi-workspace #studioNav:has(#stackViews):not([hidden]){display:block}
-.multi-workspace #studioNav:has(#stackViews){padding:12px;width:208px}
-.multi-workspace #studioTitle{margin:0 12px 0 0}
+.trace-picker{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-width:0}
+.trace-picker select{min-width:0;max-width:100%;color:var(--ink)}
 .multi-workspace .stack-heading p{font-size:14px;color:var(--muted);margin:4px 0 0}
 .multi-workspace .pack-detail>.stack-chips .btn,.multi-workspace .trace-focus .btn{background:var(--mint);color:var(--deep);border-color:var(--mint)}
 .multi-workspace .stack-heading>.stack-chips{gap:16px}
-.multi-workspace .view-group button{width:100%}
 .multi-workspace .trace-map [data-trace-pkg]{font-size:14px;color:var(--mint)}
 .multi-workspace .trace-focus h3:focus,.multi-workspace .stack-heading h2:focus{outline:none}
-.view-group{display:grid;gap:2px;margin-bottom:16px}
-.view-group .cf-nav-label{padding:4px 8px}
-.multi-workspace #stackViews button{border:0;text-align:left;background:transparent;font-size:14px;font-weight:400;padding:6px 8px;color:var(--muted)}
-.multi-workspace #stackViews button:hover{background:var(--panel-elevated);color:var(--ink)}
-.multi-workspace #stackViews [aria-current]{background:var(--cue);color:var(--mint);font-weight:600}
-.other-areas{border-top:1px solid var(--edge);padding:10px 6px 0}
-.other-areas a{display:block;margin-top:6px}
 .multi-workspace summary{cursor:pointer;font-size:14px;color:var(--muted);font-weight:600}
 .multi-workspace summary:hover{color:var(--mint)}
-.stack-actions,.stack-layout{position:relative}
-.stack-actions>div,.stack-layout>div{position:absolute;right:0;top:100%;z-index:12;width:192px;background:var(--tile);border:1px solid var(--edge-strong);border-radius:8px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px var(--shadow)}
+.stack-actions{position:relative}
+.stack-actions>div{position:absolute;right:0;top:100%;z-index:12;width:192px;background:var(--tile);border:1px solid var(--edge-strong);border-radius:8px;padding:8px;display:grid;gap:4px;box-shadow:0 8px 24px var(--shadow)}
 .stack-actions>div>*{text-align:left}
 .multi-workspace .stack-heading{margin:16px 0;gap:12px}
 .multi-workspace .stack-heading h2{font-size:26px;margin:0;line-height:1.2}
@@ -102,16 +90,11 @@
     .trace-map section+section:before{left:50%;top:-42px;transform:translateX(-50%) rotate(90deg)}
     .pack-columns{gap:8px}
 }
-.multi-workspace:has(#studioNav[hidden]) #compactView{display:block}
 @media(max-width:900px){
-    .multi-workspace #compactView{display:block;max-width:100%}
-    .multi-workspace #studioNav:has(#stackViews){width:auto;padding:0;border:0;background:transparent}
-    .multi-workspace #stackViews{display:none}
-    .multi-workspace .other-areas{padding:0;border:0}
     .multi-workspace #focus{padding:0}
     .multi-workspace .stack-heading{margin:8px 0}
     .multi-workspace .stack-heading h2{font-size:18px}
-    .multi-workspace .scope-picker,.trace-picker{flex-wrap:wrap}
+    .trace-picker{flex-wrap:wrap}
     .multi-workspace [data-bar]>.row{min-width:0}
 }
 

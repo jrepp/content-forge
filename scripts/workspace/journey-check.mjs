@@ -24,6 +24,14 @@ try{
     const wait=s=>until(()=>e('!!document.querySelector('+JSON.stringify(s)+')'),s,60);
     const click=async s=>{await wait(s);await e('document.querySelector('+JSON.stringify(s)+').click()');};
     const go=async hash=>{await e('location.hash='+JSON.stringify(hash));await delay(100);};
+    // Move the way a person does: choose the place in the first row, then the view in the second.
+    const openView=async(place,view)=>{
+        if(!(await e(`!!document.querySelector('.cf-path[data-place=${place}]')`))){
+            await click(`nav [data-place=${place}]`);await wait(`.cf-path[data-place=${place}]`);
+        }
+        await click(`.cf-path [data-view=${view}]`);await wait(`.cf-path [data-view=${view}][aria-current=page]`);
+    };
+    const choosePack=id=>e(`(()=>{const p=document.querySelector('#packScope');p.value=${JSON.stringify(id)};p.dispatchEvent(new Event('change'))})()`);
     const note=text=>e('(()=>{const n=document.querySelector("textarea");n.value='+JSON.stringify(text)+';n.dispatchEvent(new Event("input"))})()');
     await wait('form');
     for(const width of [375,1280]){
@@ -118,8 +126,10 @@ try{
     await click('#importer button');await click('#inspection button');await wait('#renders a');
     assert.match(await e('location.hash'),/draft/);
     assert.equal(await e('!!document.querySelector("[data-engine=minosoft]")'),false);
-    await go('world');await wait('.cards');
-    assert.match(await e('document.querySelector(".cards").textContent'),/Placement settings/);
+    // The old placement address opens Structures, which carries the same links.
+    await go('world');await wait('#siteTools .box');
+    assert.equal(await e('location.pathname+location.hash'),'/#area=world');
+    assert.match(await e('document.querySelector("#siteTools").textContent'),/Edit placement rules/);
     assert.equal(await e('document.querySelector("#teamInvites").hidden'),false);
     await click('#teamInvites');await wait('#cf-team-dialog[open]');
     await e('(()=>{const i=document.querySelector("#cf-team-dialog form input");i.value="Test Collaborator";i.dispatchEvent(new Event("input"));document.querySelector("#cf-team-dialog form").requestSubmit()})()');
@@ -165,7 +175,11 @@ try{
         }
     }
     await send('Page.navigate',{url:new URL('/',url).href});
-    await wait('#studioNav .row');await wait('.cast a');
+    await wait('.cf-path [data-view=overview][aria-current=page]');await wait('.cast a');
+    // Two rows of links are the whole map: no workbench list, no third level.
+    assert.deepEqual(await e("Array.from(document.querySelectorAll('header nav [data-place]'),a=>a.dataset.place)"),['home','brief','author','review','verify','docs']);
+    assert.equal(await e("document.querySelectorAll('#studioNav,#stackViews,#compactView,[data-tool]').length"),0);
+    assert.equal(await e("document.querySelector('header nav [aria-current]').dataset.place"),'home');
     // Recheck after the lazy contact sheets acquire their intrinsic widths.
     await e(`Promise.all(Array.from(document.querySelectorAll('#collections img'),img=>{
         img.loading='eager';
@@ -174,9 +188,11 @@ try{
     assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true);
     assert.equal(await e('!!document.querySelector("#importer, #wizard, .map")'),false);
     assert.ok(await e('!!document.querySelector("#collections a[href*=structures]")'));
-    await click('#studioNav a[href*="studio=ashen_winter"]');await wait('.shelf');
+    await wait('#packScope option[value=ashen_winter]');await choosePack('ashen_winter');await wait('.shelf');
     assert.equal(await e("$('#studioTitle').textContent"),'Ashen Winter');
-    await click('#studioNav a[href*="area=motion"]');await wait('.studyLine canvas');
+    await openView('author','motion');await wait('.studyLine canvas');
+    assert.match(await e('location.hash'),/studio=ashen_winter/,'the pack travels between places');
+    assert.equal(await e("$('#studioTitle').textContent"),'Animation');
     await until(()=>e("document.querySelector('.studyLine canvas')?.getContext('2d').getImageData(0,0,144,144).data.some(x=>x)"),'loaded study',90);
     await e("$('#studySearch').value='slash';$('#studySearch').dispatchEvent(new Event('input'))");
     assert.match(await e("$('#strips').textContent"),/ash regent.*slash/i);
@@ -204,45 +220,81 @@ try{
     await until(()=>e("document.querySelector('.comparisonShelf')?.textContent.includes('seven kettles only')"),'compare two builds',100);
     await click('.comparisonShelf a[href*="member=geckolib"]');
     await until(()=>e("$('#focus').textContent.includes('Builds containing geckolib')"),'dependency impact',90);
-    await click('#studioNav a[href*="studio=ashen_winter"]');await wait('.comparisonShelf');
-    await click('#studioNav a[href*="area=world"]');await wait('.site');
+    assert.equal(await e("document.querySelector('header nav [aria-current]').dataset.place+'/'+document.querySelector('.cf-path [aria-current]').dataset.view"),'verify/build');
+    await choosePack('ashen_winter');await until(()=>e("location.hash.includes('studio=ashen_winter')&&!!document.querySelector('.comparisonShelf')"),'pack chosen',60);
+    await openView('author','world');await wait('.site');
     assert.match(await e("$('.site').textContent"),/ash regent/);
     await until(()=>e("$('.examples img')?.naturalWidth>0"),'arena preview',120);
     await e("$('#siteView').value='cutaway';$('#siteView').dispatchEvent(new Event('change'))");
     await until(()=>e("$('.site img')?.src.includes('view=cutaway')&&$('.site img')?.naturalWidth>0"),'cutaway preview',120);
-    await click('#studioNav a[href*="area=art"]');await wait('#focus a[href*=textures]');
+    await openView('author','art');await wait('#focus a[href*=textures]');
     await until(()=>e("$('.examples img')?.naturalWidth>0"),'texture preview',120);
     await click('.art-tile input');await click('.art-tile:nth-child(2) input');await click('.art-compare');
     await until(()=>e("document.querySelectorAll('.art-palette span').length>=2&&document.querySelectorAll('.art-compare-card').length===2"),'texture comparison',90);
     assert.match(await e("$('.art-dim').textContent"),/px/);
     assert.equal(await e("document.querySelector('[data-selection]').textContent"),'2 selected');
-    await click('[aria-controls=studioNav]');
-    assert.ok(await e("$('#studioNav').hidden"));
-    await click('[aria-controls=studioNav]');
+    await click('[aria-controls=studioPalette]');
+    assert.ok(await e("$('#studioPalette').hidden"));
+    await click('[aria-controls=studioPalette]');
     assert.equal(await e("document.querySelectorAll('.art-tile input:checked').length"),2);
-    await click('#studioNav a[href*="area=quality"]');await wait('#focus a[href*=ungraded]');
+    await openView('review','quality');await wait('#focus a[href*=ungraded]');
+    assert.match(await e("document.querySelector('.cf-ceiling').textContent"),/T4–T5.*not in-game/);
     await click('.reviewFilters a[href*="status=Partial"]');await wait('.triageRow');
     assert.ok(await e("[...document.querySelectorAll('.triageRow')].every(a=>a.textContent.includes('Partial'))"));
-    await click('#studioNav a[href*="area=stack"]');await wait('.stack-kpis');
-    await click('#studioNav a[href="\\/#studio=&area=stack"]');await wait('[data-sub=parity][aria-current=page]');
+    await openView('brief','parity');await wait('.stack-kpis');
+    await choosePack('');await until(()=>e("location.hash.includes('studio=&')&&!!document.querySelector('.stack-kpis')"),'all packs',60);
+    await wait('.cf-path [data-view=parity][aria-current=page]');
     assert.match(await e("$('#focus').textContent"),/Enigmatica 2 1\.79/);
-    await click('[data-trace-pkg="seven_kettles"]');await wait('[data-sub=deps][aria-current=page]');
+    await click('[data-trace-pkg="seven_kettles"]');await wait('.cf-path [data-view=deps][aria-current=page]');
+    assert.equal(await e("$('#studioTitle').textContent"),'Dependencies');
     assert.match(await e("$('#stackStage').textContent"),/Requires ·/);
-    await click('[data-sub=packages]');await wait('#pickPkgFilter');
+    // Views of the stack change in place: the frame and the loaded stack stay.
+    await e("document.querySelector('.forge-shell').dataset.kept='1'");
+    await click('.cf-path [data-view=packages]');await wait('#pickPkgFilter');
+    assert.equal(await e("document.querySelector('.forge-shell').dataset.kept"),'1');
     await click('[data-trace-pkg="core"]');await wait('.trace-focus');
     assert.ok(await e(`!!document.querySelector('[data-trace-pkg="seven_kettles"]')`));
-    await click('[data-sub=worldgen]');await wait('.stack-table');
-    await click('[data-sub=runtimes]');await wait('#refreshRuntimesBtn:not([disabled])');
+    await openView('author','worldgen');await wait('.stack-table');
+    await openView('verify','runtimes');await wait('#refreshRuntimesBtn:not([disabled])');
+    assert.match(await e("document.querySelector('.cf-ceiling').textContent"),/T6.*release needs human approval.*T7/);
     assert.match(await e("$('#stackStage').textContent"),/Backend support services/);
     assert.equal(await e('document.querySelector("#teamInvites").hidden'),true);
     await click('#newDirectiveBtn');await wait('#directiveForm');
     await e("document.querySelector('#directiveNote').value='Verify swamp fog material integration in Minosoft';document.querySelector('#directiveForm').requestSubmit()");
-    await until(()=>e("document.querySelector('[data-sub=directives][aria-current=page]')&&document.querySelector('[data-directive]')"),'directive queued',60);
+    await until(()=>e("document.querySelector('.cf-path [data-view=work][aria-current=page]')&&document.querySelector('[data-directive]')"),'directive queued',60);
     for(const width of [320,1366]){
         await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
         assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true,'stack responsive '+width);
     }
-    await click('#studioNav a[href*="area=overview"]');await wait('.cast a');
+    // Old addresses: a view that stayed opens where it always did, a folded one lands on its successor.
+    for(const [old,now,selector] of [
+        ['/journey#world','/#area=world','.cf-path [data-view=world][aria-current=page]'],
+        ['/journey#packs','/','.cf-path [data-view=overview][aria-current=page]'],
+        ['/assets#cohorts','/#area=quality','#cohortShelf'],
+        ['/assets#enigmatica','/#area=stack&sub=e2index','#e2IndexMount'],
+        ['/#area=stack&sub=corners','/#area=stack&sub=corners','.cf-path [data-view=corners][aria-current=page]'],
+        ['/#area=stack&sub=vistas','/#area=stack&sub=vistas','.cf-path [data-view=vistas][aria-current=page]']
+    ]){
+        await send('Page.navigate',{url:new URL(old,url).href});
+        await wait(selector);
+        assert.ok((await e('location.pathname+location.hash')).startsWith(now),old);
+    }
+    // Keyboard: the header is links in reading order, and the palette goes to any view by name.
+    await send('Page.navigate',{url:new URL('/',url).href});await wait('.cast a');
+    assert.equal(await e("Array.from(document.querySelectorAll('header.cf-header a')).every(a=>a.tabIndex===0&&a.getAttribute('href'))"),true);
+    await e("document.dispatchEvent(new KeyboardEvent('keydown',{key:'k',metaKey:true,bubbles:true}))");
+    await wait('[data-cf-goto]');
+    assert.equal(await e("document.activeElement.hasAttribute('data-cf-goto')"),true);
+    await e("(()=>{const i=document.querySelector('[data-cf-goto]');i.value='corners';i.dispatchEvent(new Event('input',{bubbles:true}));})()");
+    await wait('[data-cf-goto-results] a');
+    assert.equal(await e("document.querySelector('[data-cf-goto-results] a').textContent"),'Studio · Asset corners');
+    await e("document.querySelector('[data-cf-goto]').form.requestSubmit()");
+    await wait('.cf-path [data-view=corners][aria-current=page]');
+    for(const width of [320,1366]){
+        await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
+        assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true,'header fits '+width);
+    }
+    await click('nav [data-place=home]');await wait('.cast a');
     await click('.cast a');await wait('#play:enabled');
     assert.match(await e('location.href'),/journey#pack=.*&id=.*&clip=/);
     await click('nav a[href="/docs"]');await wait('#motion h2');

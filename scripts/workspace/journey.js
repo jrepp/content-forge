@@ -25,7 +25,7 @@ function home(){
     <p>Follow the wizard’s staff across a stride. Compare two renderers and leave a note on the exact pose you’d change.</p>
     <a class="btn primary" href="#sample">Try a sample review →</a><p class="hint">No sign-in · Practice decisions stay in this tab</p></div>
     <div class="pair box">${Object.keys(sampleActors).map(id=>`<a href="#sample=${id}" class="slot"><div class="cf-media-frame cf-media-cast"><canvas width="256" height="256" id="${id}"></canvas></div><figcaption>${pretty(id)}</figcaption></a>`).join('')}</div></section>
-    <div class="cards">${card('#packs','Start with a pack','Inspect an indexed mod, its sources or world generation.','Browse packs')}
+    <div class="cards">${card('/','Start with a pack','Inspect an indexed mod, its sources or world generation.','Browse packs')}
     ${card('#queue','Review motion','Pick a clip, continue a draft or check a requested fix.','Open queue')}
     ${card('#map','Explore the journey','Try a first visit, an assignment or a world builder’s workflow.','Choose a path')}</div>`;
     for(const id of Object.keys(sampleActors)){
@@ -37,13 +37,13 @@ function home(){
     }
 }
 function mapScreen(){
-    const destinations={sample:'#start',workspace:'#packs',invite:'#invite',queue:'#queue',starter:'#sample',import:'#import',
-        catalog:'#packs',assigned:'#filter=Mine',ready:'#filter=Ready',stale:'#filter=Blocked',offline:'#filter=Partial',
-        audit:'#world',compare:'#filter=Ready',render:'#queue',fix:'#filter=Recheck',pass:'#filter=Pass+clip',changes:'#filter=Needs+work',defer:'#filter=Defer'};
+    const destinations={sample:'#start',workspace:'/',invite:'#invite',queue:'#queue',starter:'#sample',import:'#import',
+        catalog:'/',assigned:'#filter=Mine',ready:'#filter=Ready',stale:'#filter=Blocked',offline:'#filter=Partial',
+        audit:'/#area=world',compare:'#filter=Ready',render:'#queue',fix:'#filter=Recheck',pass:'#filter=Pass+clip',changes:'#filter=Needs+work',defer:'#filter=Defer'};
     main.innerHTML=journeyMap().replace('Proposed experience','Workspace');
     const jump=$('.inspect a');
     jump.href=destinations[selected];jump.textContent='Open '+nodes[selected][0].toLowerCase()+' →';
-    $('.inspect .row').insertAdjacentHTML('beforeend',link(practiceTarget(selected),'Practice this step')+link('/#area=quality','3D cohort reviews')+link('/assets#enigmatica','E2 1.79 index'));
+    $('.inspect .row').insertAdjacentHTML('beforeend',link(practiceTarget(selected),'Practice this step')+link('/#area=quality','3D cohort reviews')+link('/#area=stack&sub=e2index','E2 1.79 index'));
     for(const b of main.querySelectorAll('button')){
         b.onclick=()=>{
             if(b.dataset.route){scenario=Number(b.dataset.route);selected=paths[scenario][1].split(' ')[0];}
@@ -58,27 +58,13 @@ function mapScreen(){
 ContentForge.register('panel',async (api,{id,props})=>{
     const main=api.root;
     main.innerHTML=`<div><div data-bar><div class="dock-buttons"></div></div>
-        <div data-stage></div><nav data-dock="bottom" aria-label="Workspace links">
-        <div class="row">${link('/','Workspace')}${link('/assets','Asset library')}${link('/paint','Pixel painter')}</div></nav></div>`;
+        <div data-stage></div></div>`;
     const shell=await api.mount('shell',main.firstElementChild,{name:id});
     return shell.attach(id,'stage',props);
 });
 function openPanel(id,props){
     return ContentForge.mount('panel',main,{id,props});
 }
-ContentForge.register('packs',(api,{data,world})=>{
-    const main=api.root;
-    main.innerHTML=title('Workspace',world?'World generation':'Content packs','Choose a pack to inspect its retained actors or follow a template into placement settings.')+
-        '<div class="tools">'+(person.role==='author'?link('#import','Import .bbmodel'):'')+link('/assets#registry','Scan installed mods')+link('/assets#audit','Audit builds')+link('/assets#families','Edit asset families')+'</div>'+
-        '<div class="cards">'+data.packs.filter(p=>!world||!['core',draftPack].includes(p.id)).map(p=>{
-            const actors=data.items.filter(item=>item.pack===p.id);
-            return `<section class="box"><div class="eyebrow">${esc(p.id)}</div><h2>${esc(p.name)}</h2><p>${actors.length} retained characters</p>
-                <div class="row">${actors.length?link(route({queue:p.id}),'Review characters'):''}
-                ${p.id===draftPack?'':link('/assets'+route({pack:p.id}),'Browse assets')}
-                ${['core',draftPack].includes(p.id)?'':link('/assets'+route({pack:p.id,kind:'structures'}),'Placement settings')}</div></section>`;
-        }).join('')+'</div><p>To connect a new authoring pack, add its content-pack.json and source index under packs/, then reload. Registry scans inspect installed files separately.</p>'+
-        data.issues.map(i=>'<p class="warm">'+esc(i)+'</p>').join('');
-});
 async function queue(data,params){
     board=await reviewBoard(data,params);
 }
@@ -431,6 +417,9 @@ async function review(data,params,sample,ticket,inventory){
     play.disabled=!images.some(Boolean);
 }
 async function show(){
+    if(ContentForge.movedRoute(location))return;
+    const route=new URLSearchParams(location.hash.slice(1));
+    if(location.pathname==='/'&&route.get('area')==='stack'&&route.get('sub')!=='vistas'&&stackRoute?.(route))return;
     const ticket=++version;
     await ContentForge.unmount(main);
     if(ticket!==version)return;
@@ -441,7 +430,7 @@ async function show(){
     const hasMagicInvite=Boolean(params.get('invite')||params.get('token'));
     const studioPage=hash==='workspace'||params.has('studio')||params.has('area')||(root&&hasMagicInvite);
     if(root && location.hash&&!studioPage){
-        if(!params.has('id')&&!['queue','filter','import','invite','packs','world','sample','try','map','start'].some(k=>params.has(k))){
+        if(!params.has('id')&&!['queue','filter','import','invite','sample','try','map','start'].some(k=>params.has(k))){
             location.replace('/assets'+location.hash);
             return;
         }
@@ -482,12 +471,11 @@ async function show(){
         }else{
             const data=await request('/api/clips');
             if(ticket!==version)return;
-            if(hash==='packs'||hash==='world')return await openPanel('packs',{data,world:hash==='world'});
-            else await queue(data,params);
+            await queue(data,params);
         }
     }catch(error){
         if(ticket===version)main.innerHTML=title('Workspace','Could not open this view',error.message)+
-            '<div class="row"><button id="retry">Retry</button>'+link('#packs','Check packs')+link('/','Workspace')+'</div>';
+            '<div class="row"><button id="retry">Retry</button>'+link('/','Home')+'</div>';
         if($('#retry'))$('#retry').onclick=show;
     }
 }
