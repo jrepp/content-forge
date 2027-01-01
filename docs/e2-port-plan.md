@@ -72,8 +72,8 @@ For the initial fourteen machines, validate the combined registry and run the ma
 ## Planned later
 
 - [ ] **Port the server to NeoForge 1.21.1.** It has builds of 17 of the 22 mods we checked, against 4 on Fabric 1.20.4.
-  Nobody owns this yet. Minosoft cannot join a 1.21.1 server today, so the first test uses NeoForge 1.20.4.
-  [Mod loaders](mod-loaders.md) proposes the design, that test and the stages. Work on disposable copies.
+  Nobody owns this yet. Minosoft cannot join a 1.21.1 server today, but it has joined NeoForge 1.20.4 with Mekanism.
+  [Mod loaders](mod-loaders.md) has the design, that earlier work and the stages. Work on disposable copies.
   Until then, keep game rules apart from Fabric calls where that costs nothing.
 
 ## Merge sequence and handoff

@@ -1,6 +1,21 @@
 # Fabric, Forge and NeoForge on one Minosoft support layer
 
-Status: proposal, 1 January 2027. It comes from reading source and documentation. No NeoForge server has been run yet.
+Status: direction agreed, 1 January 2027. The server side is a design. The Minosoft side was largely built in December
+as Minosoft's LOADOUT-7 work, which is not on its main branch yet.
+
+## What already works
+
+LOADOUT-7's own evidence records this on NeoForge 20.4.253 for Minecraft 1.20.4. It was not run again for this page.
+
+- Minosoft answers NeoForge's channel negotiation and joins a server with the original Mekanism 10.5.20.41.
+- It maps 24 registries and 29,124 block states from a file that a small server mod exports.
+- Mekanism machines, factories, upgrades and generators work with their own screens in Minosoft. Coverage is partial.
+- Immersive Engineering is started. Its recipes, models and power transfer have tests.
+- Fabric and NeoForge packs feed the same content, recipe, energy and registry services. The engine does not know which
+  loader a mod came from.
+
+So other people's NeoForge mods can run as they are, but each one needs its own adapter in Minosoft. The Mekanism and
+Immersive Engineering adapters take about 8,800 lines.
 
 ## Design
 
@@ -28,8 +43,8 @@ loaders meet in our manifests, in the converter and in Minosoft.
 - **Minecraft version:** Minosoft speaks 1.20.4 at most. NeoForge 1.21.1 needs a new protocol first, including item
   components in place of item NBT. NeoForge 1.20.4 uses the protocol that Minosoft already has.
 - **Channels:** NeoForge turns away a client that is not NeoForge if any mod has a channel that is not optional.
-  Mekanism and Applied Energistics 2 for 1.20.4 both have them. Minosoft would have to answer the negotiation with a
-  matching list, which it must know beforehand.
+  Mekanism and Applied Energistics 2 for 1.20.4 both have them. LOADOUT-7 answers with a matching list for the mods it
+  knows. Minosoft's main branch does not.
 - **Joining is not enough:** Minosoft ignores packets on channels it does not know. Each mod's screens still need
   Minosoft support.
 - **Name clash:** `forge-unification` contains 16 classes of its own under `net.minecraftforge` and `net.neoforged`,
@@ -47,7 +62,9 @@ Mod code uses Yarn names, and NeoForge uses Mojang's. Yarn ends at 1.21.11, so t
 
 ## Client contract
 
-Minosoft now reads `RuntimeRegistryExport`'s file, which assumes Fabric and guesses shapes from our Java classes. That
+LOADOUT-7 has a registry catalog and an exporter for NeoForge. Extend those, and do not add a second format.
+
+Minosoft's main branch now reads `RuntimeRegistryExport`'s file, which assumes Fabric and guesses shapes from our Java classes. That
 cannot work for other people's mods. Version 1 of the contract should hold:
 
 | Part | Content |
@@ -66,24 +83,18 @@ trusted local file. Sending it over the network needs a separate security review
 Build shared code as a common module with thin loader modules, in the style of MultiLoader-Template. It adds no
 library at runtime. Architectury would, and our use of loader features is small.
 
-## First experiment
+## First step
 
-Use a disposable NeoForge **1.20.4** server without the restored world:
-
-1. Connect Minosoft as it is to a bare server. This should work.
-2. Add Mekanism. This should be refused.
-3. Add a NeoForge reply to Minosoft, with a channel list exported from the server. Join, and compare one Mekanism
-   block state with the server.
-
-If step 3 needs a copy of Mekanism's packets to work at all, running such mods directly is too costly. We then keep
-porting them from source.
+Bring LOADOUT-7 onto Minosoft's main branch. It changes 836 files. A trial merge on 1 January conflicts in 12 of them.
+Land it in parts that can be reviewed: shared services first, then the NeoForge join, then one mod at a time. Run its
+tests and repeat the Mekanism join after the merge, because main has moved since December.
 
 ## Stages
 
 | Stage | Slices | Done when |
 | --- | --- | --- |
-| 0. Experiment | A, I | All three results are recorded |
-| 1. Contract on Fabric | A | Blocks, states and items match today's export |
+| 0. LOADOUT-7 on main | I | Minosoft joins NeoForge 1.20.4 with Mekanism from main, and Fabric still passes |
+| 1. Contract on Fabric | A | Blocks, states and items match today's export, in LOADOUT-7's catalog |
 | 2. Mojang names, one pack at a time | Owner of each pack | The same GameTests pass |
 | 3. Split `forge-utilities` | J, F | Rules import no loader, and tests pass on both 1.20.4 loaders |
 | 4. Neutral ID maps and saved schemas | G | Private totals on Fabric are unchanged |
@@ -93,10 +104,10 @@ porting them from source.
 Stages 1 to 4 are useful even if we never leave Fabric. NeoForge 1.20.4 is a test bench and not a destination. Never
 open one world with two loaders in turn.
 
-## Open decisions
+## Decisions
 
-- Run the 1.20.4 experiment first.
-- When to change to Mojang names. It touches every pack, so open branches should land first.
-- Whether Minecraft 1.21.1 in Minosoft becomes its own project.
-- Whether other mods run as they are, or stay sources for our ports.
-- Whether Forge is needed. This design leaves room for it and plans no work.
+- Change to Mojang names after the open branches land, because it touches every pack.
+- Minecraft 1.21.1 in Minosoft is its own project. Packet tables for each version already exist in Minosoft. It has no
+  tool that records traffic, so start with a recording proxy that decodes both sides with those tables.
+- Still open: which mods run as they are, and which stay sources for our ports.
+- Still open: whether Forge is needed. This design leaves room for it and plans no work.
