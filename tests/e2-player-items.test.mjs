@@ -152,3 +152,72 @@ Method setRotation:
 `],{encoding:'utf8'});
     assert.equal(result.status,0,result.stderr);
 });
+
+test('opt-in archive carriers preserve exact inactive NBT and honor equipment slots',()=>{
+    const result=spawnSync(uvCommand,[...uvPython,'-c',`
+from collections import Counter
+from copy import deepcopy
+import hashlib, io, json, runpy, tempfile, zipfile
+from pathlib import Path
+from PIL import Image
+import nbtlib as n
+p=runpy.run_path('scripts/e2-player-items.py')
+c=runpy.run_path('scripts/e2-convert.py')
+defs=p['definitions']()
+pants=defs['conarm:leggings']
+bits=defs['chiselsandbits:block_bit@0']
+barrel=defs['rustic:barrel@0']
+guide=defs['patchouli:guide_book@0']
+assert pants['label'].startswith('Archived') and pants['equipment']=='legs'
+with tempfile.TemporaryDirectory() as tmp:
+    root=Path(tmp).resolve()
+    jar=root/'test.jar'
+    with zipfile.ZipFile(jar,'w') as z:
+        for row in (pants,guide):
+            for i,(ref,_) in enumerate(row['layers']):
+                buf=io.BytesIO()
+                Image.new('RGBA',(16,16),(0,0,i,255)).save(buf,'PNG')
+                z.writestr('assets/'+ref+'.png',buf.getvalue())
+                row['layers'][i]=(ref,hashlib.sha256(buf.getvalue()).hexdigest())
+    for row in (pants,bits,barrel,guide):
+        row.update(archive=jar.name,archiveSha256=hashlib.sha256(jar.read_bytes()).hexdigest())
+    p['stage'].__globals__['definitions']=lambda:{r['source']:r for r in [pants,bits,barrel,guide]}
+    default=root/'default'
+    default.mkdir(mode=0o700)
+    p['stage'](default,root)
+    assert p['available'](default)=={}
+    p['stage'](root,root,archives=True)
+    icons=p['available'](root)
+    registered={c['legacy_id']('rustic:barrel',0)}
+    def recover(item, counts):
+        return c['player_stack'](item,counts,registered,icons)
+    old=n.parse_nbt('{id:"conarm:leggings",Damage:17s,Slot:101b,Count:1b,tag:{display:{Name:"Old"},ench:[{id:3s,lvl:1s}]},ForgeCaps:{test:7L}}')
+    bad=deepcopy(old)
+    bad['Slot']=n.Byte(102)
+    assert not recover(bad,Counter()) and bad['id']=='conarm:leggings'
+    counts=Counter()
+    new=deepcopy(old)
+    assert recover(new,counts) and new['Slot']==101 and new['Damage']==0
+    assert set(new['tag'])=={'ContentForgeArchive'} and c['unpack_carrier'](new,icons)==old
+    stored=c['stored_items'](counts)
+    assert counts['archiveCarrierStacks']==counts['equippedArchiveCarriers']==1 and not counts['equippedStacks']
+    assert not counts['playerIconStacks']
+    with Image.open(io.BytesIO(p['sprite'](root,stored[pants['id']]))) as image:
+        assert image.getpixel((0,0))==(0,0,2,255) and image.getpixel((11,9))!=(0,0,2,255)
+    pieces=n.parse_nbt('{id:"chiselsandbits:block_bit",Slot:4b,Count:3b,Damage:0s,tag:{id:42}}')
+    assert recover(pieces,counts)
+    pieces['Count']=n.Byte(2)
+    restored=c['unpack_carrier'](pieces,icons)
+    assert restored['Count']==2 and restored['tag']['id']==42
+    pieces['Count']=n.Byte(4)
+    try: c['unpack_carrier'](pieces,icons)
+    except ValueError: pass
+    else: raise AssertionError('quantity inflation')
+    assert not recover(n.parse_nbt('{id:"patchouli:guide_book",Slot:0b,Count:1b}'),Counter())
+    assert not recover(n.parse_nbt('{id:"unknown:tool",Slot:0b,Count:1b}'),Counter())
+    block=n.parse_nbt('{id:"rustic:barrel",Damage:0s,Count:4b,Slot:2b}')
+    assert recover(block,counts) and block['id'] in registered and 'tag' not in block
+    assert counts['plainMaterialStacks']==1 and counts['archiveCarrierStacks']==2
+`],{encoding:'utf8'});
+    assert.equal(result.status,0,result.stderr);
+});

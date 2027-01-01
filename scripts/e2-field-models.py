@@ -90,7 +90,7 @@ def goods(home, folder, assets, write, labels):
         target=assets/'models/item'/(item+'.json')
         if target.exists():
             continue
-        if 'iconSha256' in spec:
+        if 'iconSha256' in spec or 'layers' in spec:
             data=player['sprite'](home.parent,spec)
             texture='source_'+hashlib.sha256(data).hexdigest()
             (assets/'textures/block'/(texture+'.png')).write_bytes(data)

@@ -11,7 +11,7 @@ import runpy
 import tempfile
 import zipfile
 
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw
 
 MAX_ICON = 2 << 20
 EQUIPMENT = ('feet', 'legs', 'chest', 'head')
@@ -34,19 +34,31 @@ def definitions():
             name, _, variant = selector.partition('@')
             sprite = item.get('sprite', name)
             source = namespace+':'+selector
-            target = 'stored_'+re.sub('[.:@]', '_', source)
+            recovery = item.get('recovery')
+            target = ('stored_archive_' if recovery == 'carrier' else 'stored_')+re.sub('[.:@]', '_', source)
             if (not re.fullmatch(r'[a-z0-9_.]+(@[0-9]+)?', selector)
-                    or not re.fullmatch('[a-z0-9_]+(/[a-z0-9_]+)*', sprite)
-                    or not re.fullmatch('[a-f0-9]{64}', item['sha256'])
+                    or not recovery and not re.fullmatch('[a-z0-9_]+(/[a-z0-9_]+)*', sprite)
+                    or (not recovery and not re.fullmatch('[a-f0-9]{64}', item['sha256']))
                     or not variant and not item.get('single')
                     or 'equipment' in item and (item['equipment'] not in EQUIPMENT or not item.get('single'))
                     or 'tint' in item and not re.fullmatch('[a-f0-9]{6}', item['tint'])
                     or target in targets):
                 raise ValueError('Invalid or duplicate player item '+source)
             targets.add(target)
-            result[source] = dict(id=target, source=source, sprite=sprite,
-                                  archive=group['archive'], archiveSha256=group['sha256'],
-                                  iconSha256=item['sha256'], label=item['label'], single=item.get('single', False))
+            result[source] = dict(id=target, source=source, archive=group['archive'], archiveSha256=group['sha256'],
+                                  label=item['label'], single=item.get('single', False))
+            if recovery:
+                layers = item['layers']
+                if (recovery not in ('block', 'carrier', 'icon') or recovery=='icon' and len(layers)!=1
+                        or any(not re.fullmatch(r'[a-z0-9_]+/(textures|render)/[a-z0-9_./]+', ref)
+                               or '..' in ref or not re.fullmatch('[a-f0-9]{64}', digest)
+                               for ref,digest in layers.items())):
+                    raise ValueError('Invalid private layers for '+source)
+                result[source].update(recovery=recovery, layers=list(layers.items()))
+                if recovery == 'carrier':
+                    result[source]['label'] = 'Archived - '+item['label']
+            else:
+                result[source].update(sprite=sprite, iconSha256=item['sha256'])
             if 'equipment' in item:
                 result[source]['equipment'] = item['equipment']
             if 'tint' in item:
@@ -62,7 +74,10 @@ def validate(data, digest, atlas=False):
     if hashlib.sha256(data).hexdigest() != digest:
         raise ValueError('Player sprite digest mismatch')
     with Image.open(io.BytesIO(data)) as image:
-        valid = image.size == (64, 32) if atlas else image.width == image.height <= 512
+        if atlas == 'layer':
+            valid = image.width <= 512 and image.height <= 512 and image.height % image.width == 0
+        else:
+            valid = image.size == (64, 32) if atlas else image.width == image.height <= 512
         if image.format != 'PNG' or not valid:
             raise ValueError('Unsupported player sprite')
         image.verify()
@@ -94,7 +109,7 @@ def model(root, spec):
     return json.loads(data)
 
 
-def stage(root, mods):
+def stage(root, mods, archives=False):
     """Publish a new private sprite directory atomically. Missing jars leave those stacks archived."""
     if root.is_relative_to(Path(__file__).resolve().parents[1]) or root.stat().st_mode & 0o077:
         raise ValueError('Use an owner-only private workspace outside the checkout')
@@ -103,8 +118,11 @@ def stage(root, mods):
         raise ValueError('Stage player icons into a fresh workspace')
     groups = {}
     for spec in definitions().values():
+        if 'recovery' in spec and not archives:
+            continue
         groups.setdefault(spec['archive'], []).append(spec)
     missing = []
+    extended = []
     with tempfile.TemporaryDirectory(dir=root) as tmp:
         folder = Path(tmp)/'icons'
         folder.mkdir()
@@ -120,6 +138,16 @@ def stage(root, mods):
                     raise ValueError('Version mismatch for '+name)
                 with zipfile.ZipFile(stream) as source:
                     for spec in group:
+                        if 'recovery' in spec:
+                            for ref,digest in spec['layers']:
+                                entry = source.getinfo('assets/'+ref+'.png')
+                                if entry.file_size > MAX_ICON:
+                                    raise ValueError('Oversized equipment layer')
+                                data = source.read(entry)
+                                validate(data, digest, 'layer')
+                                (folder/(digest+'.png')).write_bytes(data)
+                            extended.append(spec['source'])
+                            continue
                         namespace = spec['source'].split(':')[0]
                         atlas = 'modelSha256' in spec
                         prefix = '/render/' if atlas else '/textures/items/'
@@ -135,6 +163,8 @@ def stage(root, mods):
                             (folder/(spec['modelSha256']+'.json')).write_bytes(body)
                         (folder/(spec['iconSha256']+'.png')).write_bytes(data)
         count = len(list(folder.glob('*.png')))
+        if archives:
+            (folder/'archives.json').write_text(json.dumps(sorted(extended)))
         folder.rename(output)
     return dict(sprites=count, missingArchives=missing)
 
@@ -154,8 +184,21 @@ def available(root):
     folder = root/'player-icons'
     if not folder.is_dir():
         return {}
+    if (folder.resolve() != folder or root.stat().st_mode & 0o077
+            or root.is_relative_to(Path(__file__).resolve().parents[1])):
+        raise ValueError('Use an owner-only private workspace outside the checkout')
     ready = {}
+    marker = folder/'archives.json'
+    if marker.is_symlink() or marker.exists() and (not marker.is_file() or marker.stat().st_size > MAX_ICON):
+        raise ValueError('Invalid archive selection')
+    enabled = set(json.loads(marker.read_text())) if marker.exists() else set()
     for key, spec in definitions().items():
+        if 'recovery' in spec:
+            if key in enabled:
+                for _,digest in spec['layers']:
+                    icon(root, digest, 'layer')
+                ready[key] = spec
+            continue
         if (folder/(spec['iconSha256']+'.png')).exists():
             icon(root, spec['iconSha256'], 'modelSha256' in spec)
             if 'modelSha256' in spec:
@@ -164,7 +207,42 @@ def available(root):
     return ready
 
 
+def layered_sprite(root, spec):
+    """Use the original layer order. A gold archive box marks inert approximations."""
+    if spec['recovery'] == 'icon':
+        return icon(root, spec['layers'][0][1])
+    canvas = None
+    for ref,digest in spec['layers']:
+        with Image.open(io.BytesIO(icon(root, digest, 'layer'))) as original:
+            side = original.width
+            face = original.crop((0, 0, side, side)).convert('RGBA')
+            if ref == 'mekanism/render/personalchest':
+                face = face.crop((28, 28, 84, 84))
+            elif ref.startswith('ironchest/textures/model/shulker/'):
+                face = face.crop((16, 16, 32, 32))
+            if canvas is None:
+                canvas = Image.new('RGBA', face.size)
+            canvas.alpha_composite(face)
+    glyph = Image.new('RGBA', (8, 8))
+    draw = ImageDraw.Draw(glyph)
+    draw.rectangle((1, 2, 6, 7), '#a35f22', '#341e16')
+    draw.rectangle((0, 0, 7, 3), '#ffcb56', '#341e16')
+    draw.line((3, 4, 4, 4), '#fff3be')
+    if canvas is None:
+        canvas = Image.new('RGBA', (16, 16))
+        size = 16
+    else:
+        size = max(8, canvas.width//2)
+    canvas.alpha_composite(glyph.resize((size, size), Image.Resampling.NEAREST),
+                           (canvas.width-size, canvas.height-size))
+    result = io.BytesIO()
+    canvas.save(result, 'PNG')
+    return result.getvalue()
+
+
 def sprite(root, spec):
+    if 'layers' in spec:
+        return layered_sprite(root, spec)
     if 'modelSha256' in spec:
         data = icon(root, spec['iconSha256'], True)
         with Image.open(io.BytesIO(data)) as original:
@@ -188,6 +266,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('action', choices=['stage'])
     parser.add_argument('mods', type=Path)
+    parser.add_argument('--archives', action='store_true', help='Include reviewed extra IDs and inert archive carriers')
     args = parser.parse_args()
     os.umask(0o077)
-    print(json.dumps(stage(Path(os.environ['E2_PRIVATE']).resolve(strict=True), args.mods.resolve(strict=True))))
+    print(json.dumps(stage(Path(os.environ['E2_PRIVATE']).resolve(strict=True), args.mods.resolve(strict=True), args.archives)))

@@ -8,10 +8,10 @@
       "gaps": ["Connected textures", "Chisel tool interactions"]
     },
     {
-      "namespace": "forestry", "kind": "door", "additional": ["surface"],
+      "namespace": "forestry", "kind": "door", "additional": ["surface", "forest_leaves"],
       "archive": "forestry_1.12.2-5.8.2.422.jar",
       "sha256": "d466a5d574a5a3311b6c8572edcf72ce87881fb6296dce1d2d07d1649abc5205",
-      "gaps": ["Species-specific drops and recipes"],
+      "gaps": ["Species-specific drops and recipes", "Tile-specific foliage genomes, pollination and fruit growth"],
       "rules": [
         {"prefix":"doors.", "texturePrefix":"doors/", "movement":"door", "split":true}
       ]
@@ -280,6 +280,24 @@
       "sha256": "771107764cad17a30b37f683fd6889384a916981b1c8ed63826ec0a335efae86",
       "gaps": [
         "Rituals, active devices and connected pillars"
+      ]
+    },
+    {
+      "namespace": "botania",
+      "kind": "botania",
+      "archive": "Botania-r1.10-364.4.jar",
+      "sha256": "8962beb2c583720a83858f58bd6afc891185b50d868c712549a96b191339b52a",
+      "gaps": [
+        "Growth, mana and flower behavior"
+      ]
+    },
+    {
+      "namespace": "extratrees",
+      "kind": "forest_leaves",
+      "archive": "binnie-mods-1.12.2-2.5.1.203.jar",
+      "sha256": "2ead1181ab49131241862d98a78d72f4b171f102d2774c730b0f67677fcfd03f",
+      "gaps": [
+        "Tile-specific foliage genomes, pollination and fruit growth"
       ]
     }
   ]

@@ -247,6 +247,37 @@ PLAIN_MATERIALS = {
 }
 
 
+def carried_variant(stack, key):
+    """Restrict payload-dependent artwork to its reviewed variant."""
+    tag = stack.get('tag', {})
+    if key == 'forestry:sapling':
+        chromosomes = tag.get('Genome', {}).get('Chromosomes', [])
+        return bool(chromosomes) and chromosomes[0].get('UID0') == 'forestry.treeCherry'
+    if key == 'ironbackpacks:backpack':
+        return tag.get('packInfo', {}).get('type') == 'ironbackpacks:diamond'
+    if key == 'patchouli:guide_book':
+        return tag.get('patchouli:book') == 'roots:roots_guide'
+    if key == 'mekanism:transmitter':
+        return tag.get('tier') == 3
+    return True
+
+
+def unpack_carrier(stack, icons):
+    """Reverse an opt-in carrier without promoting nested payloads to live item behavior."""
+    original = stack.get('tag', {}).get('ContentForgeArchive')
+    if not isinstance(original, n.Compound):
+        raise ValueError('Missing archived payload')
+    key, meta = str(original.get('id', '')), int(original.get('Damage', 0))
+    spec = icons.get(f'{key}@{meta}') or icons.get(key)
+    count = int(stack.get('Count', 0))
+    if (not spec or spec.get('recovery') != 'carrier' or stack.get('id') != 'forge_unification:'+spec['id']
+            or not 0 < count <= int(original.get('Count', 0)) <= (1 if spec['single'] else 64)):
+        raise ValueError('Invalid archive identity or quantity')
+    restored = deepcopy(original)
+    restored['Count'] = n.Byte(count)
+    return restored
+
+
 def player_stack(stack, counts, registered, icons=None):
     """Recover only player items with known identities and storage rules."""
     key = str(stack.get('id', ''))
@@ -270,15 +301,33 @@ def player_stack(stack, counts, registered, icons=None):
         if (not (0 <= slot < 36 or slot == -106 or equipped)
                 or not 0 < int(stack.get('Count', 0)) <= (1 if spec['single'] else 64)
                 or not 0 <= meta <= 32767
+                or not carried_variant(stack, key)
                 or set(stack)-{'Slot', 'Count', 'id', 'Damage', 'tag', 'ForgeData', 'ForgeCaps'}):
             counts['quarantinedStacks'] += 1
             return False
-        wear = 0 if '@' in spec['source'] else meta
-        recovered = translated_stack(stack, 'forge_unification:'+spec['id'], wear, counts)
+        if spec.get('recovery') == 'block':
+            target = legacy_id(key, meta)
+            if target not in registered or any(k in stack for k in ('tag', 'ForgeCaps', 'ForgeData')):
+                counts['quarantinedStacks'] += 1
+                return False
+            stack.update(id=n.String(target), Damage=n.Short(0))
+            counts['plainMaterialStacks'] += 1
+            return True
+        if spec.get('recovery') == 'carrier':
+            # Deliberately keep names, effects and nested storage out of the active tag.
+            recovered = n.Compound(dict(Slot=stack['Slot'], Count=stack['Count'], Damage=n.Short(0),
+                id=n.String('forge_unification:'+spec['id']),
+                tag=n.Compound({'ContentForgeArchive': deepcopy(stack)})))
+            counts['archiveCarrierStacks'] += 1
+            if equipped:
+                counts['equippedArchiveCarriers'] += 1
+        else:
+            wear = 0 if '@' in spec['source'] else meta
+            recovered = translated_stack(stack, 'forge_unification:'+spec['id'], wear, counts)
+            counts['playerIconStacks'] += 1
+            if equipped:
+                counts['equippedStacks'] += 1
         counts['stored:'+json.dumps(spec, sort_keys=True)] += 1
-        counts['playerIconStacks'] += 1
-        if equipped:
-            counts['equippedStacks'] += 1
     else:
         recovered = stored_good(stack, counts) if registered else None
         if recovered is None:
