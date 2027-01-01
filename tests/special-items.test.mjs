@@ -37,6 +37,18 @@ test('special-items producer authors stateful overrides, tint layers, and 3D equ
     const report=buildSpecialItems({outDir});
     assert.ok(report.created>=90);
 
+    const trident=JSON.parse(readFileSync(join(outDir,'assets/minecraft/models/item/trident.json'),'utf8'));
+    const [shaft,leftGuard,rightGuard,head]=trident.elements;
+    assert.deepEqual(shaft.from,[7.25,1,7.25]);
+    assert.deepEqual(shaft.to,[8.75,12,8.75]);
+    assert.deepEqual([leftGuard.from,leftGuard.to],[[5,11,7.25],[7.25,12.5,8.75]]);
+    assert.deepEqual([rightGuard.from,rightGuard.to],[[8.75,11,7.25],[11,12.5,8.75]]);
+    assert.deepEqual(head.from,[7.25,12.5,7.25]);
+    assert.equal(leftGuard.faces.east,undefined);
+    assert.equal(rightGuard.faces.west,undefined);
+    assert.deepEqual(leftGuard.faces.north.uv,[8.75,3,11,5]);
+    assert.deepEqual(rightGuard.faces.north.uv,[5,3,7.25,5]);
+
     // Seal minimal provenance so auditPack checks every target + lineage
     const finalProducers=JSON.parse(readFileSync(join(outDir,'.producers.json'),'utf8'));
     const targets=Object.entries(finalProducers).sort((a,b)=>a[0].localeCompare(b[0])).map(([target,meta])=>({

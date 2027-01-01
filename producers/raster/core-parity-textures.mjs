@@ -93,7 +93,7 @@ function resolveColorPrefix(name) {
 
 // ---------- Material-Aware 16x16 Block Texture Synthesis ----------
 
-function paintBlockTexture(name, rng) {
+export function paintBlockTexture(name, rng) {
     const c = makeCanvas(16, 16);
 
     // 1. Doors & Trapdoors
@@ -269,7 +269,27 @@ function paintBlockTexture(name, rng) {
         c.fill(shell, 255);
         c.jitter(rng, 9);
         if (!isTurtle) {
-            c.rect(0, 0, 16, name.endsWith('_top') ? 16 : 5, [86, 134, 62], 255);
+            if (name.endsWith('_top')) {
+                // The top is the moss cap of the shell. Keep its full opaque
+                // coverage, but use restrained clustered value shifts so the
+                // cap reads as organic moss instead of a single flat swatch.
+                const moss = [86, 134, 62];
+                for (let y = 0; y < 16; y++) {
+                    for (let x = 0; x < 16; x++) {
+                        const broad = Math.sin((x + 2 * y) * Math.PI / 8) * 4
+                            + Math.cos((2 * x - y) * Math.PI / 8) * 3;
+                        c.put(x, y, shadeRgb(moss, broad + (rng() - 0.5) * 10), 255);
+                    }
+                }
+                c.disc(4, 4, 2.4, [72, 120, 54], 255);
+                c.disc(11, 9, 2.8, [98, 146, 68], 255);
+                c.disc(6, 13, 1.8, [76, 124, 56], 255);
+                for (const [x, y] of [[3, 4], [10, 8], [12, 10], [6, 12]]) {
+                    c.put(x, y, [112, 158, 76], 255);
+                }
+            } else {
+                c.rect(0, 0, 16, 5, [86, 134, 62], 255);
+            }
         } else {
             for (const [sx, sy] of [[4, 6], [11, 9], [7, 12]]) c.rect(sx, sy, 2, 2, [74, 152, 132], 255);
         }
@@ -522,7 +542,9 @@ export function buildCoreParityTextures({
     for (const name of shard.missingBlockTextures) {
         const {png, pbr} = paintBlockTexture(name, makeRng(`block/${name}`));
         const pbrMaps = makeLabPbr(png, pbr);
-        const recipe = `parity-block-${name.replace(/[^a-z0-9]+/g, '-')}-v1`;
+        const recipe = name === 'sniffer_egg_not_cracked_top'
+            ? 'parity-block-sniffer-egg-not-cracked-top-v2'
+            : `parity-block-${name.replace(/[^a-z0-9]+/g, '-')}-v1`;
         put(`assets/minecraft/textures/block/${name}.png`, png, recipe);
         put(`assets/minecraft/textures/block/${name}_n.png`, pbrMaps.normal, `${recipe}-labpbr-n`);
         put(`assets/minecraft/textures/block/${name}_s.png`, pbrMaps.specular, `${recipe}-labpbr-s`);
