@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "lantern_road:block/hearthstone_slab"
+    },
+    "type=double": {
+      "model": "lantern_road:block/hearthstone"
+    },
+    "type=top": {
+      "model": "lantern_road:block/hearthstone_slab_top",
+      "x": 180
+    }
+  }
+}
