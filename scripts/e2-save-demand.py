@@ -74,6 +74,15 @@ class Reader:
 FIELDS = set(b'FML Registries minecraft:blocks ids K V Level Sections Blocks Add Add2 Data TileEntities id'.split())
 
 
+# Cyclic registered these without its own domain, so Minecraft saved them as its own.
+CYCLIC_TILES = set(b'bucketstorage harveseter_te block_hydrator_te placer_block_te dice_te imbuer_te melter_te'.split())
+
+
+def tile_namespace(name):
+    path = name.removeprefix(b'minecraft:')
+    return 'cyclicmagic' if path in CYCLIC_TILES or path.startswith(b'cyclicmagic') and b':' not in path else namespace(name)
+
+
 def namespace(name):
     prefix, sep, _ = name.partition(b':')
     return prefix.decode('ascii') if sep and re.fullmatch(b'[a-z0-9_.-]{1,64}', prefix) else 'unresolved'
@@ -125,7 +134,7 @@ def scan(root):
                 try:
                     level = chunk(stream, loc)
                     arrays = [states(s) for s in level[b'Sections']]
-                    tile_ids = [namespace(t.get(b'id', b'')) for t in level.get(b'TileEntities', [])]
+                    tile_ids = [tile_namespace(t.get(b'id', b'')) for t in level.get(b'TileEntities', [])]
                     if arrays:
                         hist = np.bincount(np.concatenate(arrays))
                         counts[:len(hist)] += hist

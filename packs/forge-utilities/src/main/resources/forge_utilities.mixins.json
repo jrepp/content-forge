@@ -2,6 +2,6 @@
   "required": true,
   "package": "forge.utilities.mixin",
   "compatibilityLevel": "JAVA_17",
-  "mixins": ["JetpackFlightMixin"],
+  "mixins": ["ImbuedArrowMixin", "JetpackFlightMixin"],
   "injectors": { "defaultRequire": 1 }
 }

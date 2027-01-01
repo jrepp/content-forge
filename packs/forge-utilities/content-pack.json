@@ -17,6 +17,7 @@
   },
   "authoringTools": [
     "tools/stage.py",
+    "tools/cyclic.py",
     "tools/assets.mjs"
   ],
   "modelBudget": {

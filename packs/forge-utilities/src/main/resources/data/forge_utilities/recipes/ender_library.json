@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "RGR",
+    " R "
+  ],
+  "key": {
+    "G": {
+      "item": "minecraft:ender_chest"
+    },
+    "R": {
+      "item": "forge_utilities:ender_bookshelf"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:ender_library",
+    "count": 1
+  }
+}

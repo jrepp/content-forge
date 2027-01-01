@@ -8,6 +8,7 @@ from concurrent.futures import ProcessPoolExecutor
 import io
 import json
 import os
+import re
 from pathlib import Path
 import runpy
 import struct
@@ -21,7 +22,14 @@ migration = runpy.run_path(str(Path(__file__).with_name('e2-migration.py')))
 
 
 # These blocks require namespaced states after vanilla has upgraded the numeric sections.
+CYCLIC = {
+    'fan': 'fan', 'harvester_block': 'harvester', 'auto_crafter': 'auto_crafter', 'block_storeempty': 'fluid_storage_tank',
+    'trash': 'trash_void', 'block_library': 'ender_bookshelf', 'block_library_ctrl': 'ender_library',
+    'block_anvil': 'powered_diamond_anvil', 'melter': 'melter', 'imbuer': 'imbue_station', 'block_hydrator': 'hydrator',
+    'block_workbench': 'stone_workbench', 'placer_block': 'block_placer', 'dice': 'dice',
+}
 NATIVE = {
+    **{'cyclicmagic:'+k: 'forge_utilities:'+v for k,v in CYCLIC.items()},
     'tconstruct:seared': 'forge_smeltery:seared_bricks',
     'tconstruct:seared_tank': 'forge_smeltery:seared_fuel_tank',
     'tconstruct:smeltery_controller': 'forge_smeltery:smeltery_controller',
@@ -242,6 +250,77 @@ def tank_data(tile, target, counts):
     return dict(Medium=media[name], Volume=amount, Capacity=capacity)
 
 
+def machine_data(tile, target, meta, counts):
+    """Carry the orientation, settings, energy, fluid and goods of a Cyclic machine."""
+    kind = target.partition(':')[2]
+    row = {}
+    if kind == 'ender_bookshelf':
+        row['facing'] = ('south', 'west', 'north', 'east')[meta & 3]
+    elif kind in ('harvester', 'powered_diamond_anvil'):
+        # Cyclic stored the side opposite to the one a machine works on.
+        row['facing'] = ('north', 'east', 'south', 'west')[meta & 3]
+    elif kind in ('fan', 'block_placer'):
+        row['facing'] = {0: 'down', 1: 'up', 2: 'south', 3: 'north', 4: 'east', 5: 'west'}[meta & 7]
+    elif kind == 'dice':
+        row['facing'] = ('down', 'up', 'north', 'south', 'west', 'east')[meta & 7]
+    counts['restoredMachines'] += 1
+    if not tile:
+        counts['machinesWithoutData'] += 1
+        return row
+    number = lambda key, default=0: int(tile.get(key, default))
+    data = n.Compound(Energy=n.Int(max(0, min(number('ENERGY'), 64000))))
+    if kind not in ('melter', 'dice'):
+        data['Timer'] = n.Int(max(0, min(number('Timer'), 150)))
+    if kind != 'imbue_station':
+        data['Redstone'] = n.Byte(number('redstone') == 1)
+    if kind == 'melter':
+        data['Timer'] = n.Int(160)
+    if kind == 'fan':
+        data.update(Range=n.Int(max(1, min(number('range', 16), 32))), Speed=n.Int(max(1, min(number('speed', 5), 10))),
+                    Pull=n.Byte(number('pushpull') == 1))
+    if kind == 'harvester':
+        data.update(Size=n.Int(max(0, min(number('size', 7), 7))), Area=n.Byte(number('HM') == 1))
+    if kind == 'trash_void':
+        data.update(DoItems=n.Byte(number('doItems', 1) != 0), DoFluid=n.Byte(number('doFluid', 1) != 0))
+    if kind in ('hydrator', 'melter'):
+        data['Locked'] = n.Byte(number('rlock') == 1)
+    if kind == 'ender_bookshelf':
+        for quarter in ('TL', 'TR', 'BL', 'BR'):
+            stored = tile.get(quarter, {})
+            amount = int(stored.get('eCount', 0))
+            if not str(stored.get('ench', '')) or amount <= 0:
+                continue
+            if amount > 999999:
+                raise ValueError('Unexpected enchantment count')
+            data[quarter] = n.Compound(ench=n.String(stored['ench']), level=n.Int(stored['level']), eCount=n.Int(amount))
+            counts['shelvedEnchantments'] += amount
+    capacity = {'fluid_storage_tank': 64000, 'trash_void': 16000, 'hydrator': 10000, 'melter': 16000}.get(kind)
+    fluid = tile.get('tankwater', {})
+    amount, medium = int(fluid.get('Amount', 0)), str(fluid.get('FluidName', ''))
+    if capacity and medium and amount > 0:
+        if amount > capacity:
+            raise ValueError('Unexpected tank contents')
+        data.update(Medium=n.String(medium), Volume=n.Int(amount))
+        counts['machineMillibuckets:'+medium] += amount
+    goods = n.List[n.Compound]()
+    for original in tile.get('Inventory', []):
+        stack = deepcopy(original)
+        crop = re.fullmatch('harvestcraft:([a-z0-9_]+)item', str(stack['id']))
+        if crop:
+            # The restored fields register their produce. The server skips a name that none of them has.
+            stack['id'] = n.String('forge_unification:produce_'+crop[1])
+            for tag in ('ForgeCaps', 'ForgeData', 'tag'):
+                stack.pop(tag, None)
+        elif not clean_stack(stack, counts):
+            continue
+        goods.append(stack)
+        counts['machineStacks'] += 1
+    if goods:
+        data['Items'] = goods
+    row['data'] = data.snbt()
+    return row
+
+
 # Imported materials have individual identities even when multiple saved states
 # would otherwise collapse to the same proxy. Avoid natural stone deposits.
 LEGACY = None
@@ -344,6 +423,8 @@ def rewrite(level, mapping, biomes, blocks, candidates, counts):
                     contents = tank_data(tile, target, counts)
                     if contents:
                         row.append(contents)
+                if target.startswith('forge_utilities:'):
+                    row.append(machine_data(tile, target, state & 15, counts))
                 replacements.append(row)
                 proxies -= 1
                 counts['pending:'+target] += 1

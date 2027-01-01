@@ -195,6 +195,22 @@ Before launching the server, run `uv run --locked python scripts/e2-block-check.
 
 The new surfaces are procedural interpretations of saved IDs and metadata. Fixed stairs retain direction and half, single slabs retain height, and plants and liquids allow movement. Specialized native replacements take precedence. ArchitectureCraft plans group by shape, turn, support side and material family. Symmetric parts share rotations. Timber frames and shingle slabs keep their saved metadata. The procedural models approximate curved parts with boxes, and collision is simplified for decorative pieces. Exact source materials and auxiliary tile data remain in private storage. Connected geometry, liquid physics, machine behavior and tile entity contents require independent verification. The offline palette check cannot establish rendering quality or human approval.
 
+### Cyclic machines
+
+`forge_utilities` contains fourteen working blocks ported from Cyclic: fan, harvester, auto crafter, fluid storage tank, trash void, ender bookshelf and library, powered diamond anvil, melter, imbue station, hydrator, stone workbench, block placer and dice. A conversion replaces every saved one and keeps its direction, settings, energy, fluid, enchantments and goods. The server upgrades old item stacks when it restores the block. A stack whose item does not exist here stays in the private archive, and the server log counts it.
+
+The harvester, auto crafter, powered diamond anvil and hydrator need energy. They draw it from a flux cell next to them or at the end of a straight copper flux cable. One charge gives 100 units. A fan and an imbue station need a redstone signal. The melter needs lava beside it and pours into a tank placed below it.
+
+Screens use the vanilla container and crafting layouts, so the client needs no new code. Settings are items to click. Tanks hold every recovered fluid by name, but only water, lava and milk fit a bucket.
+
+Run the in-game tests on a server without a window:
+
+```sh
+gradlew -p packs/forge-utilities build runGametest
+```
+
+`packs/forge-utilities/tools/cyclic.py` imports the art from a checkout of Cyclic's `trunk/1.12` branch and writes the states, recipes and drops. Cyclic is MIT licensed. The notice ships in the module.
+
 ### BiblioCraft and Rustic previews
 
 The complete overlay includes original furniture, lights, racks, pottery, timber and garden assets. The material build reads saved tile angles and bookcase occupancy from the private archive. Chunk loading applies these visual properties only to registered furniture. The generated furnishing rows contain coordinates, a turn and a boolean. The occupied model uses decorative books and conveys no inventory contents. Rustic chairs and cabinets use approximate metadata rotations. Decorative collision, seat interaction, signs, paintings, container access and brewing behavior remain separate work.
