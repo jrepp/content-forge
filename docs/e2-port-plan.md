@@ -9,6 +9,35 @@ Our target is a playable migration on the Artemis backend with the 1.20.4 client
 3. Reuse a runtime state only within one visual and behavioral family. Keep every source key resolvable. Reject ambiguous ownership, mismatched source versions and invalid redirects. Preserve unknown data privately and report gaps. Do not drop unsupported inventories or replace unknown blocks with air.
 4. Track identity, art, behavior, persistent data and client interaction separately. Each dimension needs an expected outcome, observed result, evidence and remaining differences. Use **unknown**, **missing**, **approximate** or **verified for the tested cases**. An image cannot verify an interaction. A synthetic test is T1, a Minosoft capture is T6 and only human approval is T7.
 
+## Which version to port from
+
+Use the newest version that our server can take. The old version is only the reference for saved data.
+
+1. **Run it as it is** when a build exists for Fabric 1.20.4, Minosoft can show it, and every saved ID has a mapping.
+2. **Otherwise port from the newest source** whose license allows it. Take its new content, behavior and art.
+   Keep an ID and its saved fields readable when the new version renames or drops them, and record that.
+3. **Keep the 1.12 source** where the newer version removed something that the world or a quest uses.
+
+Most newer mods need NeoForge, so they are sources for us and not drop-in updates. This was the state on Modrinth
+on 1 January 2027, for 22 mods related to the pack:
+
+| Server | Mods with a build |
+| --- | --- |
+| Fabric 1.20.4, ours | 4: Biomes O' Plenty, Rechiseled, Chipped, Chisel Reborn |
+| NeoForge 1.20.4 | 10 |
+| Fabric 1.21.1 | 6 |
+| NeoForge 1.21.1 | 17 |
+
+Moving the server to NeoForge 1.21.1 would open the most mods. It would also need a new Minosoft protocol, ports of
+our Fabric packs and a new conversion. Many of those mods also need client code that Minosoft does not run. Treat
+it as a separate decision and try it on a disposable copy first.
+
+- **Cyclic:** branches `trunk/1.20.1` and `trunk/1.21.1` are MIT. Prefer the first, which is closest to our server.
+- **Natura:** the last release is for 1.12.2. Branch `1.18` is unreleased. Code is CC0 and art is CC BY 3.0.
+- **Mekanism:** MIT, with a NeoForge 1.20.4 branch. It is the best candidate for a closer port.
+
+See [the quest book](e2-quest-book.md) for quests.
+
 ## Before handing off a port
 
 Run `npm run e2:audit-items -- --pack forge_utilities` with the target pack ID.
