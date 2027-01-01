@@ -74,7 +74,7 @@ and it puts the domain rule that matters most, what a result may be taken as pro
 
 | Place | Views | Evidence ceiling |
 | --- | --- | --- |
-| Home | Overview, Agent tasks | none |
+| Home | Overview, Work | none |
 | 01 Brief | Stack parity, E2 reference, Trajectory, Packs, Dependencies | Guidance only, T2 |
 | 02 Author | Assets, Pixel painter, Textures, Animation, Structures, World rules, Ecology & shaders, Writing | Drafts and tasks, T3 |
 | 03 Studio | Clips, Grades & cohorts, Asset corners, Mod lab | Previews and grades, T4–T5, not in-game |
@@ -110,7 +110,7 @@ Addresses that are not in this table did not change.
 | Multi-mod → Mod lab, Asset corners | Studio |
 | Multi-mod → Biome vistas, and Vistas (tool, stage) | In-game → Vistas |
 | Multi-mod → Runtimes | In-game → Runtimes |
-| Multi-mod → Agent tasks | Home → Agent tasks |
+| Multi-mod → Agent tasks | Home → Work |
 | Workbench: Animator, Asset artist, World builder | Author → Animation, Textures, Structures |
 | Workbench: Reviewer | Studio → Grades & cohorts |
 | Workbench: Pack maintainer | In-game → Modpacks |
@@ -125,6 +125,10 @@ Addresses that are not in this table did not change.
 | Content scope list, "Jump to pack", Multi-mod pack select | One pack picker in the bar |
 | Workbenches list, Library links panel, Workspace links panel, narrow-screen view select | Removed. The header replaces them. |
 | Mod registry, Inventory and audits | Unchanged: the lower panel of Assets, linked from the footer and from Packs |
+
+## Work
+
+Home → Work is the one queue for people, agents and players. Its design is in [the work queue](work-queue.md).
 
 ## Changing it
 

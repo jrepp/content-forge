@@ -8,7 +8,7 @@ const stack=sub=>'/#area=stack&sub='+sub;
 const views={
     home:[
         ['overview','Overview','/','pack'],
-        ['work','Agent tasks',stack('directives'),'directive']
+        ['work','Work',stack('directives'),'directive']
     ],
     brief:[
         ['parity','Stack parity','/#area=stack','stack-slot'],

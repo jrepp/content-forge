@@ -262,6 +262,16 @@ try{
     await click('#newDirectiveBtn');await wait('#directiveForm');
     await e("document.querySelector('#directiveNote').value='Verify swamp fog material integration in Minosoft';document.querySelector('#directiveForm').requestSubmit()");
     await until(()=>e("document.querySelector('.cf-path [data-view=work][aria-current=page]')&&document.querySelector('[data-directive]')"),'directive queued',60);
+    // Work: the board players see is above the queue, and an item has a thread that shows what is written as text.
+    assert.match(await e("document.querySelector('.work-board').textContent"),/What players see[\s\S]*To test[\s\S]*In work[\s\S]*Fixed/);
+    await e("document.querySelector('[data-thread]').open=true");await wait('.work-say textarea');
+    await e("document.querySelector('.work-say textarea').value='<img src=x onerror=document.body.dataset.ran=1> looked at it';document.querySelector('.work-say').requestSubmit()");
+    await until(()=>e("document.querySelector('.work-message p')?.textContent.includes('<img src=x')"),'message in the thread',60);
+    assert.equal(await e("document.body.dataset.ran||document.querySelector('.work-message img')"),null,'a message is text, not markup');
+    await click('[data-dir-action=claimed]');
+    await until(()=>e("/held by .* until /.test(document.querySelector('[data-directive] .stack-badges').textContent)"),'claim shows its lease',60);
+    await click('[data-dir-action=open]');
+    await until(()=>e("!!document.querySelector('[data-dir-action=claimed]')&&/ended|open/.test(document.querySelector('.work-events').textContent)"),'handed back',60);
     for(const width of [320,1366]){
         await send('Emulation.setDeviceMetricsOverride',{width,height:812,deviceScaleFactor:1,mobile:false});
         assert.equal(await e('document.documentElement.scrollWidth<=innerWidth'),true,'stack responsive '+width);

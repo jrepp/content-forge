@@ -13,6 +13,7 @@ Start with `./forge check plan`, then `./forge find <term>` or `./forge lab --he
 | Journey | CLI (`node scripts/...`) | HTTP / UI & Browser Hook | Skill / Doc |
 | --- | --- | --- | --- |
 | **Inspect & compose** | `forge.mjs inspect <ref>` · `query <kind>` · `act <cmd> [--stdin]` · `batch [--file\|--stdin]` | `/api/domain*` · `⌘K` / Journey Inspector | [Domain model](docs/domain-and-interaction-model.md) |
+| **Work queue & game reports** | `forge.mjs act directive.queue\|claim-next\|message\|transition\|focus` · `act board.motd` · `workspace.mjs game-token` | Home → Work, `/#area=stack&sub=directives` · `/api/game/*` for game servers | [Work queue](docs/work-queue.md) |
 | **Trajectory & drift** | `forge.mjs query trajectory` · `act trajectory.plan\|pack.reconcile\|directive.claim-next` | `/api/trajectory` · `/#area=stack&sub=trajectory` | [Domain model](docs/domain-and-interaction-model.md) |
 | **Demand → seal** | `pipeline.mjs status\|route\|plan\|run\|seal` · `db.mjs index` | `out/provenance.json` · `.producers.json` | [Pipeline skill](.agents/skills/content-generation-pipeline/SKILL.md) |
 | **Browse & grade (`T5`)** | `catalog.mjs list\|export\|import` · `forge.mjs act asset.grade` | `/assets` · `/api/catalog*` | [Agent guide](docs/agent-user-guide.md) |

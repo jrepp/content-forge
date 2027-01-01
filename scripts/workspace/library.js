@@ -488,7 +488,7 @@ ContentForge.register('library',async tool=>{
                         agentRole:roleSelect.value,priority:prioritySelect.value,finding:findingSelect.value,
                         note:noteField.value,returnUrl:'/assets#'+share.toString()
                     });
-                    formBox.replaceChildren(el('p',`Queued ${saved.id} (${saved.agentRole}) · See it in Agent tasks on Home`,'message'));
+                    formBox.replaceChildren(el('p',`Queued ${saved.id} (${saved.agentRole}) · See it in Work on Home`,'message'));
                 }catch(err){msg.textContent=err.message;submit.disabled=false;}
             };
             formBox.replaceChildren(form);

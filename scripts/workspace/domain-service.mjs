@@ -42,6 +42,7 @@ import {
 } from './cohort-reviews.mjs';
 import {DocumentStore, OpenDocuments} from './documents.mjs';
 import {requirePerson} from './sessions.mjs';
+import {GameBridge} from './game-bridge.mjs';
 import {multiModOverview} from './multi-mod.mjs';
 import {RuntimeController} from './runtimes.mjs';
 import {queryEnigmaticaMods, getEnigmaticaModDetail} from './enigmatica.mjs';
@@ -1313,18 +1314,42 @@ export async function executeDomainCommand({command, selection = [], params = {}
             const status = params.status || 'claimed';
             const resolutionNote = params.resolutionNote !== undefined
                 ? String(params.resolutionNote)
-                : (['candidate-ready', 'verified'].includes(status) && !cur.resolutionNote ? `Transitioned to ${status} by ${actor.name}` : cur.resolutionNote);
+                : (['candidate-ready', 'verified'].includes(status) && !cur.resolutionNote ? `Marked ${status}` : cur.resolutionNote);
             const updated = store.updateDirective({
                 id: ref.id,
                 version: expectedVersion,
                 status,
-                resolutionNote
+                resolutionNote,
+                ...(params.answer ? {answer: String(params.answer)} : {}),
+                actorKind: actor.kind
             }, actor.name);
             directives.push(updated);
             producedRefs.push(ref);
             events?.emit('directive:updated', {action: 'updated', directive: updated});
         }
         resultPayload = {directives};
+    } else if (command === 'directive.message') {
+        const message = store.addDirectiveMessage({id: refs[0].id, text: params.text, actorKind: actor.kind}, actor.name);
+        producedRefs.push(refs[0]);
+        events?.emit('directive:updated', {action: 'message', directive: {id: message.directive.id, pack: message.directive.pack, status: message.directive.status}});
+        resultPayload = {message: {id: message.id, at: message.at, actor: message.actor, by: message.by, text: message.text}};
+    } else if (command === 'directive.focus') {
+        // What players are asked to do is decided by a person.
+        if (actor.kind === 'agent') throw Object.assign(new Error('An agent cannot set what players are asked to test'), {code: 'FORBIDDEN'});
+        const cur = store.queryDirectives({}, true).directives.find(d => d.id === refs[0].id);
+        if (!cur) throw new Error(`Unknown directive: ${refs[0].id}`);
+        const subjects = String(params.subjects ?? '').split(',').map(value => value.trim()).filter(Boolean);
+        const updated = store.updateDirective({
+            id: cur.id, version: cur.version, title: String(params.title ?? cur.title ?? ''),
+            focus: subjects.length ? {text: params.text ?? '', until: params.until, subjects} : null
+        }, actor.name);
+        producedRefs.push(refs[0]);
+        events?.emit('directive:updated', {action: 'updated', directive: updated});
+        resultPayload = {directive: updated};
+    } else if (command === 'board.motd') {
+        if (actor.kind === 'agent') throw Object.assign(new Error('An agent cannot set the message of the day'), {code: 'FORBIDDEN'});
+        resultPayload = (ctx.getGame?.() ?? new GameBridge(store)).setMotd(params.text, actor.name);
+        events?.emit('directive:updated', {action: 'board'});
     } else if (command === 'job.enqueue') {
         if (!enqueueJob) throw new Error('Background job runner requires the active workspace server (pass --remote)');
         const job = await enqueueJob(params.kind || 'mod-audit-scan', params, actor);
@@ -1637,6 +1662,7 @@ export async function executeDomainCommand({command, selection = [], params = {}
             agentRole: String(params.agentRole || 'generation'),
             pack: String(params.pack || ''),
             dryRun,
+            leaseMinutes: Number(params.leaseMinutes) || 0,
             inspectEntity: inspectDomainEntity
         });
         if (claimed.directiveRef) producedRefs.push(parseForgeRef(claimed.directiveRef));

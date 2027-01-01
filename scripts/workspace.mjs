@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {GameBridge} from './workspace/game-bridge.mjs';
 import {execFileSync} from 'node:child_process';
 import {repoRoot, loadConfig} from './config.mjs';
 import {WorkspaceStore} from './workspace/store.mjs';
@@ -25,8 +26,8 @@ const option = (name, fallback) => {
 };
 const allowed = new Set(['--port', '--author', '--role', '--person', '--mode', '--hours']);
 for (let i = 0; i < kvArgs.length; i += 2) if (!allowed.has(kvArgs[i])) throw new Error(`Unknown option ${kvArgs[i]}`);
-if (!['init', 'catalog', 'serve', 'invite', 'agent-token', 'renew', 'revoke-person', 'dev-access'].includes(command)) {
-    throw new Error('Usage: workspace.mjs init|catalog|serve|invite|agent-token|renew|revoke-person|dev-access [--author NAME] [--role author|reviewer] [--hours N] [--port N] [--dev-auth|--token-auth]');
+if (!['init', 'catalog', 'serve', 'invite', 'agent-token', 'renew', 'revoke-person', 'dev-access', 'game-token', 'game-servers', 'revoke-game-server'].includes(command)) {
+    throw new Error('Usage: workspace.mjs init|catalog|serve|invite|agent-token|game-token|game-servers|revoke-game-server|renew|revoke-person|dev-access [--author NAME] [--role author|reviewer] [--hours N] [--name SERVER] [--days N] [--server ID] [--port N] [--dev-auth|--token-auth]');
 }
 
 const config = loadConfig();
@@ -89,6 +90,9 @@ if (command === 'serve') {
                 role: option('--role', 'author'),
                 expiresInHours: Number(option('--hours', '168'))
             })
+            : command === 'game-token' ? new GameBridge(store).mintServerToken({name: option('--name', ''), days: Number(option('--days', '365'))})
+            : command === 'game-servers' ? new GameBridge(store).listServers()
+            : command === 'revoke-game-server' ? new GameBridge(store).revokeServer(option('--server', ''))
             : command === 'renew' ? sessions.renew(option('--person',''))
             : command === 'revoke-person' ? sessions.revokePerson(option('--person', ''))
             : store.initialize({author: defaultAuthor()});

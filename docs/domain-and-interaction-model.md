@@ -67,6 +67,9 @@ Interactions compose across views and tools through three shared primitives:
 | `design.update` | `asset`, `design`, `cohort-entry` (1–12) | `author` | `design-guidance` | Update `material`, `palette`, `silhouette`, or `guidance` in `db/design-properties.json`. |
 | `directive.queue` | `asset`, `pack`, `cohort`, `cohort-entry`, `design`, `family`, `reference` (1–64) | `reviewer` | `directive-task` | Queue task directives for generation, testing, worldgen, integration, or audit agents. |
 | `directive.transition` | `directive` (1–32) | `reviewer` | `directive-task` | Claim, mark `candidate-ready`, verify, or dismiss directives. |
+| `directive.message` | `directive` (1) | `reviewer` | `directive-task` | Write in the thread of a work item. Changes no status; renews the writer's claim. See [the work queue](work-queue.md). |
+| `directive.focus` | `directive` (1) | `author`, a person | `directive-task` | Give an item a title for players and ask them to test it until a date. |
+| `board.motd` | none | `author`, a person | `directive-task` | Set the one line that game servers show players. |
 | `runtime.control` | `runtime` (1–4) | `author` | `consumer-evidence` | Diagnose, compose, refresh queue, start, or stop Minosoft / server runtimes. |
 | `job.enqueue` | Global / any (0–16) | `author` | `fixture-synthetic` | Enqueue async `mod-audit-scan`, `registry-scan`, or `enigmatica-index` jobs. |
 | `paint.inspect` | `asset` (1–8) | Any | `studio-preview` | Read ASCII pixel coordinates, palette histogram, bounds, eyeRow, tile seam score, and flipbook motion. |

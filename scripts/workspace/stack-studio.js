@@ -9,14 +9,14 @@ const stackSubViews={
     packages:'Packages & builds',
     deps:'Dependency tracer',
     worldgen:'Cross-pack worldgen',
-    directives:'Agent tasks',
+    directives:'Work',
     runtimes:'Runtimes & services'
 };
 const directiveRoles=['generation','testing','worldgen','integration','audit'];
 const directivePriorities=['high','normal','low'];
 const directiveFindings=[
     'missing-replacement','visual-defect','dependency-conflict',
-    'worldgen-balance','budget-exceeded','minosoft-test-needed','style-guidance'
+    'worldgen-balance','budget-exceeded','minosoft-test-needed','style-guidance','behavior-defect','text-defect','player-idea'
 ];
 const directiveStatuses=['open','claimed','candidate-ready','verified','dismissed'];
 
@@ -34,7 +34,9 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     let state;
     async function reload(){
         state=await api.request('/api/multi-mod');
+        await WorkQueue.refresh(api,findDirective);
     }
+    const findDirective=id=>state?.directives.directives.find(d=>d.id===id);
     try{await reload();}
     catch(error){
         if(!api.signal.aborted){
@@ -653,7 +655,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                     <dl><dt>Package ID</dt><dd>${esc(p.id)}</dd><dt>Namespaces</dt><dd>${esc(p.namespaces.join(', ')||'None')}</dd>
                     <dt>Artifact</dt><dd>${p.artifact?esc((p.artifact.built?'Ready · ':'Missing · ')+p.artifact.declared):'None declared'}</dd>
                     <dt>Overrides</dt><dd>${esc(p.overrides.join(', ')||'None')}</dd>
-                    <dt>Agent tasks</dt><dd>${p.activeDirectives}</dd></dl>
+                    <dt>Work items</dt><dd>${p.activeDirectives}</dd></dl>
                     ${p.audit?`<h4>Asset review</h4><p>${p.audit.ungraded.toLocaleString()} ungraded · ${p.audit.flagged} flagged · ${p.audit.stale} stale · ${p.audit.overBudget} over budget</p>`:''}
                 </section>
             </div>
@@ -740,17 +742,17 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             if(scope&&d.pack!==scope)return false;
             if(statusFilter&&d.status!==statusFilter)return false;
             if(roleFilter&&d.agentRole!==roleFilter)return false;
-            if(queryText&&![d.id,d.pack,d.target,d.finding,d.note,d.resolutionNote].join(' ').toLowerCase().includes(queryText.trim().toLowerCase()))return false;
+            if(queryText&&![d.id,d.pack,d.target,d.finding,d.note,d.resolutionNote,d.title,d.source==='game'?'game':''].join(' ').toLowerCase().includes(queryText.trim().toLowerCase()))return false;
             return true;
         });
         const briefParams=new URLSearchParams();
         if(scope)briefParams.set('pack',scope);
         if(statusFilter)briefParams.set('status',statusFilter);
         if(roleFilter)briefParams.set('role',roleFilter);
-        return `<div class="stack-filters">
+        return `${WorkQueue.boardHtml({author})}<div class="stack-filters">
             <label>Status <select data-domain="status" id="pickStatus"><option value="">All statuses</option>${directiveStatuses.map(s=>`<option value="${s}" ${s===statusFilter?'selected':''}>${s} (${state.directives.counts.byStatus[s]||0})</option>`).join('')}</select></label>
             <label>Agent role <select data-domain="actor" id="pickRole"><option value="">All roles</option>${directiveRoles.map(r=>`<option value="${r}" ${r===roleFilter?'selected':''}>${r} (${state.directives.counts.byRole[r]||0})</option>`).join('')}</select></label>
-            <input type="search" id="stackSearch" placeholder="Search target, finding or note…" aria-label="Search agent tasks" value="${esc(queryText)}">
+            <input type="search" id="stackSearch" placeholder="Search target, finding or note…" aria-label="Search work items" value="${esc(queryText)}">
             <a class="btn" href="/api/directives.json?${esc(briefParams.toString())}">Export agent brief JSON</a>
         </div>
         <div class="stack-grid">${list.map(d=>{
@@ -763,14 +765,18 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             return `<article class="stack-card" data-directive="${esc(d.id)}" data-version="${d.version}">
                 <div class="stack-badges">
                     ${badge(d.status,tone)}${badge(d.agentRole)}${badge(d.finding)}${d.priority==='high'?badge('high','warn'):''}
+                    ${WorkQueue.claimLine(d)}
                 </div>
-                <h3>${esc(d.pack)} · <span class="mono">${esc(d.target)}</span></h3>
+                <h3>${d.title?esc(d.title)+' · ':''}${esc(d.pack)} · <span class="mono">${esc(d.target)}</span></h3>
                 <p class="note">${esc(d.note)}</p>
                 ${d.resolutionNote?`<div class="directive-resolution"><strong>Agent / verification note:</strong> ${esc(d.resolutionNote)}</div>`:''}
                 ${isResolving?`<form class="stack-form" data-resolve-form="${esc(d.id)}">
-                    <label>Summary for <strong>${esc(resolvingDirective.nextStatus)}</strong> (paths, hashes, or Minosoft check)
+                    ${resolvingDirective.nextStatus==='dismissed'?'':`<label>Summary for <strong>${esc(resolvingDirective.nextStatus)}</strong> (paths, hashes, or Minosoft check)
                         <input name="resolutionNote" required maxlength="4000" value="${esc(d.resolutionNote||'Verified in workspace check')}">
-                    </label>
+                    </label>`}
+                    ${d.source==='game'&&resolvingDirective.nextStatus!=='candidate-ready'?`<label>Answer for players. This is the only text of the item they are told.
+                        <input name="answer" maxlength="200" ${resolvingDirective.nextStatus==='dismissed'?'required':''} value="${esc(d.answer||'')}" placeholder="${resolvingDirective.nextStatus==='dismissed'?'That is how it is meant to look':'Fixed in the next update'}">
+                    </label>`:''}
                     <div class="stack-chips">
                         <button type="submit" class="primary">Confirm ${esc(resolvingDirective.nextStatus)}</button>
                         <button type="button" data-cancel-resolve="1">Cancel</button>
@@ -780,6 +786,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 <div class="stack-chips">
                     ${link(jump,'Open target →')}
                     ${d.status==='open'?`<button type="button" data-dir-action="claimed">Claim</button>`:''}
+                    ${d.status==='claimed'?`<button type="button" data-dir-action="open">Hand back</button>`:''}
                     ${['open','claimed'].includes(d.status)?`<button type="button" data-dir-action="candidate-ready">Candidate ready</button>`:''}
                     ${d.status==='candidate-ready'?`<button type="button" data-dir-action="verified">Verify</button>`:''}
                     ${['verified','dismissed'].includes(d.status)?`<button type="button" data-dir-action="open">Reopen</button>`:
@@ -787,6 +794,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                     <button type="button" data-inspect-ref="${esc(dirRef)}">Journey</button>
                     <button type="button" data-select-ref="${esc(dirRef)}">${api.selection.has(dirRef)?'Selected ✓':'+ Select'}</button>
                 </div>
+                ${WorkQueue.detailHtml(d,{author})}
             </article>`;
         }).join('')||'<section class="box"><p>No agent tasks queued yet. Use "New agent task" above or flag any asset in the Asset library.</p></section>'}</div>`;
     }
@@ -937,7 +945,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 ${sub==='corners'?galleryLink():''}
                 ${sub==='packages'&&scope?link(studioURL('','stack',{sub}),'All packages →'):''}
                 <details class="stack-actions"><summary>Actions</summary>
-                    <div><button type="button" id="newDirectiveBtn">New agent task</button>
+                    <div><button type="button" id="newDirectiveBtn">New work item</button>
                     ${author?'<button type="button" id="scanRegistryBtn">Scan modpacks</button><button type="button" id="scanAuditBtn">Scan audits</button>':''}
                     ${link('/assets#registry','Mod registry')}</div>
                 </details>
@@ -948,7 +956,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             <div class="stack-kpi"><small>Packages (${attentionCount} need attention)</small><strong>${state.packages.length}</strong></div>
             <div class="stack-kpi"><small>${esc(primaryStack?.name||'Target stack parity')}</small><strong>${parityReady} / ${parityTotal}</strong></div>
             <div class="stack-kpi"><small>Worldgen rules (${state.worldgen.conflicts.length} salt conflicts)</small><strong>${state.worldgen.rules.length}</strong></div>
-            <div class="stack-kpi"><small>Active agent tasks</small><strong>${activeDirectives}</strong></div>
+            <div class="stack-kpi"><small>Open work items</small><strong>${activeDirectives}</strong></div>
         </div>
 `}
         ${renderComposer()}
@@ -1215,7 +1223,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         panel.querySelectorAll('[data-dir-action]').forEach(btn=>btn.onclick=async()=>{
             const card=btn.closest('[data-directive]');
             const id=card.dataset.directive,version=Number(card.dataset.version),nextStatus=btn.dataset.dirAction;
-            if(['candidate-ready','verified'].includes(nextStatus)){
+            if(['candidate-ready','verified'].includes(nextStatus)||(nextStatus==='dismissed'&&findDirective(id)?.source==='game')){
                 resolvingDirective={id,version,nextStatus};
                 render();
                 panel.querySelector(`[data-resolve-form="${CSS.escape(id)}"] input`)?.focus();
@@ -1236,17 +1244,19 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             ev.preventDefault();
             if(!resolvingDirective)return;
             const fd=new FormData(form);
-            const resolutionNote=String(fd.get('resolutionNote')||'').trim();
-            if(!resolutionNote)return;
+            const resolutionNote=String(fd.get('resolutionNote')||'').trim(),answer=String(fd.get('answer')||'').trim();
             const {id,version,nextStatus}=resolvingDirective;
+            if(!resolutionNote&&nextStatus!=='dismissed')return;
             try{
-                await api.request('/api/directives/update',{id,version,status:nextStatus,resolutionNote});
+                await api.request('/api/directives/update',{id,version,status:nextStatus,...(resolutionNote?{resolutionNote}:{}),...(answer?{answer}:{})});
                 resolvingDirective=null;
                 await reload();
                 notice=`Updated ${id} → ${nextStatus}.`;
                 render();
             }catch(error){notice=error.message;render();}
         });
+        WorkQueue.bind(panel,{api,find:findDirective,rerender:render,
+            changed:async()=>{await reload();render();},say:text=>{notice=text;render();}});
         if($('#pickStack'))$('#pickStack').onchange=e=>{selectedStack=e.target.value;syncUrl();render();};
         if($('#pickDomain'))$('#pickDomain').onchange=e=>{domainFilter=e.target.value;syncUrl();render();};
         if($('#pickStatus'))$('#pickStatus').onchange=e=>{statusFilter=e.target.value;syncUrl();render();};
@@ -1274,7 +1284,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 await reload();
                 if(msg.type==='registry:updated')notice=`Registry scan #${msg.scan} completed.`;
                 if(msg.type==='audit:updated')notice=`Mod audit snapshot #${msg.scan} completed.`;
-                render();
+                if(!WorkQueue.busy())render();
             }catch{}
         }
     });

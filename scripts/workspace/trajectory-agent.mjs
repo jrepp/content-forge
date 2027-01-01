@@ -907,6 +907,7 @@ export async function claimNextAgentDirective(ctx, {
     agentRole = 'generation',
     pack = '',
     dryRun = false,
+    leaseMinutes = 0,
     inspectEntity
 } = {}) {
     const {store, events = null, actor = {name: 'Local Author', role: 'author'}} = ctx;
@@ -918,20 +919,20 @@ export async function claimNextAgentDirective(ctx, {
         if (r.kind === 'directive') explicitDirectiveIds.add(r.id);
     }
 
-    const priorityRank = {high: 0, normal: 1, low: 2};
-    const open = store.queryDirectives({
-        status: 'open',
-        ...(agentRole ? {agentRole} : {}),
-        ...(targetPack ? {pack: targetPack} : {})
-    }, true).directives.filter(d => !explicitDirectiveIds.size || explicitDirectiveIds.has(d.id));
-
-    open.sort((a, b) =>
-        (priorityRank[a.priority] ?? 1) - (priorityRank[b.priority] ?? 1)
-        || String(a.createdAt || '').localeCompare(String(b.createdAt || ''))
-        || String(a.id).localeCompare(String(b.id))
-    );
-
-    if (!open.length) {
+    // Peeking reads; claiming takes the first fitting item inside one transaction, so two agents never get the same one.
+    const filter = {agentRole, pack: targetPack, ids: explicitDirectiveIds.size ? explicitDirectiveIds : null};
+    let directive;
+    if (dryRun) {
+        const rank = {high: 0, normal: 1, low: 2};
+        directive = store.queryDirectives({status: 'open', ...(agentRole ? {agentRole} : {}), ...(targetPack ? {pack: targetPack} : {})}, true).directives
+            .filter(d => !filter.ids || filter.ids.has(d.id))
+            .sort((a, b) => (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1)
+                || String(a.createdAt || '').localeCompare(String(b.createdAt || '')) || String(a.id).localeCompare(String(b.id)))[0] ?? null;
+    } else {
+        directive = store.claimNextDirective({...filter, actorKind: actor.kind, ...(leaseMinutes ? {leaseMinutes} : {})}, actor.name);
+        if (directive) events?.emit('directive:updated', {action: 'updated', directive});
+    }
+    if (!directive) {
         return {
             schema: 1,
             claimed: false,
@@ -941,18 +942,6 @@ export async function claimNextAgentDirective(ctx, {
             directive: null,
             message: `No open directives matching role=${agentRole || 'any'}${targetPack ? ` pack=${targetPack}` : ''}.`
         };
-    }
-
-    const chosen = open[0];
-    const directive = dryRun ? chosen : store.updateDirective({
-        id: chosen.id,
-        version: chosen.version,
-        status: 'claimed',
-        resolutionNote: chosen.resolutionNote || `Claimed by ${actor.name} (${agentRole || chosen.agentRole})`
-    }, actor.name);
-
-    if (!dryRun) {
-        events?.emit('directive:updated', {action: 'updated', directive});
     }
 
     // Resolve directive target back into a canonical ForgeRef when possible
