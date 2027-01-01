@@ -218,6 +218,7 @@ def stage_assets(art: Art) -> None:
     kept = [b for b in spec["blocks"] if b["id"] not in NAMES]
     spec["blocks"] = sorted(kept + [{"id": k, "kind": "facing" if "facing=" in json.dumps(states[k]) else "cube", "baseBlock": None, "luminous": False,
                                      "material": "metal_stone"} for k in NAMES], key=lambda b: b["id"])
+    spec["items"].extend(name for name in ITEMS if name not in spec["items"])
     write(registry, spec)
 
 
@@ -297,8 +298,24 @@ def stage_data() -> None:
         "block_placer": (["RSR", "GBG", "OOO"], {"O": "cobblestone", "G": "iron_ingot", "S": "dispenser", "R": "stone", "B": "redstone"}),
         "dice": (["STS", "TIT", "STS"], {"T": "cobblestone", "I": "black_dye", "S": "bone"}),
     }
-    for name in NAMES:
-        write_recipe(DATA, name, *recipes[name])
+    # Cyclic's ore dictionary ingredients use their vanilla 1.20.4 equivalents.
+    recipes.update({
+        "tool_warp_home": ([" ft", "ggf", "dg "], {"t": "quartz_block", "f": "feather", "g": "gold_ingot", "d": "ender_eye"}),
+        "tool_warp_spawn": ([" ff", "ggf", "dg "], {"f": "feather", "g": "gold_nugget", "d": "diamond"}),
+        "sack_ender": ([" l ", "lsl", " l "], {"l": "leather", "s": "ender_chest"}),
+        "tool_auto_torch": (["cic", " i ", "cic"], {"c": "coal_block", "i": "iron_bars"}),
+    })
+    for name, core in (("charm_speed", "emerald"), ("charm_fire", "blaze_rod")):
+        recipes[name] = (["r x", "id ", "iir"], {"x": core, "d": "diamond", "r": "nether_wart", "i": "iron_ingot"})
+    write(DATA / "recipes/sleeping_mat.json", {
+        "type": "minecraft:crafting_shapeless", "category": "misc",
+        "ingredients": [{"item": "minecraft:red_wool"}, {"item": "minecraft:leather"}],
+        "result": {"item": f"{NS}:sleeping_mat", "count": 1},
+    })
+    for name, recipe in recipes.items():
+        write_recipe(DATA, name, *recipe)
+        if name not in NAMES:
+            continue
         # A tank or shelf keeps what it holds when it is mined, as it did in Cyclic.
         stored = {"fluid_storage_tank": ["Medium", "Volume"], "ender_bookshelf": ["TL", "TR", "BL", "BR"]}.get(name, [])
         write_drop(DATA, name, {k: "BlockEntityTag." + k for k in stored})

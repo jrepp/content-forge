@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "cic",
+    " i ",
+    "cic"
+  ],
+  "key": {
+    "c": {
+      "item": "minecraft:coal_block"
+    },
+    "i": {
+      "item": "minecraft:iron_bars"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:tool_auto_torch",
+    "count": 1
+  }
+}

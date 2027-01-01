@@ -167,6 +167,13 @@
     "jetpack",
     "teleportation_wand",
     "wyvern_flux_capacitor",
-    "xp_tome"
+    "xp_tome",
+    "tool_warp_spawn",
+    "tool_warp_home",
+    "charm_speed",
+    "charm_fire",
+    "tool_auto_torch",
+    "sleeping_mat",
+    "sack_ender"
   ]
 }

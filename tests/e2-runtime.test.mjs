@@ -4,8 +4,9 @@ import {decodePNG} from '../producers/raster/png.mjs';
 import assert from 'node:assert/strict';
 import {tmpdir} from 'node:os';
 import {scaffoldForgeModPacks} from '../scripts/forge-mod-scaffold.mjs';
-import {mkdirSync,mkdtempSync,rmSync,writeFileSync,readFileSync,readdirSync} from 'node:fs';
+import {mkdirSync,mkdtempSync,rmSync,writeFileSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
+import {auditItems} from '../scripts/e2-item-audit.mjs';
 import {machineBench} from '../scripts/e2-machine-check.mjs';
 import {loadConfig} from '../scripts/config.mjs';
 import {resolveStackReadiness} from '../scripts/packs.mjs';
@@ -26,32 +27,9 @@ test('E2 tech modules have consistent block and item assets',()=>{
 });
 
 test('E2 tech recipes reach every registered output starting from vanilla ingredients',()=>{
-    const required=new Set(), recipes=[], available=new Set();
-    for(const {id,resources} of mods){
-        const spec=read(join(resources,id+'-registry.json'));
-        for(const name of [...spec.blocks.map(b=>b.id),...spec.items])required.add(id+':'+name);
-        const dir=join(resources,'data',id,'recipes');
-        for(const file of readdirSync(dir).filter(f=>f.endsWith('.json'))){
-            const r=read(join(dir,file));
-            const needs=r.ingredients??(r.key?Object.values(r.key):[r.ingredient]);
-            recipes.push({needs,result:r.result.item??r.result});
-        }
-    }
-    function reachable(id){return id.startsWith('minecraft:')||available.has(id);}
-    function satisfied(input){
-        if(Array.isArray(input))return input.some(satisfied);
-        if(input.item)return reachable(input.item);
-        const [namespace,path]=input.tag.split(':');
-        const root=mods.find(m=>m.id==='forge_unification').resources;
-        return read(join(root,'data',namespace,'tags/items',path+'.json')).values.some(v=>reachable(v.id??v));
-    }
-    let before;
-    do{
-        before=available.size;
-        for(const {needs,result} of recipes)if(needs.every(satisfied))available.add(result);
-    }while(before!==available.size);
-    assert.ok(required.size>=141);
-    assert.deepEqual([...required].filter(id=>!available.has(id)),[]);
+    const {required,unreachable}=auditItems(mods);
+    assert.ok(required.length>=141);
+    assert.deepEqual(unreachable,[]);
 });
 
 test('liquid and gas blocks have separate recipes and preserve tank contents on harvest',()=>{
