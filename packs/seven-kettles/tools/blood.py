@@ -62,8 +62,8 @@ def carve(out,start,b,band):
             x=end
     piece('font','cauldron redstone_block gold_nugget',10,1)
     for c,y,r,h in [(1,0,7,2),(3,2,6,1),(1,3,4,5),(4,8,5,1),(2,9,7,2),(1,11,8,1),(7,12,7,1)]:band(c,y,r,h)
-    for z in (0,14):b(3,0,12,z,16,2,2)
-    for x in (0,14):b(3,x,12,2,2,2,12)
+    for z in (0,14):b(3,0,13,z,16,1,2)
+    for x in (0,14):b(3,x,13,2,2,1,12)
     for x in (2,12):
         for z in (2,12):b(4,x,13,z,2,2,2)
     b(8,5,13,6,6,.25,1);b(8,6,13,7,1,.25,3)

@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "configuredCheckout": "96b3bcc62fee69d33111f0533b5b9211e99909e7",
-  "port": 9481,
+  "configuredCheckout": "337109a0716b66a2b4a61f4e7762c534ccb4813d",
+  "port": 9469,
   "protocol": 1,
   "codecs": [
     "project",
@@ -12,7 +12,7 @@
   "projects": [
     {
       "name": "fieldstone",
-      "revision": "28c1f909",
+      "revision": "2b40e833",
       "cubes": 12,
       "textures": [
         {
@@ -23,12 +23,12 @@
         }
       ],
       "inputSha256": "7ea0e376710be72f80eb5abb3a3a24c746543e6a0a7d7aa12257fbd83d3a7399",
-      "projectSha256": "8f61de830eb143baf96245552c96e2ff04e762f64b112abdaaf9adab34040600",
+      "projectSha256": "371aa66e9cf427612a5b6aec5f0fd66361f7a50c55d6f6b2ebb0c267a362724f",
       "javaSha256": "898def7363f7985fae3c187c268834f685d9376912035b0678e9904c04a86645"
     },
     {
       "name": "lime_plaster",
-      "revision": "9c1f9c8d",
+      "revision": "ab90e86f",
       "cubes": 11,
       "textures": [
         {
@@ -39,12 +39,12 @@
         }
       ],
       "inputSha256": "65bf9b40b69b0ba80dbb9b776f8561ca4c259b33fbe2211d8c2d409f3097e3a6",
-      "projectSha256": "1648a275878421a5dcfb402f0035784dd26d7040dcab349c9cbe0d7374669b79",
+      "projectSha256": "142936dc542884472237a72ea2e97bacc0c093eaa4b9bb46a19ceb6230017a95",
       "javaSha256": "46b82b147692264ba5aea6cd49e6aa604d7b78aeee776860aab250191b4401d9"
     },
     {
       "name": "oak_post",
-      "revision": "5634ab3a",
+      "revision": "54c7158a",
       "cubes": 7,
       "textures": [
         {
@@ -54,13 +54,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "39a16297b61c77a5cc1d34edd2689485e7e414ed4a8a213f8f36972b0a078b2c",
-      "projectSha256": "4e998a13cc14561f1900eeb2b58463815b0c92067eefdce9fc248df88c8374e4",
-      "javaSha256": "6b2889ebd8922d24853ca2f55acb36135420c9317f5a78be230034c3934acc20"
+      "inputSha256": "327e1091da6a4022fbef6b1fe930a33f0875af4ac530dcd30346a7e35f3c6b5e",
+      "projectSha256": "f0ccf2e9f5144684fb3e2edb4444745ed98f1ba079d9d207072c32189f15a3d3",
+      "javaSha256": "1e573dff2892b1506f4c00382ebb06b83901b64fb13f234837fdedf538c20186"
     },
     {
       "name": "sawn_floor",
-      "revision": "209dcfc2",
+      "revision": "d395e8b5",
       "cubes": 13,
       "textures": [
         {
@@ -71,12 +71,12 @@
         }
       ],
       "inputSha256": "1047e9831d80e50911e54b31fa35157a1b905bead1419562c3b01ac4f45c0f3f",
-      "projectSha256": "afe2fcf92cd258bf489fc6816c9a2fdca953ac726c896f9a9127490f333c1f34",
+      "projectSha256": "49420a0ee5cd3d87acfb5ca357a6b89e065661fb094aac3d1fe8a861779670f8",
       "javaSha256": "d2d1ed012db8abcd09b75b61564e8408fc33b0eaf34afaa5bbb3f80b4e4c3897"
     },
     {
       "name": "turf_cap",
-      "revision": "695ddcc1",
+      "revision": "2ea35344",
       "cubes": 8,
       "textures": [
         {
@@ -86,13 +86,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "aa33f6d96d29b44189b57ca9f68e280760417e772c335c84097be5790b1660f6",
-      "projectSha256": "4e6ff4a9bd07e315c5765c3b27eaec4f8b39711606661302df0b46061e7aeb2e",
-      "javaSha256": "08e44b329eee718f4bdee7d91731912685dc92c3113faacd0bf11520cfa7bbf7"
+      "inputSha256": "66c2d885680eb2da091752ff0dc57d333a195767e03de714525195ead90ddb00",
+      "projectSha256": "e3835646e461673a3092f47afa871f7ec19caafaaa8531ed8439443f66b1a89b",
+      "javaSha256": "76162fc0affa4a1f3943fe45105baeeab1cbc02f4952c105854192ad79ac4b57"
     },
     {
       "name": "turf_eave",
-      "revision": "3ded3491",
+      "revision": "753989cf",
       "cubes": 8,
       "textures": [
         {
@@ -103,12 +103,12 @@
         }
       ],
       "inputSha256": "7171b47cc3808dbc07fd2b341a83b1d127b52e1ce2ca32374523e65e8d2e1faf",
-      "projectSha256": "432c79033da149ab99a01074526d8e597339d8aacc99977f7a7d8a0d202c1081",
+      "projectSha256": "f39f856a0c0e5442a3a9c3b27af44b057bcfb09becc98bb4e1c0451754e03404",
       "javaSha256": "8d0f97c09fd1b5f3cf2b3a03bc5a97ceb0002d371ca1b7dea9e735e795fc8ae1"
     },
     {
       "name": "clay_eave",
-      "revision": "b4da8d9e",
+      "revision": "51187f38",
       "cubes": 22,
       "textures": [
         {
@@ -119,12 +119,12 @@
         }
       ],
       "inputSha256": "786ac9dcd63e8567be1244292737a8a47a48ac996bfdf73f02f7554b2631a2fc",
-      "projectSha256": "16bdfe581e2f83eaff72aa7e98c79da5bcaa2a74eb24b2a325110cf03de42012",
+      "projectSha256": "c8a60982ffca649009ff0245ec3ab7ce6619c5492b8ed356c1f2cd65c2f2a6e4",
       "javaSha256": "a19e417473a4a6df77c2bfbef22ebc04c4ef7593d2f416bd270ffbe55efb15cd"
     },
     {
       "name": "ridge_tile",
-      "revision": "e3d4d9bc",
+      "revision": "4f4df177",
       "cubes": 6,
       "textures": [
         {
@@ -135,12 +135,12 @@
         }
       ],
       "inputSha256": "9fd7e35fd7f7650ba63878c0eb0a3f555495293a062c368b01785ea2cefc4f8a",
-      "projectSha256": "a8b381f04f065daaac62f76771a698deb002605df71a662e089668ab693c9b50",
+      "projectSha256": "68ce87192e0f76e3ca7b21e2fdf9959606f0dfe89232580730302cae2d08570e",
       "javaSha256": "482e5c24e0ebbe68ed42ba975aed28e86151b8c63365b042c61a3747506fd12c"
     },
     {
       "name": "hearthstone",
-      "revision": "1a68f289",
+      "revision": "b88eb1b5",
       "cubes": 14,
       "textures": [
         {
@@ -150,13 +150,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "f17c6a471bc46abed73b2a00df2858ef246b20129eef49f40a8e0ac3c862d1ca",
-      "projectSha256": "f4ff1ef7952cd86090e217ebb84221ac7bec9fb5f00d775a959121ede24d464a",
-      "javaSha256": "2429b92d365ac4b286ad5e2f992955a130987e7898fe27e2bb5caedcc3741220"
+      "inputSha256": "012454044b941aed092a2436c8d166857d8d6551e2932027c8dc2e24fc5a2c14",
+      "projectSha256": "1cf1fdae81b09b5268d7c7a6296b518e65aeef7087a8e1405694fe82f6b80745",
+      "javaSha256": "c76ecac9e1f0532d593cd2039fa8c8bde1f9ae870f71a265527f11e683e888c2"
     },
     {
       "name": "round_window",
-      "revision": "6f85bfa2",
+      "revision": "530cd4d7",
       "cubes": 17,
       "textures": [
         {
@@ -166,13 +166,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "04082aa2046556935a9ce6c8f5781b637e5c53502040b9c3e0223a0a81bc2757",
-      "projectSha256": "e334d37b1be675432bf94e79f1d35eb29adbde481c786b985cf56c7679e466ca",
-      "javaSha256": "77f49ac09db66727afbf29225d94885d3c01b97a6c6c9c0c39746a934502bfad"
+      "inputSha256": "c7fd453572baf2f398d1c0fd653032dd52371bacd9f23dca6cd75ec976f85746",
+      "projectSha256": "38204b707423c2a6d93fbaddac8f0e6767d3e13e966e717461db739bfe52d200",
+      "javaSha256": "2cca3edc08874000ca7d8ffcb8288991bb01cdf3e9280b3d2731adbaf18c73b2"
     },
     {
       "name": "round_door_lower",
-      "revision": "bc632982",
+      "revision": "ab795660",
       "cubes": 46,
       "textures": [
         {
@@ -183,12 +183,12 @@
         }
       ],
       "inputSha256": "9419ed763228744315ccb545587658262cbad626999f73670a44da7a60ccfb68",
-      "projectSha256": "98abc401eeb538982dc46603fa6638754c8a5fc98bbde93d5cff01fe5962b045",
+      "projectSha256": "63153e75771ec230511536ed2781c8ea31397127f3a21132aac7881542a34a77",
       "javaSha256": "e4eb41e2bbd63f789c8ed3912852b3866761b3b90f0b8a1d342343acd8c53188"
     },
     {
       "name": "round_door_upper",
-      "revision": "c6c149d7",
+      "revision": "0cb79cb8",
       "cubes": 44,
       "textures": [
         {
@@ -199,12 +199,12 @@
         }
       ],
       "inputSha256": "32051e17ce59c1a5cb07cd3d4a12b7c7c9fc265e127e3bfe92cffdb761ebb2fd",
-      "projectSha256": "6f318e6824be2e25f971aba35a81983e19452aa713306598d363beae2bc3966a",
+      "projectSha256": "8072db23e16e2413f5a8e3be6455f8be891e5bf5b8c7b897e2ded29d99f8aa96",
       "javaSha256": "6dff970018f91ed9278f1e9bbc235c67f76ce6e61c6da1a41a01297bcb1de09e"
     },
     {
       "name": "door_lintel",
-      "revision": "63161eae",
+      "revision": "d34df953",
       "cubes": 10,
       "textures": [
         {
@@ -215,12 +215,12 @@
         }
       ],
       "inputSha256": "5aa66312c32ddf62a9c2b5a84a7b0e0dde6181ec47cf8b08e4d562164fea0239",
-      "projectSha256": "72481db4d07199d2127b0d6ba0933834a04418f6b1051540b35e7031cbaf24e1",
+      "projectSha256": "27f1e448a99e5f5bcf7ed33209ffcb709c2dc17bcc648f5ec427b58b52476eb6",
       "javaSha256": "2e8792316ff1159418b4ca3ff280979f28a24aeecee62688aec850b8927cc3ea"
     },
     {
       "name": "brass_lantern",
-      "revision": "d0c49de0",
+      "revision": "96b3c4d8",
       "cubes": 10,
       "textures": [
         {
@@ -231,12 +231,12 @@
         }
       ],
       "inputSha256": "13081f90629c6f0acd12904a96e192dafe266f4b54fad173f5a74991ccec23ed",
-      "projectSha256": "a17bf333388e11433b8f985c795abb49982095b4928cc70eccd2ca4790d05f9c",
+      "projectSha256": "c883e7a2e1c30d41db656ab83ea251d083ed77defe53d315029e7c8d30c2c241",
       "javaSha256": "b6ebd4414ba18a215cf392aae6ec4f5eb8434112d17aaf8b00d8777384cdab39"
     },
     {
       "name": "settle",
-      "revision": "9b3b0481",
+      "revision": "04e6a262",
       "cubes": 8,
       "textures": [
         {
@@ -246,13 +246,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "eed56a9514c94edd6f89cab19ad6c681ab85b15c4cdec123efae4b4405db25af",
-      "projectSha256": "306cf15c1d2ebba97be96374bcab8a048f434ced9d73ede619a10e045028f665",
-      "javaSha256": "450b18a74f95f89fb641bd92931286827ff42fa8ecc49a0cca39402d508d0116"
+      "inputSha256": "9ca053e9bae673d0592b70709ae8c2e16c2219fa3ebdaee0da92e55f28805029",
+      "projectSha256": "1c8a91586d168ecb226d9c0562797646601a8bde39339405325464b9bfe5ee4c",
+      "javaSha256": "8a95b748eacbcdf3e576d8e8ab772601ebf1bc2d5b9af324b5dd03c453a944d1"
     },
     {
       "name": "trestle_table",
-      "revision": "f689e264",
+      "revision": "74bf4dff",
       "cubes": 7,
       "textures": [
         {
@@ -262,13 +262,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "b409927bcea4f488022ea7e1a3aca95e3b481c42f42c7d04a755cf34c9aa853f",
-      "projectSha256": "79a7821ad2ee8220db150d97c3f87977dff54e9308f66c957d48e7833ca9c2de",
-      "javaSha256": "73544bbf0bf4a2a2892cd7c0f1cb0d0f5fb836ed3bdc6859d420e0137f228ad0"
+      "inputSha256": "bcf2c54edb196a82f0f52c80a3602cdd7de41ffd08b809b75fd24fef7358701e",
+      "projectSha256": "d67edc5d6ad92fd883ae0dd7b71f6dc6606d4823738feaddde631c416c50d4e3",
+      "javaSha256": "8a794484771570cb7780a6a40d126e9178c5fbb87d94c5130056129db699ee8c"
     },
     {
       "name": "larder_shelf",
-      "revision": "28718871",
+      "revision": "c317bc45",
       "cubes": 18,
       "textures": [
         {
@@ -279,12 +279,12 @@
         }
       ],
       "inputSha256": "e09af79c2ed1f7d38f0763b011349bd5a259c8009cfae31be6a703c610cb803e",
-      "projectSha256": "3237f7ed91c27f94c52b55adc98cb3fa85842fc1d8ef5a00e5d3fea06300e0de",
+      "projectSha256": "4d8de945b2e0e5bf6ea4b9121f6806570cbf0d6011e23531c17fc25524b21175",
       "javaSha256": "c6124b998ee0ebe9a6888716f7b046bd70943ae1c03cc4e00b9738aebedda426"
     },
     {
       "name": "flour_sacks",
-      "revision": "273e8333",
+      "revision": "ac48c14f",
       "cubes": 8,
       "textures": [
         {
@@ -294,13 +294,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "1e96e46d7719d77d1664c82d78f3bd2961b4772a6d0cb0e63867c0ff516329af",
-      "projectSha256": "4901c3500a5e769d2383c13a4c1c96d44b17569df0fc18faedb71ab7fbaadcbc",
-      "javaSha256": "02b43740855658d86604bd079f1407faed74b09221562978120d0b0d6275ddf3"
+      "inputSha256": "db19274d13075a011c6390189a5fb5856ccc822c3b8703cf2df1c274d845cb42",
+      "projectSha256": "a7755eaabb9ebafcd201233a2b94bdc691f9652518be9096c8f61fb20207107d",
+      "javaSha256": "bb26cbb97af97480d5c4aa173c883c7ca01fb3230683ebf6eb4397e9ea39a9d6"
     },
     {
       "name": "wheel_hub",
-      "revision": "0ef74d40",
+      "revision": "593ebed6",
       "cubes": 5,
       "textures": [
         {
@@ -310,13 +310,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "2e6564d70b8fb428183a4704a82fd000d3b4ea4624b89e784ac37fbd7da7e63a",
-      "projectSha256": "b57eface124b930720f5904af1922eb2a1ce9cafc45584ee1e63adfa9fd26ac2",
-      "javaSha256": "6a13bb56f32242599ef6f7f04890f277c27955f0e40691a45f1e35fb16827c81"
+      "inputSha256": "54e7dcf36b11cc9144f0b617ad997a1c0dc84b016cbf389d7679cab10521a283",
+      "projectSha256": "bfb592d5ac383c7cb8015e88c66d69fa9b76d450ee57ef63cfc24e4a21444f9f",
+      "javaSha256": "09f60de65395a72a78dd9e751756342845ca0a9653013e3f6e5294f9b36b887a"
     },
     {
       "name": "wheel_paddle",
-      "revision": "630bca95",
+      "revision": "3ca01fe6",
       "cubes": 8,
       "textures": [
         {
@@ -327,12 +327,12 @@
         }
       ],
       "inputSha256": "c3517b14ea491dd14d8d449a5288a70835afbbad8d60de7084e8d1b2c3f84a54",
-      "projectSha256": "6e5b5c66ed3b23b8bff80a23a4bf77891bcd15dab9fb78be01c8de2791d28277",
+      "projectSha256": "751d7ff88346bf2cbd37097f96947883cedb26ef5a0c356445529bee374cd416",
       "javaSha256": "79f3305c5f0f672ecbd9552b65ba3f6a3ef511d7ea979448ff65b93e033ca943"
     },
     {
       "name": "wheel_lower_rim",
-      "revision": "5cff5e8f",
+      "revision": "840d2300",
       "cubes": 8,
       "textures": [
         {
@@ -343,12 +343,12 @@
         }
       ],
       "inputSha256": "6cd68384c6e8f17f5ee683617b33ad4b3fa8b85862bd08845851031f0573a3b4",
-      "projectSha256": "c6a0def6e8c77f0a48e50fb166bd405f6909285de4ee02957adc6a0f7eff6ba6",
+      "projectSha256": "9bfa3e131998d2c0f6ad2530dd958892105e51b0a406f5259e319acdacad0633",
       "javaSha256": "3c436591ff4211e05c48f5d5c38824783f0a682a6040551ccc0aa12d9a03d953"
     },
     {
       "name": "wheel_side_rim",
-      "revision": "6edd3e1a",
+      "revision": "b018f0aa",
       "cubes": 8,
       "textures": [
         {
@@ -359,12 +359,12 @@
         }
       ],
       "inputSha256": "838b530e3158d5062214259ef3a9a150f4ec20e556447a82168aabef1ee53142",
-      "projectSha256": "a36d37b2b2fbfc4dc3ec79240e0f65d67d06b3892c58b24fad8f1aece9e72d8f",
+      "projectSha256": "33a58498f2d4372c740246f6c92f7740a3c163c5785d89134a72c8acc2b51918",
       "javaSha256": "df31efa07428219cca1c4e258871e78882f6ee0263b5b03a2769487df45484c0"
     },
     {
       "name": "wheel_upper_corner",
-      "revision": "5ca5379f",
+      "revision": "53fea767",
       "cubes": 9,
       "textures": [
         {
@@ -374,13 +374,13 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "4f059d82f907a23a41d8e9da1a83bac2c4092558f04a914506c18338061eb7ef",
-      "projectSha256": "7d4fa534f01480a713152c02f7cebebea6a320a5914948d7328f8ce3f7bf56ac",
-      "javaSha256": "155e3f19ce1096ee875d35fa46133ef252d8884131362cc42326aceb481681a1"
+      "inputSha256": "a2af2e1402fd8541e037a83f04069596499efef98ba2a77c441c94c5d47ed31c",
+      "projectSha256": "befaef4ae580094e534db10d3a800f7440ca26aa49f10c42d68a23c229cbb28f",
+      "javaSha256": "5d233bfcc710b4d63e11ab6597750f1d8cf649b493e01419a6fddcd5dacc69b0"
     },
     {
       "name": "wheel_lower_corner",
-      "revision": "218558b0",
+      "revision": "79f78ad6",
       "cubes": 9,
       "textures": [
         {
@@ -390,9 +390,9 @@
           "rgbaSha256": "d3dc8e72b9a1adddbc26d18e842f2776809e2946056d9273cde99827b735b665"
         }
       ],
-      "inputSha256": "2a6d56c01bc13f7136d3c36b09b3de73805873d5d4e766f7e349d9c7dd2dcfa0",
-      "projectSha256": "cc09f09ea1213586ac6461ce6ad3850762ff89dd465b13926e1839bef11aafef",
-      "javaSha256": "9b4370018958148f936af2fe10bf8ac9a558e6dec24dfdf17972914134d84c25"
+      "inputSha256": "d4c106eb089c2759950f5a227e265023187fe3325bff13f236e92d29e17325d0",
+      "projectSha256": "e4967fcaaa68808fe3da885b58a8c2bbd8108f77a9c6b115fe5a7da2cd501e28",
+      "javaSha256": "b6bf5d1a4568c7740b7aabc201872b1531daa9e07b48f19e33dd2e2fdf7f33a8"
     }
   ],
   "version": "5.2.4",

@@ -44,6 +44,18 @@ FACES = {
     "north": (0, 1), "south": (0, 1), "east": (2, 1),
     "west": (2, 1), "up": (0, 2), "down": (0, 2),
 }
+# Faces fully buried where decorative cuboids meet are disabled in Blockbench
+# and omitted from the Java export. This keeps the silhouettes while avoiding coplanar
+# overdraw in assembled corners.
+HIDDEN_FACES = {
+    "turf_cap": {0: {"up"}, 2: {"down"}, 3: {"down"}, 4: {"down"}, 5: {"up"}, 6: {"up"}, 7: {"up"}},
+    "settle": {5: {"west"}, 6: {"down"}},
+    "trestle_table": {1: {"down"}, 3: {"down"}, 4: {"west", "east"}},
+    "flour_sacks": {1: {"down"}, 3: {"down"}, 5: {"down"}, 7: {"down"}},
+    "round_window": {1: {"south"}, 3: {"south"}, 5: {"south"}, 7: {"south"}, 9: {"south"}, 11: {"south"}},
+    "wheel_hub": {4: {"south"}},
+    "wheel_lower_corner": {0: {"down"}},
+}
 
 
 def write_json(path, value):
@@ -125,8 +137,8 @@ def blocks():
 
     b = start("oak_post", "stripped_oak_log iron_nugget", shape=(1, 0, 1, 15, 16, 15))
     b("Hewn heart", "oak", 2, 0, 2, 12, 16, 12)
-    for x, z in [(1, 2), (13, 12)]:
-        b("Squared bark arris", "beam", x, 0, z, 2, 16, 2)
+    for x, z in [(.875, 1.875), (13, 12)]:
+        b("Squared bark arris", "beam", x, 0, z, 2.125, 16, 2.125)
     for y in (2, 12):
         b("Iron strap", "iron", 1, y, 1, 14, 1, 14)
     for x in (3, 12):
@@ -174,7 +186,7 @@ def blocks():
         b("Ochre chimney course", "terra" if y % 8 == 0 else "terra_dark",
           2, y + .25, 2, 12, 3.5, 12)
         for x in (4 + (y % 8) / 2, 10 - (y % 8) / 2):
-            b("Mortar key", "mortar", x, y + .25, 2, .5, 3.5, .125)
+            b("Mortar key", "mortar", x, y + .25, 1.875, .5, 3.5, .25)
     b("Overhanging cap", "stone_dark", 1, 15, 1, 14, 1, 14)
 
     b = start("round_window", "glass_pane oak_planks copper_ingot", light=5)
@@ -244,7 +256,7 @@ def blocks():
         b("Trestle upright", "oak", x, 1.5, 6, 2, 8.5, 4)
     b("Drawbored crosspiece", "beam", 2, 4, 7, 12, 2, 2)
     b("Long tabletop", "oak_light", 0, 10, 1, 16, 2, 14)
-    b("Board seam", "oak", 0, 11.875, 7.75, 16, .125, .5)
+    b("Board seam", "oak", 0, 11.875, 7.75, 16, .25, .5)
 
     b = start("larder_shelf", "barrel oak_planks flower_pot", count=1, shape=(0, 0, 7, 16, 16, 16))
     b("Board backing", "beam", 0, 0, 14, 16, 16, 2)
@@ -258,18 +270,19 @@ def blocks():
         b("Waxed lid", "mortar", x + .5, y + 5, 8.5, 2.5, .75, 3)
 
     b = start("flour_sacks", "wheat white_wool string", count=1, shape=(1, 0, 2, 15, 12, 15))
-    for x, z, height, cloth in ((1, 2, 6, "linen"), (7, 7, 8, "cream")):
-        b("Stuffed sack", cloth, x, 0, z, 8, height, 9)
-        b("Folded shoulders", cloth, x + 1, height, z + 1, 6, 2, 7)
-        b("Gathered cloth", cloth, x + 2.5, height + 2, z + 3, 3, 1, 3)
-        b("Twine", "oak_light", x + 2.25, height + 2, z + 2.75, 3.5, .5, 3.5)
+    for x, z, height, cloth in ((1, 2, 6, "linen"), (8, 7, 8, "cream")):
+        b("Stuffed sack", cloth, x, 0, z, 7, height, 9)
+        b("Folded shoulders", cloth, x + .5, height, z + 1, 6, 2, 7)
+        b("Gathered cloth", cloth, x + 2, height + 2, z + 3, 3, 1, 3)
+        b("Twine", "oak_light", x + 1.75, height + 2, z + 2.75, 3.5, .5, 3.5)
 
     b = start("wheel_hub", "oak_planks stripped_oak_log iron_ingot", count=1,
               shape=(0, 0, 5, 16, 16, 11))
     b("Axle", "beam", 4.5, 4.5, .5, 7, 7, 15.5)
     b("Cast axle collar", "iron", 3, 3, 4, 10, 10, 2)
-    for x, y, w, h in ((0, 6, 16, 4), (6, 0, 4, 16)):
-        b("Radial spoke", "oak", x, y, 6, w, h, 4)
+    for i, (x, y, w, h) in enumerate(((0, 6, 16, 4), (6, 0, 4, 16))):
+        z, depth = (6, 4) if i == 0 else (5.875, 4.25)
+        b("Radial spoke", "oak", x, y, z, w, h, depth)
     b("Axle face", "endgrain", 5, 5, 0, 6, 6, .5)
 
     b = start("wheel_paddle", "oak_planks iron_nugget", count=2, shape=(0, 0, 4, 16, 12, 12))
@@ -300,7 +313,7 @@ def blocks():
                   shape=(3, 0, 4, 16, 16, 12), solid=False)
         for x, y, w, h in tread:
             b("Stepped oak felly", "beam", x, y, 5, w, h, 6)
-            b("Bucket paddle", "oak", x + 1, y + 1, 4, 2, 1.75, 8)
+            b("Bucket paddle", "oak", x + 1, y + 1, 4, 1.875 if w == 3 else 2, 1.75, 8)
             b("Iron rivet", "iron", x + 1.5, y + 1.5, 3.5, 1, 1, .5)
     return kit
 
@@ -319,11 +332,12 @@ def generate(output):
         elements = []
         for i, (label, material, low, high) in enumerate(block.cubes):
             u, v = (3.2 * value for value in materials[material])
+            hidden = HIDDEN_FACES.get(name, {}).get(i, ())
             faces = {
                 face: {"uv": [
                     u + low[a] / 5, v + (16 - high[b]) / 5,
                     u + high[a] / 5, v + (16 - low[b]) / 5,
-                ], "texture": 0} for face, (a, b) in FACES.items()
+                ], "texture": None if face in hidden else 0} for face, (a, b) in FACES.items()
             }
             elements.append({
                 "uuid": uid(i), "name": label, "faces": faces,
