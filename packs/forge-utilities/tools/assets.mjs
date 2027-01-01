@@ -2,6 +2,7 @@
 import {mkdirSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {fitCuboidUV} from '../../../producers/model/cuboid-uv.mjs';
 import {makeCanvas, makeRng, shadeRgb, mixRgb} from '../../../producers/raster/pixel-canvas.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -262,11 +263,11 @@ function generateBlockModelsAndStates() {
                         down: {uv: [1, 1, 15, 15], texture: '#side'}
                     }
                 },
-                {
+                fitCuboidUV({
                     from: [7, 7, 0],
                     to: [9, 11, 1],
-                    faces: allFaces('#latch', [5, 4, 11, 12])
-                }
+                    faces: allFaces('#latch', [7, 4, 9, 8])
+                })
             ]
         });
         writeFacingBlockstate(name);
@@ -308,7 +309,7 @@ function generateBlockModelsAndStates() {
                 rotation: {origin: [13, 10, 8], axis: 'z', angle: -22.5},
                 faces: allFaces('#wing')
             }
-        ]
+        ].map(element => fitCuboidUV(element))
     });
     writeStaticBlockstate('angel_block');
 
@@ -331,9 +332,9 @@ function generateBlockModelsAndStates() {
             // Grate bars
             {from: [2, 15, 5], to: [14, 16, 6.5], faces: allFaces('#frame')},
             {from: [2, 15, 9.5], to: [14, 16, 11], faces: allFaces('#frame')},
-            {from: [5, 15, 2], to: [6.5, 16, 14], faces: allFaces('#frame')},
-            {from: [9.5, 15, 2], to: [11, 16, 14], faces: allFaces('#frame')}
-        ]
+            {from: [5, 15.03, 2], to: [6.5, 15.97, 14], faces: allFaces('#frame')},
+            {from: [9.5, 15.03, 2], to: [11, 15.97, 14], faces: allFaces('#frame')}
+        ].map(element => fitCuboidUV(element))
     });
     writeStaticBlockstate('xp_drain_grate');
 
@@ -348,7 +349,7 @@ function generateBlockModelsAndStates() {
             {from: [3, 0, 3], to: [13, 12, 13], faces: allFaces('#can')},
             {from: [2, 12, 2], to: [14, 14, 14], faces: allFaces('#can')},
             {from: [6, 14, 7], to: [10, 15, 9], faces: allFaces('#can')}
-        ]
+        ].map(element => fitCuboidUV(element))
     });
     writeStaticBlockstate('trash_void_can');
 
@@ -394,14 +395,14 @@ function generateBlockModelsAndStates() {
             // Z-axis vertical stabilizer ring
             {from: [7, 2, 1], to: [9, 14, 3], faces: allFaces('#band')},
             {from: [7, 2, 13], to: [9, 14, 15], faces: allFaces('#band')},
-            {from: [7, 1, 2], to: [9, 3, 14], faces: allFaces('#band')},
-            {from: [7, 13, 2], to: [9, 15, 14], faces: allFaces('#band')},
+            {from: [7, 1.03, 2], to: [9, 2.97, 14], faces: allFaces('#band')},
+            {from: [7, 13.03, 2], to: [9, 14.97, 14], faces: allFaces('#band')},
             // Y-axis horizontal stabilizer ring
-            {from: [1, 7, 2], to: [3, 9, 14], faces: allFaces('#band')},
-            {from: [13, 7, 2], to: [15, 9, 14], faces: allFaces('#band')},
-            {from: [2, 7, 1], to: [14, 9, 3], faces: allFaces('#band')},
-            {from: [2, 7, 13], to: [14, 9, 15], faces: allFaces('#band')}
-        ]
+            {from: [1.03, 7.03, 2.03], to: [2.97, 8.97, 13.97], faces: allFaces('#band')},
+            {from: [13.03, 7.03, 2.03], to: [14.97, 8.97, 13.97], faces: allFaces('#band')},
+            {from: [2.03, 7.03, 1.03], to: [13.97, 8.97, 2.97], faces: allFaces('#band')},
+            {from: [2.03, 7.03, 13.03], to: [13.97, 8.97, 14.97], faces: allFaces('#band')}
+        ].map(element => fitCuboidUV(element))
     });
     writeStaticBlockstate('draconic_energy_core');
 }

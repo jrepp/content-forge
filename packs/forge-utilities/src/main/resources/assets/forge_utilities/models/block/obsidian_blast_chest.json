@@ -175,55 +175,55 @@
       "faces": {
         "north": {
           "uv": [
-            5,
+            7,
             4,
-            11,
-            12
+            9,
+            8
           ],
           "texture": "#latch"
         },
         "south": {
           "uv": [
-            5,
+            7,
             4,
-            11,
-            12
+            9,
+            8
           ],
           "texture": "#latch"
         },
         "east": {
           "uv": [
-            5,
+            7,
             4,
-            11,
-            12
+            8,
+            8
           ],
           "texture": "#latch"
         },
         "west": {
           "uv": [
-            5,
+            7,
             4,
-            11,
-            12
+            8,
+            8
           ],
           "texture": "#latch"
         },
         "up": {
           "uv": [
+            7,
             5,
-            4,
-            11,
-            12
+            9,
+            6
           ],
           "texture": "#latch"
         },
         "down": {
           "uv": [
+            7,
             5,
-            4,
-            11,
-            12
+            9,
+            6
           ],
           "texture": "#latch"
         }
