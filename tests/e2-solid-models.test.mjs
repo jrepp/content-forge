@@ -1,7 +1,7 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {pruneInterior} from '../scripts/e2-solid-models.mjs';
+import {pruneInterior, trimContacts} from '../scripts/e2-solid-models.mjs';
 
 function box(from, to, texture = 'stone') {
     const faces = Object.fromEntries(['west','east','up','down','north','south']
@@ -45,4 +45,40 @@ test('cutouts cannot hide their backing and rotated or open volumes cannot occlu
     delete c.faces.north;
     prune(a,c);
     assert.ok(a.faces.up);
+});
+
+test('partial joints retain exposed strips and crop west UVs without stretching', () => {
+    const a = box([0,0,0], [4,8,8]);
+    const b = box([4,0,4], [8,8,12]);
+    b.faces.west.uv = [2,4,14,16];
+    const model = {elements: [a,b]};
+    assert.equal(trimContacts(model, () => true), 1);
+    const strip = model.elements[2];
+    assert.deepEqual(strip.from, [4,0,8]);
+    assert.deepEqual(strip.to, [8,8,12]);
+    assert.deepEqual(strip.faces.west.uv, [8,4,14,16]);
+    assert.equal(b.faces.west, undefined);
+    assert.ok(a.faces.east);
+    assert.equal(trimContacts(model, () => true), 0);
+});
+
+test('east fragments preserve reversed U and implicit V when clipped by an inset support', () => {
+    const a = box([0,0,0], [4,8,8]);
+    const b = box([4,0,4], [8,10,12]);
+    delete a.faces.east.uv;
+    const model = {elements: [a,b]};
+    assert.equal(trimContacts(model, () => true), 1);
+    assert.deepEqual(model.elements[2].faces.east.uv, [12,8,16,16]);
+});
+
+test('contact trimming preserves cutouts, face rotation and rotated boxes', () => {
+    const a = box([0,0,0], [4,8,8]);
+    const b = box([4,0,4], [8,8,12]);
+    const model = {elements: [a,b]};
+    assert.equal(trimContacts(model, () => false), 0);
+    b.faces.west.rotation = 90;
+    assert.equal(trimContacts(model, () => true), 0);
+    delete b.faces.west.rotation;
+    b.rotation = {angle: 22.5};
+    assert.equal(trimContacts(model, () => true), 0);
 });

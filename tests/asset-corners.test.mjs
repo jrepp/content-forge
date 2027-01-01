@@ -12,6 +12,7 @@ import {WorkspaceStore} from '../scripts/workspace/store.mjs';
 import {AssetCatalog} from '../scripts/workspace/asset-catalog.mjs';
 import {
     CORNER_SIZE_PRESETS,
+    wheelSupported,
     assembleCornerPlacements,
     assembleBiomeVistaPlacements,
     cornerPackRoots,
@@ -294,4 +295,20 @@ test('brick stair continuity requires matching untinted material and preserves s
     placements[1].id = 'test:dark_brick_stairs';
     assert.ok(inspect({tintindex: 0}).includes('corner-value-collapse'));
     assert.ok(inspect({uv: [0,0,8,8]}).includes('texel-density-mismatch'));
+});
+
+test('wheel clearance needs a continuous path of opposing faces to an axle', () => {
+    const joint = (posKey, part, dir, plane) => ({
+        posKey, id: 'lantern_road:wheel_' + part, dir, rect: {plane, u0: 5, u1: 10, v0: 5, v1: 10}
+    });
+    const corner = joint('0,1,0','lower_corner','up',32);
+    const spoke = [joint('0,2,0','side_rim','down',32), joint('0,2,0','side_rim','east',16)];
+    const axle = joint('1,2,0','hub','west',16);
+    const check = faces => wheelSupported(corner.posKey, [corner,...faces]);
+    assert.equal(check([axle]), false);
+    assert.equal(check(spoke), false);
+    assert.equal(check([...spoke, axle]), true);
+    assert.equal(check([...spoke, {...axle, dir: 'east'}]), false);
+    assert.equal(check([...spoke, {...axle, rect: {...axle.rect, plane: 16.1}}]), false);
+    assert.equal(check([...spoke, {...axle, rect: {...axle.rect, u0: 10, u1: 14}}]), false);
 });
