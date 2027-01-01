@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "pack": "forge_reactors",
-  "updatedAt": "2026-12-27T22:17:45.708Z",
+  "updatedAt": "2027-01-01T17:15:06.807Z",
   "targets": {
     "assets/forge_reactors/textures/block/reactor_casing.png": {
       "target": "assets/forge_reactors/textures/block/reactor_casing.png",
@@ -161,6 +161,291 @@
               "channel": "specular",
               "target": "assets/forge_reactors/textures/block/reactor_casing_s.png",
               "sha256": "1336fcc84c6794170277c20d2667323e3c528e9aff21558009240e7a722769f4"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/reactor_controller_front.png": {
+      "target": "assets/forge_reactors/textures/block/reactor_controller_front.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/reactor_controller_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "e30df209fd9d0013c33d539faa5167d81a78aec99571a1a07b34f8678939a2e4",
+      "outputSha256": "e30df209fd9d0013c33d539faa5167d81a78aec99571a1a07b34f8678939a2e4",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.171Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.171Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "e30df209fd9d0013c33d539faa5167d81a78aec99571a1a07b34f8678939a2e4",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "e30df209fd9d0013c33d539faa5167d81a78aec99571a1a07b34f8678939a2e4",
+          "previousOutputSha256": "54584243667c2232b93b05ca593d3f7e45300357fd7ec6b6d4b157bed7c9f357",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate reactor_controller_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.105}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/reactor_controller_front_n.png",
+              "sha256": "f6ed5983ff2c8823fad855aaa0fa21a52e9edf5d659800f3ab3bd93584fcb056"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/reactor_controller_front_s.png",
+              "sha256": "3a1a3657cc889a64e7f8e6a2b4dfab80a94bc9ad9b6a1dce959e011c772efbbc"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/reactor_glass.png": {
+      "target": "assets/forge_reactors/textures/block/reactor_glass.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/reactor_glass.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "5e2a1e1f882ffce50167307afee91c6733ae055afe5fb6dac23fc004530b28c6",
+      "outputSha256": "5e2a1e1f882ffce50167307afee91c6733ae055afe5fb6dac23fc004530b28c6",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.145Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.145Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "gem-crystal-glass",
+          "sourceSha256": "5e2a1e1f882ffce50167307afee91c6733ae055afe5fb6dac23fc004530b28c6",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "5e2a1e1f882ffce50167307afee91c6733ae055afe5fb6dac23fc004530b28c6",
+          "previousOutputSha256": "0cfbaa01a22d2b8c1d51b3ba2de2ac562d39f321ae0b54aa10d537d328288feb",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate reactor_glass from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.012,\"scaleC\":1.5}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/reactor_glass_n.png",
+              "sha256": "924b9aa2f8a3fd7efc3b3e334b4ed2d499f355cf9cad92ca20c296fa2cd78161"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/reactor_glass_s.png",
+              "sha256": "73b5b4b66e8744b3d09a50ab58926ea035ec56a6a17d3fdde311f841414b3552"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/reactor_panel_side.png": {
+      "target": "assets/forge_reactors/textures/block/reactor_panel_side.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/reactor_panel_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "3272d2c177b37fe10fd64e7d50c184f6e49b95a9475d8e864745a50577d51204",
+      "outputSha256": "3272d2c177b37fe10fd64e7d50c184f6e49b95a9475d8e864745a50577d51204",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.136Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.136Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "3272d2c177b37fe10fd64e7d50c184f6e49b95a9475d8e864745a50577d51204",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "3272d2c177b37fe10fd64e7d50c184f6e49b95a9475d8e864745a50577d51204",
+          "previousOutputSha256": "0660f167f9019c5d84e9b5e24f1aaf0e1333804f796f6fc9521162dc01884502",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate reactor_panel_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.052}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/reactor_panel_side_n.png",
+              "sha256": "e4670b6378ab7b5248961d27453c9b0d453f98409a84bc1926110ef06537fc71"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/reactor_panel_side_s.png",
+              "sha256": "a0520294c60770f4a70ee5acd97edea76d6d0271a44b126b874bf4a2086884a1"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/rf_power_tap_front.png": {
+      "target": "assets/forge_reactors/textures/block/rf_power_tap_front.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/rf_power_tap_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "99bb5fcae96ed1c44d0deb49202199c8c6bc250631debc110379422577609a3d",
+      "outputSha256": "99bb5fcae96ed1c44d0deb49202199c8c6bc250631debc110379422577609a3d",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.154Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.154Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "99bb5fcae96ed1c44d0deb49202199c8c6bc250631debc110379422577609a3d",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "99bb5fcae96ed1c44d0deb49202199c8c6bc250631debc110379422577609a3d",
+          "previousOutputSha256": "dd50883c63bcf0e64c246693bdbaa4cff7843588dac263b85e89a5436ba15ee4",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate rf_power_tap_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.105}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/rf_power_tap_front_n.png",
+              "sha256": "9c2132fa5349ed4feb8a9e922adb4194b219caec1c048c597f8791b267c892ec"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/rf_power_tap_front_s.png",
+              "sha256": "8247df9e224c201080d0dbac356723169c5a34c408a09b7aeeb779f4e1331cad"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_reactors/textures/block/solar_array_top.png": {
+      "target": "assets/forge_reactors/textures/block/solar_array_top.png",
+      "original": "packs/forge-reactors/source/raster/originals/assets/forge_reactors/textures/block/solar_array_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "e6641715aa5f879c471f5f243f9731cced49abf4070991f7860617074b5c2e3c",
+      "outputSha256": "e6641715aa5f879c471f5f243f9731cced49abf4070991f7860617074b5c2e3c",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:15:06.805Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:15:06.805Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "e6641715aa5f879c471f5f243f9731cced49abf4070991f7860617074b5c2e3c",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "e6641715aa5f879c471f5f243f9731cced49abf4070991f7860617074b5c2e3c",
+          "previousOutputSha256": "2d16fb4f256eac9860f2c9755cb81c006c4ee2067c5060a521d24b8c12aa73dd",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate solar_array_top from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.05}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_reactors/textures/block/solar_array_top_n.png",
+              "sha256": "af39e789a0e31ac2933e394d84d420c9369df55210a8e5f4327f9476db362b26"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_reactors/textures/block/solar_array_top_s.png",
+              "sha256": "29ca76192a9a9a23b783ec78a5880c36e5faf9162bc2eb0b0560ca9810e925fb"
             }
           ]
         }

@@ -1,8 +1,179 @@
 {
   "schema": 1,
   "pack": "forge_cybernetics",
-  "updatedAt": "2026-12-27T23:26:25.215Z",
+  "updatedAt": "2027-01-01T17:14:33.925Z",
   "targets": {
+    "assets/forge_cybernetics/textures/block/computer_case_tier3_side.png": {
+      "target": "assets/forge_cybernetics/textures/block/computer_case_tier3_side.png",
+      "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/computer_case_tier3_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "974156e8b52630032827c179d156f90a08c1fa853608f707a24421ac5bda8781",
+      "outputSha256": "974156e8b52630032827c179d156f90a08c1fa853608f707a24421ac5bda8781",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.883Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.883Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "974156e8b52630032827c179d156f90a08c1fa853608f707a24421ac5bda8781",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "974156e8b52630032827c179d156f90a08c1fa853608f707a24421ac5bda8781",
+          "previousOutputSha256": "fa3149c457604a776ef23c929770c9b695c7da48f5ffecc6f05db030cbff9e4d",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate computer_case_tier3_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.08}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/computer_case_tier3_side_n.png",
+              "sha256": "39f4a290997a96f0396aa71bd57909fb13099ccff59ad670bd4fb8619703ed0e"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/computer_case_tier3_side_s.png",
+              "sha256": "85b7bf50ae04dae385dc81e1c225bd5fc26ba5b112f878b4b083042be4048681"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_cybernetics/textures/block/hologram_base.png": {
+      "target": "assets/forge_cybernetics/textures/block/hologram_base.png",
+      "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/hologram_base.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "d69685b7a429176d014f14bb1519dfa724e99dce394a90b26bcbe9fd197d5e4d",
+      "outputSha256": "d69685b7a429176d014f14bb1519dfa724e99dce394a90b26bcbe9fd197d5e4d",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.894Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.894Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "d69685b7a429176d014f14bb1519dfa724e99dce394a90b26bcbe9fd197d5e4d",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "d69685b7a429176d014f14bb1519dfa724e99dce394a90b26bcbe9fd197d5e4d",
+          "previousOutputSha256": "4c9a04381a88ea969a86bef9bc6f36cda179ab3ac21dcfad01a50933fa96e120",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate hologram_base from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/hologram_base_n.png",
+              "sha256": "c571b41bc55596b2702c601ed113764ac08c8584678dd8da78b996953e448850"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/hologram_base_s.png",
+              "sha256": "c9536c42b200e4fc91f9f7186ca146eabd916ac8c8f72498ca62913924c1c3be"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_cybernetics/textures/block/hologram_voxel.png": {
+      "target": "assets/forge_cybernetics/textures/block/hologram_voxel.png",
+      "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/hologram_voxel.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "c6bdb565deab672c022948abe90f10df2d8604fd669b4fd5eaa9a74b8d577ed6",
+      "outputSha256": "c6bdb565deab672c022948abe90f10df2d8604fd669b4fd5eaa9a74b8d577ed6",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.904Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.904Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "c6bdb565deab672c022948abe90f10df2d8604fd669b4fd5eaa9a74b8d577ed6",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "c6bdb565deab672c022948abe90f10df2d8604fd669b4fd5eaa9a74b8d577ed6",
+          "previousOutputSha256": "63b6f6bd4425231daaf3c7885af1b642b10581eb5826fd9d4911c873160e6220",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate hologram_voxel from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.088}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/hologram_voxel_n.png",
+              "sha256": "31225d8df542fb1f8dba67cbe5314c47bd5d169db29a6e5c9e8c653612172d83"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/hologram_voxel_s.png",
+              "sha256": "a167873e96ec0d9e8766af7de91e50ebfdb4ef1ed1ab5757768b242da8d573d4"
+            }
+          ]
+        }
+      ]
+    },
     "assets/forge_cybernetics/textures/block/pressure_chamber_wall.png": {
       "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall.png",
       "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/pressure_chamber_wall.png",
@@ -11,13 +182,13 @@
       "size": 16,
       "margin": 1,
       "prompt": "",
-      "sourceSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
-      "outputSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+      "sourceSha256": "134ace8c68c99cd77b5c6223d0347a918c86085bc8326f8b8693a2413e57b88f",
+      "outputSha256": "134ace8c68c99cd77b5c6223d0347a918c86085bc8326f8b8693a2413e57b88f",
       "dimensions": [
         16,
         16
       ],
-      "updatedAt": "2026-12-27T23:26:25.213Z",
+      "updatedAt": "2027-01-01T17:14:33.914Z",
       "revisions": [
         {
           "revision": 1,
@@ -55,6 +226,102 @@
               "channel": "specular",
               "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall_s.png",
               "sha256": "66a5d59f9e9495f7da04e2aa18c31074de78fa9a06e841bfe0018c4d0aea3938"
+            }
+          ]
+        },
+        {
+          "revision": 2,
+          "at": "2027-01-01T17:14:33.914Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "134ace8c68c99cd77b5c6223d0347a918c86085bc8326f8b8693a2413e57b88f",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "134ace8c68c99cd77b5c6223d0347a918c86085bc8326f8b8693a2413e57b88f",
+          "previousOutputSha256": "2b6fe68281a6bd622ea981cf58f253e797f13113ec5e2100c466aadd7dc6a802",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate pressure_chamber_wall from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.048}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall_n.png",
+              "sha256": "14dc6fbcc1f7354699cf1d5cee8461bf187fe05b4d461925e862cee6746c30f7"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/pressure_chamber_wall_s.png",
+              "sha256": "aa3891553921874c6abf497066b68de7f20fe9b623f775cc2912383fad7c0b36"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_cybernetics/textures/block/rocket_launch_pad_side.png": {
+      "target": "assets/forge_cybernetics/textures/block/rocket_launch_pad_side.png",
+      "original": "packs/forge-cybernetics/source/raster/originals/assets/forge_cybernetics/textures/block/rocket_launch_pad_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "f47cff5836418feffc41ae0cf8865286c5f61a64e7ff87765c05b7864de90c2f",
+      "outputSha256": "f47cff5836418feffc41ae0cf8865286c5f61a64e7ff87765c05b7864de90c2f",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.924Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.924Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "f47cff5836418feffc41ae0cf8865286c5f61a64e7ff87765c05b7864de90c2f",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "f47cff5836418feffc41ae0cf8865286c5f61a64e7ff87765c05b7864de90c2f",
+          "previousOutputSha256": "306c5957cbdd9a8e9b1c09a1405812e3c94f3d3e28cb9cbf8c86abd64635022f",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate rocket_launch_pad_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.112}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_cybernetics/textures/block/rocket_launch_pad_side_n.png",
+              "sha256": "2b456538597e3925c40a4d760c1332815911323aff5568e455ab8f1c8dcb92f6"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_cybernetics/textures/block/rocket_launch_pad_side_s.png",
+              "sha256": "4072ef859b3fa51459b39708f3a8cf4ff075ac5974d64fb6dc058ab9207fd8df"
             }
           ]
         }

@@ -1,0 +1,121 @@
+{
+  "schema": 1,
+  "pack": "forge_utilities",
+  "updatedAt": "2027-01-01T17:14:34.128Z",
+  "targets": {
+    "assets/forge_utilities/textures/block/trash_void_can.png": {
+      "target": "assets/forge_utilities/textures/block/trash_void_can.png",
+      "original": "packs/forge-utilities/source/raster/originals/assets/forge_utilities/textures/block/trash_void_can.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "b6a2e4b11dc05034f43342704a079d90f7463dc3b9a1939d691715b7836f722c",
+      "outputSha256": "b6a2e4b11dc05034f43342704a079d90f7463dc3b9a1939d691715b7836f722c",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.118Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.118Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-iron",
+          "sourceSha256": "b6a2e4b11dc05034f43342704a079d90f7463dc3b9a1939d691715b7836f722c",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "b6a2e4b11dc05034f43342704a079d90f7463dc3b9a1939d691715b7836f722c",
+          "previousOutputSha256": "40595f14721f5dc78380518d9aa6d428fff02f0272157aa88efd78da9f8f8015",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate trash_void_can from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.032}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_utilities/textures/block/trash_void_can_n.png",
+              "sha256": "f3fda3e44008757eb10de251615c671ebc8104e2c8210dca6b89f155e41139ca"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_utilities/textures/block/trash_void_can_s.png",
+              "sha256": "11b15efc47ca20403b2895091729b10b8930c920b962bc6f294d8eaca5187191"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_utilities/textures/block/vector_plate_side.png": {
+      "target": "assets/forge_utilities/textures/block/vector_plate_side.png",
+      "original": "packs/forge-utilities/source/raster/originals/assets/forge_utilities/textures/block/vector_plate_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "d69ff3daabad3b26ed7c9e9cd3e1c9341cd96060d1229dc01d91785f5921638b",
+      "outputSha256": "d69ff3daabad3b26ed7c9e9cd3e1c9341cd96060d1229dc01d91785f5921638b",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:34.127Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:34.127Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "d69ff3daabad3b26ed7c9e9cd3e1c9341cd96060d1229dc01d91785f5921638b",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "d69ff3daabad3b26ed7c9e9cd3e1c9341cd96060d1229dc01d91785f5921638b",
+          "previousOutputSha256": "dd60fcc28eb7760717be6e67f43a29a1b31ceaca4f978f7febff5af736851b7e",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate vector_plate_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.032}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_utilities/textures/block/vector_plate_side_n.png",
+              "sha256": "4a51f79200f29eb69a28e951ed2b906770f845ccea7660d2fa5f2ff9fd1b759a"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_utilities/textures/block/vector_plate_side_s.png",
+              "sha256": "ac27f6363a3fc54598994b0ae98f77ddef343116a8029de63347f618537e4c0f"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

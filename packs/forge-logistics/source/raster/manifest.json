@@ -1,0 +1,292 @@
+{
+  "schema": 1,
+  "pack": "forge_logistics",
+  "updatedAt": "2027-01-01T17:14:33.978Z",
+  "targets": {
+    "assets/forge_logistics/textures/block/crafting_terminal_front.png": {
+      "target": "assets/forge_logistics/textures/block/crafting_terminal_front.png",
+      "original": "packs/forge-logistics/source/raster/originals/assets/forge_logistics/textures/block/crafting_terminal_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "f9a0deda2b43f90c9cd5f607a289ba152368590f5e7e070803105db92031b71a",
+      "outputSha256": "f9a0deda2b43f90c9cd5f607a289ba152368590f5e7e070803105db92031b71a",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.934Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.934Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "f9a0deda2b43f90c9cd5f607a289ba152368590f5e7e070803105db92031b71a",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "f9a0deda2b43f90c9cd5f607a289ba152368590f5e7e070803105db92031b71a",
+          "previousOutputSha256": "c52711560ba8f219d33f202e786438b15baaa9a270bb4a4cfbda14ba5e74208c",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate crafting_terminal_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.032}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_logistics/textures/block/crafting_terminal_front_n.png",
+              "sha256": "fa413a7d002ee434734cda1086f5dc3ccac03117d7e92ad1f72e28b940740d83"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_logistics/textures/block/crafting_terminal_front_s.png",
+              "sha256": "1cacb1de4a32921cf55e8aa76a2aa58a5caf0de500fa7d1601a3ffe5e5dc9ea6"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_logistics/textures/block/me_controller.png": {
+      "target": "assets/forge_logistics/textures/block/me_controller.png",
+      "original": "packs/forge-logistics/source/raster/originals/assets/forge_logistics/textures/block/me_controller.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "4982c57c4793e03333034c96f0d65ccf327779e1863638aafac573bdb6728a4c",
+      "outputSha256": "4982c57c4793e03333034c96f0d65ccf327779e1863638aafac573bdb6728a4c",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.947Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.947Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "metal-copper",
+          "sourceSha256": "4982c57c4793e03333034c96f0d65ccf327779e1863638aafac573bdb6728a4c",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "4982c57c4793e03333034c96f0d65ccf327779e1863638aafac573bdb6728a4c",
+          "previousOutputSha256": "69ed6c41af1fc91dd9aaf8d78ef5167430820f4b4120c97fa71e04bddf7cb4fe",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate me_controller from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.04}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_logistics/textures/block/me_controller_n.png",
+              "sha256": "32b76ecc9f5f9947d765488c45d932e3812709eefac842e16b88ec6d493e397c"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_logistics/textures/block/me_controller_s.png",
+              "sha256": "5da5285478d7339bd04d26ce952301806f96fcffd5e244b4a9c7b2040fe757a5"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_logistics/textures/block/me_drive_front.png": {
+      "target": "assets/forge_logistics/textures/block/me_drive_front.png",
+      "original": "packs/forge-logistics/source/raster/originals/assets/forge_logistics/textures/block/me_drive_front.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "d1de4e3fd9e8e0d0785a849cb72ccddecacfa7fab76789ae343b87c6b88fef94",
+      "outputSha256": "d1de4e3fd9e8e0d0785a849cb72ccddecacfa7fab76789ae343b87c6b88fef94",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.957Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.957Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "d1de4e3fd9e8e0d0785a849cb72ccddecacfa7fab76789ae343b87c6b88fef94",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "d1de4e3fd9e8e0d0785a849cb72ccddecacfa7fab76789ae343b87c6b88fef94",
+          "previousOutputSha256": "3b2ab8783d24e5eba70805f2a60a00e7747522172b29ac05f4d767f77923ee7f",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate me_drive_front from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.12}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_logistics/textures/block/me_drive_front_n.png",
+              "sha256": "7935ad7de149280b96243e67ee7ccf2be20ba8c9b6729e543d422041d139e075"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_logistics/textures/block/me_drive_front_s.png",
+              "sha256": "a4a64de8e93a32084a8c4ee869bf645338c6acaeea57481fdb1d9eaa280e21eb"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_logistics/textures/block/sky_stone_side.png": {
+      "target": "assets/forge_logistics/textures/block/sky_stone_side.png",
+      "original": "packs/forge-logistics/source/raster/originals/assets/forge_logistics/textures/block/sky_stone_side.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "9b6770dc48263ec5383ba9d47032cb8134eb1cb4b5ea93301ba1fbfcc5ba07f5",
+      "outputSha256": "9b6770dc48263ec5383ba9d47032cb8134eb1cb4b5ea93301ba1fbfcc5ba07f5",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.967Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.967Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "9b6770dc48263ec5383ba9d47032cb8134eb1cb4b5ea93301ba1fbfcc5ba07f5",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "9b6770dc48263ec5383ba9d47032cb8134eb1cb4b5ea93301ba1fbfcc5ba07f5",
+          "previousOutputSha256": "4c08af89e0494aa3b7b9ed1ccf1a281a90c876acc1e8b35c9d67c02477fc8c7c",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate sky_stone_side from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.112}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_logistics/textures/block/sky_stone_side_n.png",
+              "sha256": "c06f15fb0426024849633f8c506430c01ce1e566bcbaee8ff3c51e8f291e88d4"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_logistics/textures/block/sky_stone_side_s.png",
+              "sha256": "cca50bbac1a82ece60dc9252393dade0de044db15eb1f0f1e97dd746dac77a79"
+            }
+          ]
+        }
+      ]
+    },
+    "assets/forge_logistics/textures/block/sky_stone_top.png": {
+      "target": "assets/forge_logistics/textures/block/sky_stone_top.png",
+      "original": "packs/forge-logistics/source/raster/originals/assets/forge_logistics/textures/block/sky_stone_top.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "639575614c84ab1dc11e106dadca52a64597d43aa4fb3a1db08a9d0c95294dc5",
+      "outputSha256": "639575614c84ab1dc11e106dadca52a64597d43aa4fb3a1db08a9d0c95294dc5",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.977Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.977Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "polished-stone",
+          "sourceSha256": "639575614c84ab1dc11e106dadca52a64597d43aa4fb3a1db08a9d0c95294dc5",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "639575614c84ab1dc11e106dadca52a64597d43aa4fb3a1db08a9d0c95294dc5",
+          "previousOutputSha256": "7b4ff41d45e69c201f5f6635d7b1dbf7b1af66dee56e584e0700518aa671ea83",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate sky_stone_top from surrounding structural and work surfaces. OKLCH {\"deltaL\":0.024}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_logistics/textures/block/sky_stone_top_n.png",
+              "sha256": "193ac79cbaf63f8b85ae1fa1b2c00d825dce6caf6da7d786eac64f4863d0070a"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_logistics/textures/block/sky_stone_top_s.png",
+              "sha256": "ed2d9a7a59a33e1fddf123e6c888eb6449fea277147f754ba8bf6f905a0b81c8"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

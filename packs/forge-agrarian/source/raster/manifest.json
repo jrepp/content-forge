@@ -1,0 +1,64 @@
+{
+  "schema": 1,
+  "pack": "forge_agrarian",
+  "updatedAt": "2027-01-01T17:14:33.872Z",
+  "targets": {
+    "assets/forge_agrarian/textures/block/treated_wood_planks.png": {
+      "target": "assets/forge_agrarian/textures/block/treated_wood_planks.png",
+      "original": "packs/forge-agrarian/source/raster/originals/assets/forge_agrarian/textures/block/treated_wood_planks.png",
+      "mode": "exact",
+      "pbr": "labpbr",
+      "size": 16,
+      "margin": 1,
+      "prompt": "",
+      "sourceSha256": "a40b39559024334eafbc47365e027850e5d81eadeb856418a8678062b009b791",
+      "outputSha256": "a40b39559024334eafbc47365e027850e5d81eadeb856418a8678062b009b791",
+      "dimensions": [
+        16,
+        16
+      ],
+      "updatedAt": "2027-01-01T17:14:33.870Z",
+      "revisions": [
+        {
+          "revision": 1,
+          "at": "2027-01-01T17:14:33.870Z",
+          "by": "Local Author",
+          "mode": "exact",
+          "pbr": "labpbr",
+          "pbrMaterial": "wood-plank-bark",
+          "sourceSha256": "a40b39559024334eafbc47365e027850e5d81eadeb856418a8678062b009b791",
+          "sourceDimensions": [
+            16,
+            16
+          ],
+          "outputSha256": "a40b39559024334eafbc47365e027850e5d81eadeb856418a8678062b009b791",
+          "previousOutputSha256": "2b976f87343617677b829c7a16230d2cbb9e4ef4e2081d8baa0597a764c7750d",
+          "outputDimensions": [
+            16,
+            16
+          ],
+          "sampling": "exact 1:1 raster (16x16)",
+          "bounds": [
+            0,
+            0,
+            15,
+            15
+          ],
+          "note": "Separate treated_wood_planks from surrounding structural and work surfaces. OKLCH {\"deltaL\":-0.008,\"scaleC\":1.34,\"shiftH\":-10}",
+          "companions": [
+            {
+              "channel": "normal",
+              "target": "assets/forge_agrarian/textures/block/treated_wood_planks_n.png",
+              "sha256": "1e63f1908a301ee10b3b19578825123e84c3d40d6c4aefb217366dba9aad9972"
+            },
+            {
+              "channel": "specular",
+              "target": "assets/forge_agrarian/textures/block/treated_wood_planks_s.png",
+              "sha256": "2fa976c775c3814812a57c9f8a425b0803b46ae6f17e24648c9eebed97379577"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

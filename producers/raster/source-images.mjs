@@ -422,6 +422,7 @@ export function updateSourceImage({
     target,
     inputBytes = null,
     inputPath = null,
+    preserveEmission = false,
     mode = 'auto',
     pbr = 'auto',
     size = 16,
@@ -491,9 +492,23 @@ export function updateSourceImage({
         const built = modBlock ? buildModBlockPbr(modBlock[1], baseName, outImage)
             : buildPbrCompanions(baseName, outImage);
         pbrMaterial = built.material;
+        // LabPBR stores emission in specular alpha. A colour grade must not
+        // reclassify a display or indicator when it crosses a luma threshold.
+        const specTarget = cleanTarget.replace(/\.png$/, '_s.png');
+        const previousSpec = containedPath(paths.resourcesRoot, specTarget);
+        const keepMask = preserveEmission && resolvedMode === 'exact' && prevBytes && existsSync(previousSpec);
+        if (keepMask) {
+            const previous = decodePNG(readFileSync(previousSpec));
+            const next = decodePNG(built.specularBytes);
+            check(previous.width === next.width && previous.height === next.height
+                && prevSize.width === next.width && prevSize.height === next.height,
+                'Emission mask dimensions must match the graded texture');
+            for (let i = 3; i < next.data.length; i += 4) next.data[i] = previous.data[i];
+            built.specularBytes = encodePNG(next.width, next.height, next.data);
+        }
         companionWrites.push(
             {channel: 'normal', target: cleanTarget.replace(/\.png$/, '_n.png'), bytes: built.normalBytes, recipe: `retained-source:labpbr-normal-${built.material}-v1`},
-            {channel: 'specular', target: cleanTarget.replace(/\.png$/, '_s.png'), bytes: built.specularBytes, recipe: `retained-source:labpbr-specular-${built.material}-v1`}
+            {channel: 'specular', target: specTarget, bytes: built.specularBytes, recipe: `retained-source:labpbr-specular-${built.material}${keepMask ? '-preserve-emission' : ''}-v1`}
         );
     } else if (resolvedPbr === 'neutral') {
         const neut = neutralChannels(outImage.data);

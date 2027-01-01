@@ -602,7 +602,7 @@ function applySingleOp(doc, step) {
                     mapCache.set(cur, next);
                 }
                 if (next !== cur) {
-                    setPixel(b, x, y, next);
+                    setPixel(b, x, y, {hex: next, a: b.data[(y * b.w + x) * 4 + 3]});
                     rememberColor(next);
                     graded++;
                 }
