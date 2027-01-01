@@ -60,6 +60,8 @@ export function atlasCompanions(id, {width,height,data}) {
 
 // Material-classify modpack block textures and emit missing LabPBR 1.3 _n.png / _s.png shader maps.
 function classifyModBlockForPbr(name) {
+    // The reactor's viewing panel is glass, even when its frame has indicators.
+    if (name === 'reactor_glass') return {proxyName: 'glass', forceEmissive: false};
     if (/(smelter|infuser|flux|reactor|core_cell|controller|terminal|fluix|hologram|computer|obelisk|energy_core|beacon|lantern|crystal|essence_farmland)/.test(name)) {
         return {proxyName: 'copper_bulb_lit', forceEmissive: true};
     }

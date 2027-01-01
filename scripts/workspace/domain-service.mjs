@@ -174,6 +174,7 @@ export function executePaintApply(ctx, {
             pack,
             target,
             inputBytes: stripBytes,
+            preserveEmission: !projectJson && !create && receipts.length > 0 && receipts.every(r => r.op === 'grade'),
             mode: mode || 'exact',
             pbr: pbr || 'auto',
             note: note || (project.frames.length > 1 ? `Agent Pixel Painter (${project.frames.length}-frame strip)` : 'Agent Pixel Painter ops'),

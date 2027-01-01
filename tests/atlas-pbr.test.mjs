@@ -54,3 +54,39 @@ test('a controller repaint retains every molten pixel and leaves masonry dark', 
     assert.deepEqual(decodePNG(specularBytes).data, data);
     assert.equal(specular.sha256, createHash('sha256').update(specularBytes).digest('hex'));
 });
+
+test('grading reactor glass preserves the opacity of every pixel', async () => {
+    const {splitStripFrames, joinStripFrames, applyPaintOps} = await import('../scripts/paint-agent.js');
+    const glass = decodePNG(readFileSync(join(repoRoot,
+        'packs/forge-reactors/src/main/resources/assets/forge_reactors/textures/block/reactor_glass.png')));
+    const {project} = applyPaintOps(splitStripFrames(glass), [{op: 'grade', deltaL: 0.1}]);
+    const graded = joinStripFrames(project);
+    const opacity = data => Array.from(data).filter((_, i) => i % 4 === 3);
+    assert.ok(opacity(glass.data).some(a => a > 0 && a < 255));
+    assert.deepEqual(opacity(graded.data), opacity(glass.data));
+    assert.ok(graded.data.some((value, index) => value !== glass.data[index]));
+});
+
+test('colour-only grades retain the indicator mask even below the emission threshold', async () => {
+    const {createHash} = await import('node:crypto');
+    const {updateSourceImage} = await import('../producers/raster/source-images.mjs');
+    const {buildModBlockPbr} = await import('../producers/raster/mod-block-pbr.mjs');
+    const {encodePNG} = await import('../producers/raster/png.mjs');
+    const {loadConfig} = await import('../scripts/config.mjs');
+    const pack = 'forge_machinery', stem = 'alloy_smelter_front';
+    const target = 'assets/' + pack + '/textures/block/' + stem + '.png';
+    const path = join(repoRoot, 'packs/forge-machinery/src/main/resources', target);
+    const old = decodePNG(readFileSync(path.replace('.png', '_s.png')));
+    const tile = decodePNG(readFileSync(path));
+    for (let i = 0; i < tile.data.length; i += 4) tile.data.fill(18, i, i + 3);
+    const inputBytes = encodePNG(tile.width, tile.height, tile.data);
+    const expected = decodePNG(buildModBlockPbr(pack, stem, tile).specularBytes);
+    const specularHash = preserveEmission => updateSourceImage({
+        pack, target, inputBytes, preserveEmission, config: loadConfig(),
+        mode: 'exact', pbr: 'labpbr', dryRun: true
+    }).companions.find(c => c.channel === 'specular').sha256;
+    for (let i = 3; i < expected.data.length; i += 4) expected.data[i] = old.data[i];
+    const hash = createHash('sha256').update(encodePNG(tile.width, tile.height, expected.data)).digest('hex');
+    assert.equal(specularHash(true), hash);
+    assert.notEqual(specularHash(false), hash);
+});
