@@ -59,3 +59,16 @@ reported 1,155 as missing and the check 1,156. The difference is one Draconic Ev
 
 The book has no errors. What is left of Mekanism would still open the most quests, 56, followed by Botania with 55, Draconic Evolution with 52,
 and Applied Energistics 2 and Blood Magic with 51 each.
+
+## Quest icons
+
+Use `--json` to inspect `iconGaps` by source mod. Each group counts quest
+references and lists distinct source items with metadata and repeat counts.
+`tagVariants` counts different parsed tags within each item and damage pair.
+Review those separately before mapping. NBT can select different machines
+or flowers even when the numeric metadata is identical.
+Use `--chapter` to locate affected nodes. A missing display item does not
+block a task or reward. The audit uses the same item resolver as the task
+checks and assumes vanilla conversions succeed. It skips absent icon fields.
+It cannot establish that a registered item has a working model or texture.
+Check the graph and detail view in Minosoft after a mapping change.
