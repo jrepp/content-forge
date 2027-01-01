@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/pressure_plate_up",
+  "textures": {
+    "texture": "forge_utilities:block/cyclic_plate_vector"
+  }
+}

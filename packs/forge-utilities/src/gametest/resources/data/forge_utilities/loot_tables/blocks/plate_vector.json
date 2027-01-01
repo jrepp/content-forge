@@ -1,0 +1,52 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "forge_utilities:plate_vector",
+          "functions": [
+            {
+              "function": "minecraft:copy_nbt",
+              "source": "block_entity",
+              "ops": [
+                {
+                  "source": "vectorAngle",
+                  "target": "vectorAngle",
+                  "op": "replace"
+                },
+                {
+                  "source": "vectorYaw",
+                  "target": "vectorYaw",
+                  "op": "replace"
+                },
+                {
+                  "source": "vectorPower",
+                  "target": "vectorPower",
+                  "op": "replace"
+                },
+                {
+                  "source": "sound",
+                  "target": "sound",
+                  "op": "replace"
+                },
+                {
+                  "source": "redst",
+                  "target": "redst",
+                  "op": "replace"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ]
+    }
+  ]
+}

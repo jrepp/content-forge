@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " t ",
+    "idi",
+    "bbb"
+  ],
+  "key": {
+    "i": {
+      "item": "minecraft:iron_ingot"
+    },
+    "d": {
+      "item": "minecraft:redstone"
+    },
+    "b": {
+      "item": "minecraft:oak_pressure_plate"
+    },
+    "t": {
+      "item": "minecraft:glowstone_dust"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:plate_vector",
+    "count": 6
+  }
+}

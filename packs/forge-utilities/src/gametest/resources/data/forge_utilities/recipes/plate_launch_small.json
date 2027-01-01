@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "sss",
+    "ggg",
+    "iii"
+  ],
+  "key": {
+    "s": {
+      "item": "minecraft:slime_ball"
+    },
+    "g": {
+      "item": "minecraft:light_weighted_pressure_plate"
+    },
+    "i": {
+      "item": "minecraft:heavy_weighted_pressure_plate"
+    }
+  },
+  "result": {
+    "item": "forge_utilities:plate_launch_small",
+    "count": 12
+  }
+}
