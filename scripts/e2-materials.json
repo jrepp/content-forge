@@ -1,4 +1,6 @@
 {
+  "water_still": {"shiftH": 15},
+  "water_flow": {"shiftH": 15},
   "amethyst_cluster": -0.048,
   "andesite": 0.008,
   "azalea_leaves": -0.064,
