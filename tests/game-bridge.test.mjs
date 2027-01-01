@@ -4,6 +4,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash, randomUUID} from 'node:crypto';
 import {deflateSync} from 'node:zlib';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {repoRoot, loadConfig} from '../scripts/config.mjs';
 import {WorkspaceStore} from '../scripts/workspace/store.mjs';
 import {WorkspaceSessions} from '../scripts/workspace/sessions.mjs';
@@ -402,4 +406,26 @@ test('Content Forge gives no points and keeps no rewards', t => {
     const store = memory(t); new GameBridge(store);
     const schema = store.db.prepare("SELECT group_concat(sql, ' ') AS sql FROM sqlite_master WHERE name LIKE 'game_%' OR name = 'work_board'").get().sql;
     assert.equal(/point|reward|score|player_name|uuid/i.test(schema), false);
+});
+
+test('an operator mints, lists and revokes a game server token on the command line', t => {
+    const folder = mkdtempSync(join(tmpdir(), 'forge-game-token-')), path = join(folder, 'workspace.sqlite');
+    t.after(() => rmSync(folder, {recursive: true, force: true}));
+    const run = (...args) => execFileSync(process.execPath, [join(repoRoot, 'scripts/workspace.mjs'), ...args],
+        {env: {...process.env, FORGE_WORKSPACE_STORE: path}, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe']});
+    const minted = JSON.parse(run('game-token', '--name', 'Test world', '--days', '30'));
+    assert.match(minted.token, /^cfg_[A-Za-z0-9_-]{43}$/);
+    assert.deepEqual([minted.name, minted.scope], ['Test world', '/api/game/*']);
+    assert.ok(Math.abs(Date.parse(minted.expiresAt) - Date.now() - 30 * 86400000) < 120000);
+    const listed = JSON.parse(run('game-servers'));
+    assert.deepEqual(listed.map(s => [s.id, s.name, s.revoked]), [[minted.id, 'Test world', false]]);
+    assert.equal(JSON.stringify(listed).includes(minted.token), false, 'the token is shown once');
+    const check = token => { const store = new WorkspaceStore({repoRoot, path}); try { return new GameBridge(store).authenticate(token).id; } finally { store.close(); } };
+    assert.equal(check(minted.token), minted.id);
+    assert.deepEqual(JSON.parse(run('revoke-game-server', '--server', minted.id)), {id: minted.id, revoked: true});
+    assert.equal(JSON.parse(run('game-servers'))[0].revoked, true);
+    assert.throws(() => check(minted.token), error => error.status === 401);
+    const cases = {'no name': ['game-token'], 'too long': ['game-token', '--name', 'x', '--days', '9999'], 'an unknown server': ['revoke-game-server', '--server', 'game-none'],
+        'an unknown option': ['game-token', '--name', 'x', '--forever', '1']};
+    for (const [name, args] of Object.entries(cases)) assert.throws(() => run(...args), name);
 });
