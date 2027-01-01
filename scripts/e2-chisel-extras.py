@@ -140,6 +140,19 @@ def adapt(path, rows, traits, assets, write, spec):
             body['textures'] = {k:texture(v) for k,v in body['textures'].items()}
             if family == 'glowstone':
                 row['light'] = traits[key]['light'] = 15
+            if family == 'ironpane' and row.get('screen'):
+                # Preserve the recovered block's live four-way connection masks.
+                stem = key.split(':')[1]
+                for mask in range(16):
+                    suffix = '_links_'+str(mask) if mask else ''
+                    file = assets/'models/block'/(stem+suffix+'.json')
+                    linked = json.loads(file.read_text())
+                    linked['textures'] = dict(all=body['textures']['bars'], iron=body['textures']['edge'],
+                                              particle=body['textures']['particle'])
+                    write(file, linked)
+                row.update(chisel=selector,chisel_extras=True,original=dict(
+                    archiveSha256=spec['sha256'],blockstate=source,selector=selector,textures=refs))
+                continue
             if family in ('paper','ironpane','glasspane'):
                 traits[key]['surface'] = 'glass'
             row.update(chisel=selector,chisel_extras=True,original=dict(archiveSha256=spec['sha256'],blockstate=source,selector=selector,textures=refs))
