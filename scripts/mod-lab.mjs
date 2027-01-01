@@ -1,4 +1,5 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {agentBrief} from './acceptance/brief.mjs';
 import {conveyor} from './acceptance/conveyor.mjs';
 import {fluids} from './acceptance/fluids.mjs';
 import {routing} from './acceptance/routing.mjs';
@@ -19,7 +20,7 @@ import {checkMaterialPack,clientRegistry,storedItemSources} from './e2-rehearsal
 import {discoverJavaToolchains,sendRconCommands} from './workspace/runtimes.mjs';
 import {labRoot,loadLab,plan,read,sweepPlan} from './workspace/mod-lab.mjs';
 
-const config=loadConfig(),java=discoverJavaToolchains(config);
+const config=loadConfig();
 const [action='list',selection='',page='0']=process.argv.slice(2);
 let stopping=false,server,client,work;
 const stop=()=>{stopping=true;};
@@ -54,6 +55,13 @@ async function end(c){
 }
 async function main(){
     const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage}=loadLab(root);
+    if(action==='brief'){
+        const shard=process.argv[4]??'1/1';
+        if(!/^\d+\/\d+$/.test(shard)||process.argv.length>5)throw Error('Specify an agent number and total as part/parts.');
+        const [part,parts]=shard.split('/').map(Number);
+        const mods=!selection||selection==='all'?[]:selection.split(',');
+        return report('brief',agentBrief({groups,coverage},{mods,part,parts}));
+    }
     if(action==='coverage')return report('coverage',coverage.summary());
     if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
     const sweeping=['full','sweep','resume'].includes(action);
@@ -61,9 +69,10 @@ async function main(){
     if(!suites.length)return report('complete',{checked:0,remaining:0});
     const [suite]=suites;
     if(action==='preview')return report('preview',suite);
-    if(!sweeping&&!['test','launch'].includes(action))throw Error('Use list, coverage, preview, sweep, full, resume, test or launch.');
+    if(!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, coverage, preview, sweep, full, resume, test or launch.');
     if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
     report('preparing',{suites:suites.length});
+    const java=discoverJavaToolchains(config);
     work=mkdtempSync(join(root,'acceptance-'));
     const source=join(home,'server'),world=join(work,'e2-lab');
     mkdirSync(world);

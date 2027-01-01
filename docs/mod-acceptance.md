@@ -57,3 +57,20 @@ Each station runs in its own part of the same temporary world. The lab shows a r
 Install the optional client in the existing travel-test directory using `npm install --prefix work/e2-1204-tech/travel-check --ignore-scripts --no-audit --no-fund minecraft-protocol@1.68.0`.
 
 For the same combined run from the CLI, use `node scripts/mod-lab.mjs test forge_utilities,chisel,forge_logistics,forge_machinery,forge_smeltery`.
+
+## Parallel agent reviews
+
+Run `node scripts/agent-check.mjs plan` before choosing a checkout. It reports missing generated inputs and suite sizes without starting a server. For fast feedback run `node scripts/agent-check.mjs lab` for harness changes or `node scripts/agent-check.mjs e2` for adapters and the harness. Use `node scripts/agent-check.mjs full` in a prepared checkout for the entire Node suite. Exit 2 means missing prerequisites. Exit 1 means failed or incomplete tests, including skips. Keep stderr local. The single JSON line on stdout reports counts. The input check tests file availability only. Browser, editor and game checks are separate.
+
+Generate each assignment against the same staged inventory. These commands are read-only.
+
+```sh
+node scripts/mod-lab.mjs brief all 1/3
+node scripts/mod-lab.mjs brief all 2/3
+node scripts/mod-lab.mjs brief all 3/3
+node scripts/mod-lab.mjs brief mekanism,biomesoplenty
+```
+
+Compare the inventory digest, selection and agent count before combining reports. Each namespace belongs to one agent. Page count estimates review work. Placements count occurrences in the source world. Commands prioritize failed pages, then untested pages, then previews with unresolved art provenance. Page numbers start at zero. Preview reports the fixture plan. Launch opens Minosoft for review. Station availability means a probe exists. Only a completed probe supplies a result.
+
+Use one writer per private staging root. Run independent reviews in parallel and serialize gameplay tests on a shared lab. Return the inventory digest, assignment number, namespace, page, source ID, command, expected result, observed result and remaining gaps. Record skipped tests explicitly. Keep private paths, world data and logs out of Git.
