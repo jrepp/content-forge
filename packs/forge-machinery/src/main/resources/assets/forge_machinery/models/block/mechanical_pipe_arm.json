@@ -1,0 +1,58 @@
+{
+  "textures": {
+    "particle": "forge_machinery:block/mechanical_pipe",
+    "line": "forge_machinery:block/mechanical_pipe"
+  },
+  "elements": [
+    {
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        4
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            5,
+            4,
+            11
+          ],
+          "texture": "#line"
+        },
+        "west": {
+          "uv": [
+            0,
+            5,
+            4,
+            11
+          ],
+          "texture": "#line"
+        },
+        "up": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        }
+      }
+    }
+  ]
+}

@@ -23,6 +23,7 @@ def fixtures(key, entry, spec, assets, write):
     panel=entry.get('legacy')=='mekanism:glowpanel'
     cable=entry.get('legacy')=='appliedenergistics2:cable_bus'
     if entry.get('legacy','').startswith('appliedenergistics2:') and entry['legacy'].split(':')[1] in (
+            'wireless_access_point','security_station','quartz_growth_accelerator',
             'drive','controller','interface','energy_acceptor','energy_cell','dense_energy_cell','inscriber','charger','chest','molecular_assembler'):
         spec.update(surface='network_node')
     if not panel and not cable:

@@ -1,6 +1,8 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 package forge.machinery;
 
+import java.util.ArrayDeque;
+import java.util.HashSet;
 import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -77,15 +79,23 @@ final class ProcessingEntity extends BlockEntity implements SidedInventory {
     }
 
     static boolean drawPower(World world, BlockPos pos) {
-        for (Direction direction : Direction.values()) {
-            for (int distance = 1; distance <= MAX_CABLES + 1; distance++) {
-                BlockPos target = pos.offset(direction, distance);
-                if (!world.isChunkLoaded(target)) break;
-                BlockState state = world.getBlockState(target);
-                if (state.isOf(cable)) continue;
-                if (state.getBlock() instanceof ProcessingBlock block && block.cell
-                    && world.getBlockEntity(target) instanceof ProcessingEntity source && source.supply()) return true;
-                break;
+        // Search by path length, so an elbow costs the same as a straight cable and
+        // loops cannot drain a cell twice. Only expand cables in already loaded chunks.
+        var pending = new ArrayDeque<BlockPos>();
+        var seen = new HashSet<BlockPos>();
+        pending.add(pos);
+        seen.add(pos);
+        for (int distance = 0; distance <= MAX_CABLES && !pending.isEmpty(); distance++) {
+            for (int width = pending.size(); width > 0; width--) {
+                var here = pending.remove();
+                for (Direction direction : Direction.values()) {
+                    BlockPos target = here.offset(direction);
+                    if (!seen.add(target) || !world.isChunkLoaded(target)) continue;
+                    BlockState state = world.getBlockState(target);
+                    if (state.isOf(cable)) pending.add(target);
+                    else if (state.getBlock() instanceof ProcessingBlock block && block.cell
+                        && world.getBlockEntity(target) instanceof ProcessingEntity source && source.supply()) return true;
+                }
             }
         }
         return false;

@@ -1,8 +1,7 @@
 {
   "textures": {
     "particle": "forge_machinery:block/pressurized_tube",
-    "side": "forge_machinery:block/pressurized_tube",
-    "top": "forge_machinery:block/pressurized_tube"
+    "line": "forge_machinery:block/pressurized_tube"
   },
   "display": {
     "gui": {
@@ -94,75 +93,187 @@
   "elements": [
     {
       "from": [
-        0,
-        0,
-        0
+        4,
+        4,
+        4
       ],
       "to": [
-        16,
-        16,
-        16
+        12,
+        12,
+        12
       ],
       "faces": {
-        "up": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#top",
-          "cullface": "up"
-        },
-        "down": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#top",
-          "cullface": "down"
-        },
         "north": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#side",
-          "cullface": "north"
+          "texture": "#line"
         },
         "south": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#side",
-          "cullface": "south"
+          "texture": "#line"
         },
         "east": {
           "uv": [
-            0,
-            0,
-            16,
-            16
+            4,
+            4,
+            12,
+            12
           ],
-          "texture": "#side",
-          "cullface": "east"
+          "texture": "#line"
+        },
+        "west": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#line"
+        },
+        "up": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#line"
+        },
+        "down": {
+          "uv": [
+            4,
+            4,
+            12,
+            12
+          ],
+          "texture": "#line"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        0
+      ],
+      "to": [
+        11,
+        11,
+        4
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            5,
+            4,
+            11
+          ],
+          "texture": "#line"
         },
         "west": {
           "uv": [
             0,
-            0,
-            16,
-            16
+            5,
+            4,
+            11
           ],
-          "texture": "#side",
-          "cullface": "west"
+          "texture": "#line"
+        },
+        "up": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        },
+        "north": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#line"
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        5,
+        12
+      ],
+      "to": [
+        11,
+        11,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            5,
+            4,
+            11
+          ],
+          "texture": "#line"
+        },
+        "west": {
+          "uv": [
+            0,
+            5,
+            4,
+            11
+          ],
+          "texture": "#line"
+        },
+        "up": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        },
+        "down": {
+          "uv": [
+            5,
+            0,
+            11,
+            4
+          ],
+          "texture": "#line"
+        },
+        "south": {
+          "uv": [
+            5,
+            5,
+            11,
+            11
+          ],
+          "texture": "#line"
         }
       }
     }
