@@ -11,7 +11,7 @@ import {syncIndexedTargets} from '../db.mjs';
 import {encodePNG} from '../../producers/raster/png.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {createWorkspaceServer} from './server.mjs';
-import {removeProfile} from './chrome.mjs';
+import {removeProfile, until as pollChrome} from './chrome.mjs';
 
 const temporary = mkdtempSync(join(tmpdir(), 'forge-workspace-browser-'));
 const store = new WorkspaceStore({repoRoot, path: join(temporary, 'workspace.sqlite')});
@@ -30,11 +30,7 @@ function corePack() {
     return {assetOutDir: out, assetIndex: {indexPath: join(temporary, 'db/asset-index.db'), path: join(temporary, 'catalog.sqlite')}};
 }
 let browser, browserExit, ws;
-const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-async function until(check, label) {
-    for (let i = 0; i < 100; i++) { const result = await check(); if (result) return result; await delay(100); }
-    throw new Error(`Timed out: ${label}`);
-}
+const until = (check,label) => pollChrome(check,label,100);
 try {
     store.initialize({author: 'Browser check'});
     await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
@@ -122,7 +118,11 @@ try {
     await until(() => evaluate('document.querySelector("#loading").textContent.startsWith("Saved revision")'), 'save acknowledged');
     assert.equal(store.catalog()[0].history.length, count);
     assert.deepEqual(store.revision('ingots', store.head('ingots')).source, edited);
+    // A completed command can still leave the old document visible for a frame.
+    const loader = async () => (await send('Page.getFrameTree')).frameTree.frame.loaderId;
+    const oldLoader = await loader();
     await send('Page.reload');
+    await until(async () => (await loader()) !== oldLoader, 'new document after reload');
     await until(() => evaluate('document.querySelectorAll("#families article").length > 0'), 'catalog after reload');
     const downloaded = await evaluate("fetch(document.querySelector('article .summary a').href).then(r => r.text())");
     assert.deepEqual(Buffer.from(downloaded), edited);

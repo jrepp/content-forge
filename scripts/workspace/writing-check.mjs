@@ -52,7 +52,9 @@ try {
 
     await click('[data-go=subject]', 'Add people');
     for (const [name, kind] of [['The Ferryman', 'character'], ['The Landing', 'place']]) {
-        await has('#add-name'); await evaluate(`document.querySelector('#add-name').value = ${js(name)}`); await choose('#add-kind', kind); await click('#add button');
+        // A library refresh can redraw an unfocused form. Enter text through the focused field.
+        await has('#add-name'); await evaluate("document.querySelector('#add-name').focus()");
+        await type(name); await choose('#add-kind', kind); await click('#add button.primary');
         await has('.prose'); await type(kind === 'character' ? 'Says as little as he can.' : 'A jetty.'); await click('[data-library]');
     }
     await saved(() => doc('subject', 'The Ferryman')?.content.voice, 'voice saved');
