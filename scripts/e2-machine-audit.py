@@ -3,6 +3,7 @@
 from collections import Counter, defaultdict
 import json
 import os
+import sys
 from pathlib import Path
 import nbtlib as n
 
@@ -42,7 +43,7 @@ def reconcile(original, planned, registry, counts):
         counts[status][source] += 1
 
 
-def audit(home):
+def audit(home, checks=None):
     world = home/'server/e2-lab'
     items = json.loads((home/'registry.json').read_text())['items']
     expected = json.loads((home/'conversion.json').read_text())['restoredMachines']
@@ -72,10 +73,25 @@ def audit(home):
             source = index.get(pos, {}).get('Inventory', [])
             target = n.parse_nbt(plan.get('data', '{}')).get('Items', [])
             reconcile(source, target, items, counts)
+            if checks is not None:
+                dimension = str(archive.parent.parent.relative_to(world))
+                checks.append([dimension, *pos, key, [
+                    [int(t['Slot']), str(t['id']), int(t['Count']), int(t.get('Damage', 0))]
+                    for t in target]])
     if counts['machines'].total() != expected:
         raise ValueError('Machine placements differ from conversion')
     return dict(totals={k:v.total() for k,v in counts.items()}, byId=dict(counts))
 
 
 if __name__ == '__main__':
-    print(json.dumps(audit(Path(os.environ['E2_PRIVATE'])/'e2-1204-restored'), sort_keys=True))
+    # The plan stays inside the owner-only rehearsal root.
+    root = Path(os.environ['E2_PRIVATE']).resolve()
+    checks = [] if sys.argv[1:] == ['--live-plan'] else None
+    report = audit(root/'e2-1204-restored', checks)
+    if checks is not None:
+        if root.stat().st_mode & 0o077 or root.is_relative_to(Path(__file__).resolve().parents[1]):
+            raise ValueError('Use external owner-only storage')
+        os.umask(0o077)
+        with (root/'e2-1204-restored/machine-checks.json').open('w') as f:
+            json.dump(checks, f)
+    print(json.dumps(report, sort_keys=True))

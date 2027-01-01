@@ -1,7 +1,14 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
-import {constants,readFileSync,cpSync,existsSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
+import {constants,mkdirSync,writeFileSync,readFileSync,cpSync,existsSync,lstatSync,mkdtempSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
+
+// The next port is reserved for loopback RCON. Keep the public lab profiles fixed.
+export function rehearsalPort(value = '25685'){
+    if(!/^[1-9][0-9]{3,4}$/.test(value)||Number(value)<1024||Number(value)>65534)
+        throw Error('E2_REHEARSAL_PORT must be an integer from 1024 through 65534');
+    return Number(value);
+}
 
 // Only the loopback recovery server uses this path. A killed process can leave
 // an orphan directory, but no later launch can select it as a starting point.
@@ -78,7 +85,7 @@ export function checkMaterialPack(home,registry){
             const geometry=entry.door?(marker?'generic':entry.door):entry.fixture==='cable'?'passable':entry.fixture==='glow_panel'?'glow_panel':
                 entry.family==='carpet'?'carpet':entry.screen?'screen':entry.shape==='cube'
                 ?(['water','liquid','plant','crystal','fixture_light'].includes(entry.family)?'passable':'generic'):entry.shape;
-            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.partStates||entry.mekanismStates||entry.ductStates||(entry.shapeBases?.length>1?4:entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
+            if(block.geometry!==geometry||block.luminance!==entry.light||block.states.length!==(entry.partStates||entry.mekanismStates||entry.ductStates||entry.kitchenStates||(entry.shapeBases?.length>1?4:entry.botaniaFlower?3:entry.dyed?16:entry.openblocks==='tank'?17:entry.door?(marker?1:64):entry.fixture?(entry.fixture==="cable"?(entry.ae2?448:64):96):entry.crop?8:entry.screen?16:entry.bookcase?8:entry.rotates?4:1)))
                 throw Error('Recovered surface mismatch for '+id);
         }
         const states=read(join(assets,'blockstates',name+'.json')).variants;
@@ -115,9 +122,12 @@ export function checkMaterialPack(home,registry){
                 if(!['glass','covered','smart','dense_smart','dense_covered','blue_glass','blue_covered'].includes(wire)||
                     selector!=='wire='+wire+',links='+mask||!Number.isInteger(mask)||mask<0||mask>63||
                     result.model!==model+suffix)throw Error('Invalid AE2 cable state for '+id);
-            }else if(entry.partStates||entry.mekanismStates||entry.ductStates){
-                const count=entry.partStates||entry.mekanismStates||entry.ductStates;
-                const valid=entry.partStates?(entry.quark&&count===15||entry.bibliocraft&&entry.furnitureMesh&&[12,17,24].includes(count)||entry.surfacePort&&entry.legacy==='embers:item_pipe'&&count===64||entry.construction&&[8,12,21,64].includes(count)):entry.ductStates?entry.ducts&&count===64:entry.mekanism&&[64,256].includes(count);
+            }else if(entry.partStates||entry.mekanismStates||entry.ductStates||entry.kitchenStates){
+                const count=entry.partStates||entry.mekanismStates||entry.ductStates||entry.kitchenStates;
+                const valid=entry.partStates?(entry.quark&&count===15||entry.bibliocraft&&entry.furnitureMesh&&[12,17,24].includes(count)||entry.surfacePort&&entry.legacy==='embers:item_pipe'&&count===64||entry.construction&&[8,12,21,64].includes(count)):entry.ductStates?entry.ducts&&count===64:
+                    entry.kitchenStates?entry.kitchen&&count===({'cookingforblockheads:fridge':3,'cookingforblockheads:oven':4,
+                        'cookingforblockheads:milk_jar':9,'cookingforblockheads:cow_jar':9})[entry.legacy]:
+                    entry.mekanism&&[64,256].includes(count);
                 const part=Number(parts[0]?.[1]);
                 if(!valid||selector!=='part='+part||
                     !Number.isInteger(part)||part<0||part>=count||![0,90,180,270].includes(result.y??0)||
@@ -288,4 +298,34 @@ export function clientRegistry(registry,materials,modules=[],itemSources={}){
         throw Error('Lab registry exceeds 16384 block states');
     if(Buffer.byteLength(JSON.stringify(result))>4*1024*1024)throw Error('Lab registry exceeds 4 MiB');
     return result;
+}
+
+// Called only on the private, disposable world. Preserve the archived files and
+// refuse to combine two independently populated identities.
+export function stageQuestHistory(world, link) {
+    const archive=join(world,'recovery/betterquesting');
+    const target=join(world,'betterquesting');
+    const uuid=/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+    if(link){
+        for(const key of ['original','offline']){
+            const id=link[key];
+            if(typeof id!=='string'||!uuid.test(id)||!existsSync(join(world,'playerdata',id+'.dat')))
+                throw Error('Expected two staged player profiles for quest recovery');
+        }
+    }
+    const files=new Map();
+    for(const name of ['QuestDatabase','QuestProgress','QuestingParties','LifeDatabase','NameCache']){
+        const file=join(archive,name+'.json');
+        if(!existsSync(file)&&!['QuestDatabase','QuestProgress'].includes(name))continue;
+        const source=readFileSync(file,'utf8');
+        JSON.parse(source);
+        let staged=source;
+        if(link&&name!=='QuestDatabase'){
+            if(source.includes(link.offline))throw Error('Offline identity already has quest history');
+            staged=source.replaceAll('"'+link.original+'"','"'+link.offline+'"');
+        }
+        files.set(name,staged);
+    }
+    mkdirSync(target);
+    for(const [name,body] of files)writeFileSync(join(target,name+'.json'),body,{flag:'wx',mode:0o600});
 }

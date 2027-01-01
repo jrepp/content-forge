@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "front": "minecraft:block/observer_front",
+    "side": "minecraft:block/polished_blackstone",
+    "top": "minecraft:block/magma",
+    "particle": "minecraft:block/polished_blackstone"
+  }
+}

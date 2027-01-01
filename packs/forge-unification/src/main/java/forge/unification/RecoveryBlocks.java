@@ -164,6 +164,9 @@ final class RecoveryBlocks {
                         case "biblio_table" -> part instanceof RecoveredMaterials.TablePart;
                         case "biblio_light", "biblio_case", "belljar" -> part instanceof RecoveredMaterials.OrientedPart;
                         case "fluidpipe", "itempipe", "duct" -> part instanceof RecoveredMaterials.MachinePart;
+                        case "kitchen_fridge" -> part instanceof RecoveredMaterials.FridgePart;
+                        case "kitchen_oven" -> part instanceof RecoveredMaterials.OvenPart;
+                        case "kitchen_milk_jar", "kitchen_cow_jar" -> part instanceof RecoveredMaterials.MilkPart;
                         case "mekanism" -> part instanceof RecoveredMaterials.MachinePart || part instanceof RecoveredMaterials.Conductor;
                         default -> false;
                     };

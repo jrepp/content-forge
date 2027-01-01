@@ -36,6 +36,7 @@ public final class CyclicMachines {
             case "imbue_station" -> new MachineBlock(ImbueStation::new);
             case "hydrator" -> new MachineBlock(Hydrator::new);
             case "stone_workbench" -> new MachineBlock(Workbench::new);
+            case "fire_starter" -> new MachineBlock.Level(FireStarter::new);
             case "block_placer" -> new MachineBlock.Omni(BlockPlacer::new);
             case "dice" -> new MachineBlock.Omni(Dice::new);
             case "plate_vector" -> new VectorPlate.Plate();

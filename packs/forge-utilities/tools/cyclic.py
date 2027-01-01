@@ -21,7 +21,7 @@ NAMES = {
     "ender_bookshelf": "Ender Bookshelf", "ender_library": "Ender Library",
     "powered_diamond_anvil": "Powered Diamond Anvil", "melter": "Melter",
     "imbue_station": "Imbue Station", "hydrator": "Hydrator", "stone_workbench": "Stone Workbench",
-    "block_placer": "Block Placer", "dice": "Dice",
+    "block_placer": "Block Placer", "dice": "Dice", "fire_starter": "Fire Starter",
 }
 # Names of vanilla textures that changed when 1.13 flattened them.
 RENAMED = {
@@ -164,6 +164,15 @@ def stage_assets(art: Art) -> None:
         fans[f"facing=down,lit={lit}"] = turned(up, x=180)
     states["fan"] = {"variants": fans}
 
+    states["fire_starter"] = {"variants": {
+        f"facing={d}": turned(f"{NS}:block/fire_starter", y) for d, y in work.items()
+    }}
+    write(ASSETS / "models/block/fire_starter.json", {
+        "parent": "minecraft:block/orientable",
+        "textures": {"front": "minecraft:block/observer_front", "side": "minecraft:block/polished_blackstone",
+                     "top": "minecraft:block/magma", "particle": "minecraft:block/polished_blackstone"},
+    })
+
     harvester = art.model("harvester_block_south", "harvester")
     states["harvester"] = {"variants": {f"facing={d}": turned(harvester, y) for d, y in work.items()}}
 
@@ -229,9 +238,12 @@ def stage_assets(art: Art) -> None:
 
     registry = RES / f"{NS}-registry.json"
     spec = json.loads(registry.read_text())
-    kept = [b for b in spec["blocks"] if b["id"] not in NAMES]
-    spec["blocks"] = sorted(kept + [{"id": k, "kind": "facing" if "facing=" in json.dumps(states[k]) else "cube", "baseBlock": None, "luminous": False,
-                                     "material": "metal_stone"} for k in NAMES], key=lambda b: b["id"])
+    # Preserve established registry order and append newly ported machines.
+    blocks = {block["id"]: block for block in spec["blocks"]}
+    for name in NAMES:
+        kind = "facing" if "facing=" in json.dumps(states[name]) else "cube"
+        blocks[name] = {"id": name, "kind": kind, "baseBlock": None, "luminous": False, "material": "metal_stone"}
+    spec["blocks"] = list(blocks.values())
     spec["items"].extend(name for name in ITEMS if name not in spec["items"])
     write(registry, spec)
 
@@ -253,12 +265,13 @@ def stage_plates(art: Art) -> None:
         raise ValueError("Every plate needs a block state")
     registry = RES / f"{NS}-registry.json"
     spec = json.loads(registry.read_text())
-    spec["blocks"] = [b for b in spec["blocks"] if b["id"] not in PLATES]
+    blocks = {block["id"]: block for block in spec["blocks"]}
     for name, variants in states.items():
-        spec["blocks"].append({"id": name, "kind": "facing" if name.startswith("plate_push") else "cube",
-                               "baseBlock": None, "luminous": False, "material": "metal_stone"})
+        blocks[name] = {"id": name, "kind": "facing" if name.startswith("plate_push") else "cube",
+                        "baseBlock": None, "luminous": False, "material": "metal_stone"}
         write(ASSETS / "blockstates" / (name + ".json"), {"variants": variants})
         write(ASSETS / "models/item" / (name + ".json"), {"parent": next(iter(variants.values()))["model"]})
+    spec["blocks"] = list(blocks.values())
     write(registry, spec)
     lang = ASSETS / "lang/en_us.json"
     text = json.loads(lang.read_text())
@@ -415,6 +428,7 @@ def stage_data() -> None:
         "imbue_station": (["SBS", "BDB", "SBS"], {"D": "blue_dye", "S": "emerald", "B": "glowstone"}),
         "hydrator": (["RSR", "LGL", "OOO"], {"L": "clay", "O": "terracotta", "G": "iron_block", "S": "dropper", "R": "water_bucket"}),
         "stone_workbench": (["TS", "S "], {"T": "crafting_table", "S": "cobblestone"}),
+        "fire_starter": (["FDF", "IFI", "CCC"], {"F": "flint", "D": "dispenser", "I": "iron_nugget", "C": "cobblestone"}),
         "block_placer": (["RSR", "GBG", "OOO"], {"O": "cobblestone", "G": "iron_ingot", "S": "dispenser", "R": "stone", "B": "redstone"}),
         "dice": (["STS", "TIT", "STS"], {"T": "cobblestone", "I": "black_dye", "S": "bone"}),
     }

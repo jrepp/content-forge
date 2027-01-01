@@ -1,0 +1,18 @@
+{
+  "id": "corner-logistics-item-routing",
+  "suiteId": "asset-corners-functional",
+  "title": "Applied Energistics · Item routing",
+  "description": "A barrel feeds the controller. Cable carries its items to a receiver unless the redstone side of the controller is powered.",
+  "packs": ["forge_logistics", "core"],
+  "size": "2x",
+  "stations": {"source": [2, 2, 2], "result": [4, 0, 3], "switch": [1, 1, 2]},
+  "placements": [
+    {"pos":[2,0,2],"id":"minecraft:smooth_quartz","kind":"block","role":"floor"},
+    {"pos":[2,1,2],"id":"forge_logistics:me_controller","kind":"block","role":"focal"},
+    {"pos":[2,2,2],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}},
+    {"pos":[3,1,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,1,2],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,1,3],"id":"forge_logistics:fluix_glass_cable","kind":"block","role":"focal","materialFamily":"fluix"},
+    {"pos":[4,0,3],"id":"minecraft:barrel","kind":"block","role":"support","properties":{"facing":"up"}}
+  ]
+}

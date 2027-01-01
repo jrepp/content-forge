@@ -71,6 +71,49 @@ public final class MachineTests implements FabricGameTest {
     }
     private static Panel panel(GameTestHelper test, Machine machine, Player player) { return new Panel(1, player.getInventory(), machine); }
 
+    @GameTest(template = EMPTY_STRUCTURE, timeoutTicks = 160)
+    public void fireStarterCraftsAndIgnitesBothSpecialFires(GameTestHelper test) {
+        var recipe = test.getLevel().getRecipeManager().byKey(new ResourceLocation("forge_utilities:fire_starter")).orElseThrow();
+        test.assertTrue(recipe.value().getResultItem(test.getLevel().registryAccess()).is(block("fire_starter").asItem()),
+            "The survival recipe must craft the Fire Starter");
+        var dark = place(test, AT, "fire_starter", Direction.EAST);
+        var frost = place(test, AT.south(2), "fire_starter", Direction.EAST);
+        var user = player(test, ItemStack.EMPTY);
+        var darkPanel = panel(test, dark, user);
+        var frostPanel = panel(test, frost, user);
+        darkPanel.clicked(2, 0, ClickType.PICKUP, user);
+        darkPanel.clicked(5, 0, ClickType.PICKUP, user);
+        frostPanel.clicked(2, 0, ClickType.PICKUP, user);
+        frostPanel.clicked(2, 0, ClickType.PICKUP, user);
+        frostPanel.clicked(3, 0, ClickType.PICKUP, user);
+        frostPanel.clicked(0, 0, ClickType.PICKUP, user);
+        var saved = frost.saveWithoutMetadata();
+        frost.load(saved);
+        test.assertTrue(frost.saveWithoutMetadata().equals(saved), "Fire settings must survive saving");
+        var darkTarget = AT.east(2);
+        var frostTarget = AT.south(2).east().above();
+        test.setBlock(darkTarget.below(), Blocks.NETHERRACK);
+        test.setBlock(frostTarget.below(), Blocks.NETHERRACK);
+        test.setBlock(AT.south(2).below(), Blocks.COAL_BLOCK);
+        test.runAfterDelay(24, () -> {
+            test.assertBlockPresent(Blocks.AIR, darkTarget);
+            test.assertBlockPresent(Blocks.AIR, frostTarget);
+            test.setBlock(darkTarget, Blocks.STONE);
+            power(test);
+        });
+        test.runAfterDelay(48, () -> {
+            test.assertBlockPresent(Blocks.STONE, darkTarget);
+            test.assertTrue(dark.energy == 0 && dark.timer == 0, "Blocked targets must not run");
+            test.assertBlockPresent(Blocks.AIR, frostTarget);
+            test.setBlock(darkTarget, Blocks.AIR);
+            test.setBlock(AT.south(3), Blocks.REDSTONE_BLOCK);
+        });
+        test.succeedWhen(() -> {
+            test.assertBlockPresent(block("fire_dark"), darkTarget);
+            test.assertBlockPresent(block("fire_frost"), frostTarget);
+        });
+    }
+
     @GameTest(template = EMPTY_STRUCTURE)
     public void fanPushesOnlyWithRedstoneAndStopsAtWalls(GameTestHelper test) {
         BlockPos at = new BlockPos(1, 2, 3);

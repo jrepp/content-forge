@@ -28,18 +28,23 @@ test('E2 tech modules have consistent block and item assets',()=>{
     }
 });
 
-test('E2 tech recipes reach every craftable output and expose missing world producers',()=>{
+test('E2 tech recipes reach every craftable output and its world-produced blocks',()=>{
     const {required,unreachable,items}=auditItems(mods);
     assert.ok(required.length>=194);
     const sprout=items.find(row=>row.id==='forge_utilities:sprout');
     assert.equal(sprout.recipe,false);
     assert.equal(sprout.createdBy,'forge_utilities:sprout_seed');
     assert.equal(sprout.reachable,true);
-    // The two fire effects need J's Fire Starter. Keep them visible in the audit.
-    const fires=['forge_utilities:fire_dark','forge_utilities:fire_frost'];
-    assert.deepEqual(unreachable,fires);
-    for(const id of fires)assert.deepEqual(items.find(row=>row.id===id).gaps,
-        ['Missing reachable producer forge_utilities:fire_starter']);
+    assert.deepEqual(unreachable,[]);
+    const starter=items.find(row=>row.id==='forge_utilities:fire_starter');
+    assert.equal(starter.recipe,true);
+    for(const id of ['forge_utilities:fire_dark','forge_utilities:fire_frost']){
+        const fire=items.find(row=>row.id===id);
+        assert.equal(fire.recipe,false);
+        assert.equal(fire.createdBy,starter.id);
+        assert.equal(fire.reachable,true);
+        assert.deepEqual(fire.gaps,[]);
+    }
 });
 
 test('liquid and gas blocks have separate recipes and preserve tank contents on harvest',()=>{
@@ -132,4 +137,65 @@ test('Cyclic fire models bind both vanilla and managed template texture names',(
         assert.match(model.textures.fire,/^forge_utilities:block\//);
         assert.equal(model.textures.texture,model.textures.fire);
     }
+});
+
+test('isolated rehearsal ports reserve the next port for RCON', async () => {
+    const {rehearsalPort} = await import('../scripts/e2-rehearsal.mjs');
+    assert.equal(rehearsalPort(), 25685);
+    assert.equal(rehearsalPort('25735'), 25735);
+    assert.equal(rehearsalPort('65534'), 65534);
+    for (const input of ['1023','65535','-1','1e4','', '0.0.0.0:25685']) {
+        assert.throws(() => rehearsalPort(input), /E2_REHEARSAL_PORT/);
+    }
+});
+
+test('quest history relinks the offline player only in the disposable copy', async t => {
+    const {stageQuestHistory} = await import('../scripts/e2-rehearsal.mjs');
+    const world = mkdtempSync(join(tmpdir(),'quest-recovery-'));
+    t.after(() => rmSync(world,{recursive:true,force:true}));
+    const archive = join(world,'recovery/betterquesting');
+    const link = {original:'aaaaaaaa-1111-2222-3333-444444444444',offline:'bbbbbbbb-1111-2222-3333-444444444444'};
+    mkdirSync(archive,{recursive:true});
+    mkdirSync(join(world,'playerdata'));
+    for (const id of Object.values(link)) writeFileSync(join(world,'playerdata',id+'.dat'),'');
+    const progress = join(archive,'QuestProgress.json');
+    writeFileSync(join(archive,'QuestDatabase.json'),'{}');
+    writeFileSync(progress,JSON.stringify({player:link.offline}));
+    assert.throws(()=>stageQuestHistory(world,link),/already has/);
+    writeFileSync(progress,JSON.stringify({player:link.original,claimed:true}));
+    stageQuestHistory(world,link);
+    assert.deepEqual(read(join(world,'betterquesting/QuestProgress.json')),{player:link.offline,claimed:true});
+    assert.equal(read(progress).player,link.original);
+    assert.throws(()=>stageQuestHistory(world,link),/EEXIST/);
+});
+
+import {checkLiveMachines} from '../scripts/e2-live-machines.mjs';
+
+test('live inventory checks upgrade legacy slots and preserve existing chunk tickets', async () => {
+    const row = ['.',-1,64,7,'forge_utilities:machine',[[1,'minecraft:log',3,2]]];
+    const sent = [];
+    const result = await checkLiveMachines([row, ['.',0,64,7,row[4],[]]], async batch => batch.map(cmd => {
+        sent.push(cmd);
+        return {response: cmd.includes('add -16') ? 'Marked chunk [-1, 0]' :
+            cmd.includes('add 0') ? 'No chunks were marked for force loading' :
+            cmd.includes('query') ? 'Chunk [0, 0] in minecraft:overworld is marked for force loading' :
+            cmd.includes('remove') ? 'Unmarked chunk [-1, 0]' : 'Test passed'};
+    }));
+    assert.deepEqual(result,{machines:2,slots:1,mismatches:0});
+    assert.ok(sent.some(s=>s.includes('Slot:1b,id:"minecraft:birch_log",Count:3b')));
+    assert.deepEqual(sent.filter(s=>s.includes('remove')),['execute in minecraft:overworld run forceload remove -16 0']);
+});
+
+test('live machine checks reject malformed plans and clean up partial loads', async () => {
+    const row = ['.',0,64,7,'forge_utilities:machine',[]];
+    const sent = [];
+    const commands = async ([cmd]) => {
+        sent.push(cmd);
+        if(cmd.includes('add 16')) throw Error('disconnected');
+        return [{response:cmd.includes('remove')?'Unmarked chunk':'Marked chunk'}];
+    };
+    await assert.rejects(checkLiveMachines([row,['invalid',...row.slice(1)]],commands),/Invalid machine/);
+    assert.equal(sent.length,0);
+    await assert.rejects(checkLiveMachines([row,['.',16,...row.slice(2)]],commands),/disconnected/);
+    assert.ok(sent.at(-1).endsWith('remove 0 0'));
 });

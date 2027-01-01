@@ -389,6 +389,13 @@
       "baseBlock": null,
       "luminous": false,
       "material": "metal_stone"
+    },
+    {
+      "id": "fire_starter",
+      "kind": "facing",
+      "baseBlock": null,
+      "luminous": false,
+      "material": "metal_stone"
     }
   ],
   "items": [

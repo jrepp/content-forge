@@ -143,6 +143,18 @@ node scripts/forge.mjs act corner.compose --ref corner:corner-cyclic-conveyor
 gradle -p packs/forge-utilities build runGametest
 ```
 
+The Logistics suite also runs two functional corners. The item-routing fixture checks that
+redstone pauses the controller before it moves three ingots around a cable turn. The ore-processing
+fixture routes obsidian into Mekanism's enrichment chamber, confirms it waits for power, and checks
+that a second controller delivers four dust to the output barrel. Build the neighboring mod before running the Logistics suite.
+
+```sh
+gradle -p packs/forge-machinery remapJar
+gradle -p packs/forge-logistics build runGametest
+node scripts/forge.mjs act corner.compose --ref corner:corner-logistics-item-routing
+node scripts/forge.mjs act corner.compose --ref corner:corner-logistics-ore-processing
+```
+
 Open `/reviews/corner-cyclic-conveyor.html` on the workspace server. Review the assembled,
 cutaway and exploded views. Assign the same `materialFamily` only to adjacent pieces of a continuous
 surface such as the straight and curved sections of one belt. Those pieces share a color value
@@ -165,8 +177,8 @@ runtime probe, then launch the paired client. With JEI enabled, require 15 activ
 and an empty blocked list in FABRIC_PACK_ACTIVE. Check login, render readiness and the
 restored block comparison separately. A successful activation alone cannot grade a scene.
 
-The kitchen pass restores orientation and dye. Stacked fridges, oven power and milk levels
-still need tile data. The biome pass uses static tint and neighbor approximations. The
+The kitchen pass restores orientation, dye, stacked fridge geometry, saved oven power and burn
+state, and eight visible fill steps for milk and cow jars. The biome pass uses static tint and neighbor approximations. The
 Mekanism pass leaves tier-dependent machines and transmitters unresolved. Keep those
 cases in the visual audit. For entity review, compare court actions and glow, traveller
 facing, and winter combat poses in addition to idle and walking.

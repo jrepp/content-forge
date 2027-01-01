@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "forge_utilities:block/fire_starter"
+    },
+    "facing=east": {
+      "model": "forge_utilities:block/fire_starter",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "forge_utilities:block/fire_starter",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "forge_utilities:block/fire_starter",
+      "y": 270
+    }
+  }
+}

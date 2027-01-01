@@ -136,7 +136,9 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
     if tanks:
         saved_volume = runpy.run_path(str(Path(__file__).with_name('e2-openblocks.py')))['saved_volume']
     if kitchen:
-        dye = runpy.run_path(str(Path(__file__).with_name('e2-kitchen.py')))['saved_dye']
+        kitchen_adapter = runpy.run_path(str(Path(__file__).with_name('e2-kitchen.py')))
+        dye = kitchen_adapter['saved_dye']
+        kitchen_visuals = kitchen_adapter['SavedVisuals']()
     if mekanism:
         visuals = runpy.run_path(str(Path(__file__).with_name('e2-mekanism.py')))['SavedVisuals']()
     if ducts:
@@ -175,6 +177,8 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
                 folder = file.parent.parent/'furnishings'
                 by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,kind,'botania_flower'])
                 continue
+            if kitchen:
+                kitchen_visuals.add(file.parent.parent, tag)
             if kitchen and (color := dye(tag)) is not None:
                 x,y,z = (int(tag[k]) for k in 'xyz')
                 if not 0 <= y <= 255:
@@ -212,7 +216,8 @@ def orientations(world, *, ae2=False, tanks=False, kitchen=False, mekanism=False
                 continue
             folder=file.parent.parent/'furnishings'
             by_chunk[folder/f'{x//16}.{z//16}.json'].append([x,y,z,turn,int(tag.get('filledSlots',0))>0])
-    for group in (visuals if mekanism else None, pipes if ducts else None, chest_parts if chests else None):
+    for group in (visuals if mekanism else None, pipes if ducts else None, chest_parts if chests else None,
+                  kitchen_visuals if kitchen else None):
         if group is None:
             continue
         for folder,row in group.rows():

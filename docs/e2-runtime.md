@@ -430,3 +430,36 @@ seat wood on their backs. Upholstery and lining are fixed colors. Connected
 benches, custom textures, inventory display, sitting and opening are separate work.
 
 For disposable per-mod fixtures, combination tests and Minosoft launch, see the [mod acceptance lab](mod-acceptance.md).
+
+### Qualifying a restored session
+
+Use a private, unplayed conversion. Set `E2_REHEARSAL_PORT` to reserve a
+different loopback game port and the following port for RCON. Keep the
+environment consistent across preparation, both launches and all probes.
+Use `client --restored --review-materials` to include the enabled review
+overlay in a temporary profile. The overlay alone does not enable Bliss.
+
+For quest recovery, set `E2_QUEST_JAR` to the absolute path of the Fabric
+Better Questing build before preparation. Install compatible native quest
+and map plugins in the dedicated Minosoft profile. Keep the following inputs
+private under the restored runtime directory, outside the checkout.
+
+- Generate `quest-mappings.json` with `python3 scripts/e2-item-names.py BOOK --registry registry.json --output quest-mappings.json` using the archived quest database and the prepared registry. Inspect task and reward coverage separately with `node scripts/quest-check.mjs BOOK --registry registry.json --mappings quest-mappings.json --json`.
+- For an offline login, supply `quest-link.json` with the UUID fields `original` and `offline`. Both player profiles must already exist on the staged copy. Only the disposable launch receives the translated history. Existing offline progress prevents a collision.
+
+Run these checks with the restored pair connected and the relevant chunks loaded.
+
+```sh
+node scripts/e2-runtime.mjs status --restored
+node scripts/e2-runtime.mjs check-migrations --restored
+node scripts/e2-runtime.mjs check-restored --restored
+node scripts/e2-runtime.mjs check-inventories --restored
+```
+
+The inventory check loads the planned machine chunks temporarily and verifies
+block identities and saved slot IDs and counts. It does not compare arbitrary
+NBT or prove that machines tick. Run `node scripts/e2-runtime.mjs test-machines --tech --travel`
+separately for an isolated two-boot gameplay check. Use the functional corner
+tests in the port plan for real sided inventory transfers between modules.
+A rendered quest book and restored history give no guarantee that task items
+can be obtained or rewards claimed in the current pack.

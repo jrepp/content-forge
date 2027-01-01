@@ -5,8 +5,8 @@ This is the source ID list for slice J of the E2 port plan. It covers every bloc
 | Count | Blocks |
 | ---: | --- |
 | 93 | registered in the saved pack |
-| 45 | ported. The 14 machines cover all 140 placements in the restored world |
-| 48 | remaining, with no saved placement |
+| 46 | ported. The machines cover all 140 placements in the restored world |
+| 47 | remaining, with no saved placement |
 
 The IDs come from the block registry in the saved `level.dat`, and the placements from the private block count of the whole save. The pack used Cyclic 1.20.8. Behavior was read from branch `trunk/1.12` at `6f43f36`, which is MIT licensed.
 
@@ -23,6 +23,7 @@ The IDs come from the block registry in the saved `level.dat`, and the placement
 | `block_workbench` | `stone_workbench` |
 | `dice` | `dice` |
 | `fan` | `fan` |
+| `fire_starter` | `fire_starter` |
 | `harvester_block` | `harvester` |
 | `imbuer` | `imbue_station` |
 | `melter` | `melter` |
@@ -37,7 +38,9 @@ The 17 plates keep their source IDs:
 
 ### Simple blocks
 
-The module registers the 14 simple blocks. Dark and frost fire can spread, but survival ignition still needs the Fire Starter machine.
+The module registers the 14 simple blocks. Craft the Fire Starter and connect it to a flux cell
+or power grid to ignite normal, dark, or frost fire. Select the fire type, offsets and optional
+redstone control from the machine panel.
 They keep their source IDs. Planting `sprout_seed` creates the magic bean sprout.
 
 - Scaffolding: `block_fragile`, `block_fragile_auto`, `block_fragile_weak`
@@ -55,7 +58,7 @@ The groups follow what each block needs. All of them need registration through s
 | Redstone | 8 | nothing else |
 | Area effects | 4 | nothing else |
 | Unpowered machines | 3 | the machine screen already in the module |
-| Powered machines | 14 | machine power, already in the module. Three also hold fluid |
+| Powered machines | 13 | machine power, already in the module. Three also hold fluid |
 | Fluid machines | 4 | fluid blocks for some of their work |
 | Fluid blocks | 6 | slice F, for the shared fluid registry |
 | Batteries and transfer nodes | 5 | slice F, for the network contract |
@@ -75,7 +78,7 @@ The groups follow what each block needs. All of them need registration through s
 
 ### Powered machines
 
-- Items only: `auto_packager`, `block_disenchanter`, `block_fishing`, `block_forester`, `block_miner_smart`, `block_user`, `builder_block`, `builder_pattern`, `dropper_exact`, `fire_starter`, `void_anvil`
+- Items only: `auto_packager`, `block_disenchanter`, `block_fishing`, `block_forester`, `block_miner_smart`, `block_user`, `builder_block`, `builder_pattern`, `dropper_exact`, `void_anvil`
 - With a tank: `block_enchanter`, `dehydrator`, `fluid_drain`
 
 ### Fluid machines

@@ -122,6 +122,24 @@ final class RecoveredMaterials {
         @Override IntegerProperty property() { return PART; }
     }
 
+    static final class FridgePart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 2);
+        FridgePart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class OvenPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 3);
+        OvenPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
+    static final class MilkPart extends SavedPart {
+        static final IntegerProperty PART = IntegerProperty.create("part", 0, 8);
+        MilkPart(BlockBehaviour.Properties settings) { super(settings); }
+        @Override IntegerProperty property() { return PART; }
+    }
+
     static final class Kitchen extends Block {
         static final IntegerProperty DYE = IntegerProperty.create("dye", 0, 15);
 
@@ -219,9 +237,16 @@ final class RecoveredMaterials {
         }
         @Override public BlockState updateShape(BlockState state, Direction side, BlockState neighbor,
                 LevelAccessor world, BlockPos pos, BlockPos other) {
-            if (side == RecoveredGlowPanels.support(state.getValue(PANEL)) && !neighbor.isFaceSturdy(world, other, side.getOpposite()))
-                return Blocks.AIR.defaultBlockState();
+            // Chunk upgrades update neighbors before the saved wall orientation
+            // and its anchor are installed at the end of the first world tick.
+            // Re-read the current panel instead of breaking the temporary floor state.
+            if (side == RecoveredGlowPanels.support(state.getValue(PANEL)) &&
+                    !neighbor.isFaceSturdy(world, other, side.getOpposite()))
+                world.scheduleTick(pos, this, 2);
             return state;
+        }
+        @Override public void tick(BlockState state, ServerLevel world, BlockPos pos, net.minecraft.util.RandomSource random) {
+            if (!state.canSurvive(world, pos)) world.destroyBlock(pos, true);
         }
         @Override public List<ItemStack> getDrops(BlockState state, LootParams.Builder context) {
             return List.of(RecoveredGlowPanels.stack(state));
@@ -391,6 +416,9 @@ final class RecoveredMaterials {
             case "mekanism_conductor" -> new Conductor(settings);
             case "botania_flower" -> new SpecialFlower(settings);
             case "kitchen" -> new Kitchen(settings);
+            case "kitchen_fridge" -> new FridgePart(settings);
+            case "kitchen_oven" -> new OvenPart(settings);
+            case "kitchen_milk_jar", "kitchen_cow_jar" -> new MilkPart(settings);
             case "bookcase" -> new Bookcase(settings);
             case "aquatic" -> new Aquatic(settings);
             case "water", "liquid", "plant", "crystal", "fixture_light" -> new Passable(settings);

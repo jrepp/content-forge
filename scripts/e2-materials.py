@@ -290,7 +290,7 @@ def build(home, archives, originals=False):
         sheet.resize((sheet.width*(4 if traits else 8),sheet.height*(4 if traits else 8)),Image.Resampling.NEAREST).save(stage/'sheet.png')
         ae2 = any(entry.get('ae2') for entry in palette.values())
         tanks = any(entry.get('openblocks') == 'tank' for entry in palette.values())
-        kitchen = any(entry.get('dyed') for entry in palette.values())
+        kitchen = any(entry.get('dyed') or entry.get('kitchenStates') for entry in palette.values())
         mekanism = any(entry.get('mekanismStates') for entry in palette.values())
         botania = any(entry.get('botaniaFlower') for entry in palette.values())
         ducts = any(entry.get('ductStates') for entry in palette.values())
