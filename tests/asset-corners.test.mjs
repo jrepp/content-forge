@@ -249,4 +249,21 @@ test('dense corner audits keep overlapping faces across cell boundaries and igno
     const diag = evaluateCornerDiagnostics({id: 'dense-plane', placements}, {views: [{models}]}, cfg);
     assert.deepEqual(diag.findings.filter(x => x.code === 'cross-block-z-fighting').map(x => x.target),
         ['test:b19 ↔ test:b20']);
+    assert.equal(diag.status,'visual-bug');
+    assert.equal(diag.counts.bug,0);
+    assert.equal(diag.counts['visual-bug'],1);
+});
+
+test('model Z-fighting counts as visual, while unresolved assets remain bugs', () => {
+    const cfg = loadConfig();
+    const corner = {id:'overlap',placements:[{id:'test:overlap',pos:[0,0,0]}]};
+    const elements = [0,2].map(x=>({from:[x,0,0],to:[8,8,8],faces:{up:{}}}));
+    const views = [{models:[{elements}]}];
+    const diag = evaluateCornerDiagnostics(corner,{views},cfg);
+    assert.equal(diag.findings.find(f=>f.code==='coplanar-z-fighting').severity,'visual-bug');
+    assert.deepEqual(diag.counts,{bug:0,'visual-bug':1,polish:0});
+    assert.equal(diag.status,'visual-bug');
+    const broken = evaluateCornerDiagnostics(corner,{views,issues:['Missing model']},cfg);
+    assert.deepEqual(broken.counts,{bug:1,'visual-bug':1,polish:0});
+    assert.equal(broken.status,'bug-found');
 });
