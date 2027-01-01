@@ -1,0 +1,48 @@
+// Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {pruneInterior} from '../scripts/e2-solid-models.mjs';
+
+function box(from, to, texture = 'stone') {
+    const faces = Object.fromEntries(['west','east','up','down','north','south']
+        .map(dir => [dir, {texture, uv: [1,2,3,4]}]));
+    return {from, to, faces};
+}
+const prune = (...elements) => pruneInterior({elements}, name => name === 'stone');
+
+test('two adjacent supports cover the full base and preserve all exterior UVs', () => {
+    const a = box([0,0,0], [5,4,16]);
+    const b = box([5,0,0], [16,4,16]);
+    const top = box([0,4,0], [16,16,16]);
+    const expected = structuredClone([a,b,top]);
+    delete expected[0].faces.up;
+    delete expected[0].faces.east;
+    delete expected[1].faces.up;
+    delete expected[1].faces.west;
+    delete expected[2].faces.down;
+    assert.equal(prune(a,b,top), 5);
+    assert.deepEqual([a,b,top], expected);
+});
+
+test('partial coverage, overlap counted twice and subpixel gaps keep the larger face', () => {
+    for (const end of [[8,4,16], [9,4,8], [9,4,15.999]]) {
+        const top = box([0,4,0], [16,16,16]);
+        prune(top, box([0,0,0], end), box([8.001,0,0], [16,4,16]));
+        assert.ok(top.faces.down);
+    }
+});
+
+test('cutouts cannot hide their backing and rotated or open volumes cannot occlude', () => {
+    const a = box([0,0,0], [16,4,16]);
+    const b = box([0,4,0], [16,16,16], 'chain');
+    assert.equal(prune(a,b), 1);
+    assert.ok(a.faces.up);
+    assert.ok(!b.faces.down);
+    const c = box([0,4,0], [16,16,16]);
+    c.rotation = {angle: 22.5};
+    assert.equal(prune(a,c), 0);
+    delete c.rotation;
+    delete c.faces.north;
+    prune(a,c);
+    assert.ok(a.faces.up);
+});

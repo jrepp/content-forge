@@ -1,13 +1,22 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 import {createHash} from 'node:crypto';
 import {existsSync, mkdirSync, readFileSync, renameSync, writeFileSync} from 'node:fs';
-import {join, resolve} from 'node:path';
+import {dirname, join, resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {decodePNG, encodePNG} from '../producers/raster/png.mjs';
 import {loadConfig} from './config.mjs';
 import {applyPaintOps, joinStripFrames, splitStripFrames} from './paint-agent.js';
 
-// The overlay changes only albedo. Inherit normals and the authored LabPBR
+import {discoverContentPacks} from './content-packs.mjs';
+import {pruneInterior} from './e2-solid-models.mjs';
+
+const models = JSON.parse(readFileSync(new URL('./e2-solid-models.json', import.meta.url)));
+function sources(repoRoot, outDir) {
+    const roots = discoverContentPacks({repoRoot, outDir}).filter(p => p.kind === 'mod').map(p => p.resources).reverse();
+    return key => join(roots.find(root => existsSync(join(root, key))) || outDir, key);
+}
+
+// Inherit normals and the authored LabPBR
 // response (including emission) from the base pack, at the same UV coordinates.
 const grades = JSON.parse(readFileSync(new URL('./e2-materials.json', import.meta.url)));
 const hash = data => createHash('sha256').update(data).digest('hex');
@@ -26,12 +35,12 @@ function activate(root, id) {
 export function buildMaterials({repoRoot, outDir}, {enable = false} = {}) {
     const files = new Map();
     const inputs = {};
-    for (const [name, deltaL] of Object.entries(grades)) {
+    for (const [name, grade] of Object.entries(grades)) {
         const file = target(name);
         const bytes = readFileSync(join(outDir, file));
         inputs[file] = hash(bytes);
         const base = splitStripFrames(decodePNG(bytes));
-        const ops = base.frames.map((_, frame) => ({op: 'grade', frame, deltaL}));
+        const ops = base.frames.map((_, frame) => ({op: 'grade', frame, ...(typeof grade === 'number' ? {deltaL: grade} : grade)}));
         const graded = joinStripFrames(applyPaintOps(base, ops).project);
         files.set(file, encodePNG(graded.width, graded.height, graded.data));
         // Minecraft searches for animation metadata in the layer providing the PNG.
@@ -42,6 +51,35 @@ export function buildMaterials({repoRoot, outDir}, {enable = false} = {}) {
             files.set(meta, bytes);
         }
     }
+    const source = sources(repoRoot, outDir);
+    let removed = 0;
+    for (const id of models) {
+        const [ns, name] = id.split(':');
+        const key = 'assets/' + ns + '/models/block/' + name + '.json';
+        const path = source(key);
+        if (!existsSync(path)) continue;
+        const bytes = readFileSync(path);
+        const model = JSON.parse(bytes);
+        const textures = new Map();
+        const count = pruneInterior(model, ref => {
+            const value = ref.startsWith('#') ? model.textures?.[ref.slice(1)] : ref;
+            if (!/^[a-z0-9_]+:[a-z0-9_/.-]+$/.test(value) || value.includes('..')) return false;
+            const file = 'assets/' + value.replace(':', '/textures/') + '.png';
+            if (!textures.has(file)) {
+                const src = source(file);
+                if (!existsSync(src)) return false;
+                const data = readFileSync(src);
+                const opaque = decodePNG(data).data.every((v,i) => i % 4 !== 3 || v === 255);
+                textures.set(file, {opaque, digest: hash(data)});
+            }
+            return textures.get(file).opaque;
+        });
+        if (!count) continue;
+        removed += count;
+        inputs[key] = hash(bytes);
+        for (const [file, texture] of textures) inputs[file] = texture.digest;
+        files.set(key, Buffer.from(JSON.stringify(model) + '\n'));
+    }
     files.set('pack.mcmeta', Buffer.from(JSON.stringify({pack: {
         pack_format: 22, description: 'Content Forge • Enigmatica 2 materials • 1.20.4 review'
     }}) + '\n'));
@@ -49,11 +87,13 @@ export function buildMaterials({repoRoot, outDir}, {enable = false} = {}) {
     const record = JSON.stringify(receipt) + '\n';
     const id = hash(record);
     const root = join(folder(repoRoot), id);
-    mkdirSync(join(root, 'assets/minecraft/textures/block'), {recursive: true});
-    for (const [file, bytes] of files) writeFileSync(join(root, file), bytes);
+    for (const [file, bytes] of files) {
+        mkdirSync(dirname(join(root, file)), {recursive: true});
+        writeFileSync(join(root, file), bytes);
+    }
     writeFileSync(join(root, 'materials.json'), record);
     if (enable) activate(repoRoot, id);
-    return {id, root, count: Object.keys(grades).length, enabled: enable};
+    return {id, root, removed, count: Object.keys(grades).length, enabled: enable};
 }
 
 export function activeMaterials(repoRoot, outDir) {
@@ -67,14 +107,18 @@ export function activeMaterials(repoRoot, outDir) {
     const stale = () => { throw Error('E2 material inputs or output changed. Rebuild with node scripts/e2-materials.mjs enable or use disable.'); };
     if (hash(record) !== id) stale();
     const {inputs, outputs} = JSON.parse(record);
+    const source = sources(repoRoot, outDir);
     for (const name of Object.keys(grades)) {
         const png = target(name);
-        for (const key of [png, png + '.mcmeta']) {
-            const src = join(outDir, key);
-            if (key !== png && !inputs[key] && !existsSync(src)) continue;
-            if (!existsSync(src) || hash(readFileSync(src)) !== inputs[key]
-                || !existsSync(join(root, key)) || hash(readFileSync(join(root, key))) !== outputs[key]) stale();
-        }
+        if (!inputs[png] || !outputs[png] || existsSync(join(outDir, png + '.mcmeta')) !== !!inputs[png + '.mcmeta']) stale();
+    }
+    for (const [key, digest] of Object.entries(inputs)) {
+        const path = source(key);
+        if (!existsSync(path) || hash(readFileSync(path)) !== digest) stale();
+    }
+    for (const [key, digest] of Object.entries(outputs)) {
+        const path = join(root, key);
+        if (!existsSync(path) || hash(readFileSync(path)) !== digest) stale();
     }
     return root;
 }
