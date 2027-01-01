@@ -41,3 +41,13 @@ For the initial fourteen machines, validate the combined registry and run the ma
 Each handoff includes the source version, owned files, newly claimed IDs, dependencies, fixture command, before/after counts, state budget delta, evidence level, gaps and rollback instructions. A reviewer should be able to reproduce the result from a fresh checkout and authorized private inputs.
 
 Run synthetic checks first, then build a fresh conversion or clone an unplayed converted baseline into isolated scratch storage. Give every test its own loopback ports. Exercise login, interactions and reload on the disposable copy, inspect logs and discard the copy. Never launch the original snapshot or reuse a played world as a baseline. Leave the active player session alone. Roll back by reverting the adapter change and regenerating the pack and registry together.
+
+### Machine inventory evidence
+
+After the first disposable launch exports the matching registry, run
+`uv run --locked python scripts/e2-machine-audit.py` with `E2_PRIVATE` set to the private rehearsal root.
+The report groups source stacks by original item ID without printing coordinates or inventory tags.
+`archiveOnly` identifies slots omitted during conversion. `unregistered` identifies planned replacements
+missing from the server registry. `registered` confirms the target ID exists. `vanillaPendingUpgrade`
+requires a server check because Minecraft can rename those items during the upgrade.
+Compare the planned slots with live block entity data before claiming inventory fidelity.
