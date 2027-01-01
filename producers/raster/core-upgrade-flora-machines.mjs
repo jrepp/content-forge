@@ -379,11 +379,19 @@ function texVineOrLichen(rng, isLichen) {
     return enforceBinaryAlpha(c);
 }
 
-function texHangingRoots(rng) {
+export function texHangingRoots(rng) {
     const c = makeCanvas(16, 16);
     const dk = [112, 74, 44], lt = [156, 108, 68];
     for (const [x0, y1] of [[2, 10], [5, 14], [8, 12], [11, 15], [14, 9]]) {
         c.line(x0, 0, x0 + (rng() > 0.5 ? 1 : -1), y1, lt);
+        // Soil shadow at the attachment, warm growth at the free end.
+        for (let y = 0; y <= y1; y++) {
+            const tone = y < 2 ? dk : y < 4 ? [135, 89, 54]
+                : y === y1 ? [205, 154, 93] : y >= y1 - 2 ? [179, 130, 78] : lt;
+            for (let x = x0 - 1; x <= x0 + 1; x++) {
+                if (c.get(x, y)[3]) c.put(x, y, tone);
+            }
+        }
         c.put(x0, Math.floor(y1 / 2), dk);
     }
     return enforceBinaryAlpha(c);
@@ -799,12 +807,21 @@ function texCrop(rng, kind) {
 
 // ---------- Nether Flora, Mushroom Blocks, Roots ----------
 
-function texNetherSproutOrRoot(rng, isCrimson) {
+export function texNetherSproutOrRoot(rng, isCrimson) {
     const c = makeCanvas(16, 16);
     const dk = isCrimson ? [116, 24, 28] : [20, 116, 114];
     const hi = isCrimson ? [196, 52, 52] : [48, 204, 186];
     for (const [x0, y0, x1, y1] of [[3, 15, 2, 6], [6, 15, 5, 3], [8, 15, 9, 2], [11, 15, 13, 5]]) {
         c.line(x0, y0, x1, y1, dk);
+        if (isCrimson) {
+            // Short and tall shoots both transition to scarlet below their tips.
+            for (let y = y1 + 2; y < y0 - 2; y++) {
+                const tone = y < y1 + 4 ? [174, 42, 48] : [146, 33, 40];
+                for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) {
+                    if (c.get(x, y)[3]) c.put(x, y, tone);
+                }
+            }
+        }
         c.put(x1, y1, hi);
         c.put(x1, y1 + 1, hi);
     }
@@ -1836,7 +1853,7 @@ function buildTargetRegistry() {
     reg('sugar_cane', 'flora-sugar-cane', texSugarCane);
     reg('vine', 'flora-hanging-vine', (rng) => texVineOrLichen(rng, false));
     reg('glow_lichen', 'flora-glow-lichen', (rng) => texVineOrLichen(rng, true));
-    reg('hanging_roots', 'flora-hanging-roots', texHangingRoots);
+    reg('hanging_roots', 'flora-hanging-roots-v2', texHangingRoots);
     reg('spore_blossom', 'flora-spore-blossom', texSporeBlossom);
     reg('big_dripleaf', 'flora-big-dripleaf', (rng) => texDripleaf(rng, false));
     reg('small_dripleaf', 'flora-small-dripleaf', (rng) => texDripleaf(rng, true));
@@ -1859,7 +1876,7 @@ function buildTargetRegistry() {
     }
 
     // Nether flora, mushrooms, roots
-    reg('crimson_roots', 'flora-crimson-roots', (rng) => texNetherSproutOrRoot(rng, true));
+    reg('crimson_roots', 'flora-crimson-roots-v2', (rng) => texNetherSproutOrRoot(rng, true));
     reg('nether_sprouts', 'flora-nether-sprouts', (rng) => texNetherSproutOrRoot(rng, false));
     reg('twisting_vines', 'flora-twisting-vines-tip', (rng) => texNetherVine(rng, true, false));
     reg('twisting_vines_plant', 'flora-twisting-vines-stalk', (rng) => texNetherVine(rng, true, true));

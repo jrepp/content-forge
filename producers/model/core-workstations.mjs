@@ -860,11 +860,14 @@ function texEndPortalFrame(rng, face) {
     return c.toPNG();
 }
 
-function texPinkPetalsStem() {
+export function texPinkPetalsStem() {
     const c = makeCanvas(16, 16);
     const stem = [82, 138, 48];
     const light = [108, 168, 66];
     c.rect(7, 6, 2, 10, stem);
+    c.rect(7, 6, 2, 2, [64, 110, 40]); // Shadow under the blossom.
+    c.rect(7, 8, 1, 6, [96, 153, 58]);
+    c.rect(7, 14, 2, 2, [55, 96, 36]);
     c.rect(6, 9, 1, 4, light);
     c.rect(9, 11, 1, 3, light);
     return c.toPNG();
@@ -1403,7 +1406,7 @@ export function buildCoreWorkstations({outDir = loadConfig().outDir} = {}) {
     addTextureIfMissing('end_portal_frame_top', (rng) => texEndPortalFrame(rng, 'top'), 'mechanism-end-portal-frame-top');
     addTextureIfMissing('end_portal_frame_side', (rng) => texEndPortalFrame(rng, 'side'), 'mechanism-end-portal-frame-side');
     addTextureIfMissing('end_portal_frame_eye', (rng) => texEndPortalFrame(rng, 'eye'), 'mechanism-end-portal-frame-eye');
-    addTextureIfMissing('pink_petals_stem', () => texPinkPetalsStem(), 'flora-pink-petals-stem');
+    addTextureIfMissing('pink_petals_stem', () => texPinkPetalsStem(), 'flora-pink-petals-stem-v2');
     addTextureIfMissing('lightning_rod_on', texLightningRodOn, 'mechanism-lightning-rod-on');
     addTextureIfMissing('redstone_torch_off', () => texRedstoneTorchOff(), 'mechanism-redstone-torch-off');
     addTextureIfMissing('anvil_top', texAnvilTop, 'workstation-anvil-top');
