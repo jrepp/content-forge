@@ -635,7 +635,17 @@ test('door adapters cover every facing, hinge and half without ambiguous selecto
     const fixture=spawnSync(uvCommand,[...uvPython,'-c',`
 import io, itertools, pathlib, runpy, tempfile, zipfile
 from PIL import Image
-adapt=runpy.run_path('scripts/e2-doors.py')['adapt']
+import hashlib
+driver=runpy.run_path('scripts/e2-adapters.py')
+adapt=driver['adapt']
+specs=driver['definitions']()
+adapt.__globals__['definitions']=lambda:specs
+resolve=runpy.run_path('scripts/e2-doors.py')['resolve']
+try:
+    resolve('doors.maple',specs[1]['rules']*2)
+    raise AssertionError('overlapping rules')
+except ValueError:
+    pass
 with tempfile.TemporaryDirectory() as tmp:
     root=pathlib.Path(tmp)
     (root/'jars').mkdir()
@@ -648,14 +658,29 @@ with tempfile.TemporaryDirectory() as tmp:
             for stem in stems:
                 name=('doors/' if ns=='forestry' else '')+stem
                 z.writestr(f'assets/{ns}/textures/blocks/{name}.png',png.getvalue())
-    palette={'x:'+k:dict(legacy=key,variant=meta) for k,key,meta in [
+        spec=next(s for s in specs if s['namespace']==ns)
+        spec['archive']=jar+'.jar'
+        spec['sha256']=hashlib.sha256((root/'jars'/spec['archive']).read_bytes()).hexdigest()
+    palette={'x:'+k:dict(legacy=key,variant=meta,placements={key+'@'+str(meta):1}) for k,key,meta in [
         ('a','forestry:doors.maple',5),('b','forestry:doors.maple',9),
-        ('c','malisisdoors:iron_sliding_door',1),('d','malisisdoors:trapdoor_birch',13)]}
+        ('c','malisisdoors:iron_sliding_door',1),('d','malisisdoors:trapdoor_birch',13),
+        ('e','forestry:doors.maple',7),('f','malisisdoors:trapdoor_birch',15)]}
     traits={k:{} for k in palette}
     models={}
-    adapt(root/'lab',palette,traits,root,lambda p,v:models.update({str(p.relative_to(root)):v}))
-    assert [b['door'] for b in palette.values()]==['door','upper_marker','sliding','hatch']
-    assert [s['meta'] for s in traits.values()]==[5,9,1,13]
+    report=adapt(root/'lab',dict(reversed(palette.items())),traits,root,lambda p,v:models.update({str(p.relative_to(root)):v}))
+    assert [b['door'] for b in palette.values()]==['door','upper_marker','sliding','hatch','alias','alias']
+    assert [s['meta'] for s in traits.values()]==[5,9,1,13,7,15]
+    assert report['adapters'][0]['status']=='missing archive'
+    assert report['adapters'][1]['families']['forestry:doors.maple']==dict(ids=3,placements=3,aliases=1)
+    for alias,target in [('e','a'),('f','d')]:
+        assert traits['x:'+alias]['canonical']==palette['x:'+alias]['port']['canonical']=='x:'+target
+        assert list(models['blockstates/'+alias+'.json']['variants'])==['']
+    specs[1]['sha256']='0'*64
+    try:
+        adapt(root/'lab',palette,traits,root,None)
+        raise AssertionError('wrong archive accepted')
+    except ValueError as err:
+        assert 'version mismatch' in str(err)
     for name in 'acd':
         variants=models['blockstates/'+name+'.json']['variants']
         for facing,half,hinge,opened in itertools.product(('east','south','west','north'),

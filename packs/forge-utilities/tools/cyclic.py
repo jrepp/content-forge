@@ -7,6 +7,7 @@ The checkout is branch trunk/1.12 of https://github.com/Lothrazar/Cyclic.
 import json
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -249,6 +250,10 @@ if __name__ == "__main__":
         sys.exit("Expected the MIT licensed Cyclic checkout")
     stage_assets(Art(checkout))
     stage_data()
+    # Use the same missing-map pass as Content Forge. Keep hand-authored companions.
+    subprocess.run(["node", "scripts/forge.mjs", "act", "world.sync-pbr",
+                    "--ref", "forge:pack/" + NS, "--param", "dryRun=false"],
+                   cwd=Path(__file__).resolve().parents[3], check=True, stdout=subprocess.DEVNULL)
     notice = RES / "META-INF" / "LICENSE-cyclic.txt"
     notice.parent.mkdir(parents=True, exist_ok=True)
     notice.write_text("Block models, textures and machine rules in this module are adapted from Cyclic for Minecraft 1.12.\n"

@@ -84,7 +84,7 @@ def nearby(world, cx, cz):
     # One cell per recovered ID per nearby chunk keeps live RCON traffic bounded.
     traits = world/'recovered-traits.json'
     doors = {key: spec for key,spec in json.loads(traits.read_text()).items()
-             if spec.get('surface') == 'door'} if traits.is_file() else {}
+             if spec.get('surface') in ('door','hatch')} if traits.is_file() else {}
     result = {}
     for x in range(cx-4, cx+5):
         for z in range(cz-4, cz+5):
@@ -114,7 +114,7 @@ def nearby(world, cx, cz):
                             y = int(section['Y'])*16+index//256
                             expected = name
                             # Native door halves share the lower leaf's ID after chunk load.
-                            if name in doors and doors[name]['meta'] & 8:
+                            if name in doors and doors[name]['surface'] == 'door' and doors[name]['meta'] & 8:
                                 below = sections.get((y-1)//16)
                                 if below is not None:
                                     cells = indices if below is section else unpack(below)
@@ -122,6 +122,7 @@ def nearby(world, cx, cz):
                                     spec = doors.get(lower)
                                     if spec and spec['door'] == doors[name]['door'] and spec['meta'] < 8:
                                         expected = lower
+                            expected = doors.get(expected, {}).get('canonical', expected)
                             rows[name] = [x*16+index%16, y, z*16+index//16%16, expected]
             if rows:
                 result[f'{x}.{z}'] = list(rows.values())
