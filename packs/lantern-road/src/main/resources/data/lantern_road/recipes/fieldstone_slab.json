@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "lantern_road:fieldstone"
+    }
+  },
+  "result": {
+    "item": "lantern_road:fieldstone_slab",
+    "count": 6
+  }
+}

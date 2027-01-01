@@ -48,5 +48,9 @@
   "entity.lantern_road.orc_guard": "Orc Guard",
   "item.lantern_road.orc_guard_spawn_egg": "Orc Guard Spawn Egg",
   "entity.lantern_road.orc_chief": "Orc Chief",
-  "item.lantern_road.orc_chief_spawn_egg": "Orc Chief Spawn Egg"
+  "item.lantern_road.orc_chief_spawn_egg": "Orc Chief Spawn Egg",
+  "block.lantern_road.fieldstone_slab": "Fieldstone Slab",
+  "block.lantern_road.fieldstone_stairs": "Fieldstone Stairs",
+  "block.lantern_road.hearthstone_slab": "Hearthstone Slab",
+  "block.lantern_road.hearthstone_stairs": "Hearthstone Stairs"
 }

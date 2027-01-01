@@ -11,6 +11,34 @@
     ],
     "solid": true
   },
+  "fieldstone_slab": {
+    "kind": "slab",
+    "base": "fieldstone",
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      8,
+      16
+    ],
+    "solid": true
+  },
+  "fieldstone_stairs": {
+    "kind": "stairs",
+    "base": "fieldstone",
+    "light": 0,
+    "shape": [
+      0,
+      0,
+      0,
+      16,
+      16,
+      16
+    ],
+    "solid": true
+  },
   "lime_plaster": {
     "light": 0,
     "shape": [
@@ -96,6 +124,34 @@
     "solid": true
   },
   "hearthstone": {
+    "light": 0,
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      16,
+      14
+    ],
+    "solid": true
+  },
+  "hearthstone_slab": {
+    "kind": "slab",
+    "base": "hearthstone",
+    "light": 0,
+    "shape": [
+      2,
+      0,
+      2,
+      14,
+      8,
+      14
+    ],
+    "solid": true
+  },
+  "hearthstone_stairs": {
+    "kind": "stairs",
+    "base": "hearthstone",
     "light": 0,
     "shape": [
       2,

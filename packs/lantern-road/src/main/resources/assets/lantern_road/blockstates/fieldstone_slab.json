@@ -1,0 +1,14 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "lantern_road:block/fieldstone_slab"
+    },
+    "type=double": {
+      "model": "lantern_road:block/fieldstone"
+    },
+    "type=top": {
+      "model": "lantern_road:block/fieldstone_slab_top",
+      "x": 180
+    }
+  }
+}

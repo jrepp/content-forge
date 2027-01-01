@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###"
+  ],
+  "key": {
+    "#": {
+      "item": "lantern_road:hearthstone"
+    }
+  },
+  "result": {
+    "item": "lantern_road:hearthstone_slab",
+    "count": 6
+  }
+}

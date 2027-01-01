@@ -25,7 +25,10 @@ import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -36,8 +39,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Shape data and the block roster come from the same authoring pass as the Java models. */
 final class CroftBlocks {
-    record Spec(int light, double[] shape, boolean solid) {}
-    static final Map<String, Piece> BLOCKS = new LinkedHashMap<>();
+    record Spec(String kind, String base, int light, double[] shape, boolean solid) {}
+    static final Map<String, Block> BLOCKS = new LinkedHashMap<>();
 
     static void register() {
         try (var input = Objects.requireNonNull(CroftBlocks.class.getResourceAsStream("/lantern-road-blocks.json"));
@@ -49,7 +52,18 @@ final class CroftBlocks {
                 if (spec.light < 0 || spec.light > 15 || spec.shape.length != 6)
                     throw new IllegalArgumentException("Bad block definition " + key);
                 var id = LanternRoad.id(key);
-                Piece block = key.startsWith("round_door_") ? new Leaf(key, spec) : new Piece(key, spec);
+                Block block;
+                if ("slab".equals(spec.kind)) {
+                    block = new SlabBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                        .strength(1.8f).lightLevel(state -> spec.light));
+                } else if ("stairs".equals(spec.kind)) {
+                    var base = spec.base != null && BLOCKS.containsKey(spec.base)
+                        ? BLOCKS.get(spec.base) : Blocks.STONE;
+                    block = new StairBlock(base.defaultBlockState(), BlockBehaviour.Properties.ofFullCopy(Blocks.STONE)
+                        .strength(1.8f).lightLevel(state -> spec.light));
+                } else {
+                    block = key.startsWith("round_door_") ? new Leaf(key, spec) : new Piece(key, spec);
+                }
                 BLOCKS.put(key, Registry.register(BuiltInRegistries.BLOCK, id, block));
                 var item = Registry.register(BuiltInRegistries.ITEM, id, new BlockItem(block, new Item.Properties()));
                 ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.BUILDING_BLOCKS).register(entriesView -> entriesView.accept(item));
@@ -63,7 +77,7 @@ final class CroftBlocks {
         private final String name;
         private final VoxelShape[] shapes;
         private static final MapCodec<Piece> CODEC = Codec.STRING.fieldOf("name")
-                .xmap(name -> Objects.requireNonNull(BLOCKS.get(name)), piece -> piece.name);
+                .xmap(name -> (Piece) Objects.requireNonNull(BLOCKS.get(name)), piece -> piece.name);
         Piece(String name, Spec spec) {
             super(BlockBehaviour.Properties.of().strength(1.8f).noOcclusion().lightLevel(state -> spec.light));
             this.name = name;
