@@ -74,3 +74,11 @@ node scripts/mod-lab.mjs brief mekanism,biomesoplenty
 Compare the inventory digest, selection and agent count before combining reports. Each namespace belongs to one agent. Page count estimates review work. Placements count occurrences in the source world. Commands prioritize failed pages, then untested pages, then previews with unresolved art provenance. Page numbers start at zero. Preview reports the fixture plan. Launch opens Minosoft for review. Station availability means a probe exists. Only a completed probe supplies a result.
 
 Use one writer per private staging root. Run independent reviews in parallel and serialize gameplay tests on a shared lab. Return the inventory digest, assignment number, namespace, page, source ID, command, expected result, observed result and remaining gaps. Record skipped tests explicitly. Keep private paths, world data and logs out of Git.
+
+## Block behavior
+
+Run `node scripts/mod-lab.mjs behavior` for redstone cycles and `node scripts/mod-lab.mjs interact` for player use. Append a comma-separated selection such as `forestry,malisisdoors` to either command. Both start a disposable Fabric world and report JSON lines. The second requires the same protocol player dependency as foundry casting. A missing dependency or selection with zero supported cases fails the command. Check the plan for unsupported namespaces in mixed runs.
+
+Each probe starts from a closed north-facing door or hatch. Redstone tests add and remove a neighboring power source. The survival player opens the lower half and closes through the upper half, or clicks the same hatch twice. Each step checks the runtime ID, orientation, open and powered properties, and both halves where applicable. The harness deduplicates runtime IDs. It reports the source, failing step and expected states. Run the two commands sequentially on shared staging. They leave the placement ledger unchanged.
+
+To add a case family, generate named steps in `scripts/acceptance/behavior.mjs` with a trusted setup, stimulus or player click, and explicit expected states. Use the station probes for asynchronous machines and inventory assertions. Server checks do not establish client collision, animation, visuals or historical parity.

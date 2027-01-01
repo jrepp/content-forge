@@ -72,7 +72,7 @@ export function loadLab(root){
     const jars=readdirSync(mods).filter(f=>f.endsWith('.jar')).map(f=>
         createHash('sha256').update(readFileSync(join(mods,f))).digest('hex')).sort();
     const digest=fingerprint(groups,{registry,jars,placementVersion:1},materials);
-    return {groups,coverage:new Coverage(root,digest,groups)};
+    return {groups,registry,coverage:new Coverage(root,digest,groups)};
 }
 export function texture(root,id){
     if(!identifier.test(id)||id.includes('..'))throw Error('Invalid block');

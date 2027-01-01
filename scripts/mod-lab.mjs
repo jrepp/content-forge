@@ -1,4 +1,6 @@
 // Copyright (C) 2027 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
+import {withPlayer,hasPlayer} from './acceptance/player.mjs';
+import {doorCycles,runBehavior} from './acceptance/behavior.mjs';
 import {agentBrief} from './acceptance/brief.mjs';
 import {conveyor} from './acceptance/conveyor.mjs';
 import {fluids} from './acceptance/fluids.mjs';
@@ -54,22 +56,29 @@ async function end(c){
     clearTimeout(timer);
 }
 async function main(){
-    const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage}=loadLab(root);
+    const root=labRoot(config),home=join(root,'e2-1204-restored'),{groups,coverage,registry:staged}=loadLab(root);
     if(action==='brief'){
         const shard=process.argv[4]??'1/1';
         if(!/^\d+\/\d+$/.test(shard)||process.argv.length>5)throw Error('Specify an agent number and total as part/parts.');
         const [part,parts]=shard.split('/').map(Number);
         const mods=!selection||selection==='all'?[]:selection.split(',');
-        return report('brief',agentBrief({groups,coverage},{mods,part,parts}));
+        return report('brief',agentBrief({groups,coverage,registry:staged},{mods,part,parts}));
     }
     if(action==='coverage')return report('coverage',coverage.summary());
     if(action==='list')return report('catalog',{mods:Object.fromEntries([...groups].map(([m,v])=>[m,v.length]))});
+    const player=action==='interact';
+    const behavior=action==='behavior'||player;
+    if(player&&!hasPlayer())throw Error('Install the Mod Lab protocol player before running interaction tests.');
+    const selected=behavior&&(!selection||selection==='all')?[...groups.keys()]:selection.split(',');
+    if(behavior&&process.argv.length>4)throw Error('Behavior tests use whole namespaces.');
+    if(behavior&&!doorCycles(groups,staged,selected,{player}).length)
+        throw Error('No supported door or hatch cases for this selection.');
     const sweeping=['full','sweep','resume'].includes(action);
-    const suites=sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
+    const suites=behavior?[{mods:selected,checks:[]}]:sweeping?sweepPlan(groups,action,row=>coverage.state(row)):[plan(groups,selection.split(','),Number(page))];
     if(!suites.length)return report('complete',{checked:0,remaining:0});
     const [suite]=suites;
     if(action==='preview')return report('preview',suite);
-    if(!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, coverage, preview, sweep, full, resume, test or launch.');
+    if(!behavior&&!sweeping&&!['test','launch'].includes(action))throw Error('Use list, brief, behavior, interact, coverage, preview, sweep, full, resume, test or launch.');
     if(suites.some(s=>s.checks.some(r=>r.missing)))throw Error('Missing registry states.');
     report('preparing',{suites:suites.length});
     const java=discoverJavaToolchains(config);
@@ -117,6 +126,22 @@ rcon.password=${password}
     await run(['forceload add 0 0','gamerule doDaylightCycle false','time set noon','weather clear','gamerule doMobSpawning false']);
     await sleep(1000);
     await run(['fill 0 89 0 14 89 15 minecraft:smooth_stone','setworldspawn 7 90 14 180','gamerule spawnRadius 0']);
+    if(behavior){
+        const cases=doorCycles(groups,registry,selected,{player});
+        const covered=new Set(cases.map(c=>c.mod));
+        const unsupported=selected.filter(m=>!covered.has(m));
+        report('behavior-plan',{cases:cases.length,covered:[...covered],unsupported});
+        const check=click=>runBehavior(cases,run,row=>report('behavior-case',row),()=>stopping,click);
+        const result=player?await withPlayer({port:game,run},'ForgeDoorProbe',async({commands,click})=>{
+            await commands('gamemode survival ForgeDoorProbe','tp ForgeDoorProbe 6.5 90 8.5 180 0');
+            await sleep(250);
+            return check(click);
+        }):await check();
+        if(!result)return;
+        report('behavior-result',result);
+        if(result.failed)throw Error('Block behavior checks failed.');
+        return;
+    }
     const total=suites.reduce((n,s)=>n+s.samples.length,0);
     const mods=[...new Set(suites.flatMap(s=>s.mods))];
     for(const mod of mods)for(const row of groups.get(mod))
