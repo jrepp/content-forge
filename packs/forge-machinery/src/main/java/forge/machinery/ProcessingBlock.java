@@ -23,14 +23,17 @@ import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.BlockHitResult;
 
 final class ProcessingBlock extends HorizontalDirectionalBlock implements EntityBlock {
-    private static final MapCodec<ProcessingBlock> CODEC = Codec.BOOL.fieldOf("cell")
-        .xmap(ProcessingBlock::new, b -> b.cell);
+    static final String CELL = "flux_cell";
+    private static final MapCodec<ProcessingBlock> CODEC = Codec.STRING.fieldOf("machine")
+        .xmap(ProcessingBlock::new, b -> b.machine);
+    final String machine;
     final boolean cell;
 
-    ProcessingBlock(boolean cell) {
+    ProcessingBlock(String machine) {
         super(Properties.ofFullCopy(Blocks.IRON_BLOCK).pushReaction(PushReaction.BLOCK)
-            .lightLevel(state -> cell ? 12 : 0));
-        this.cell = cell;
+            .lightLevel(state -> CELL.equals(machine) ? 12 : 0));
+        this.machine = machine;
+        cell = CELL.equals(machine);
         registerDefaultState(defaultBlockState().setValue(FACING, net.minecraft.core.Direction.NORTH));
     }
 

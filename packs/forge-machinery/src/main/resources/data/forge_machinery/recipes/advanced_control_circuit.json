@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "forge_machinery:enriched_alloy"
+    },
+    "C": {
+      "item": "forge_machinery:basic_control_circuit"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:advanced_control_circuit",
+    "count": 1
+  }
+}

@@ -55,13 +55,18 @@ export function recipeGraph(mods){
     const recipes=[],available=new Set(),tags=new Map();
     for(const {resources,id} of mods){
         const dir=join(resources,'data',id,'recipes');
-        if(!existsSync(dir))continue;
-        for(const file of readdirSync(dir,{recursive:true}).filter(f=>f.endsWith('.json')).sort()){
+        for(const file of (existsSync(dir)?readdirSync(dir,{recursive:true}):[]).filter(f=>f.endsWith('.json')).sort()){
             const r=read(join(dir,file));
             const result=typeof r.result==='string'?r.result:r.result?.item;
             if(!result)continue;
             const needs=r.ingredients??(r.key?Object.values(r.key):[r.ingredient]);
             recipes.push({needs,result:ref(result)});
+        }
+        // What machines make. The machine itself has to be obtainable too.
+        const machines=join(resources,id+'-machines.json');
+        if(existsSync(machines))for(const r of read(machines).recipes){
+            const needs=[id+':'+r.machine,r.input,...(r.infusion?[r.infusion]:[])].map(item=>({item}));
+            recipes.push({needs,result:ref(r.result)});
         }
     }
     function tagValues(id){

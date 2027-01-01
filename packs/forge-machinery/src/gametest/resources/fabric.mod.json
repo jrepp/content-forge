@@ -3,6 +3,6 @@
   "id": "forge_machinery_gametest",
   "version": "1.0.0",
   "environment": "*",
-  "entrypoints": { "fabric-gametest": ["forge.machinery.ConduitTests"] },
+  "entrypoints": { "fabric-gametest": ["forge.machinery.ConduitTests", "forge.machinery.MachineTests"] },
   "depends": { "forge_machinery": "*" }
 }

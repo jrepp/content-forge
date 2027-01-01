@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "ACA"
+  ],
+  "key": {
+    "A": {
+      "item": "forge_machinery:atomic_alloy"
+    },
+    "C": {
+      "item": "forge_machinery:elite_control_circuit"
+    }
+  },
+  "result": {
+    "item": "forge_machinery:ultimate_control_circuit",
+    "count": 1
+  }
+}

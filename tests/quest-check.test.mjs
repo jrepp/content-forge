@@ -86,6 +86,17 @@ test('rewards open recipes',t=>{
     assert.equal(checkBook(book(quests[1]),{registry,mappings,mods:[{id:'new',resources}]}).summary.canFinish,0);
 });
 
+test('machines make items once the machine can be had',t=>{
+    const resources=mkdtempSync(join(tmpdir(),'quest-check-'));
+    t.after(()=>rmSync(resources,{recursive:true}));
+    writeFileSync(join(resources,'new-machines.json'),JSON.stringify({
+        recipes:[{machine:'crate',input:'minecraft:dirt',infusion:'new:gear',result:'new:rod',count:1}],
+    }));
+    const asks=quest(9,{asks:[stack('old:rod')]}),gear=quest(1,{gives:[stack('old:part',1)]}),crate=quest(2,{gives:[stack('new:crate')]});
+    const finished=(...quests)=>checkBook(book(...quests,asks),{registry,mappings,mods:[{id:'new',resources}]}).quests.at(-1).canFinish;
+    assert.deepEqual([finished(gear,crate),finished(gear),finished(crate)],[true,false,false]);
+});
+
 test('loot chests give what the loot file holds',()=>{
     const quests=book(quest(1,{gives:[stack('bq_standard:loot_chest',101)]}),quest(2,{asks:[stack('old:rod')]}));
     const loot={'groups:9':numbered([{'name:8':'Common','rewards:9':numbered([{'weight:3':1,'items:9':numbered([stack('old:rod'),stack('old:lost')])}])}])};

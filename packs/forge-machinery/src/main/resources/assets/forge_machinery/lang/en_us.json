@@ -22,5 +22,19 @@
   "item.forge_machinery.configurator_wrench": "Configurator Wrench",
   "block.forge_machinery.steel_casing_slab": "Steel Casing Slab",
   "block.forge_machinery.steel_casing_stairs": "Steel Casing Stairs",
-  "itemGroup.forge_machinery.main": "Forge Machinery"
+  "itemGroup.forge_machinery.main": "Forge Machinery",
+  "item.forge_machinery.gold_dust": "Gold Dust",
+  "item.forge_machinery.osmium_dust": "Osmium Dust",
+  "item.forge_machinery.diamond_dust": "Diamond Dust",
+  "item.forge_machinery.obsidian_dust": "Obsidian Dust",
+  "item.forge_machinery.refined_obsidian_dust": "Refined Obsidian Dust",
+  "item.forge_machinery.enriched_alloy": "Enriched Alloy",
+  "item.forge_machinery.reinforced_alloy": "Reinforced Alloy",
+  "item.forge_machinery.atomic_alloy": "Atomic Alloy",
+  "item.forge_machinery.advanced_control_circuit": "Advanced Control Circuit",
+  "item.forge_machinery.elite_control_circuit": "Elite Control Circuit",
+  "item.forge_machinery.ultimate_control_circuit": "Ultimate Control Circuit",
+  "item.forge_machinery.speed_upgrade": "Speed Upgrade",
+  "item.forge_machinery.energy_upgrade": "Energy Upgrade",
+  "item.forge_machinery.gas_upgrade": "Gas Upgrade"
 }
