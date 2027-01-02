@@ -2,7 +2,6 @@
 package forge.smeltery;
 
 import java.util.Map;
-import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Registry;
@@ -23,6 +22,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.PushReaction;
@@ -37,14 +37,19 @@ final class Foundry extends BlockEntity {
     private int lava, molten;
     private String metal = "";
 
-    static void register(Map<String, Block> blocks) {
-        brick = blocks.get("seared_bricks");
-        drain = blocks.get("seared_drain");
-        table = blocks.get("casting_table");
-        basin = blocks.get("casting_basin");
+    static final Map<String, Block> NOTED = new java.util.LinkedHashMap<>();
+
+    /** Blocks note themselves so the type and pour checks can resolve after registration. */
+    static void note(String key, Block block) { NOTED.put(key, block); }
+
+    static BlockEntityType<Foundry> createType(java.util.function.Function<ResourceLocation, Block> lookup) {
+        brick = lookup.apply(new ResourceLocation("forge_smeltery", "seared_bricks"));
+        drain = lookup.apply(new ResourceLocation("forge_smeltery", "seared_drain"));
+        table = lookup.apply(new ResourceLocation("forge_smeltery", "casting_table"));
+        basin = lookup.apply(new ResourceLocation("forge_smeltery", "casting_basin"));
         cast = BuiltInRegistries.ITEM.getOptional(new ResourceLocation("forge_smeltery:gold_ingot_cast")).orElseThrow();
-        type = Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, new ResourceLocation("forge_smeltery:foundry"),
-            FabricBlockEntityTypeBuilder.create(Foundry::new, blocks.get("smeltery_controller"), blocks.get("seared_fuel_tank")).build());
+        return BlockEntityType.Builder.of(Foundry::new, lookup.apply(new ResourceLocation("forge_smeltery", "smeltery_controller")),
+            lookup.apply(new ResourceLocation("forge_smeltery", "seared_fuel_tank"))).build(null);
     }
 
     private Foundry(BlockPos pos, BlockState state) { super(type, pos, state); }
@@ -93,7 +98,7 @@ final class Foundry extends BlockEntity {
         }
     }
 
-    static final class Controller extends ForgeSmelteryMod.MachineFacingBlock implements EntityBlock {
+    static final class Controller extends SmelteryInit.MachineFacingBlock implements EntityBlock {
         Controller() { super(true, false); }
         @Override public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new Foundry(pos, state); }
 
@@ -104,7 +109,7 @@ final class Foundry extends BlockEntity {
         }
     }
 
-    static final class Faucet extends ForgeSmelteryMod.MachineFacingBlock {
+    static final class Faucet extends SmelteryInit.MachineFacingBlock {
         Faucet() { super(false, false); }
 
         @Override public InteractionResult use(BlockState state, Level world, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit) {
