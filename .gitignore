@@ -88,3 +88,5 @@ work/placeholder-shards/
 
 packs/forge-bridge/.gradle/
 packs/forge-bridge/build/
+build-neoforge/
+logs/

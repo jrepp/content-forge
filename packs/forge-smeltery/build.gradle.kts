@@ -4,6 +4,8 @@ group = "forge.smeltery"
 version = "0.1.0"
 repositories { mavenCentral(); maven("https://maven.fabricmc.net/") }
 
+sourceSets { main { java { srcDir("src/fabric/java") } } }
+
 dependencies {
     minecraft("com.mojang:minecraft:1.20.4")
     mappings(loom.officialMojangMappings())
