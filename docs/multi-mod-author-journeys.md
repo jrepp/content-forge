@@ -58,8 +58,8 @@ flowchart LR
 
 ### 1. Stack parity, build, and Minosoft integration cockpit
 
-Open the workspace at `http://127.0.0.1:8767/#area=stack` (**Multi-mod author**
-in the Studio sidebar).
+Open **Brief → Stack parity** at `http://127.0.0.1:8767/#area=stack`. The views named below are spread over the
+stages of the header, see [workspace navigation](workspace-navigation.md).
 
 - **Target stack progress**: Inspect [stack-targets.json](../stack-targets.json)
   (and local overrides in `.forge-workspace/stack-targets.local.json`) filtered
@@ -79,7 +79,7 @@ in the Studio sidebar).
 
 ### 2. Cross-package dependency and layer-override tracing
 
-Select any package or target stack slot in **Multi-mod author** (or expand a mod
+Select any package or target stack slot in **Brief → Packs** or **Stack parity** (or expand a mod
 in `/assets#registry`) to trace both directions:
 
 - **Upstream prerequisites (`dependsOn`)**: Target stack capabilities, Fabric
@@ -98,7 +98,7 @@ in `/assets#registry`) to trace both directions:
 
 ### 3. Cross-pack world generation and progression alignment
 
-In **Multi-mod author → Cross-pack worldgen** (and `/assets` placement tools):
+In **Author → World rules** (and `/assets` placement tools):
 
 - Compare all discovered `worldgen/structure_set` placement rules across every
   mod in one table: spacing, separation, placement salt, height bounds, biome
@@ -115,7 +115,7 @@ In **Multi-mod author → Cross-pack worldgen** (and `/assets` placement tools):
 
 ### 4. Fast content navigation and unified agent feedback loop
 
-While browsing **Multi-mod author** or inspecting any target in the **Asset
+While browsing a stack view or inspecting any target in the **Asset
 library** (`/assets`), authors can queue an **Agent directive** in two clicks
 without leaving their current filter state:
 
@@ -214,7 +214,7 @@ enabled, and mutations require same-origin `Content-Type: application/json`:
 
 ### Runtime controls and automation CLI
 
-Use **Multi-mod author → Runtimes & automation** (`/#area=stack&sub=runtimes`)
+Use **In-game → Runtimes** (`/#area=stack&sub=runtimes`)
 in the browser to start/stop long-lived local processes under workspace
 supervision, or inspect and automate runtimes from the CLI:
 

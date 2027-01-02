@@ -1,5 +1,6 @@
 // Copyright (C) 2026 Jacob Repp
 // SPDX-License-Identifier: GPL-3.0-or-later
+import {GameBridge} from './workspace/game-bridge.mjs';
 import {execFileSync} from 'node:child_process';
 import {repoRoot, loadConfig} from './config.mjs';
 import {WorkspaceStore} from './workspace/store.mjs';
@@ -23,10 +24,10 @@ const option = (name, fallback) => {
     if (!kvArgs[i + 1] || kvArgs[i + 1].startsWith('--')) throw new Error(`Missing ${name} value`);
     return kvArgs[i + 1];
 };
-const allowed = new Set(['--port', '--author', '--role', '--person', '--mode', '--hours']);
+const allowed = new Set(['--port', '--author', '--role', '--person', '--mode', '--hours', '--name', '--days', '--server']);
 for (let i = 0; i < kvArgs.length; i += 2) if (!allowed.has(kvArgs[i])) throw new Error(`Unknown option ${kvArgs[i]}`);
-if (!['init', 'catalog', 'serve', 'invite', 'agent-token', 'renew', 'revoke-person', 'dev-access'].includes(command)) {
-    throw new Error('Usage: workspace.mjs init|catalog|serve|invite|agent-token|renew|revoke-person|dev-access [--author NAME] [--role author|reviewer] [--hours N] [--port N] [--dev-auth|--token-auth]');
+if (!['init', 'catalog', 'serve', 'invite', 'agent-token', 'renew', 'revoke-person', 'dev-access', 'game-token', 'game-servers', 'revoke-game-server'].includes(command)) {
+    throw new Error('Usage: workspace.mjs init|catalog|serve|invite|agent-token|game-token|game-servers|revoke-game-server|renew|revoke-person|dev-access [--author NAME] [--role author|reviewer] [--hours N] [--name SERVER] [--days N] [--server ID] [--port N] [--dev-auth|--token-auth]');
 }
 
 const config = loadConfig();
@@ -53,7 +54,8 @@ if (command === 'dev-access') {
     process.exit(0);
 }
 
-const store = new WorkspaceStore({repoRoot});
+// FORGE_WORKSPACE_STORE names another store file, for tests and for trying things out.
+const store = new WorkspaceStore({repoRoot, ...(process.env.FORGE_WORKSPACE_STORE ? {path: process.env.FORGE_WORKSPACE_STORE} : {})});
 if (command === 'serve') {
     const port = Number(option('--port', '8767'));
     if (!Number.isInteger(port) || port < 1 || port > 65535) { store.close(); throw new Error('Invalid port'); }
@@ -89,6 +91,9 @@ if (command === 'serve') {
                 role: option('--role', 'author'),
                 expiresInHours: Number(option('--hours', '168'))
             })
+            : command === 'game-token' ? new GameBridge(store).mintServerToken({name: option('--name', ''), days: Number(option('--days', '365'))})
+            : command === 'game-servers' ? new GameBridge(store).listServers()
+            : command === 'revoke-game-server' ? new GameBridge(store).revokeServer(option('--server', ''))
             : command === 'renew' ? sessions.renew(option('--person',''))
             : command === 'revoke-person' ? sessions.revokePerson(option('--person', ''))
             : store.initialize({author: defaultAuthor()});

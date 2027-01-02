@@ -9,35 +9,40 @@ const stackSubViews={
     packages:'Packages & builds',
     deps:'Dependency tracer',
     worldgen:'Cross-pack worldgen',
-    directives:'Agent tasks',
+    directives:'Work',
     runtimes:'Runtimes & services'
 };
 const directiveRoles=['generation','testing','worldgen','integration','audit'];
 const directivePriorities=['high','normal','low'];
 const directiveFindings=[
     'missing-replacement','visual-defect','dependency-conflict',
-    'worldgen-balance','budget-exceeded','minosoft-test-needed','style-guidance'
+    'worldgen-balance','budget-exceeded','minosoft-test-needed','style-guidance','behavior-defect','text-defect','player-idea'
 ];
 const directiveStatuses=['open','claimed','candidate-ready','verified','dismissed'];
+
+// Set while the stack is open; journey.js asks it to follow a new address.
+let stackRoute=null;
 
 ContentForge.register('stack',async (api,{scope,params,person})=>{
     const {root:panel,find:$}=api;
     const author=person?.role==='author';
     panel.replaceChildren(
-        api.ui.el('p',{role:'status',class:'m-0 mb-3 font-mono text-xs text-muted'},'Loading multi-mod stack overview…'),
+        api.ui.el('p',{role:'status',class:'m-0 mb-3 font-mono text-xs text-muted'},'Loading the stack…'),
         api.ui.el('div',{class:'stack-grid','aria-hidden':'true'},...api.ui.skeletonCards(4,{lines:3}))
     );
 
     let state;
     async function reload(){
         state=await api.request('/api/multi-mod');
+        await WorkQueue.refresh(api,findDirective);
     }
+    const findDirective=id=>state?.directives.directives.find(d=>d.id===id);
     try{await reload();}
     catch(error){
         if(!api.signal.aborted){
             panel.replaceChildren(api.ui.loadState({
                 state:'error',
-                title:'Multi-mod author unavailable',
+                title:'Stack data unavailable',
                 detail:error.message,
                 onRetry:()=>api.navigate(location.hash)
             }));
@@ -46,35 +51,47 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     }
     if(api.signal.aborted)return;
 
-    let sub=Object.hasOwn(stackSubViews,params.get('sub'))?params.get('sub'):'parity';
-    let focusedPkg=params.get('pkg')||scope||'core';
-    let selectedStack=params.get('stack')||state.stacks[0]?.id||'';
-    let domainFilter=params.get('domain')||'';
-    let statusFilter=params.get('status')||'';
-    let roleFilter=params.get('role')||'';
-    let queryText=params.get('q')||'';
-    let composer=params.get('compose')==='1'?{
-        pack:params.get('dpack')||scope||'core',
-        scope:params.get('dscope')||'package',
-        target:params.get('dtarget')||scope||'core',
-        agentRole:params.get('drole')||'generation',
-        priority:'normal',
-        finding:params.get('dfinding')||'missing-replacement',
-        stack:selectedStack,
-        note:''
-    }:null;
-    let notice='',runtimeState=null,runtimeLoading=false,minosoftTrajectory=params.get('trajectory')||'default';
+    let sub,focusedPkg,selectedStack,domainFilter,statusFilter,roleFilter,queryText,composer,minosoftTrajectory,ecologySection;
+    let cornerViewMode,cornerRenderer,cornerSuiteFilter,cornerSizeMode,focusedCornerId;
+    function readRoute(params){
+        sub=Object.hasOwn(stackSubViews,params.get('sub'))?params.get('sub'):'parity';
+        focusedPkg=params.get('pkg')||scope||'core';
+        selectedStack=params.get('stack')||state.stacks[0]?.id||'';
+        domainFilter=params.get('domain')||'';
+        statusFilter=params.get('status')||'';
+        roleFilter=params.get('role')||'';
+        queryText=params.get('q')||'';
+        composer=params.get('compose')==='1'?{
+            pack:params.get('dpack')||scope||'core',
+            scope:params.get('dscope')||'package',
+            target:params.get('dtarget')||scope||'core',
+            agentRole:params.get('drole')||'generation',
+            priority:'normal',
+            finding:params.get('dfinding')||'missing-replacement',
+            stack:selectedStack,
+            note:''
+        }:null;
+        minosoftTrajectory=params.get('trajectory')||'default';
+        ecologySection=params.get('esec')||'scenes';
+        cornerViewMode=['cutaway','exploded','sheets'].includes(params.get('view'))?params.get('view'):'assembled';
+        cornerRenderer=params.get('renderer')||'bliss';
+        cornerSuiteFilter=params.get('suite')||'';
+        cornerSizeMode=params.get('size')||'preset';
+        focusedCornerId=params.get('corner')||'';
+    }
+    readRoute(params);
+    let notice='',runtimeState=null,runtimeLoading=false;
     let minosoftModpack='distant-horizons-bliss',minosoftTarget='both',activeLog=null,rconReplies=new Map();
-    let resolvingDirective=null,ecologyState=null,ecologyLoading=false,ecologySection=params.get('esec')||'scenes';
+    let resolvingDirective=null,ecologyState=null,ecologyLoading=false;
     let trajectoryState=null,trajectoryLoading=false;
-    let cornersState=null,cornersLoading=false,cornerViewMode=['cutaway','exploded','sheets'].includes(params.get('view'))?params.get('view'):'assembled',cornerRenderer=params.get('renderer')||'bliss',cornerSuiteFilter=params.get('suite')||'',cornerSizeMode=params.get('size')||'preset',focusedCornerId=params.get('corner')||'';
+    let cornersState=null,cornersLoading=false;
 
     let cornerFailure=false;
     function galleryLink(corner){
         const scene=corner?.id.match(/^corner-vista-(cherry|lush|seven|lantern|crimson|ashen)-/)?.[1];
         if(corner&&!scene)return '';
         const from=new URLSearchParams({studio:scope||'',suite:cornerSuiteFilter,view:cornerViewMode,size:cornerSizeMode,renderer:cornerRenderer,corner:focusedCornerId,q:queryText,status:statusFilter});
-        return link('/'+route({area:'stack',sub:'vistas',scene:scene||'cherry',from:String(from)}),scene?'Minosoft captures →':'Biome vistas →');
+        return link('/'+route({area:'stack',sub:'vistas',scene:scene||'cherry',from:String(from)}),scene?'Minosoft captures →':'Vistas →');
     }
     async function loadCorners(){
         if(cornersLoading)return;
@@ -638,7 +655,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                     <dl><dt>Package ID</dt><dd>${esc(p.id)}</dd><dt>Namespaces</dt><dd>${esc(p.namespaces.join(', ')||'None')}</dd>
                     <dt>Artifact</dt><dd>${p.artifact?esc((p.artifact.built?'Ready · ':'Missing · ')+p.artifact.declared):'None declared'}</dd>
                     <dt>Overrides</dt><dd>${esc(p.overrides.join(', ')||'None')}</dd>
-                    <dt>Agent tasks</dt><dd>${p.activeDirectives}</dd></dl>
+                    <dt>Work items</dt><dd>${p.activeDirectives}</dd></dl>
                     ${p.audit?`<h4>Asset review</h4><p>${p.audit.ungraded.toLocaleString()} ungraded · ${p.audit.flagged} flagged · ${p.audit.stale} stale · ${p.audit.overBudget} over budget</p>`:''}
                 </section>
             </div>
@@ -725,17 +742,17 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             if(scope&&d.pack!==scope)return false;
             if(statusFilter&&d.status!==statusFilter)return false;
             if(roleFilter&&d.agentRole!==roleFilter)return false;
-            if(queryText&&![d.id,d.pack,d.target,d.finding,d.note,d.resolutionNote].join(' ').toLowerCase().includes(queryText.trim().toLowerCase()))return false;
+            if(queryText&&![d.id,d.pack,d.target,d.finding,d.note,d.resolutionNote,d.title,d.source==='game'?'game':''].join(' ').toLowerCase().includes(queryText.trim().toLowerCase()))return false;
             return true;
         });
         const briefParams=new URLSearchParams();
         if(scope)briefParams.set('pack',scope);
         if(statusFilter)briefParams.set('status',statusFilter);
         if(roleFilter)briefParams.set('role',roleFilter);
-        return `<div class="stack-filters">
+        return `${WorkQueue.boardHtml({author})}<div class="stack-filters">
             <label>Status <select data-domain="status" id="pickStatus"><option value="">All statuses</option>${directiveStatuses.map(s=>`<option value="${s}" ${s===statusFilter?'selected':''}>${s} (${state.directives.counts.byStatus[s]||0})</option>`).join('')}</select></label>
             <label>Agent role <select data-domain="actor" id="pickRole"><option value="">All roles</option>${directiveRoles.map(r=>`<option value="${r}" ${r===roleFilter?'selected':''}>${r} (${state.directives.counts.byRole[r]||0})</option>`).join('')}</select></label>
-            <input type="search" id="stackSearch" placeholder="Search target, finding or note…" aria-label="Search agent tasks" value="${esc(queryText)}">
+            <input type="search" id="stackSearch" placeholder="Search target, finding or note…" aria-label="Search work items" value="${esc(queryText)}">
             <a class="btn" href="/api/directives.json?${esc(briefParams.toString())}">Export agent brief JSON</a>
         </div>
         <div class="stack-grid">${list.map(d=>{
@@ -748,14 +765,18 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             return `<article class="stack-card" data-directive="${esc(d.id)}" data-version="${d.version}">
                 <div class="stack-badges">
                     ${badge(d.status,tone)}${badge(d.agentRole)}${badge(d.finding)}${d.priority==='high'?badge('high','warn'):''}
+                    ${WorkQueue.claimLine(d)}
                 </div>
-                <h3>${esc(d.pack)} · <span class="mono">${esc(d.target)}</span></h3>
+                <h3>${d.title?esc(d.title)+' · ':''}${esc(d.pack)} · <span class="mono">${esc(d.target)}</span></h3>
                 <p class="note">${esc(d.note)}</p>
                 ${d.resolutionNote?`<div class="directive-resolution"><strong>Agent / verification note:</strong> ${esc(d.resolutionNote)}</div>`:''}
                 ${isResolving?`<form class="stack-form" data-resolve-form="${esc(d.id)}">
-                    <label>Summary for <strong>${esc(resolvingDirective.nextStatus)}</strong> (paths, hashes, or Minosoft check)
+                    ${resolvingDirective.nextStatus==='dismissed'?'':`<label>Summary for <strong>${esc(resolvingDirective.nextStatus)}</strong> (paths, hashes, or Minosoft check)
                         <input name="resolutionNote" required maxlength="4000" value="${esc(d.resolutionNote||'Verified in workspace check')}">
-                    </label>
+                    </label>`}
+                    ${d.source==='game'&&resolvingDirective.nextStatus!=='candidate-ready'?`<label>Answer for players. This is the only text of the item they are told.
+                        <input name="answer" maxlength="200" ${resolvingDirective.nextStatus==='dismissed'?'required':''} value="${esc(d.answer||'')}" placeholder="${resolvingDirective.nextStatus==='dismissed'?'That is how it is meant to look':'Fixed in the next update'}">
+                    </label>`:''}
                     <div class="stack-chips">
                         <button type="submit" class="primary">Confirm ${esc(resolvingDirective.nextStatus)}</button>
                         <button type="button" data-cancel-resolve="1">Cancel</button>
@@ -765,6 +786,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 <div class="stack-chips">
                     ${link(jump,'Open target →')}
                     ${d.status==='open'?`<button type="button" data-dir-action="claimed">Claim</button>`:''}
+                    ${d.status==='claimed'?`<button type="button" data-dir-action="open">Hand back</button>`:''}
                     ${['open','claimed'].includes(d.status)?`<button type="button" data-dir-action="candidate-ready">Candidate ready</button>`:''}
                     ${d.status==='candidate-ready'?`<button type="button" data-dir-action="verified">Verify</button>`:''}
                     ${['verified','dismissed'].includes(d.status)?`<button type="button" data-dir-action="open">Reopen</button>`:
@@ -772,6 +794,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                     <button type="button" data-inspect-ref="${esc(dirRef)}">Journey</button>
                     <button type="button" data-select-ref="${esc(dirRef)}">${api.selection.has(dirRef)?'Selected ✓':'+ Select'}</button>
                 </div>
+                ${WorkQueue.detailHtml(d,{author})}
             </article>`;
         }).join('')||'<section class="box"><p>No agent tasks queued yet. Use "New agent task" above or flag any asset in the Asset library.</p></section>'}</div>`;
     }
@@ -818,7 +841,6 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 </div>
                 <div class="stack-chips">
                     <a class="btn" href="/#area=quality">Open 3D Cohort Reviews →</a>
-                    <a class="btn" href="/assets#cohorts">Cohorts in Assets →</a>
                 </div>
             </section>
             <section class="stack-card">
@@ -879,55 +901,36 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
     }
 
     const shell=panel.closest('.forge-shell');
-    const views=shell.querySelector('#stackViews');
-    const compact=shell.querySelector('#compactView');
-    const scopePicker=shell.querySelector('#stackScope');
+    const scopePicker=shell.querySelector('#packScope');
     api.listen(document,'click',event=>{
-        for(const menu of shell.querySelectorAll('.stack-layout[open],.stack-actions[open]')){
+        for(const menu of shell.querySelectorAll('.stack-actions[open]')){
             if(!menu.contains(event.target))menu.open=false;
         }
     });
     api.listen(shell,'keydown',event=>{
         if(event.key!=='Escape')return;
-        const menu=shell.querySelector('.stack-layout[open],.stack-actions[open]');
+        const menu=shell.querySelector('.stack-actions[open]');
         if(menu){menu.open=false;menu.querySelector('summary').focus();}
     });
-    const groups=[
-        ['Plan',['parity','trajectory','e2index']],
-        ['Build',['packages','deps','worldgen','ecology']],
-        ['Review',['lab','corners','vistas','directives','runtimes']]
-    ];
-    const names={lab:'Mod lab',parity:'Stack parity',trajectory:'Trajectory',e2index:'E2 reference',packages:'Packages & builds',
-        deps:'Dependencies',worldgen:'World generation',ecology:'Ecology & shaders',corners:'Asset corners',
-        vistas:'Biome vistas ↗',directives:'Agent tasks',runtimes:'Runtimes'};
-    const kinds={lab:'runtime',parity:'stack-slot',trajectory:'job',e2index:'reference',packages:'pack',deps:'stack-slot',
-        worldgen:'world-scene',ecology:'world-biome',corners:'corner',vistas:'world-scene',directives:'directive',runtimes:'runtime'};
-    function changeView(id){
-        if(id==='vistas')return api.navigate('/#area=stack&sub=vistas');
-        if(id===sub)return;
-        if(sub==='deps'&&scope&&id==='packages'&&focusedPkg!==scope){
-            const target=state.packages.find(p=>p.id===focusedPkg);
-            return api.navigate(studioURL(target?.origin==='authored'?focusedPkg:'','stack',{sub:id}));
+    // The header moves between stack views. Take the new address here, without loading the stack again.
+    stackRoute=next=>{
+        if((next.get('studio')||'')!==scope)return false;
+        const before=sub,size=cornerSizeMode;
+        readRoute(next);
+        if(sub!==before||cornerSizeMode!==size)cornersState=null;
+        notice='';
+        render();
+        if(sub!==before){
+            panel.querySelector('h2')?.focus({preventScroll:true});
+            window.scrollTo(0,0);
         }
-        sub=id;statusFilter='';queryText='';syncUrl();render();
-        panel.querySelector('h2')?.focus({preventScroll:true});
-        window.scrollTo(0,0);
-    }
-    views.innerHTML=groups.map(([group,ids])=>`<div class="view-group"><span class="cf-nav-label">${group}</span>
-        ${ids.map(id=>`<button type="button" data-domain="${kinds[id]}" data-sub="${id}">${esc(names[id])}</button>`).join('')}</div>`).join('');
-    compact.innerHTML=groups.map(([group,ids])=>`<optgroup label="${group}">${ids.map(id=>`<option data-domain="${kinds[id]}" value="${id}">${esc(names[id])}</option>`).join('')}</optgroup>`).join('');
-    compact.onchange=()=>changeView(compact.value);
-    scopePicker.onchange=()=>api.navigate(studioURL(scopePicker.value,'stack',{sub}));
-    for(const btn of views.querySelectorAll('[data-sub]'))btn.onclick=()=>changeView(btn.dataset.sub);
+        return true;
+    };
+    api.cleanup(()=>{stackRoute=null;});
 
     function render(){
-        compact.value=sub;
-        compact.dataset.domain=kinds[sub];
+        shell.querySelector('#studioTitle').textContent=viewTitle();
         scopePicker.parentNode.hidden=sub==='deps';
-        for(const btn of views.querySelectorAll('[data-sub]')){
-            if(btn.dataset.sub===sub)btn.setAttribute('aria-current','page');
-            else btn.removeAttribute('aria-current');
-        }
         const primaryStack=state.stacks[0];
         const parityReady=primaryStack?(primaryStack.counts.byStatus.integrated||0)+(primaryStack.counts.byStatus.verified||0):0;
         const parityTotal=primaryStack?primaryStack.counts.total:0;
@@ -942,7 +945,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 ${sub==='corners'?galleryLink():''}
                 ${sub==='packages'&&scope?link(studioURL('','stack',{sub}),'All packages →'):''}
                 <details class="stack-actions"><summary>Actions</summary>
-                    <div><button type="button" id="newDirectiveBtn">New agent task</button>
+                    <div><button type="button" id="newDirectiveBtn">New work item</button>
                     ${author?'<button type="button" id="scanRegistryBtn">Scan modpacks</button><button type="button" id="scanAuditBtn">Scan audits</button>':''}
                     ${link('/assets#registry','Mod registry')}</div>
                 </details>
@@ -953,7 +956,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             <div class="stack-kpi"><small>Packages (${attentionCount} need attention)</small><strong>${state.packages.length}</strong></div>
             <div class="stack-kpi"><small>${esc(primaryStack?.name||'Target stack parity')}</small><strong>${parityReady} / ${parityTotal}</strong></div>
             <div class="stack-kpi"><small>Worldgen rules (${state.worldgen.conflicts.length} salt conflicts)</small><strong>${state.worldgen.rules.length}</strong></div>
-            <div class="stack-kpi"><small>Active agent tasks</small><strong>${activeDirectives}</strong></div>
+            <div class="stack-kpi"><small>Open work items</small><strong>${activeDirectives}</strong></div>
         </div>
 `}
         ${renderComposer()}
@@ -963,7 +966,6 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if(sub==='lab')void api.mount('mod-lab',$('#modLabMount'),{author});
         if(sub==='e2index'&&$('#e2IndexMount')){
             void api.mount('enigmatica-explorer',$('#e2IndexMount'),{
-                embedded:true,
                 initialMod:params.get('e2mod')||'',
                 initialPriority:params.get('e2priority')||'',
                 initialPack:params.get('e2pack')||'',
@@ -995,7 +997,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if($('#scanRegistryBtn'))$('#scanRegistryBtn').onclick=async()=>{
             $('#scanRegistryBtn').disabled=true;notice='Queued background modpack registry scan (track live in Jobs)…';render();
             try{
-                const res=await api.request('/api/jobs',{kind:'registry-scan',label:'Multi-mod registry scan'});
+                const res=await api.request('/api/jobs',{kind:'registry-scan',label:'Registry scan'});
                 notice=`Running registry scan job ${res.job?.id?.slice(0,8)||''} in background…`;
             }catch(error){notice=error.message;}
             render();
@@ -1003,7 +1005,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         if($('#scanAuditBtn'))$('#scanAuditBtn').onclick=async()=>{
             $('#scanAuditBtn').disabled=true;notice='Queued background mod audit worker (track live in Jobs)…';render();
             try{
-                const res=await api.request('/api/jobs',{kind:'mod-audit-scan',label:'Multi-mod cockpit check'});
+                const res=await api.request('/api/jobs',{kind:'mod-audit-scan',label:'Mod audit check'});
                 notice=`Running mod audit job ${res.job?.id?.slice(0,8)||''} in worker process…`;
             }catch(error){notice=error.message;}
             render();
@@ -1221,7 +1223,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
         panel.querySelectorAll('[data-dir-action]').forEach(btn=>btn.onclick=async()=>{
             const card=btn.closest('[data-directive]');
             const id=card.dataset.directive,version=Number(card.dataset.version),nextStatus=btn.dataset.dirAction;
-            if(['candidate-ready','verified'].includes(nextStatus)){
+            if(['candidate-ready','verified'].includes(nextStatus)||(nextStatus==='dismissed'&&findDirective(id)?.source==='game')){
                 resolvingDirective={id,version,nextStatus};
                 render();
                 panel.querySelector(`[data-resolve-form="${CSS.escape(id)}"] input`)?.focus();
@@ -1242,17 +1244,19 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
             ev.preventDefault();
             if(!resolvingDirective)return;
             const fd=new FormData(form);
-            const resolutionNote=String(fd.get('resolutionNote')||'').trim();
-            if(!resolutionNote)return;
+            const resolutionNote=String(fd.get('resolutionNote')||'').trim(),answer=String(fd.get('answer')||'').trim();
             const {id,version,nextStatus}=resolvingDirective;
+            if(!resolutionNote&&nextStatus!=='dismissed')return;
             try{
-                await api.request('/api/directives/update',{id,version,status:nextStatus,resolutionNote});
+                await api.request('/api/directives/update',{id,version,status:nextStatus,...(resolutionNote?{resolutionNote}:{}),...(answer?{answer}:{})});
                 resolvingDirective=null;
                 await reload();
                 notice=`Updated ${id} → ${nextStatus}.`;
                 render();
             }catch(error){notice=error.message;render();}
         });
+        WorkQueue.bind(panel,{api,find:findDirective,rerender:render,
+            changed:async()=>{await reload();render();},say:text=>{notice=text;render();}});
         if($('#pickStack'))$('#pickStack').onchange=e=>{selectedStack=e.target.value;syncUrl();render();};
         if($('#pickDomain'))$('#pickDomain').onchange=e=>{domainFilter=e.target.value;syncUrl();render();};
         if($('#pickStatus'))$('#pickStatus').onchange=e=>{statusFilter=e.target.value;syncUrl();render();};
@@ -1280,7 +1284,7 @@ ContentForge.register('stack',async (api,{scope,params,person})=>{
                 await reload();
                 if(msg.type==='registry:updated')notice=`Registry scan #${msg.scan} completed.`;
                 if(msg.type==='audit:updated')notice=`Mod audit snapshot #${msg.scan} completed.`;
-                render();
+                if(!WorkQueue.busy())render();
             }catch{}
         }
     });

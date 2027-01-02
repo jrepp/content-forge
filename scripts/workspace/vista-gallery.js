@@ -11,7 +11,7 @@ ContentForge.register('vista-gallery',async(api,{params})=>{
     try{gallery=await api.request('/api/vistas');}catch{if(api.signal.aborted)return;}
     if(api.signal.aborted)return;
     if(!gallery?.scenes.length){
-        root.innerHTML='<section class="box"><h1>Biome vistas</h1><p>Minosoft captures are unavailable in this workspace.</p><a class="btn" href="'+studio+'">Browse studio corners →</a></section>';
+        root.innerHTML='<section class="box"><h1>Vistas</h1><p>Minosoft captures are unavailable in this workspace.</p><a class="btn" href="'+studio+'">Browse studio corners →</a></section>';
         return;
     }
     const {scenes,stage}=gallery;

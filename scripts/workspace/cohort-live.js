@@ -71,15 +71,11 @@
     const topHeader=ui.el('header',{class:'cf-header'},
         ui.el('div',{class:'bar'},
             buildWordmark(),
-            ui.el('nav',{'aria-label':'Primary'},
-                ui.el('a',{href:'/'},'Workspace'),
-                ui.el('a',{href:'/#area=stack'},'Multi-mod'),
-                ui.el('a',{href:'/assets'},'Assets'),
-                ui.el('a',{href:'/paint'},'Pixel painter'),
-                ui.el('a',{href:'/#area=quality',class:'active','aria-current':'page'},'Review'),
-                ui.el('a',{href:'/journey#world'},'World generation'),
-                ui.el('a',{href:'/docs'},'Docs')
-            ),
+            // A cohort sheet is a Studio view, reached from Grades & cohorts.
+            ui.el('nav',{'aria-label':'Primary'},...ContentForge.places.map(place=>ui.el('a',{
+                href:place.id==='review'?'/#area=quality':place.views[0].url,
+                ...(place.id==='review'?{class:'active','aria-current':'true'}:{})
+            },...(place.step?[ui.el('span',{},place.step)]:[]),place.label))),
             identityHost
         )
     );
@@ -282,7 +278,7 @@
 
         const navControls=ui.el('div',{class:'flex flex-wrap items-center gap-2'},
             ui.el('a',{
-                href:'/assets#cohorts',
+                href:'/#area=quality',
                 class:'inline-flex items-center rounded-sm border border-edge bg-bg px-2.5 py-1 text-xs font-semibold text-ink hover:border-mint'
             },'← Cohorts'),
             nav?.prev?ui.el('a',{

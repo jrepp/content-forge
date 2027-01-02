@@ -80,6 +80,7 @@ import {decodePNG, encodePNG} from '../../producers/raster/png.mjs';
 import {resourceTarget} from '../review/resolve.mjs';
 import {WorkspaceEventHub, WorkspaceJobRunner, runModAuditWorker} from './jobs.mjs';
 import {randomUUID} from 'node:crypto';
+import {GameBridge, handleGameRequest} from './game-bridge.mjs';
 import {fileURLToPath} from 'node:url';
 import {build} from 'rolldown';
 
@@ -111,7 +112,7 @@ const staticFiles = new Map();
 const scripts=[
     'shell','app','registry','audit','enigmatica-tool','cohort-tool','cohort-live','interaction-bar','worldgen','library','family-tool','construction',
     'paint','jelli-paint','paint-project','studio','overview','world-studio','review-studio',
-    'motion-studies','art-studio','build-studio','mod-lab','stack-studio','vista-gallery','palette-dock','review-board'
+    'motion-studies','art-studio','build-studio','mod-lab','stack-studio','work-queue','vista-gallery','palette-dock','review-board'
 ];
 const styles=['style','shell','paint','review-board','art-studio','motion-studies','workbenches','stack-studio','vista-gallery','cohort-live'];
 for(const [path,file,type] of [
@@ -158,6 +159,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
     const characters=new CharacterReview(packConfig,drafts);
     const runtimeConfig={...loadConfig(),repoRoot:store.repoRoot,outDir:assetOutDir};
     const events = new WorkspaceEventHub();
+    const game = new GameBridge(store, {workflow, events});
     const jobRunner = new WorkspaceJobRunner(store, events);
     const lab=new ModLab(runtimeConfig);
     let audit, registry, clips, runtimes;
@@ -318,6 +320,8 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     'Content-Security-Policy':"default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
                 }:{});
             }
+            // A game server has its own kind of token. It opens these requests and no others, and no other token opens them.
+            if (await handleGameRequest(game, {req, url, bearer, send})) return;
             if (authenticated) { try { identity(); } catch (error) { return send(401, {error: error.message}); } }
             if (req.method === 'GET' && path === '/api/events') {
                 let actor = null;
@@ -340,6 +344,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     characters,
                     drafts,
                     getClips: () => (clips ??= new ClipReviews(store, characters)),
+                    getGame: () => game,
                     enqueueJob: enqueueStandardJob,
                     getRuntimes: () => {
                         runtimes ??= new RuntimeController(runtimeConfig);
@@ -730,6 +735,23 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                     return send(200,resVar);
                 }
             }
+            // What players sent with a report: for signed-in people and agents only.
+            if(path==='/api/game-reports'||path==='/api/game-reports/picture'||path==='/api/work-board'){
+                const actor=identity(),q=url.searchParams;
+                if(req.method==='GET'&&path==='/api/work-board')return send(200,{board:game.board(),reports:game.reportCounts(),servers:actor.role==='author'?game.listServers():[]});
+                if(req.method==='GET'&&path==='/api/game-reports')return send(200,{reports:game.reportsFor(q.get('directive'))});
+                if(req.method==='GET'&&path==='/api/game-reports/picture'){
+                    let picture;
+                    try{picture=game.storedPicture(q.get('server'),q.get('id'));}catch(error){return send(error.status??400,{error:error.message});}
+                    return sendBinary(picture.bytes,picture.type,{headers:{'Content-Disposition':'inline','Content-Security-Policy':"default-src 'none'; sandbox"}});
+                }
+                if(req.method==='DELETE'&&path==='/api/game-reports'){
+                    if(actor.role!=='author'||actor.kind==='agent')return send(403,{error:'Only an author can delete a report'});
+                    if(req.headers.origin!==origin&&!hasValidBearer())return send(403,{error:'Use the workspace origin'});
+                    return send(200,game.deleteReport(q.get('server'),q.get('id')));
+                }
+                return send(405,{error:'Unsupported method'});
+            }
             if(['/api/directives','/api/directives.json','/api/directives/update'].includes(path)){
                 const actor=identity();
                 if(req.method==='GET'&&path==='/api/directives'){
@@ -749,7 +771,7 @@ export function createWorkspaceServer(store, {editor = null, authenticated = fal
                 }
                 if(req.method==='POST'&&path==='/api/directives/update'){
                     const actorName=actor?.name||'Local author';
-                    const directive=store.updateDirective(await readJSON(),actorName);
+                    const directive=store.updateDirective({...await readJSON(),actorKind:actor?.kind},actorName);
                     events.emit('directive:updated',{action:'updated',directive});
                     return send(200,directive);
                 }

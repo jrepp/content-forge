@@ -983,6 +983,9 @@ export const FORGE_COMMANDS = Object.freeze([
                     ['minosoft-test-needed', 'In-game Minosoft check needed'],
                     ['missing-replacement', 'Missing replacement'],
                     ['style-guidance', 'Style guidance'],
+                    ['behavior-defect', 'Behaves wrongly in the game'],
+                    ['text-defect', 'Wrong name or text'],
+                    ['player-idea', 'Idea from a player'],
                     ['dependency-conflict', 'Dependency conflict'],
                     ['worldgen-balance', 'Worldgen balance'],
                     ['budget-exceeded', 'Budget exceeded']
@@ -1003,7 +1006,7 @@ export const FORGE_COMMANDS = Object.freeze([
         accepts: ['directive'],
         requiredRole: 'reviewer',
         evidenceTier: 'directive-task',
-        description: 'Claim, mark candidate-ready, verify, or close selected agent tasks.',
+        description: 'Claim, mark candidate-ready, verify, close or hand back selected work items. The answer is the only text players are told.',
         params: [
             {
                 name: 'status',
@@ -1018,7 +1021,59 @@ export const FORGE_COMMANDS = Object.freeze([
                 ],
                 defaultValue: 'claimed'
             },
-            {name: 'resolutionNote', label: 'Summary note', type: 'textarea', placeholder: 'What was changed or verified?', defaultValue: ''}
+            {name: 'resolutionNote', label: 'Summary note', type: 'textarea', placeholder: 'What was changed or verified?', defaultValue: ''},
+            {name: 'answer', label: 'Answer for players (game reports)', type: 'text', placeholder: 'Fixed in the next update', defaultValue: ''}
+        ]
+    },
+    {
+        id: 'directive.message',
+        title: 'Write in the Thread of a Work Item',
+        shortLabel: 'Message',
+        category: 'orchestration',
+        kind: 'command',
+        minSelection: 1,
+        maxSelection: 1,
+        accepts: ['directive'],
+        requiredRole: 'reviewer',
+        evidenceTier: 'directive-task',
+        description: 'Add a message to a work item for the people and agents working on it. A message changes no status and is never evidence.',
+        params: [
+            {name: 'text', label: 'Message', type: 'textarea', placeholder: 'What did you find, or what do you need?', defaultValue: ''}
+        ]
+    },
+    {
+        id: 'directive.focus',
+        title: 'Ask Players to Test a Work Item',
+        shortLabel: 'Set focus',
+        category: 'orchestration',
+        kind: 'command',
+        minSelection: 1,
+        maxSelection: 1,
+        accepts: ['directive'],
+        requiredRole: 'author',
+        evidenceTier: 'directive-task',
+        description: 'Give a work item a title for players and put it on the game board as something to test until a date. Leave the subjects empty to take it off.',
+        params: [
+            {name: 'title', label: 'Title for players', type: 'text', placeholder: 'Alloy smelters', defaultValue: ''},
+            {name: 'text', label: 'What to look at', type: 'text', placeholder: 'Look at them from all sides', defaultValue: ''},
+            {name: 'subjects', label: 'Subjects, separated by commas', type: 'text', placeholder: 'forge_machinery:alloy_smelter, forge_reactors:*', defaultValue: ''},
+            {name: 'until', label: 'Until', type: 'text', placeholder: '2027-01-09', defaultValue: ''}
+        ]
+    },
+    {
+        id: 'board.motd',
+        title: 'Set the Message of the Day for Players',
+        shortLabel: 'Set message of the day',
+        category: 'orchestration',
+        kind: 'command',
+        minSelection: 0,
+        maxSelection: 0,
+        accepts: [],
+        requiredRole: 'author',
+        evidenceTier: 'directive-task',
+        description: 'One line that game servers show players when they join. Empty clears it.',
+        params: [
+            {name: 'text', label: 'Message of the day', type: 'text', placeholder: 'New smelter models today. Tell us how they look at night!', defaultValue: ''}
         ]
     },
     {
@@ -1244,6 +1299,7 @@ export const FORGE_COMMANDS = Object.freeze([
                 defaultValue: 'generation'
             },
             {name: 'pack', label: 'Optional pack filter', type: 'text', placeholder: 'core', defaultValue: ''},
+            {name: 'leaseMinutes', label: 'Hold it for (minutes)', type: 'text', placeholder: '120', defaultValue: ''},
             {
                 name: 'dryRun',
                 label: 'Claim mode',

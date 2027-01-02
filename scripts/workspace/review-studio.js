@@ -33,16 +33,8 @@ ContentForge.register('quality',(api,{model,data,scope,params,person})=>{
         <h2>Asset grades</h2><div class="shelf">${packs.map(p=>`<section class="box"><h3>${esc(p.name)}</h3><div class="row">
             ${['ungraded','needs-work','reject','pass'].map(grade=>assetLink(p.id,grade,{grade})).join('')}
             ${data.items.some(a=>a.pack===p.id)?link(studioURL(p.id,'motion'),'Motion studies'):''}</div></section>`).join('')}</div>
-        <h2>3D Asset Corners &amp; 3×–4× Biome Vistas · Default &amp; Bliss (LabPBR)</h2>
-        <div class="shelf">${[
-            ['asset-corners-005','005 · Grand Biome Vistas (3×–4×)'],
-            ['asset-corners-001','001 · Heavy Industry & Power'],
-            ['asset-corners-002','002 · Cybernetics, Agrarian & Guild'],
-            ['asset-corners-003','003 · Core Biomes & Chambers'],
-            ['asset-corners-004','004 · Lore Mods & Worldgen']
-        ].map(([sid,lbl])=>`<section class="box"><h3>${esc(lbl)}</h3><div class="row">${link('/reviews/'+sid+'.html','Default 3D ↗')}${link('/reviews/'+sid+'.html?renderer=bliss','Bliss 3D ↗')}${link(studioURL('','stack',{sub:'corners',suite:sid,renderer:'split'}),'Default vs Bliss →')}</div></section>`).join('')}</div>
         <h2>3D cohort review sets</h2>
         <section id="cohortShelf" aria-label="3D cohort review sets"></section>
         ${studioIssues(model,data)}`;
-    void api.mount('cohort-reviews',$('#cohortShelf'),{embedded:true});
+    void api.mount('cohort-reviews',$('#cohortShelf'));
 });

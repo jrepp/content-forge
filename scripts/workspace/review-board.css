@@ -94,12 +94,7 @@ main.board{padding-top:12px}
 @media(max-width:960px){.cast{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.cast{grid-template-columns:repeat(2,minmax(0,1fr))}nav{gap:12px}#account{max-width:46vw;overflow:hidden;text-overflow:ellipsis}}
 
-#studioNav{margin:16px 0 24px;border-bottom:1px solid var(--edge)}
-#studioNav .row{gap:6px;margin:12px 0}
-#studioNav .btn,#motions .btn,.study .btn{padding:6px 10px}
-#studioNav .row:last-child .btn{background:transparent;border-color:transparent;color:var(--muted)}
-#studioNav .row:last-child .btn:hover{color:var(--ink)}
-#studioNav .btn[aria-current],#studioNav .row:last-child .btn[aria-current]{color:var(--mint);border-color:var(--mint);background:var(--deep)}
+#motions .btn,.study .btn{padding:6px 10px}
 .shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px;margin:20px 0}
 .shelf h3,.study h3{text-transform:capitalize;margin:0 0 8px}
 .shelf .box,#focus,.study{min-width:0;overflow-wrap:anywhere}

@@ -14,7 +14,7 @@ ContentForge.register('import',(api,{params,person})=>{
         <label>Draft ID <input name="actor" value="${esc(initial)}" required maxlength="64" pattern="[a-z][a-z0-9_]*" placeholder="wizard_study"></label>
         <label>Front <select data-domain="actor" name="front"><option value="0">0°</option><option value="180">180°</option></select></label></div>
         <div class="row"><input type="file" name="file" required aria-label="Blockbench project" accept=".bbmodel"><button class="primary">Inspect file</button></div>
-        <div id="inspection"></div><p role="status"></p></form><div class="row">${link('#packs','Packs')}${link('/assets#registry','Scan installed mods')}</div>`;
+        <div id="inspection"></div><p role="status"></p></form><div class="row">${link('/','Home')}${link('/assets#registry','Scan installed mods')}</div>`;
     const form=$('#importer'),fields=form.elements,result=$('#inspection'),message=$('form p');
     fields.front.value=params.get('front')==='180'?'180':'0';
     let change=0;

@@ -18,7 +18,7 @@ import {
     projectToJourney
 } from '../domain.js';
 import {createPicker} from './domain-visuals.js';
-import {syncNavigation} from './journey-navigation.js';
+import {PLACES,journeyLocation,movedRoute,syncNavigation} from './journey-navigation.js';
 import * as paintAgent from '../paint-agent.js';
 import * as colorTheory from '../color-theory.js';
 
@@ -194,12 +194,18 @@ function mount(id,root,props={},owner=app){
     return ready.promise;
 }
 
+// A folded view keeps its old address: send it on before a page script reads the location.
+function followMovedRoute(){
+    const to=movedRoute(location);
+    if(to)location.replace(to);
+    return Boolean(to);
+}
 if(typeof document!=='undefined'){
-    syncNavigation();
-    addEventListener('hashchange',syncNavigation);
+    if(!followMovedRoute())syncNavigation();
+    addEventListener('hashchange',()=>{if(!followMovedRoute())syncNavigation();});
     addEventListener('popstate',syncNavigation);
 }
 
-globalThis.ContentForge=Object.freeze({createPicker,syncNavigation,register,mount,request,events,assetURL,paintURL,
+globalThis.ContentForge=Object.freeze({createPicker,syncNavigation,places:PLACES,journeyLocation,movedRoute,register,mount,request,events,assetURL,paintURL,
     signal,computed,effect,extractInviteToken,wireAssetMedia,createUI,auth,selection,domain,paintAgent,colorTheory,
     unmount:root=>mounted.get(root)?.halt()});

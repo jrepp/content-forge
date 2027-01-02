@@ -1,6 +1,6 @@
 // Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later
 
-ContentForge.register('cohort-reviews',async (tool,{embedded=false}={})=>{
+ContentForge.register('cohort-reviews',async tool=>{
     const {root,ui,request}=tool;
     root.replaceChildren();
 
@@ -287,28 +287,6 @@ ContentForge.register('cohort-reviews',async (tool,{embedded=false}={})=>{
         );
     });
 
-    if(embedded){
-        root.append(host);
-        void loadCohorts();
-        return;
-    }
-
-    const detailsEl=ui.el('details',{
-        class:'rounded-lg border border-edge bg-surface p-4 mb-4',
-        open:location.hash==='#cohorts'
-    },
-        ui.el('summary',{class:'cursor-pointer font-semibold text-mint'},'3D Cohort Review Sets · Three.js model turntables, design properties & Minosoft validation captures'),
-        ui.el('div',{class:'mt-3'},host)
-    );
-    let loadedOnce=detailsEl.open;
-    detailsEl.addEventListener('toggle',()=>{
-        if(detailsEl.open){
-            if(location.hash!=='#cohorts')history.replaceState(null,'','#cohorts');
-            if(!loadedOnce){loadedOnce=true;void loadCohorts();}
-        }else if(location.hash==='#cohorts'){
-            history.replaceState(null,'',location.pathname);
-        }
-    });
-    root.append(detailsEl);
-    if(loadedOnce)void loadCohorts();
+    root.append(host);
+    void loadCohorts();
 });

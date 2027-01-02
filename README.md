@@ -31,7 +31,7 @@ npm run workspace                  # unified studio, asset workspace, 3D cohorts
 ```
 
 For hosted editing, run `npm run workspace:editor-build` before starting the
-workspace. Browsing, 3D cohort inspection (`/assets#cohorts`, `/reviews/<id>.html`),
+workspace. Browsing, 3D cohort inspection (`/#area=quality`, `/reviews/<id>.html`),
 Enigmatica 2 reference indexing (`npm run enigmatica`), runtime controls (`npm run runtimes`),
 and agent directives (`npm run directives`) all run inside the single workspace server.
 

@@ -15,8 +15,26 @@ export const DIRECTIVE_PRIORITIES = ['high', 'normal', 'low'];
 export const DIRECTIVE_STATUSES = ['open', 'claimed', 'candidate-ready', 'verified', 'dismissed'];
 export const DIRECTIVE_FINDINGS = [
     'missing-replacement', 'visual-defect', 'dependency-conflict',
-    'worldgen-balance', 'budget-exceeded', 'minosoft-test-needed', 'style-guidance'
+    'worldgen-balance', 'budget-exceeded', 'minosoft-test-needed', 'style-guidance',
+    'behavior-defect', 'text-defect', 'player-idea'
 ];
+// One queue for people, agents and the game. An item is a task and a thread; it is never evidence.
+export const WORK_SOURCES = ['workspace', 'game'];
+export const CLAIM_LEASE_MINUTES = 120;
+export const MESSAGE_LIMIT = 2000;
+const MESSAGES_PER_ITEM = 500;
+// What a player can see: a block, an item, an entity or a whole mod.
+const playerSubject = /^(?:[a-z0-9_.-]{1,64}:[a-z0-9_.\/-]{1,128}|[a-z0-9_.-]{1,64}:\*)$/;
+function focusOf(input) {
+    if (input === null || input === '') return null;
+    requireValue(input && typeof input === 'object', 'Invalid focus');
+    const text = String(input.text ?? '').trim(), until = new Date(input.until);
+    const subjects = [].concat(input.subjects ?? []).map(value => String(value).trim()).filter(Boolean);
+    requireValue(text.length <= 200, 'Focus text exceeds 200 characters');
+    requireValue(!Number.isNaN(until.getTime()), 'Focus needs an end date');
+    requireValue(subjects.length >= 1 && subjects.length <= 16 && subjects.every(value => playerSubject.test(value)), 'Focus needs 1–16 subjects such as forge_machinery:alloy_smelter or forge_reactors:*');
+    return {text, until: until.toISOString(), subjects};
+}
 const directiveIdPattern = /^[a-z][a-z0-9_.-]{0,79}$/;
 const jsonBytes = value => Buffer.from(JSON.stringify(value));
 function requireValue(condition, message) { if (!condition) throw new Error(message); }
@@ -275,6 +293,11 @@ export class WorkspaceStore {
         const fingerprint = input?.fingerprint ? String(input.fingerprint).trim() : null;
         const returnUrl = input?.returnUrl ? String(input.returnUrl).trim() : null;
         const stack = input?.stack ? String(input.stack).trim() : null;
+        const source = String(input?.source ?? 'workspace'), title = String(input?.title ?? '').trim();
+        const subject = input?.subject ? String(input.subject).trim() : null;
+        requireValue(WORK_SOURCES.includes(source), 'Invalid work source');
+        requireValue(title.length <= 60, 'Title exceeds 60 characters');
+        requireValue(!subject || playerSubject.test(subject), 'Invalid subject');
         requireValue(directiveIdPattern.test(pack), 'Invalid directive pack id');
         requireValue(DIRECTIVE_SCOPES.includes(scope), 'Invalid directive scope');
         requireValue(target.length >= 1 && target.length <= 512 && !target.includes('..') && !target.includes('\\'), 'Invalid directive target');
@@ -291,7 +314,8 @@ export class WorkspaceStore {
             schema: 1, id, pack, scope, target, agentRole, priority, status: 'open', finding, note,
             fingerprint, returnUrl, stack, author: actorName.trim(), assignee: null,
             resolutionNote: '', version: 1, createdAt: now, updatedAt: now,
-            authority: 'task-orchestration-only'
+            authority: 'task-orchestration-only',
+            source, title, subject, focus: input?.focus ? focusOf(input.focus) : null, answer: '', messages: 0
         };
         return this.transaction(() => {
             this.db.prepare('INSERT INTO agent_directives VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
@@ -307,7 +331,11 @@ export class WorkspaceStore {
         const expectedVersion = Number(input?.version);
         requireValue(/^dir-[a-f0-9-]{8,36}$/.test(id), 'Invalid directive id');
         requireValue(Number.isInteger(expectedVersion) && expectedVersion >= 1, 'Expected current integer version');
-        return this.transaction(() => {
+        return this.transaction(() => this.updateDirectiveRow(input, actorName));
+    }
+    updateDirectiveRow(input, actorName) {
+        const id = String(input.id).trim(), expectedVersion = Number(input.version);
+        {
             const row = this.db.prepare('SELECT version, record FROM agent_directives WHERE id = ?').get(id);
             requireValue(row, 'Unknown agent directive');
             requireValue(row.version === expectedVersion, `Directive version mismatch (expected ${row.version})`);
@@ -317,8 +345,12 @@ export class WorkspaceStore {
             const agentRole = input.agentRole !== undefined ? String(input.agentRole).trim() : current.agentRole;
             const note = input.note !== undefined ? String(input.note).trim() : current.note;
             const resolutionNote = input.resolutionNote !== undefined ? String(input.resolutionNote).trim() : current.resolutionNote;
-            const assignee = input.assignee !== undefined ? (input.assignee ? String(input.assignee).trim() : null) :
+            const title = input.title !== undefined ? String(input.title).trim() : (current.title ?? '');
+            const focus = input.focus !== undefined ? focusOf(input.focus) : (current.focus ?? null);
+            let assignee = input.assignee !== undefined ? (input.assignee ? String(input.assignee).trim() : null) :
                 (status === 'claimed' && !current.assignee ? actorName.trim() : current.assignee);
+            if (status === 'open') assignee = null;
+            requireValue(title.length <= 60, 'Title exceeds 60 characters');
             requireValue(DIRECTIVE_STATUSES.includes(status), 'Invalid directive status');
             requireValue(DIRECTIVE_PRIORITIES.includes(priority), 'Invalid directive priority');
             requireValue(DIRECTIVE_ROLES.includes(agentRole), 'Invalid directive agent role');
@@ -328,10 +360,24 @@ export class WorkspaceStore {
             if (status === 'candidate-ready' || status === 'verified') {
                 requireValue(resolutionNote.length >= 1, `Provide a resolutionNote before marking directive ${status}`);
             }
+            // A player is told why, so a report is not declined without a reason.
+            // The answer is the only text of an item that players are told. It is written for them, on purpose.
+            const answer = input.answer !== undefined ? String(input.answer).trim() : (current.answer ?? '');
+            requireValue(answer.length <= 200, 'The answer for players exceeds 200 characters');
+            if (status === 'dismissed' && current.source === 'game') requireValue(answer.length >= 1, 'Say why in the answer for players before declining their report');
             const now = new Date().toISOString();
             const version = current.version + 1;
+            // A claim is a lease. Whoever holds it renews it by working on the item; see releaseExpiredClaims.
+            const held = status === 'claimed';
+            const minutes = Number(input.leaseMinutes ?? CLAIM_LEASE_MINUTES);
+            requireValue(Number.isFinite(minutes) && minutes >= 1 && minutes <= 1440, 'A claim lasts 1–1440 minutes');
             const next = {
-                ...current, status, priority, agentRole, note, resolutionNote, assignee,
+                ...current, status, priority, agentRole, note, resolutionNote, assignee, title, focus, answer,
+                // The board says only whether an agent or a person holds an item, never who.
+                assigneeKind: !assignee ? null : assignee === current.assignee ? (current.assigneeKind ?? 'person')
+                    : input.actorKind === 'agent' ? 'agent' : 'person',
+                claimedAt: held ? (current.status === 'claimed' && current.claimedAt ? current.claimedAt : now) : null,
+                leaseUntil: held ? new Date(Date.parse(now) + minutes * 60000).toISOString() : null,
                 updatedBy: actorName.trim(), updatedAt: now, version
             };
             this.db.prepare(`UPDATE agent_directives SET agent_role = ?, priority = ?, status = ?, version = ?, updated_at = ?, record = ? WHERE id = ?`)
@@ -339,9 +385,58 @@ export class WorkspaceStore {
             this.db.prepare('INSERT INTO agent_directive_events (directive_id, version, actor, created_at, record) VALUES (?, ?, ?, ?, ?)')
                 .run(id, version, actorName.trim(), now, JSON.stringify({action: 'updated', ...next}));
             return next;
+        }
+    }
+    // A claimed item whose holder went quiet returns to the queue, and the thread says so.
+    releaseExpiredClaims(at = new Date()) {
+        const now = at.toISOString();
+        const rows = this.db.prepare("SELECT id, record FROM agent_directives WHERE status = 'claimed' AND json_extract(record, '$.leaseUntil') < ?").all(now);
+        if (!rows.length) return [];
+        return this.transaction(() => rows.map(row => {
+            const current = JSON.parse(row.record), version = current.version + 1;
+            const next = {...current, status: 'open', assignee: null, assigneeKind: null, claimedAt: null, leaseUntil: null,
+                updatedBy: 'Content Forge', updatedAt: now, version};
+            this.db.prepare('UPDATE agent_directives SET status = ?, version = ?, updated_at = ?, record = ? WHERE id = ?')
+                .run('open', version, now, JSON.stringify(next), row.id);
+            this.db.prepare('INSERT INTO agent_directive_events (directive_id, version, actor, created_at, record) VALUES (?, ?, ?, ?, ?)')
+                .run(row.id, version, 'Content Forge', now, JSON.stringify({action: 'released', reason: 'claim-expired', previousAssignee: current.assignee, ...next}));
+            return next;
+        }));
+    }
+    // Take the first open item that fits, in one transaction, so two callers never get the same one.
+    claimNextDirective({agentRole = '', pack = '', ids = null, leaseMinutes = CLAIM_LEASE_MINUTES, actorKind = 'person'} = {}, actorName) {
+        this.releaseExpiredClaims();
+        return this.transaction(() => {
+            const rank = {high: 0, normal: 1, low: 2};
+            const open = this.db.prepare("SELECT record FROM agent_directives WHERE status = 'open'").all().map(row => JSON.parse(row.record))
+                .filter(d => (!agentRole || d.agentRole === agentRole) && (!pack || d.pack === pack) && (!ids || ids.has(d.id)))
+                .sort((a, b) => (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || a.createdAt.localeCompare(b.createdAt) || a.id.localeCompare(b.id));
+            if (!open.length) return null;
+            return this.updateDirectiveRow({id: open[0].id, version: open[0].version, status: 'claimed', leaseMinutes, actorKind}, actorName);
+        });
+    }
+    // A message in the thread of an item. It changes no status and no version, and it renews the writer's claim.
+    addDirectiveMessage({id, text, actorKind = 'person', leaseMinutes = CLAIM_LEASE_MINUTES}, actorName) {
+        requireValue(typeof actorName === 'string' && actorName.trim() && actorName.length <= 200, 'An actor identity is required');
+        requireValue(/^dir-[a-f0-9-]{8,36}$/.test(String(id ?? '')), 'Invalid directive id');
+        const body = String(text ?? '').trim();
+        requireValue(body.length >= 1 && body.length <= MESSAGE_LIMIT, `A message has 1–${MESSAGE_LIMIT} characters`);
+        return this.transaction(() => {
+            const row = this.db.prepare('SELECT version, record FROM agent_directives WHERE id = ?').get(id);
+            requireValue(row, 'Unknown agent directive');
+            const current = JSON.parse(row.record), now = new Date().toISOString();
+            requireValue((current.messages ?? 0) < MESSAGES_PER_ITEM, 'This thread is full. Open a new item.');
+            const mine = current.status === 'claimed' && current.assignee === actorName.trim();
+            const next = {...current, messages: (current.messages ?? 0) + 1, lastMessageAt: now,
+                ...(mine ? {leaseUntil: new Date(Date.parse(now) + leaseMinutes * 60000).toISOString()} : {})};
+            this.db.prepare('UPDATE agent_directives SET record = ? WHERE id = ?').run(JSON.stringify(next), id);
+            this.db.prepare('INSERT INTO agent_directive_events (directive_id, version, actor, created_at, record) VALUES (?, ?, ?, ?, ?)')
+                .run(id, current.version, actorName.trim(), now, JSON.stringify({action: 'message', by: actorKind === 'agent' ? 'agent' : 'person', text: body}));
+            return {id, at: now, actor: actorName.trim(), by: actorKind === 'agent' ? 'agent' : 'person', text: body, directive: next};
         });
     }
     queryDirectives(filters = {}, all = false) {
+        this.releaseExpiredClaims();
         const where = [], params = [];
         for (const [col, val] of [
             ['pack', filters.pack], ['status', filters.status], ['agent_role', filters.role || filters.agentRole],
@@ -377,7 +472,7 @@ export class WorkspaceStore {
     }
     directiveHistory(id) {
         requireValue(/^dir-[a-f0-9-]{8,36}$/.test(String(id ?? '')), 'Invalid directive id');
-        return this.db.prepare('SELECT version, actor, created_at, record FROM agent_directive_events WHERE directive_id = ? ORDER BY version DESC').all(id)
+        return this.db.prepare('SELECT version, actor, created_at, record FROM agent_directive_events WHERE directive_id = ? ORDER BY event_id DESC').all(id)
             .map(r => ({version: r.version, actor: r.actor, createdAt: r.created_at, ...JSON.parse(r.record)}));
     }
     upsertJob(job) {

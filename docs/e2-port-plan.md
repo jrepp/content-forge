@@ -206,7 +206,7 @@ facing, and winter combat poses in addition to idle and walking.
 
 ## Full source index and port checks
 
-Open **Multi-mod → E2 reference** for all source JARs. **Assets → Review by mod**
+Open **Brief → E2 reference** for all source JARs. **Assets → Review by mod**
 shows sources assigned to the selected pack. A stack slot can have several target
 packs. An individual source can also target a runtime service with no asset pack.
 The pack filter uses explicit membership. The slot filter includes all routes in

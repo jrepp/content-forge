@@ -387,8 +387,7 @@ export class RuntimeController {
                 workspace:{running:true,port:this.workspacePort,editorReady},
                 cohortReviews:{
                     integrated:true,
-                    studioUrl:'/#area=quality',
-                    assetsUrl:'/assets#cohorts'
+                    studioUrl:'/#area=quality'
                 },
                 reviewServer:{
                     id:'integrated:cohort-reviews',port:this.workspacePort,url:'/#area=quality',
