@@ -381,6 +381,18 @@ test('the board is a view of the queue', async t => {
     });
 });
 
+// What the workflow keeps of a pack build and of the decision about each candidate in it.
+const release = (w, id, archive, families, decision = 'approved') => {
+    w.store.db.exec('CREATE TABLE IF NOT EXISTS workspace_pack_builds (id TEXT PRIMARY KEY, record TEXT NOT NULL, archive BLOB NOT NULL)');
+    const selected = Object.entries(families).map(([family, candidate]) => ({family, candidate}));
+    w.store.db.prepare('INSERT INTO workspace_pack_builds VALUES (?, ?, ?)').run(id, JSON.stringify({id, selected, archiveSha256: sha(archive)}), archive);
+    for (const {candidate} of selected) decide(w, candidate, decision);
+};
+const decide = (w, candidate, decision) => {
+    w.store.db.exec('CREATE TABLE IF NOT EXISTS workspace_reviews (id TEXT PRIMARY KEY, candidate TEXT NOT NULL, record TEXT NOT NULL)');
+    w.store.db.prepare('INSERT INTO workspace_reviews (id, candidate, record) VALUES (?, ?, ?)').run(randomUUID(), candidate, JSON.stringify({decision}));
+};
+
 test('content is only what a person released', async t => {
     await t.test('nothing released: an empty list, not an exception', async () => {
         const w = await workspace(t);
@@ -391,14 +403,26 @@ test('content is only what a person released', async t => {
         const archive = Buffer.from('PK released pack bytes'), id = 'b'.repeat(64);
         const workflow = {pack: wanted => { if (wanted !== id) throw new Error('Unknown pack build'); return {record: {id}, archive}; }};
         const w = await workspace(t, {workflow});
-        w.store.db.exec('CREATE TABLE IF NOT EXISTS workspace_pack_builds (id TEXT PRIMARY KEY, record TEXT NOT NULL, archive BLOB NOT NULL)');
-        w.store.db.prepare('INSERT INTO workspace_pack_builds VALUES (?, ?, ?)').run(id, JSON.stringify({id, archiveSha256: sha(archive)}), archive);
+        release(w, id, archive, {wizard: 'c1'});
         const {packs} = (await w.call('GET', '/api/game/content')).json;
         assert.deepEqual(packs, [{id: 'content_forge', type: 'resourcepack', version: id.slice(0, 12), sha256: sha(archive),
             sha1: createHash('sha1').update(archive).digest('hex'), size: archive.length, url: `/api/game/content/${id}.zip`}]);
         const file = await fetch(w.base + packs[0].url, {headers: {Authorization: `Bearer ${w.minted.token}`}});
         assert.ok(Buffer.from(await file.arrayBuffer()).equals(archive));
         assert.equal((await w.call('GET', packs[0].url, {token: ''})).status, 401);
+    });
+    await t.test('older packs stay listed while they add something, and go when their approval does', async () => {
+        const w = await workspace(t, {workflow: {}}), id = c => c.repeat(64), bytes = Buffer.from('PK');
+        const listed = async () => (await w.call('GET', '/api/game/content')).json.packs.map(p => p.id);
+        release(w, id('a'), bytes, {wizard: 'w1'});
+        release(w, id('b'), bytes, {raven: 'r1', smelter: 's1'});
+        release(w, id('c'), bytes, {wizard: 'w2'});
+        assert.deepEqual(await listed(), ['content_forge', 'content_forge_bbbbbbbbbbbb'], 'the first wizard is replaced, the raven is not');
+        assert.ok((await listed()).every(p => /^[a-z][a-z0-9_]{0,63}$/.test(p)), 'the mod takes these as names of files');
+        decide(w, 's1', 'needs-work');
+        assert.deepEqual(await listed(), ['content_forge']);
+        decide(w, 'w2', 'needs-work');
+        assert.deepEqual(await listed(), ['content_forge'], 'the first wizard is the approved one again');
     });
 });
 

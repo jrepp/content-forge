@@ -323,7 +323,7 @@ header.cf-header nav a:hover {
   gap: 6px;
 }
 .forge-shell[data-density="dense"] .art-grid.examples {
-  grid-template-columns: repeat(auto-fill, minmax(min(116px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(148px, 100%), 1fr));
   gap: 8px;
 }
 .forge-shell[data-density="dense"] .art-tile {

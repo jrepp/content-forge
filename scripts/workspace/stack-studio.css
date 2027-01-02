@@ -4,7 +4,16 @@
 .stack-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
 .stack-kpi{border:1px solid var(--edge);background:var(--tile);border-radius:8px;padding:12px}
 .stack-kpi strong{display:block;font-size:26px;font-weight:700;color:var(--mint);line-height:1.2}
-.stack-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.todos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr));gap:8px;margin:4px 0 16px}
+.todo{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--edge);border-radius:8px;background:var(--tile);color:var(--ink);text-decoration:none}
+.todo:hover{border-color:var(--mint)}
+.todo strong{min-width:36px;font-size:26px;line-height:1.2;text-align:center;color:var(--muted)}
+.todo[data-some] strong{color:var(--gold)}
+.todo span{display:grid;font-size:14px}
+.todo small{color:var(--muted);font-size:12px}
+.stack-filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
+.stack-filters label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.stack-filters input:is([type=search],[type=text],:not([type])){flex:1 1 240px;max-width:420px;min-width:0}
 .stack-filters :is(input,select){padding:6px 10px;border-radius:6px;font-size:14px}
 .stack-card{border:1px solid var(--edge);background:var(--tile);border-radius:10px;padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
 .stack-card h3{font-size:16px;margin:0}
@@ -142,6 +151,16 @@
 .work-report img{display:block;width:100%;height:auto;border-radius:6px;background:var(--bg)}
 .work-report>div{display:grid;gap:8px;min-width:0}
 .work-nopicture{margin:0;font-size:12px}
+.scene-blocks{margin:0;border:1px solid var(--edge);border-radius:6px;padding:8px}
+.scene-blocks svg{display:block;width:100%;max-height:420px}
+.scene-blocks polygon{stroke:var(--bg);stroke-width:.3;stroke-linejoin:round}
+.scene-blocks g:hover polygon{stroke:var(--ink);stroke-width:.8}
+.scene-blocks .scene-target{pointer-events:none}
+.scene-blocks .scene-target polygon{fill:none;stroke:var(--gold);stroke-width:1.2}
+.scene-entity{fill:var(--danger);stroke:var(--ink);stroke-width:.6}
+.scene-blocks figcaption{display:grid;gap:4px;font-size:12px}
+.scene-blocks label{display:flex;align-items:center;gap:8px}
+.scene-blocks input{flex:1;min-width:0}
 .work-scene{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 10px;margin:0;font-size:12px}
 .work-scene dt{color:var(--muted)}
 .work-scene dd{margin:0;font-family:ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}

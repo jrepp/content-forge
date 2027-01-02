@@ -17,6 +17,7 @@ const WorkQueue=(()=>{
     function boardHtml({author}){
         if(!board)return '';
         const list=(title,items,each,empty)=>`<div><h3>${title}</h3>${items.length?`<ul>${items.map(each).join('')}</ul>`:`<p class="muted">${empty}</p>`}</div>`;
+        const quiet=!board.motd&&!board.focus.length&&!board.working.length&&!board.changes.length;
         return `<section class="work-board" aria-label="What players see">
             <header class="between"><div><small>What players see · <code>/forge</code> in the game</small>
                 <p class="work-motd">${board.motd?esc(board.motd):'<span class="muted">No message of the day</span>'}</p></div>
@@ -24,11 +25,11 @@ const WorkQueue=(()=>{
                     <form id="motdForm" class="stack-form"><label>One line for players, at most 120 characters. Empty clears it.
                         <input name="text" maxlength="120" value="${esc(board.motd)}"></label>
                         <button type="submit" class="primary">Set message</button></form></details>`:''}</header>
-            <div class="work-board-lists">
+            ${quiet?'<p class="muted work-board-note">The board is empty. Open an item and choose “Ask players to test”, or set a message of the day.</p>':`<div class="work-board-lists">
                 ${list('To test',board.focus,f=>`<li><strong>${esc(f.title)}</strong> ${esc(f.text)} <small>until ${esc(when(f.until))} · ${f.subjects.map(esc).join(', ')}</small></li>`,'Nothing is marked for testing. Open an item and choose “Ask players to test”.')}
                 ${list('In work',board.working,w=>`<li><strong>${esc(w.title)}</strong> <small>${esc(w.subject)} · by ${w.by==='agent'?'an agent':'a person'}</small></li>`,'Nothing claimed that players can see.')}
                 ${list('Fixed',board.changes,c=>`<li><strong>${esc(c.title)}</strong> <small>${esc(c.subject)} · ${esc(c.date)}${c.reports?` · ${c.reports} report${c.reports===1?'':'s'}`:''}</small></li>`,'No fixes yet.')}
-            </div>
+            </div>`}
             <p class="muted work-board-note">Only ids of blocks, items, creatures and mods are shown, with a title written for players. Notes, threads and names stay here.
                 ${author?`${servers.length?servers.filter(s=>!s.revoked).length:'No'} game server${servers.filter(s=>!s.revoked).length===1?'':'s'} connected.`:''}</p>
         </section>`;
@@ -59,8 +60,9 @@ const WorkQueue=(()=>{
 
     function reportHtml(r,author){
         return `<article class="work-report">
-            ${r.pictureUrl?`<a href="${esc(r.pictureUrl)}" target="_blank" rel="noopener"><img src="${esc(r.pictureUrl)}" alt="What the player saw" loading="lazy"></a>`:
+            <div>${r.pictureUrl?`<a href="${esc(r.pictureUrl)}" target="_blank" rel="noopener"><img src="${esc(r.pictureUrl)}" alt="What the player saw" loading="lazy"></a>`:
                 `<p class="muted work-nopicture">${r.picture?'The picture has not arrived.':'No picture.'}</p>`}
+                ${SceneBlocks.html(r.server+'/'+r.id,r.scene)}</div>
             <div><p class="work-words">${r.text?esc(r.text):'<span class="muted">No words.</span>'}</p>
                 <dl class="work-scene">${row('Kind',r.kind)}${row('Subject',r.subject.type==='none'?'None':`${r.subject.type} ${r.subject.id}`)}${row('State',state(r.subject.state))}
                     ${row('Game',[r.game?.minecraft,...Object.entries(r.game?.mods||{}).map(([k,v])=>k+' '+v)].filter(Boolean).join(' · '))}
@@ -120,7 +122,7 @@ const WorkQueue=(()=>{
             open.add(id);
             try{await fetchDetail(api,find(id));}catch(error){open.delete(id);say(error.message);}
             rerender();
-            panel.querySelector(`[data-thread="${CSS.escape(id)}"] summary`)?.focus();
+            panel.querySelector(`[data-thread="${CSS.escape(id)}"] summary`)?.focus({preventScroll:true,focusVisible:false});
         });
         panel.querySelectorAll('[data-say]').forEach(form=>form.onsubmit=event=>{
             event.preventDefault();
@@ -143,6 +145,7 @@ const WorkQueue=(()=>{
                 await changed();await fetchDetail(api,find(id));rerender();
             },'Report deleted.');
         });
+        SceneBlocks.bind(panel,key=>[...details.values()].flatMap(d=>d.reports).find(r=>r.server+'/'+r.id===key)?.scene);
         const motd=panel.querySelector('#motdForm');
         if(motd)motd.onsubmit=event=>{event.preventDefault();run(async()=>{await act('board.motd','',{text:new FormData(motd).get('text')});await changed();},'Message of the day set.');};
     }

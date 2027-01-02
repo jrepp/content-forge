@@ -40,12 +40,12 @@ async function identity() {
         const reloadAuth = async () => { browserTool = null; await identity(); await load(); };
         host.append(
             ui.badge({
-                label: devMode ? `Local dev · ${currentPerson.name} · ${currentPerson.role}` : `${currentPerson.name} · ${currentPerson.role}`,
+                label: devMode ? `Local dev · ${currentPerson.role}` : `${currentPerson.name} · ${currentPerson.role}`,
                 tone: currentPerson.role === 'author' ? 'mint' : 'gold'
             }),
             ...((currentPerson.role === 'author' || devMode) ? [ui.button({
                 size: 'sm',
-                label: devMode ? 'Role & access' : 'Team & invites',
+                label: 'Team',
                 onClick: () => ContentForge.auth.openTeamDialog({onAuthChange: reloadAuth})
             })] : []),
             ...(devMode ? [] : [ui.button({

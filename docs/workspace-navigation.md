@@ -136,3 +136,12 @@ Add a view as one line in `PLACES`, choose its stage by the strongest evidence i
 to write the header into the static pages. `journeyLocation` maps an address to its place and view, and `movedRoute`
 holds the addresses of folded screens. Run `node --test tests/design-system.test.mjs` and
 `npm run workspace:journey-check`.
+
+## Inside a page
+
+- **One title.** The open tab and the heading name the view. The bar above it holds the pack filter and the actions of the page, and keeps the
+  name for screen readers only.
+- **View menu.** What is set once (keep the bar in sight, compact cards) is in "View" and is remembered for each tool.
+- **One pack filter.** A page does not add a second one. `/#area=art&source=PACK` still narrows the textures.
+- **Home says what waits**: open work items, reports from the game, items ready to verify, and clips that need attention.
+- **Main actions are filled, others are outlined.** Clearing a filter is never the main action.

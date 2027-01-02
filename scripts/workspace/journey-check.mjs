@@ -7,6 +7,7 @@ import {repoRoot} from '../config.mjs';
 import {WorkspaceStore} from './store.mjs';
 import {WorkspaceSessions} from './sessions.mjs';
 import {createWorkspaceServer} from './server.mjs';
+import {GameBridge} from './game-bridge.mjs';
 import {launchChrome,until,delay,removeProfile} from './chrome.mjs';
 
 const profile=mkdtempSync(join(tmpdir(),'forge-journey-'));
@@ -241,6 +242,11 @@ try{
     assert.match(await e("document.querySelector('.cf-ceiling').textContent"),/T4–T5.*not in-game/);
     await click('.reviewFilters a[href*="status=Partial"]');await wait('.triageRow');
     assert.ok(await e("[...document.querySelectorAll('.triageRow')].every(a=>a.textContent.includes('Partial'))"));
+    await openView('home','overview');await until(()=>e("document.querySelectorAll('.todo').length===4"),'what waits',60);
+    await click('.dock-view summary');await e("document.querySelectorAll('.dock-view input')[1].click()");
+    assert.equal(await e("document.querySelector('.forge-shell').dataset.density"),'comfort');
+    await e("document.querySelectorAll('.dock-view input')[1].click();document.querySelector('.dock-view').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}))");
+    assert.equal(await e("document.querySelector('.dock-view').open"),false);
     await openView('brief','parity');await wait('.stack-kpis');
     await choosePack('');await until(()=>e("location.hash.includes('studio=&')&&!!document.querySelector('.stack-kpis')"),'all packs',60);
     await wait('.cf-path [data-view=parity][aria-current=page]');
@@ -263,13 +269,15 @@ try{
     await e("document.querySelector('#directiveNote').value='Verify swamp fog material integration in Minosoft';document.querySelector('#directiveForm').requestSubmit()");
     await until(()=>e("document.querySelector('.cf-path [data-view=work][aria-current=page]')&&document.querySelector('[data-directive]')"),'directive queued',60);
     // Work: the board players see is above the queue, and an item has a thread that shows what is written as text.
-    assert.match(await e("document.querySelector('.work-board').textContent"),/What players see[\s\S]*To test[\s\S]*In work[\s\S]*Fixed/);
+    assert.match(await e("document.querySelector('.work-board').textContent"),/What players see[\s\S]*The board is empty/);
+    new GameBridge(store).setMotd('New smelter models today','Author');
     await e("document.querySelector('[data-thread]').open=true");await wait('.work-say textarea');
     await e("document.querySelector('.work-say textarea').value='<img src=x onerror=document.body.dataset.ran=1> looked at it';document.querySelector('.work-say').requestSubmit()");
     await until(()=>e("document.querySelector('.work-message p')?.textContent.includes('<img src=x')"),'message in the thread',60);
     assert.equal(await e("document.body.dataset.ran||document.querySelector('.work-message img')"),null,'a message is text, not markup');
     await click('[data-dir-action=claimed]');
     await until(()=>e("/held by .* until /.test(document.querySelector('[data-directive] .stack-badges').textContent)"),'claim shows its lease',60);
+    assert.match(await e("document.querySelector('.work-board').textContent"),/New smelter models today[\s\S]*To test[\s\S]*In work[\s\S]*Fixed/);
     await click('[data-dir-action=open]');
     await until(()=>e("!!document.querySelector('[data-dir-action=claimed]')&&/ended|open/.test(document.querySelector('.work-events').textContent)"),'handed back',60);
     for(const width of [320,1366]){

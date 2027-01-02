@@ -51,7 +51,7 @@ ContentForge.register('library',async tool=>{
     const zoom = el('input'); zoom.type = 'range'; zoom.min = '100'; zoom.max = '280'; zoom.value = '150'; zoom.setAttribute('aria-label','Tile size');
     zoom.oninput = () => grid.style.setProperty('--asset-size', `${zoom.value}px`);
     const zoomLabel = el('label','Tile size'); zoomLabel.append(zoom); controls.append(zoomLabel);
-    const clear = el('button', 'Clear filters'); clear.type = 'button'; controls.append(clear);
+    const clear = el('button', 'Clear filters', 'secondary'); clear.type = 'button'; controls.append(clear);
     const batchToggle = el('button', 'Source images', 'secondary'); batchToggle.type = 'button'; batchToggle.setAttribute('aria-expanded', 'false'); controls.append(batchToggle);
     const batchDrawer = el('section', undefined, 'my-4 rounded-lg border border-edge bg-surface p-5'); batchDrawer.hidden = true;
     const more=el('details',undefined,'extra-filters'),extra=el('div',undefined,'asset-filters');

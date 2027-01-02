@@ -18,35 +18,36 @@ ContentForge.register('shell', (api, {name}) => {
             if (api.read(densityKey) === 'comfort') dense = false;
         } catch {}
 
-        const pinBtn = document.createElement('button');
-        pinBtn.type = 'button';
-        pinBtn.title = 'Dock sub-navigation on scroll';
+        // Settings that are chosen once sit in a menu, so the bar keeps room for what the page is about.
+        const menu = document.createElement('details');
+        menu.className = 'dock-view';
+        menu.innerHTML = '<summary>View</summary><div><label><input type="checkbox"> Keep the bar in sight</label><label><input type="checkbox"> Compact cards</label></div>';
+        const [dockInput, denseInput] = menu.querySelectorAll('input');
         const applyDock = value => {
-            docked = value;
+            docked = dockInput.checked = value;
             root.dataset.subnav = docked ? 'docked' : 'float';
-            pinBtn.textContent = docked ? 'Pinned' : 'Pin bar';
-            pinBtn.setAttribute('aria-pressed', String(docked));
         };
         applyDock(docked);
-        api.listen(pinBtn, 'click', () => {
-            applyDock(!docked);
+        api.listen(dockInput, 'change', () => {
+            applyDock(dockInput.checked);
+            syncScroll();
             try { api.write(subnavKey, docked ? 'docked' : 'float'); } catch {}
         });
-
-        const denseBtn = document.createElement('button');
-        denseBtn.type = 'button';
-        denseBtn.title = 'Toggle dense grid layout';
         const applyDensity = value => {
-            dense = value;
+            dense = denseInput.checked = value;
             root.dataset.density = dense ? 'dense' : 'comfort';
-            denseBtn.textContent = dense ? 'Dense' : 'Comfort';
-            denseBtn.setAttribute('aria-pressed', String(dense));
             api.emit('density:changed', {name, dense});
         };
         applyDensity(dense);
-        api.listen(denseBtn, 'click', () => {
-            applyDensity(!dense);
+        api.listen(denseInput, 'change', () => {
+            applyDensity(denseInput.checked);
             try { api.write(densityKey, dense ? 'dense' : 'comfort'); } catch {}
+        });
+        api.listen(document, 'click', event => { if (!menu.contains(event.target)) menu.open = false; });
+        api.listen(menu, 'keydown', event => {
+            if (event.key !== 'Escape' || !menu.open) return;
+            menu.open = false;
+            menu.querySelector('summary').focus();
         });
 
         const syncScroll = () => {
@@ -54,8 +55,8 @@ ContentForge.register('shell', (api, {name}) => {
         };
         syncScroll();
         api.listen(window, 'scroll', syncScroll, {passive: true});
-        controls.append(pinBtn, denseBtn);
-        api.cleanup(() => { pinBtn.remove(); denseBtn.remove(); });
+        controls.append(menu);
+        api.cleanup(() => menu.remove());
     }
 
     for (const panel of root.querySelectorAll(':scope > [data-dock]')) {

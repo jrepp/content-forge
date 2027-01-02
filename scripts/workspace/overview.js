@@ -20,12 +20,26 @@ ContentForge.register('overview',(api,{model,data,scope,person})=>{
         seen.set(actor.pack,actor.rank+1);
     }
     const featured=actors.sort((a,b)=>Number(a.pack==='core')-Number(b.pack==='core')||a.rank-b.rank).slice(0,6);
-    $('#motion').innerHTML=`<div class="row">${resume?.startsWith('#pack=')&&(!scope||new URLSearchParams(resume.slice(1)).get('pack')===scope)?link('/journey'+resume,'Resume last pose →'):''}
+    // What waits for somebody, before anything to browse.
+    const waiting=['Needs work','Changed','Partial','Blocked'].map(filter=>[filter,rows.filter(c=>matchesReviewFilter(c,filter,sessionStorage)).length]).filter(([,n])=>n);
+    const todo=(href,count,label,detail)=>`<a class="todo" ${count?'data-some':''} href="${esc(href)}"><strong>${esc(String(count))}</strong><span>${esc(label)}<small>${esc(detail)}</small></span></a>`;
+    const showTodo=work=>{
+        const own=work,fromGame=own.filter(d=>d.source==='game').length;
+        const ready=own.filter(d=>d.status==='candidate-ready').length,clipCount=waiting.reduce((n,[,c])=>n+c,0);
+        const href=studioURL(scope,'stack',{sub:'directives'});
+        $('#todo').innerHTML=todo(href,own.length<200?own.length:'200+','open work items',own.length?own.filter(d=>d.status==='open').length+' not claimed yet':'Nothing is waiting')+
+            todo(href,fromGame,'reported from the game',fromGame?'With what the player saw':'No open reports')+
+            todo(href,ready,'ready to verify',ready?'Somebody says these are done':'Nothing to check')+
+            todo('/journey'+route({queue:scope,...(waiting.length?{filter:waiting[0][0]}:{})}),clipCount,'clips need attention',waiting.map(([f,n])=>n+' '+f.toLowerCase()).join(' · ')||'All clips are ready');
+    };
+    $('#motion').innerHTML=`<div id="todo" class="todos" aria-label="What needs doing"></div><div class="row">${resume?.startsWith('#pack=')&&(!scope||new URLSearchParams(resume.slice(1)).get('pack')===scope)?link('/journey'+resume,'Resume last pose →'):''}
         ${counts}</div>
         <div class="cast">${featured.map(a=>`<a href="/journey${esc(route({pack:a.pack,id:a.id,clip:a.name,queue:scope}))}">
             <div class="cf-media-frame cf-media-cast"><canvas width="256" height="256" aria-hidden="true"></canvas></div><strong>${esc(pretty(a.id))}</strong>
             <small>${esc(pretty(a.name))} · ${esc(a.status)}</small></a>`).join('')}</div>
         ${featured.length?'':'<p>No rendered clips yet. Open a character in Review to check its source and render status.</p>'}`;
+    showTodo([]);
+    api.request('/api/directives?'+new URLSearchParams({limit:200,...(scope?{pack:scope}:{})})).then(({directives})=>showTodo(directives.filter(d=>!['verified','dismissed'].includes(d.status)))).catch(()=>{});
     $('#motion').querySelectorAll('canvas').forEach((canvas,i)=>{
         const a=featured[i],v=a.views.find(v=>v.backend==='minosoft')||a.views[0];
         const ctrl=api.ui.wireAssetMedia(canvas.parentElement,canvas,{fallbackLabel:'Preview unavailable'});

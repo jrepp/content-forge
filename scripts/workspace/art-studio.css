@@ -1,6 +1,6 @@
 /* Copyright (C) 2026 Jacob Repp; SPDX-License-Identifier: GPL-3.0-or-later */
 .art-query{width:280px;padding:10px;border-radius:8px;border:1px solid var(--edge);background:var(--tile);color:var(--ink);font:inherit}
-.art-grid.examples{grid-template-columns:repeat(auto-fill,minmax(min(144px,100%),1fr));gap:12px}
+.art-grid.examples{grid-template-columns:repeat(auto-fill,minmax(min(176px,100%),1fr));gap:12px}
 .art-tile,.art-compare-card{position:relative;min-width:0;border:1px solid var(--edge);border-radius:8px;padding:8px;background:var(--tile)}
 .art-tile:has(:checked){border-color:var(--mint);background:var(--deep)}
 .art-tile a,.art-tile small,.art-tile strong{display:block;overflow-wrap:anywhere}
@@ -12,4 +12,6 @@
 .art-palette{display:flex;gap:4px;flex-wrap:wrap}
 .art-palette span{width:20px;height:20px;border-radius:10px;border:1px solid var(--muted)}
 .art-more{margin:16px 0}
-.art-tile .paint-link{margin-top:8px;color:var(--mint);font-size:14px}
+.art-tile{display:flex;flex-direction:column}
+.art-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto;padding-top:8px}
+.forge-shell .art-actions :is(.btn,button){flex:1 1 auto;padding:4px 6px;text-align:center;white-space:nowrap}
