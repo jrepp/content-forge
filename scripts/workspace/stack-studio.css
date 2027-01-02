@@ -4,7 +4,16 @@
 .stack-grid{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
 .stack-kpi{border:1px solid var(--edge);background:var(--tile);border-radius:8px;padding:12px}
 .stack-kpi strong{display:block;font-size:26px;font-weight:700;color:var(--mint);line-height:1.2}
-.stack-filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.todos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(164px,100%),1fr));gap:8px;margin:4px 0 16px}
+.todo{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--edge);border-radius:8px;background:var(--tile);color:var(--ink);text-decoration:none}
+.todo:hover{border-color:var(--mint)}
+.todo strong{min-width:36px;font-size:26px;line-height:1.2;text-align:center;color:var(--muted)}
+.todo[data-some] strong{color:var(--gold)}
+.todo span{display:grid;font-size:14px}
+.todo small{color:var(--muted);font-size:12px}
+.stack-filters{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0}
+.stack-filters label{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.stack-filters input:is([type=search],[type=text],:not([type])){flex:1 1 240px;max-width:420px;min-width:0}
 .stack-filters :is(input,select){padding:6px 10px;border-radius:6px;font-size:14px}
 .stack-card{border:1px solid var(--edge);background:var(--tile);border-radius:10px;padding:14px;display:grid;gap:8px;align-content:start;min-width:0}
 .stack-card h3{font-size:16px;margin:0}

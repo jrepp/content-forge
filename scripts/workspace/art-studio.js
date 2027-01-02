@@ -8,6 +8,7 @@ ContentForge.register('art',(api,{model,scope,params})=>{
         return;
     }
     const selected=new Set(),pageSize=36;
+    const from=!scope&&packs.some(p=>p.id===params.get('source'))?params.get('source'):'';
     const source=api.assetURL;
     const detail=x=>'/assets'+route({pack:x.pack,kind:'textures',q:x.target,target:x.target});
     const tools=packs.map(p=>`<section class="box"><h3>${esc(p.name)}</h3><div class="row">
@@ -17,18 +18,15 @@ ContentForge.register('art',(api,{model,scope,params})=>{
     panel.innerHTML=`<div class="between"><h2>Textures and materials</h2><div class="row">
         <button type="button" id="artJump">Models and grades</button></div></div>
         <div class="row art-toolbar"><input class="art-query" type="search" placeholder="Name, family or pack" aria-label="Search textures">
-        <select data-domain="pack" class="art-pack" aria-label="Texture source" ${scope?'hidden':''}><option value="">All packs</option>
-        ${packs.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select>
         <button type="button" class="art-compare">Compare selected</button><button type="button" class="art-clear">Clear selection</button></div>
         <section class="art-comparison" aria-live="polite"></section>
         <p class="art-count" role="status"></p><div class="art-grid examples"></div>
         <button type="button" class="art-more">Load more textures</button>
         <div id="artTools" class="shelf">${tools}</div>`;
-    const query=$('.art-query'),packSelect=$('.art-pack'),grid=$('.art-grid'),compare=$('.art-comparison');
+    const query=$('.art-query'),grid=$('.art-grid'),compare=$('.art-comparison');
     const more=$('.art-more'),button=$('.art-compare');
     $('#artJump').onclick=()=>$('#artTools').scrollIntoView();
     query.value=params.get('q')||'';
-    if(!scope&&packs.some(p=>p.id===params.get('source')))packSelect.value=params.get('source');
     function updateSelection(){
         api.emit('selection:changed',{count:selected.size});
         button.textContent='Compare selected · '+selected.size+'/4';
@@ -39,7 +37,7 @@ ContentForge.register('art',(api,{model,scope,params})=>{
     }
     function draw(reset=false){
         if(reset)grid.replaceChildren();
-        const q=query.value.trim().toLowerCase().replaceAll('_',' '),pack=packSelect.value;
+        const q=query.value.trim().toLowerCase().replaceAll('_',' '),pack=from;
         const list=entries.filter(x=>(!pack||x.pack===pack)&&[x.target,x.family,x.name,x.pack].join(' ').toLowerCase().replaceAll('_',' ').includes(q));
         const shown=grid.childElementCount;
         for(const x of list.slice(shown,shown+pageSize)){
@@ -49,7 +47,7 @@ ContentForge.register('art',(api,{model,scope,params})=>{
             card.innerHTML=`<label class="art-select"><input type="checkbox" ${selected.has(x.key)?'checked':''} aria-label="Select ${esc(x.target)}"></label>
                 <a href="${esc(detail(x))}"><div class="cf-media-frame cf-media-square"><img loading="lazy" decoding="async" alt=""></div>
                 <strong>${esc(x.target.split('/').at(-1))}</strong><small>${esc(x.name)}</small></a>
-                <div class="flex items-center justify-between gap-1 mt-1"><button type="button" class="art-sample px-1.5 py-0.5 text-2xs">Swatch</button><button type="button" class="art-graph px-1.5 py-0.5 text-2xs">Journey</button><a class="paint-link m-0 text-xs" href="${esc(api.paintURL(x))}">Paint ↗</a></div>`;
+                <div class="art-actions"><a class="btn paint-link" href="${esc(api.paintURL(x))}">Paint</a><button type="button" class="art-sample" title="Show its colors in the palette">Colors</button><button type="button" class="art-graph">Journey</button></div>`;
             card.querySelector('.art-sample').onclick=()=>api.emit('palette:inspect',{pack:x.pack,target:x.target});
             card.querySelector('.art-graph').onclick=()=>globalThis.ContentForgeInteraction?.openInspector(refUri);
             card.querySelector('.paint-link').onclick=event=>{
@@ -78,8 +76,8 @@ ContentForge.register('art',(api,{model,scope,params})=>{
         $('.art-count').textContent=grid.childElementCount+' of '+list.length+' textures';
         more.hidden=grid.childElementCount>=list.length;
     }
-    query.oninput=packSelect.onchange=()=>{
-        api.navigate(studioURL(scope,'art',{q:query.value,source:packSelect.value}),true);
+    query.oninput=()=>{
+        api.navigate(studioURL(scope,'art',{q:query.value,source:from}),true);
         draw(true);
     };
     more.onclick=()=>draw();

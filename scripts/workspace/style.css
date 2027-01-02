@@ -25,6 +25,8 @@ article { background: var(--panel); border: 1px solid var(--divider); border-rad
 .summary { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 26px 0; }
 .summary section { border-left: 2px solid var(--line); padding-left: 16px; } h3 { font-size: 16px; margin: 0 0 8px; }
 code { overflow-wrap: anywhere; font-size: 14px; } a { color: var(--accent); } .state { color: var(--warning); }
+button.secondary:not(:disabled) { background: var(--bg); color: var(--ink); border: 1px solid var(--line); }
+button.secondary:hover:not(:disabled) { border-color: var(--mint); }
 details { border-top: 1px solid var(--divider); padding-top: 18px; margin-top: 24px; } summary { cursor: pointer; }
 form { display: grid; gap: 16px; margin-top: 20px; max-width: 580px; } label { display: grid; gap: 6px; }
 input, button, select, textarea { font: inherit; border-radius: 6px; border: 1px solid var(--control-line); padding: 10px 12px; background: var(--field); color: inherit; }

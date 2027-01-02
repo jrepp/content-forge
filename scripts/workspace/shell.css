@@ -26,10 +26,18 @@
         overflow-y:auto;
     }
 }
+.forge-shell .dock-view{position:relative;order:9;margin:0;padding:0;border:0}
+.dock-view summary{cursor:pointer;list-style:none;padding:4px 8px;border:1px solid var(--dock-line);border-radius:6px;color:var(--muted);font-size:12px;font-weight:600}
+.dock-view summary::-webkit-details-marker{display:none}
+.dock-view summary:hover,.dock-view[open] summary{color:var(--ink);border-color:var(--mint)}
+.dock-view>div{position:absolute;right:0;top:calc(100% + 4px);z-index:30;display:grid;gap:8px;width:max-content;padding:12px;border:1px solid var(--dock-line);border-radius:8px;background:var(--dock-bg);font-size:14px}
+.dock-view label{display:flex;align-items:center;gap:8px;cursor:pointer}
+@media(max-width:620px){.dock-view>div{right:auto;left:0}}
 .scope-picker{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);min-width:0}
 .scope-picker[hidden]{display:none}
 .scope-picker select{min-width:0;max-width:100%;color:var(--ink)}
-.forge-shell #studioTitle{margin:0 12px 0 0}
+/* The open tab shows this name. It stays for screen readers. */
+.forge-shell #studioTitle{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .dock-buttons{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .dock-buttons button{font-size:12px;padding:4px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--dock-line);color:var(--muted)}
 .dock-buttons button:hover{color:var(--ink);border-color:var(--mint)}
