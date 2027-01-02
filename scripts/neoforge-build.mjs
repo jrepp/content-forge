@@ -17,7 +17,7 @@ const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NEOFORGE_VERSION = process.env.NEOFORGE_VERSION || '20.4.253';
 const MC_VERSION = '1.20.4';
 const JAVA_RELEASE = 17;
-const cache = join(repoRoot, 'work', 'neoforge-classpath', NEOFORGE_VERSION);
+const cache = process.env.NEOFORGE_CACHE || join(repoRoot, 'work', 'neoforge-classpath', NEOFORGE_VERSION);
 const home = process.env.JAVA_HOME || '';
 
 function java(bin, args, cwd = repoRoot) {
