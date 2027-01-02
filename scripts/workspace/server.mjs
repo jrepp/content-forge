@@ -112,7 +112,7 @@ const staticFiles = new Map();
 const scripts=[
     'shell','app','registry','audit','enigmatica-tool','cohort-tool','cohort-live','interaction-bar','worldgen','library','family-tool','construction',
     'paint','jelli-paint','paint-project','studio','overview','world-studio','review-studio',
-    'motion-studies','art-studio','build-studio','mod-lab','stack-studio','work-queue','vista-gallery','palette-dock','review-board'
+    'motion-studies','art-studio','build-studio','mod-lab','stack-studio','scene-blocks','work-queue','vista-gallery','palette-dock','review-board'
 ];
 const styles=['style','shell','paint','review-board','art-studio','motion-studies','workbenches','stack-studio','vista-gallery','cohort-live'];
 for(const [path,file,type] of [

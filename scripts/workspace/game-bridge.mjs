@@ -364,10 +364,21 @@ export class GameBridge {
     // Content: only what a person released. A pack build exists only for candidates that a person approved on consumer evidence.
     content() {
         if (!this.workflow) return {contract: GAME_CONTRACT, packs: []};
-        const rows = this.db.prepare('SELECT id, record, archive FROM workspace_pack_builds ORDER BY rowid DESC LIMIT 1').all();
-        return {contract: GAME_CONTRACT, packs: rows.map(row => {
-            const record = JSON.parse(row.record), archive = Buffer.from(row.archive);
-            return {id: 'content_forge', type: 'resourcepack', version: row.id.slice(0, 12), sha256: record.archiveSha256,
+        // A build holds a selection, so older ones stay listed while they have a family that no newer one has.
+        const review = this.db.prepare('SELECT record FROM workspace_reviews WHERE candidate = ? ORDER BY rowid DESC LIMIT 1');
+        const approved = id => { const row = review.get(id); return row && JSON.parse(row.record).decision === 'approved'; };
+        const families = new Set(), packs = [];
+        for (const row of this.db.prepare('SELECT id, record FROM workspace_pack_builds ORDER BY rowid DESC').iterate()) {
+            const record = JSON.parse(row.record);
+            if (!record.selected.every(s => approved(s.candidate)) || record.selected.every(s => families.has(s.family))) continue;
+            for (const {family} of record.selected) families.add(family);
+            packs.push({...row, record});
+            if (packs.length === 64) break;
+        }
+        const read = this.db.prepare('SELECT archive FROM workspace_pack_builds WHERE id = ?');
+        return {contract: GAME_CONTRACT, packs: packs.map(({id, record}, i) => {
+            const archive = Buffer.from(read.get(id).archive), row = {id};
+            return {id: i ? 'content_forge_' + id.slice(0, 12) : 'content_forge', type: 'resourcepack', version: row.id.slice(0, 12), sha256: record.archiveSha256,
                 sha1: createHash('sha1').update(archive).digest('hex'), size: archive.length, url: `/api/game/content/${row.id}.zip`};
         })};
     }

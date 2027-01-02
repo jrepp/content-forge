@@ -59,8 +59,9 @@ const WorkQueue=(()=>{
 
     function reportHtml(r,author){
         return `<article class="work-report">
-            ${r.pictureUrl?`<a href="${esc(r.pictureUrl)}" target="_blank" rel="noopener"><img src="${esc(r.pictureUrl)}" alt="What the player saw" loading="lazy"></a>`:
+            <div>${r.pictureUrl?`<a href="${esc(r.pictureUrl)}" target="_blank" rel="noopener"><img src="${esc(r.pictureUrl)}" alt="What the player saw" loading="lazy"></a>`:
                 `<p class="muted work-nopicture">${r.picture?'The picture has not arrived.':'No picture.'}</p>`}
+                ${SceneBlocks.html(r.server+'/'+r.id,r.scene)}</div>
             <div><p class="work-words">${r.text?esc(r.text):'<span class="muted">No words.</span>'}</p>
                 <dl class="work-scene">${row('Kind',r.kind)}${row('Subject',r.subject.type==='none'?'None':`${r.subject.type} ${r.subject.id}`)}${row('State',state(r.subject.state))}
                     ${row('Game',[r.game?.minecraft,...Object.entries(r.game?.mods||{}).map(([k,v])=>k+' '+v)].filter(Boolean).join(' · '))}
@@ -143,6 +144,7 @@ const WorkQueue=(()=>{
                 await changed();await fetchDetail(api,find(id));rerender();
             },'Report deleted.');
         });
+        SceneBlocks.bind(panel,key=>[...details.values()].flatMap(d=>d.reports).find(r=>r.server+'/'+r.id===key)?.scene);
         const motd=panel.querySelector('#motdForm');
         if(motd)motd.onsubmit=event=>{event.preventDefault();run(async()=>{await act('board.motd','',{text:new FormData(motd).get('text')});await changed();},'Message of the day set.');};
     }

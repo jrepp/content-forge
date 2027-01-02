@@ -150,7 +150,8 @@ and sends the last `ETag` in `If-None-Match`. `304` means that nothing changed.
 }
 ```
 
-`type` is `resourcepack`, `datapack` or `mod`. Only content that a person released is listed. `sha1` is there because Minecraft clients
+`type` is `resourcepack`, `datapack` or `mod`. Only content that a person released is listed, newest first. When two
+packs have the same file, the one listed first is the newer. A pack whose approval was taken back is no longer listed. `sha1` is there because Minecraft clients
 check resource packs with it.
 
 ## Between the client and the server

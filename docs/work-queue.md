@@ -124,11 +124,13 @@ agent's token opens those requests. Each token may send 240 requests, 60 reports
 
 ### Content
 
-`GET /api/game/content` lists the newest pack build. A pack build can only be made from candidates that a person approved on
+`GET /api/game/content` lists the pack builds, newest first. A build holds a selection of at most 12 families, so an older one stays
+listed while it has a family that no newer one has, and goes when the approval of anything in it is taken back. A pack build can only be made from candidates that a person approved on
 in-game evidence (T7), so nothing else can be listed, and the list is empty until there is one.
 
 ## Changing it
 
 The store is in `scripts/workspace/store.mjs` (`claimNextDirective`, `releaseExpiredClaims`, `addDirectiveMessage`), the
-game's requests in `scripts/workspace/game-bridge.mjs`, and the view in `scripts/workspace/work-queue.js`. Run
-`node --test tests/work-queue.test.mjs tests/game-bridge.test.mjs`.
+game's requests in `scripts/workspace/game-bridge.mjs`, the view in `scripts/workspace/work-queue.js`, and the sketch of the
+blocks around a report in `scripts/workspace/scene-blocks.js`. Run
+`node --test tests/work-queue.test.mjs tests/game-bridge.test.mjs tests/scene-blocks.test.mjs`.
