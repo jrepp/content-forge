@@ -1,0 +1,22 @@
+modLoader = "javafml"
+loaderVersion = "[2,)"
+license = "GPL-3.0-or-later"
+
+[[mods]]
+modId = "forge_cybernetics"
+version = "0.1.0"
+displayName = "forge_cybernetics"
+
+[[dependencies.forge_cybernetics]]
+modId = "neoforge"
+type = "required"
+versionRange = "[20.4.253,)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.forge_cybernetics]]
+modId = "minecraft"
+type = "required"
+versionRange = "[1.20.4,1.21)"
+ordering = "NONE"
+side = "BOTH"
